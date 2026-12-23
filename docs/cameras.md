@@ -28,14 +28,15 @@ RIGHT**; G80 family **DISP. + AF/AE LOCK + RIGHT** with the mode dial on **P** a
 
 ## Features per model
 
-The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.12-g80-beta.
+The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.12-g80-beta; rows marked *next
+release* are built and camera-tested on the G80 but not in a published release yet.
 
 What the words mean:
 
 - **Yes**: works, tested on that camera.
 - **Experimental**: works, but new; check your clips before an important shoot.
 - **Camera has its own**: the camera already has this setting, so NOVA leaves it out on this model.
-- **Not yet**: can be added, but has not been yet. On the G80 the menu row is greyed out.
+- **Not yet**: can be added, but has not been yet. On the G80 the menu row is hidden.
 - **Not on this model**: not available on this model at the moment.
 - **Not tested**: may work, but nobody has tried it on that camera yet.
 
@@ -54,14 +55,16 @@ What the words mean:
 | Tone tuner and colour mixer | Yes | Yes |
 | Texture (video and live view) | Experimental | Yes |
 | Ultraviolet look | Yes | Not on this model |
+| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, off in playback, steps aside for night mode (next release) |
 
 ### Video
 
 | Feature | GX80 / GX85 / GX7 II | G80 / G85 / G81 / G8 |
 |---|---|---|
 | Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop) and 24/25/30p (full sensor), 3:2 30p (crop); see the [open gate guide](g80-open-gate.md) |
+| 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered (next release) |
 | Open gate clips play back in the camera | Not tested | Yes |
-| True 4K 24.00p and full-width 24p | Yes | Camera has its own 4K 24p (full width not needed) |
+| True 4K 24.00p | Yes | Camera has its own 4K 24p |
 | Higher 4K bitrates (125 / 150 / 200 Mbps) | Experimental | Not on this model |
 | Hidden Full HD qualities (ALL-Intra 200 Mbps and more) | Yes | Yes (clips play on a computer, not in the camera) |
 | No 29:59 recording limit | Yes | Yes |
@@ -83,12 +86,10 @@ What the words mean:
 | EC wheel (front or rear wheel sets exposure compensation) | Not on this model | Yes |
 | Exposure offset per metering mode | Yes | Yes |
 | AF point scope | Yes | Yes |
-| Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull) | Not on this model | Yes, camera-tested (in the next release) |
-| 4K 24p/25p full width (Open Gate 16:9 full width: whole sensor width scaled to 3840x2160, ~11 % wider) | Not on this model | Camera-tested 24p and 25p (30p glitched: not offered); GATE tag and 16:9 guide frame camera-tested (not in a release yet) |
-| AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (in the next release) |
+| Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull) | Not on this model | Yes, camera-tested (next release) |
+| AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (next release) |
 | Night mode (red screen) | Yes | Yes |
-| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Camera-tested: clips untouched, off in playback, steps aside for night mode (not in a release yet) |
-| NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, in the next release) |
+| NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, next release) |
 | Save / restore camera settings | Yes | Not yet (row hidden) |
 
 ### Menus and display
@@ -97,7 +98,7 @@ What the words mean:
 |---|---|---|
 | NOVA's touch menu | Yes | Yes |
 | Lumix S9-style menu with My Menu | Yes | Yes |
-| Camera menu theme | Yes | Not yet |
+| Camera menu theme | Yes | Not on this model (no free memory for its images) |
 | HUD style (NOVA pills or camera-like tags) | Not on this model | Yes |
 | Clean view: exposure readout while you change a value | Not on this model | Yes |
 | Start-up indicator | Yes | Yes |
@@ -122,7 +123,10 @@ What the words mean:
 ## Known issues
 
 - **G80 family, NOVA 1.0.12 and earlier:** open gate with **E-Stabilization (Video)** on freezes the camera; only a
-  battery pull gets it back. Set E-Stabilization off while you use open gate. A fix is ready for the next release.
+  battery pull gets it back. Set E-Stabilization off while you use open gate. Fixed from 1.0.13: open gate pauses while
+  E-Stabilization is on.
+- **G80 family, View Assist:** the second LUT also tints the camera's own icons and NOVA's red recording frame on the
+  monitor / LVF (the display colour stage sits after the overlays). Recordings are not affected.
 
 Engineering detail for the G80 port, with what was tested and how:
 [developer/docs/G80-STATUS.md](../developer/docs/G80-STATUS.md).

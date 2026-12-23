@@ -114,7 +114,8 @@ See [troubleshooting](troubleshooting.md). The most common ones:
 ## What works on the G80
 
 [Features per camera](cameras.md) lists what works on the G80 family and how it differs from the GX80. Menu rows
-that are not available yet are greyed out; please report what you find. The engineering detail is on the
+that do not work on the G80 family are hidden; please report what you find. The engineering detail is on the
 [G80 status page](../developer/docs/G80-STATUS.md).
 
-**Open gate** (4:3 and 3:2, from 1.0.8): see the [open gate guide](g80-open-gate.md).
+**Open gate** (4:3 and 3:2 from 1.0.8; 16:9 full width at 4K 24p / 25p in the next release): see the
+[open gate guide](g80-open-gate.md).
