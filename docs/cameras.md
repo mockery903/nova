@@ -83,7 +83,7 @@ What the words mean:
 | EC wheel (front or rear wheel sets exposure compensation) | Not on this model | Yes |
 | Exposure offset per metering mode | Yes | Yes |
 | AF point scope | Yes | Yes |
-| AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested Slow / Faster (in the next release); Slowest / Fastest not yet tested |
+| AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (in the next release) |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock | Yes | Yes |
 | Save / restore camera settings | Yes | Not yet |
