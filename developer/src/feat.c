@@ -1492,17 +1492,18 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, ss_flk, sh_ang, sh_ai, af_vs, rack_time, rack_ease, fnk_fn[11];
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, ss_flk, sh_ang, sh_ai, af_vs, rack_time, rack_ease, fnk_fn[11], k4_full;
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
 #define EXTRA_ITEMS(X) X(touch_ctl, menu_touch_on, 0, 1, 1) X(og_uv, og_uv, 0, 1, 0) X(webcam_hud, ucam_hud_on, 0, 1, 0) \
     X(film_wb, film_wb_on, 0, 1, 1) X(wb_ab, wb_shift_ab, -12, 12, 0) X(wb_gm, wb_shift_gm, -12, 12, 0) G80_EXTRA_ITEMS(X)
 static config cfg_def;                                    /* the defaults, for out-of-range values */
+int feat_open_gate(void) { return cfg.open_gate; }            /* 24 Dec: opengate.c (16:9 full width) */
 void feat_defaults(void)
 {
     p_memset(&cfg, 0, sizeof cfg);

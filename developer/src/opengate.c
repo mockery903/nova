@@ -442,8 +442,7 @@ const char *og_area_name[3] = { "Auto", "Crop 1.11x", "Full Sensor 2.3K" };   /*
 int og_set(int mode)
 {
     if (p_recording()) return -2;
-    og_area_name[1] = mode == 2 ? "Crop 1.21x" : "Crop 1.11x";   /* 4592/3792, 4592/4128 (16:9: the camera's 4K) */
-    og_area_name[2] = mode ? "Full Sensor 2.3K" : "Full width";
+    if (mode) og_area_name[1] = mode == 2 ? "Crop 1.21x" : "Crop 1.11x";   /* 4592/3792, 4592/4128 */
     if (mode == OG_OFF) { armed = 0; if (applied) og_restore(); return 0; }
     if (!applied && !stock()) return -1;
     armed = 1; og_asp = mode;
@@ -512,13 +511,15 @@ static const og_w P_FW4K[] = {
     { P4(0x127,0x9c4), 0x1012f640u, 0x2018f640u },        /* movw r0, #2322 -> #2584 (height, movie branch) */
     { P4(0x127,0x988), 0x1012f640u, 0x2018f640u },        /*                          (height, 4K Photo flag branch) */
 };
-/* 24 Dec (owner): no own row. Open Gate Off = 16:9, and Image Area picks the sensor area there too: Crop = the
- * camera's 4K (1.11x), Full / Auto = full width (4K 24p only) */
+/* 24 Dec (owner): a fourth Open Gate choice "16:9 full width" (menu value og_menu 3; stored as k4_full, cfg.open_gate
+ * stays 0 so the 4:3 / 3:2 code paths do not see it). Off stays the camera's own 4K */
+int k4_full, og_menu;                                     /* NOVA.CFG k4_full; og_menu = the Open Gate row: 0 Off, 1 4:3, 2 3:2, 3 16:9 */
 static int k4_on;
 static int k4_want(void)
 {
-    og_area_name[2] = armed ? "Full Sensor 2.3K" : "Full width";
-    return og_area != 1 && !armed && !applied && p_peek8(G80_QUALITY) == 0x2d && p_peek8(G80_FORMAT) == 5
+    extern int feat_open_gate(void); int g = feat_open_gate();
+    og_menu = g ? g : k4_full ? 3 : 0;
+    return k4_full && !g && !armed && !applied && p_peek8(G80_QUALITY) == 0x2d && p_peek8(G80_FORMAT) == 5
         && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON();
 }
 int k4_poll(void)                                         /* +1 changed, 0 no change / refused */
