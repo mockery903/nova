@@ -220,7 +220,7 @@ static int fn_apply(void)
 #endif
     }
 #ifdef NOVA_G80
-    { void rack_assigned(int on); int rk = 0; for (int k = 0; k < 2; k++) if (fn_slot[k] >= 0 && g9p_fn_id(*FN_FN_V[k]) == G9P_FN_RACK) rk = 1; rack_assigned(rk); }
+    { void rack_assigned(int on, int slot); int rk = 0, rs = -1; for (int k = 0; k < 2; k++) if (fn_slot[k] >= 0 && g9p_fn_id(*FN_FN_V[k]) == G9P_FN_RACK) { rk = 1; rs = fn_slot[k]; } rack_assigned(rk, rs); }
 #endif
     g9_fn_set_hold_id(G9FN_AF_SCOPE); g9_fn_hold_mask = hold;
     fn_on_any = fn_slot[0] >= 0 || fn_slot[1] >= 0;
@@ -379,7 +379,9 @@ void g9p_tick(u32 now, int menu_open)
 #ifdef NOVA_G80
                    /* 22 Dec (owner): a saved exposure offset acts from power-on, whatever Apply at start-up says (the EXPO tag
                     * shows it); Auto ISO limits, Night mode and NOVA Fn still follow that toggle */
-                   else if (cfg.g9_eo_multi || cfg.g9_eo_centre || cfg.g9_eo_spot) { ae_eo_only = 1; ae_apply(); ae_eo_only = 0; }
+                   else { if (cfg.g9_eo_multi || cfg.g9_eo_centre || cfg.g9_eo_spot) { ae_eo_only = 1; ae_apply(); ae_eo_only = 0; }
+                          /* 23 Dec (owner): NOVA Fn assignments act from power-on too (they had to be toggled in the menu) */
+                          if ((cfg.g9_fna_btn && cfg.g9_fna_fn) || (cfg.g9_fnb_btn && cfg.g9_fnb_fn)) fn_apply(); }
 #endif
     }
     if (now - slow >= 150) { slow = now; if (night_on) g9_night_poll(); fn_keep_slots(); fn_keep(); }

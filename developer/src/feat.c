@@ -2048,11 +2048,20 @@ static int rack_hook(int on)                                       /* 1 = instal
 }
 /* ---- UI side: points, Fn button, HUD row ---- */
 static int rk_pt[2] = {-1, -1}, rk_next_pt, rk_dir;               /* stored points A / B (lens units), which one a hold stores next */
-static u32 rk_press_t, rk_press_mask; static int rk_press;          /* a press waiting for its hold / release */
-/* The camera opens its own "assign a function" screen when an Fn button is held (blank for NOVA's code, owner 23 Dec).
- * After the Rack focus press the key hook hides that button from the camera until it is released (fw.c key_after);
- * nova_raw_keys() still sees it, so the hold is timed on the real button. */
-volatile u32 rack_key_mask;
+/* The camera opens its own "assign a function" screen when an Fn button is held, and tells NOVA about a press only
+ * when it is let go (owner 23 Dec). A physical button with Rack focus therefore belongs to NOVA: the key hook (fw.c
+ * key_after -> rack_key) times it on the raw key and hides it from the camera all the time. */
+volatile u32 rack_own; static u32 rk_kt; static int rk_kdown, rk_kheld; static volatile int rk_kev;   /* rk_kev: 1 short press, 2 hold */
+void rack_key(u32 phys)                                            /* key task, every scan */
+{
+    u32 m = rack_own;
+    if (!m) { rk_kdown = 0; return; }
+    u32 now = p_ticks();
+    if (phys & m) {
+        if (!rk_kdown) { rk_kdown = 1; rk_kheld = 0; rk_kt = now; }
+        else if (!rk_kheld && now - rk_kt >= 700u) { rk_kheld = 1; rk_kev = 2; }
+    } else if (rk_kdown) { rk_kdown = 0; if (!rk_kheld && now - rk_kt >= 20u) rk_kev = 1; }
+}
 static void rk_note(const char *a, int v)
 {
     char m[48], *q = s_cat(m, a);
@@ -2079,24 +2088,21 @@ static void rk_pull(void)
 /* which raw key bit each Fn slot has on the G80 (measured 23 Dec: Fn1..Fn5, Fn11 = slot 10); touch Fn6..10: none */
 static const u32 RK_KEYBIT[11] = {0x80000u, 0x20000u, 0x10u, 0x80u, 0x4000u, 0, 0, 0, 0, 0, 0x8000u};
 u32 rack_slot_bit(int slot) { return slot >= 0 && slot < 11 ? RK_KEYBIT[slot] : 0; }
-void rack_fn_press(int slot)                                       /* UI task: the Fn button with Rack focus was pressed */
+void rack_fn_press(int slot)                                       /* UI task: camera Fn event (touch Fn; a physical button is NOVA's own) */
 {
+    (void)slot;
     if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
-    u32 m = rack_slot_bit(slot);
-    if (!m) { if (rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull(); return; }   /* touch Fn: no hold, taps set A, B, then pull */
-    rk_press = 1; rk_press_t = p_ticks(); rk_press_mask = m; rack_key_mask = m;
+    if (rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull();  /* touch Fn: no hold, taps set A, B, then pull */
 }
 void rack_tick(void)                                               /* NOVA's task */
 {
-    extern u32 nova_raw_keys(void);
-    if (rack_key_mask && !(nova_raw_keys() & rack_key_mask) && p_ticks() - rk_press_t >= 40u) rack_key_mask = 0;   /* released: the camera sees the button again */
-    if (!rk_press) return;
-    u32 held = p_ticks() - rk_press_t;
-    if (nova_raw_keys() & rk_press_mask) { if (held >= 700u) { rk_press = 0; rk_store(); } return; }
-    if (held < 40u) return;                                        /* the key scan may not show the press yet */
-    rk_press = 0; rk_pull();
+    int e = rk_kev;
+    if (!e) return;
+    rk_kev = 0;
+    if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
+    if (e == 2) rk_store(); else rk_pull();
 }
-void rack_assigned(int on) { if (!on) { rk_press = 0; rack_key_mask = 0; rack_hook(0); } else rack_hook(1); }
+void rack_assigned(int on, int slot) { rack_own = on ? rack_slot_bit(slot) : 0; if (!on) rack_hook(0); else rack_hook(1); }
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
 int rack_tag(char *p)
 {
