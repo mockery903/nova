@@ -347,6 +347,7 @@ u32 p_ip_calls(void) { return nova_ip_calls; }
 int p_arena_free(void) { return p_peek32(0x03c5b1f4) == 0x18 && !st_recording(); }
 #ifdef NOVA_G80
 int p_shoot_lv(void) { return p_peek32(0x03c5b1f4) == 0x18; }   /* 24 Dec: recording-mode live view (also while recording); playback = 0x23 */
+int p_playback(void) { return p_peek32(0x03c5b1f4) == 0x23; }   /* 24 Dec: playback (View Assist in playback) */
 #endif      /* current memory mode (what memmode_get 0x2b6fca returns) == live view in recording mode */
 #ifdef NOVA_G80
 /* ---- card keeper (20 Dec 2026, G80): put NOVA back on a card that lacks it (option 1, memory g80-card-keeper-design) ----

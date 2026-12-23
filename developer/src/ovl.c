@@ -59,6 +59,8 @@ static hud_elem *e_ist, *e_isd[2]; static int ist_on;
  * two-line and compact tags are gone, the reason for a pause is a 3 s message). Its sprite lives in the menu's band buffer
  * (fw.c, 138 KiB): lent while the menu is closed, taken back by ovl_band_claim() before any p_scratch() user or menu frame
  * writes it; all of those run in NOVA's task. 340 x 96 x 4 = 130,560 <= 138,240 B */
+#define PB_TAG_X 8                           /* 24 Dec: the VIEW tag in playback (View Assist in playback on) */
+#define PB_TAG_Y 56
 #define COL_W 340
 #define COL_H 96
 extern int look_tag_style; void feat_note(const char *m, u32 ms); int feat_tag_rows(char *b); void feat_draw_tags(int w, const char *b, int hol);
@@ -700,6 +702,8 @@ void ovl_tick(u32 now)
 #endif
       /* the tag column: rebuilt each tick, redrawn when its text or hollow tags change */
       if (e_col) { char c[160], *p = c, *rkp = 0; int hol = 0, rows = 0, cw = 0;
+          extern int va_pb_tag(char *b); char pbn[24]; int pbm = va_pb_tag(pbn);   /* 24 Dec (owner): playback with View Assist: the VIEW row only */
+          if (pbm) { nat = 0; gate = 0; ss_s = 0; }
           { if (nat) feat_tag_rows(p); else { p[0] = '\x01'; p[1] = 0; } while (*p) p++;
               *p++ = '\x01'; *p = 0;
               if (gate) { og_ctext(&oi, p); while (*p) p++; if (amb) hol |= 4; }
@@ -712,13 +716,13 @@ void ovl_tick(u32 now)
                           else { int hz = cfg.sscan_hz; p += fmt_int(p, hz / 100); if (hz % 100) { *p++ = '.'; *p++ = (char)('0' + (hz / 10) % 10); } *p++ = 'H'; *p++ = 'z'; *p = 0; }
                           if (ss_s == 1) hol |= 8; }
               { extern int g9_ae_expo_tag(char *p); char x[24]; int xs = cfg.hud ? g9_ae_expo_tag(x) : 0;   /* 22 Dec (agreed): EXPO row */
-                if (xs) { *p++ = '\x01'; for (const char *q = x; *q; ) *p++ = *q++; *p = 0; if (xs == 2) hol |= 32; } }
-              { extern int rack_tag(char *p); char x[16]; int rs = rack_tag(x);         /* 23 Dec (agreed): RACK row, hollow until A and B are set */
+                if (xs && !pbm) { *p++ = '\x01'; for (const char *q = x; *q; ) *p++ = *q++; *p = 0; if (xs == 2) hol |= 32; } }
+              { extern int rack_tag(char *p); char x[16]; int rs = pbm ? 0 : rack_tag(x);         /* 23 Dec (agreed): RACK row, hollow until A and B are set */
                 if (rs) { rkp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
                           while (sep < 5) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q; ) *p++ = *q++; *p = 0; if (rs == 2) hol |= 64; } }
               char *vwp = 0;
-              { extern int va_tag(char *b); char x[24]; int vs = va_tag(x);          /* 24 Dec (owner): VIEW row, the View Assist LUT */
+              { extern int va_tag(char *b); char x[24]; int vs = pbm ? (x[0] = 0, s_cat(x, pbn), 1) : va_tag(x);          /* 24 Dec (owner): VIEW row, the View Assist LUT */
                 if (vs) { vwp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
                           while (sep < 6) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 150; ) *p++ = *q++; *p = 0; if (vs == 2) hol |= 128; } }
@@ -741,7 +745,11 @@ void ovl_tick(u32 now)
           if (!col_once) { static u32 cl0; if (col_claims != cl0) { cl0 = col_claims; col_t = now; }
               if (rows && (u32)(now - col_t) >= 800u) { col_once = 1; hud_invalidate(e_col); hud_show(e_col, 1); hud_layout(); }
               else if (e_col->want) hud_show(e_col, 0); }
-          e_col->info = !(gate && amb); } }
+          e_col->info = !(gate && amb) && !pbm;
+          { static int pbw; u32 irq;                    /* playback: a fixed spot below the camera's top row (yields to its icons) */
+            if (pbm != pbw) { pbw = pbm; hud_lock(&irq); e_col->pb = (u32)pbm; e_col->slot = pbm ? HUD_SLOT_FIXED : HUD_SLOT_CHIP; e_col->placed = 0; e_col->seq++; hud_unlock(irq);
+                              if (!pbm) hud_layout(); }
+            if (pbm && !e_col->placed) hud_place(e_col, PB_TAG_X, PB_TAG_Y); } } }
 #endif
     if ((e_chip->want != 0) != (k != 0)) hud_show(e_chip, k != 0);
     /* recording frame */

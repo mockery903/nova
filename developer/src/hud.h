@@ -83,6 +83,8 @@ struct hud_elem {
                                              on top pixel-exact. Value = the mark colour (HUD_UNDER_MARK) the sprite uses */
     volatile u32 lent;                    /* 22 Dec: 1 = the sprite memory is lent out (hud_lend): the compositor reads no
                                              sprite pixel and leaves what the OSD buffers hold, until hud_tick has redrawn it */
+    volatile u32 pb;                      /* 24 Dec: 1 = shown in playback (memory mode 0x23) instead of live view: the
+                                             View Assist VIEW tag. The guard still yields to the camera's playback pixels */
 #endif
 };
 #ifdef NOVA_G80

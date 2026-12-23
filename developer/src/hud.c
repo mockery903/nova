@@ -334,6 +334,21 @@ static int hidden_reason_now(void)
     return HUD_HIDE_NONE;
 }
 int hud_hidden_reason(void) { return hidden_reason_now(); }
+#ifdef NOVA_G80
+static int pb_reason(void)                                               /* 24 Dec: elements with pb set, in playback */
+{
+    extern int p_playback(void);
+    if (suspended) return HUD_HIDE_OFF;
+    if (disp_owned()) return HUD_HIDE_MENU;
+    if ((int)p_peek32(TVSCREEN) != -1) return HUD_HIDE_TV;
+    if (!p_playback()) return HUD_HIDE_APP;
+    if (!surf_rec()) return HUD_HIDE_NOSURF;
+    return HUD_HIDE_NONE;
+}
+#define E_HIDE(e, h, hp) ((e)->pb ? (hp) : (h))
+#else
+#define E_HIDE(e, h, hp) (h)
+#endif
 
 /* ---------------- compositing one element into one buffer (caller holds the lock if needed) ---------------- */
 enum { OWN_FREE = 0, OWN_OURS, OWN_NATIVE };
@@ -639,10 +654,15 @@ void hud_swap_begin(u32 fb)
     u32 t0 = p_ticks();
     if (sync_on) ((u32 (*)(void))EGL_WAIT_CLIENT)();                     /* GPU has finished the back buffer */
     u32 ts = p_ticks() - t0; if (ts > ST.sync_ms_max) ST.sync_ms_max = ts;
-    int hide = hidden_reason_now(); ST.hidden_reason = (u32)hide;
+    int hide0 = hidden_reason_now(); ST.hidden_reason = (u32)hide0;
+#ifdef NOVA_G80
+    int hidep = 0; for (int i = 0; i < n_elem; i++) if (E[i].pb) { hidep = pb_reason(); break; }
+#else
+    int hidep = 0;
+#endif
     u32 now = p_ticks();
     for (int i = 0; i < n_elem; i++) {
-        hud_elem *e = &E[i];
+        hud_elem *e = &E[i]; int hide = E_HIDE(e, hide0, hidep);
 #ifdef NOVA_G80
         if (begin && IS_MIR(e)) { col_mirror(e, fb, b); continue; }
         if ((e == spr_busy || e->lent) && !hide) { EVT(0); continue; }  /* its sprite is half drawn / lent out: this buffer keeps what it has (hidden: erased as ever) */
@@ -650,6 +670,7 @@ void hud_swap_begin(u32 fb)
         if (hide) { if (e->bw[b]) erase_in(e, fb, b); continue; }
         compose_in(e, fb, b, now);
     }
+    int hide = hide0;
 #ifdef NOVA_G80
     if (fl_clr[b]) { fl_clr[b] = 0; fill_pass(fb, fl_or, fl_on, fl_ow, 1); }
     if (hide) fl_done[0] = fl_done[1] = 0;                               /* another screen: the camera repaints both buffers */
@@ -707,7 +728,11 @@ static void task_write(hud_elem *e, u32 now)
 #ifdef NOVA_G80
     if (IS_MIR(e) && g80_standby()) return;                              /* the standby buffer is shown: the present swap composes */
 #endif
+#ifdef NOVA_G80
+    int show = e->want && e->placed && !(e->pb ? pb_reason() : hidden_reason_now()) && (int)(now - e->yield_until) >= 0 NOT_BEHIND(e);
+#else
     int show = e->want && e->placed && !hidden_reason_now() && (int)(now - e->yield_until) >= 0 NOT_BEHIND(e);
+#endif
     u32 s0 = swaps;
     if (hook_busy) return;                                               /* the hook will (re)compose this frame */
 #ifdef NOVA_G80

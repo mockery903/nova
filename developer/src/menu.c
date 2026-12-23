@@ -86,9 +86,9 @@ typedef struct { item *it; const page *pg; short idx; } vrow;
 static vrow vr[MAXR]; static int nvr; static const char *v_title, *v_sub; static spring knob[MAXR]; static u32 help_t0;
 static item hdr_items[4];
 /* LUT browser rows */
-enum { LR_OFF, LR_STRENGTH, LR_MODE, LR_HEADER, LR_LUT, LR_BASE, LR_VA };
+enum { LR_OFF, LR_STRENGTH, LR_MODE, LR_HEADER, LR_LUT, LR_BASE, LR_VA, LR_VAPB };
 #ifdef NOVA_G80
-extern int va_lut; void va_changed(void);     /* 24 Dec: View Assist (feat.c) */
+extern int va_lut, va_pb; void va_changed(void);     /* 24 Dec: View Assist (feat.c); va_pb = also in playback */
 static int va_pick, va_last;                             /* va_pick: the next LUT chosen with SET goes to View Assist */
 #endif
 static unsigned char lr_kind[MAXR]; static short lr_val[MAXR]; static int nlr; static item *lut_mode_item;
@@ -289,6 +289,7 @@ static void build_lut(void)
     lr_kind[nlr] = LR_OFF; nlr++; lr_kind[nlr] = LR_STRENGTH; nlr++; lr_kind[nlr] = LR_BASE; nlr++; if (lut_mode_item) { lr_kind[nlr] = LR_MODE; nlr++; }
 #ifdef NOVA_G80
     lr_kind[nlr] = LR_VA; nlr++; va_pick = 0;              /* a pick never outlives the screen */
+    lr_kind[nlr] = LR_VAPB; nlr++;                         /* 24 Dec (owner): View Assist also in playback, VIEW tag shown there */
 #endif
     for (int k = 0; k < N_LUT_GROUPS; k++) {                     /* "On the card" first (Lumix: card LUTs are V-Log LUTs), then "Built-in" */
         int g = k == 0 ? N_LUT_GROUPS - 1 : k - 1, first = 1;
@@ -530,6 +531,9 @@ static void lut_activate(int r, int dx)
         if (dx) { if (va_lut) { va_last = va_lut; va_lut = 0; } else va_lut = va_last; va_pick = 0; va_changed(); menu_toast(va_lut ? "View Assist on" : "View Assist off", 1200); }
         else { va_pick = !va_pick; menu_toast(va_pick ? "Now pick the View Assist LUT below (SET)" : "View Assist: pick cancelled", 1800); }
         break;
+    case LR_VAPB:
+        va_pb = dx ? dx > 0 : !va_pb; menu_toast(va_pb ? "View Assist in playback on: a VIEW tag shows it" : "View Assist in playback off", 1800);
+        break;
 #endif
     }
 }
@@ -552,7 +556,7 @@ static void key_lut(u32 k)
         int d = k & K_LEFT ? -1 : 1;
         if (lr_kind[r] == LR_STRENGTH || lr_kind[r] == LR_MODE || lr_kind[r] == LR_BASE
 #ifdef NOVA_G80
-            || lr_kind[r] == LR_VA
+            || lr_kind[r] == LR_VA || lr_kind[r] == LR_VAPB
 #endif
             ) lut_activate(r, d);
         else { int i = r + d; while (i >= 0 && i < nlr && lr_kind[i] != LR_HEADER) i += d; if (i >= 0 && i < nlr) { L.sel = i; list_move(1, 0); } else if (d < 0) { L.sel = 1; list_move(-1, 0); } }
@@ -1221,6 +1225,9 @@ static void lrow(int i, int y, int sel)
     case LR_VA: { const char *v = va_lut > 0 && va_lut <= n_luts ? lut_name[va_lut - 1] : "Off";
         g_textb(&F_ROW, lx, cy - 2, "View Assist", lc, 0); g_textb(&F_XS, lx, cy + 22, va_pick ? "PICK A LUT BELOW WITH SET" : "MONITOR / LVF ONLY: SET = PICK", va_pick ? C_ACCENT : C_TEXT3, 24);
         value_pill(rx, cy, v, sel); break; }
+    case LR_VAPB:
+        g_textb(&F_ROW, lx, cy - 2, "View Assist in playback", lc, 0); g_textb(&F_XS, lx, cy + 22, "A VIEW TAG SHOWS WHILE IT IS ON", C_TEXT3, 24);
+        value_pill(rx, cy, va_pb ? "On" : "Off", sel); break;
 #endif
     }
 }
@@ -1243,6 +1250,7 @@ static void preview_lut(void)
                   : k == LR_MODE ? (lut_mode_item->help ? lut_mode_item->help : "")
 #ifdef NOVA_G80
                   : k == LR_VA ? "Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on"
+                  : k == LR_VAPB ? "Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change"
 #endif
                   : "Tap to load it into the camera's 9x9x9 colour table, tap again to switch it off";
     int lines = (PV_Y + PV_H - 40 - (wy + 44)) / 21; if (lines > 0) ui_wrap(&F_SM, h, PV_X + 14, wy + 50, PV_W - 28, 21, C_TEXT2, 1, lines > 5 ? 5 : lines);
@@ -1535,7 +1543,7 @@ static const char *test_label(int i)
     case SC_PAGE: return vr[i].it->type == IT_HEADER ? 0 : vr[i].it->label;
     case SC_LUT: return lr_kind[i] == LR_OFF ? "Off" : lr_kind[i] == LR_STRENGTH ? "Opacity" : lr_kind[i] == LR_BASE ? "Input base" :
 #ifdef NOVA_G80
-        lr_kind[i] == LR_VA ? "View Assist" : 
+        lr_kind[i] == LR_VA ? "View Assist" : lr_kind[i] == LR_VAPB ? "View Assist in playback" : 
 #endif
         lr_kind[i] == LR_LUT ? lut_name[lr_val[i]] : 0;
     default: return 0;

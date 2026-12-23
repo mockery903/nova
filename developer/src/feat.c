@@ -1042,7 +1042,7 @@ static void fc_poll(void)
  * mode is on, and on HDMI. va_lut: 0 off, else 1-based LUT index (as cfg.lut). Curve format (16 segments, inc = rise,
  * 8-bit input) camera-checked 24 Dec: Identity (test) leaves the picture unchanged */
 #include "g9_night.h"
-int va_lut;
+int va_lut, va_pb;                                       /* 24 Dec (owner): va_pb 1 = also in playback, marked by a VIEW tag */
 static u32 va_w[33]; static int va_sat = 0x40, va_built = -1, va_msg;
 static u8 va_tab[2187] FAR;
 static const u8 VA_LOG2[16] = { 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5 };   /* segment widths: dense in the shadows (sum 256) */
@@ -1084,8 +1084,8 @@ static int va_build(int lut1)
 void va_changed(void) { va_built = -1; }
 static void va_tick(int open)
 {
-    extern int p_shoot_lv(void);                          /* 24 Dec (owner): not in playback (clips looked graded) */
-    static u32 lv_lost; int lv = p_shoot_lv();           /* 24 Dec (owner: flickered off while recording): a short blink */
+    extern int p_shoot_lv(void), p_playback(void);        /* 24 Dec (owner): not in playback (clips looked graded), unless va_pb */
+    static u32 lv_lost; int lv = p_shoot_lv() || (va_pb && p_playback());           /* 24 Dec (owner: flickered off while recording): a short blink */
     if (lv) lv_lost = 0; else if (!lv_lost) lv_lost = p_ticks() | 1;   /* of the memory mode is not playback: wait 0.8 s */
     int want = va_lut > 0 && va_lut <= n_luts && !open && (lv || p_ticks() - lv_lost < 800u);
     if (want && va_built != va_lut) {
@@ -1095,6 +1095,12 @@ static void va_tick(int open)
     if (!g9_va_active() || !g9_night_active()) { int r = g9_va_apply(va_w, va_sat); va_msg = r == 0 ? 1 : r == -2 /* G9P_ERR_STATE */ ? 2 : 4; }
 }
 /* the VIEW tag row: 0 none, 1 on, 2 set but not acting (night mode, HDMI, LUT unreadable) */
+int va_pb_tag(char *b)                                    /* playback with View Assist acting: 1 and the LUT name (always shown, also with HUD off) */
+{
+    extern int p_playback(void); b[0] = 0;
+    if (!va_pb || va_lut <= 0 || va_lut > n_luts || !g9_va_active() || !p_playback()) return 0;
+    s_cat(b, lut_name[va_lut - 1]); return 1;
+}
 int va_tag(char *b)
 {
     b[0] = 0; if (!cfg.hud || va_lut <= 0 || va_lut > n_luts) return 0;
@@ -1564,7 +1570,7 @@ extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, 
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
