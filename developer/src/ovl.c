@@ -539,14 +539,18 @@ void ovl_tick(u32 now)
          * guides / darkening for NOVA. Every 0.5 s: 3 points on the first guide line; none in the guide colour -> ask for a
          * repaint (at most every 3 s, 3 times); if that repaint did not run the guide pass within 1 s, NOVA draws its own
          * pieces (nat_own) until the camera runs the pass again (it does when the full screen comes back) */
-        static u32 wd_t, wd_rep, wd_chk, wd_calls; static int wd_try; u32 hud_peek(int x, int y);
+        static u32 wd_t, wd_rep, wd_chk, wd_calls; static int wd_try, wd_miss; u32 hud_peek(int x, int y);
         int n = nat_n;
         if (nat_own) { if (nat_calls != wd_calls) { nat_own = 0; wd_try = 0; g_key = d_key = s_key = -2; } }
         else if (wd_chk && now - wd_chk < 0x80000000u) { wd_chk = 0; if (nat_calls == wd_calls) { nat_own = 1; g_key = d_key = s_key = -2; } }
-        else if (nat_hooked == 1 && n > 0 && nat_rgba && p_recording() && !menu_is_open() && !hud_hidden_reason() && now - wd_t >= 500u) { wd_t = now;   /* the slimmed screen is a recording thing: standby never repaints for this */
+        else if (nat_hooked == 1 && n > 0 && nat_rgba && !menu_is_open() && !hud_hidden_reason() && now - wd_t >= 500u) { wd_t = now;
             int vt = nat_r[0][1] - nat_r[0][0] > nat_r[0][3] - nat_r[0][2], a = nat_r[0][vt ? 2 : 0] * 2, b0 = nat_r[0][vt ? 0 : 2] * 2, w = (nat_r[0][vt ? 1 : 3] - nat_r[0][vt ? 0 : 2]) * 2, seen = 0;
             for (int k = 1; k <= 3; k++) { int p = b0 + w * k / 4; if ((vt ? hud_peek(a, p) : hud_peek(p, a)) == nat_rgba) seen = 1; }
-            if (seen) wd_try = 0;
+            if (seen) { wd_try = 0; wd_miss = 0; }
+            else if (!p_recording()) {           /* 23 Dec (owner photo): standby slims its screen too when idle. No repaint here (in
+                                                    standby they made the tags and readout flash, d626cef): 2 s without the line ->
+                                                    NOVA's own pieces at once, until the camera runs its guide pass again */
+                if (++wd_miss >= 4) { wd_miss = 0; wd_calls = nat_calls; nat_own = 1; g_key = d_key = s_key = -2; } }
             else if (wd_try < 3 && now - wd_rep >= 3000u) { wd_try++; wd_rep = now; wd_calls = nat_calls; wd_chk = now + 1000u; if (!wd_chk) wd_chk = 1; nat_redraw = 1; } }
         /* 22 Dec, later: NOVA's own darkening is written by the swap hook only (hud_set_fill). Should the camera not swap
          * for 1.5 s on its slimmed screen, one repaint brings a swap (at most 3 in a row) */
