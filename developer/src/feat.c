@@ -2049,6 +2049,10 @@ static int rack_hook(int on)                                       /* 1 = instal
 /* ---- UI side: points, Fn button, HUD row ---- */
 static int rk_pt[2] = {-1, -1}, rk_next_pt, rk_dir;               /* stored points A / B (lens units), which one a hold stores next */
 static u32 rk_press_t, rk_press_mask; static int rk_press;          /* a press waiting for its hold / release */
+/* The camera opens its own "assign a function" screen when an Fn button is held (blank for NOVA's code, owner 23 Dec).
+ * After the Rack focus press the key hook hides that button from the camera until it is released (fw.c key_after);
+ * nova_raw_keys() still sees it, so the hold is timed on the real button. */
+volatile u32 rack_key_mask;
 static void rk_note(const char *a, int v)
 {
     char m[48], *q = s_cat(m, a);
@@ -2080,18 +2084,19 @@ void rack_fn_press(int slot)                                       /* UI task: t
     if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
     u32 m = rack_slot_bit(slot);
     if (!m) { if (rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull(); return; }   /* touch Fn: no hold, taps set A, B, then pull */
-    rk_press = 1; rk_press_t = p_ticks(); rk_press_mask = m;
+    rk_press = 1; rk_press_t = p_ticks(); rk_press_mask = m; rack_key_mask = m;
 }
 void rack_tick(void)                                               /* NOVA's task */
 {
-    if (!rk_press) return;
     extern u32 nova_raw_keys(void);
+    if (rack_key_mask && !(nova_raw_keys() & rack_key_mask) && p_ticks() - rk_press_t >= 40u) rack_key_mask = 0;   /* released: the camera sees the button again */
+    if (!rk_press) return;
     u32 held = p_ticks() - rk_press_t;
     if (nova_raw_keys() & rk_press_mask) { if (held >= 700u) { rk_press = 0; rk_store(); } return; }
     if (held < 40u) return;                                        /* the key scan may not show the press yet */
     rk_press = 0; rk_pull();
 }
-void rack_assigned(int on) { if (!on) { rk_press = 0; rack_hook(0); } else rack_hook(1); }
+void rack_assigned(int on) { if (!on) { rk_press = 0; rack_key_mask = 0; rack_hook(0); } else rack_hook(1); }
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
 int rack_tag(char *p)
 {

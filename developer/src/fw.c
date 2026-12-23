@@ -244,6 +244,9 @@ void key_after(u32 *ks)
     if (++S.heartbeat > 150) { S.open = 0; wait_release = 0; hold_scans = 0; replay_scans = 0; nova_block_flip = 0; inject_mask = 0;   /* our task is not running: stay out of the way */
         disp_task_dead(); hud_suspend(1); return; }                                        /* night 4: the GUI task gives the screen back at its next swap; the HUD erases our pixels */
     g9_fnx_key_filter(ks, g9_fn_hold_mask); raw = ks[0];   /* G9P: map/g9-ports.md §0.1 (operation lock, key pulses, hold release) */
+#ifdef NOVA_G80
+    { extern volatile u32 rack_key_mask; u32 m = rack_key_mask; if (m) { ks[0] &= ~m; ks[1] &= ~m; raw = ks[0]; } }   /* 23 Dec: Rack focus button held: hidden from the camera */
+#endif
     u32 ck = COMBO_KEY[cfg.open_combo > 2 ? 0 : cfg.open_combo];
     if (S.open) {
         u32 pressed = raw & ~prev_raw;
