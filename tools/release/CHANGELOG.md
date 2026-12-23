@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). Each release lists the archive's SHA-256 and the
 loader API level it requires.
 
+## [1.0.15-g80-alpha] - 2026-12-23
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Alpha. Installer-only release.
+
+Archive: `NOVA-1.0.13-g80-alpha.zip` (card files unchanged; About still shows 1.0.13), SHA-256 `fdda57141b62053e594012476cc59fe2850c0e1c508b8ec2926f2c32718357d7`, loader API level `1`
+
+### Fixed
+- **Reconnect after a firmware update.** If the computer could not find the camera after an update, the installer
+  told the user to switch the camera off and on, even though it might still be writing its firmware. It now says to
+  look at the camera first, wait while a progress bar is showing or the screen is busy, and only switch off and on
+  once the camera has been on its normal screen for a while. Reported by FFEI6221 (mockery903/nova#1).
+- **Update and Remove confirm screens.** They promised that the camera keeps its old firmware if the progress bar
+  stops early. That is only known for an error before the bar starts. They now say so, and tell the user not to
+  switch the camera off once the bar is moving, even if it seems stuck. Reported by FFEI6221 (mockery903/nova#1).
+
 ## [1.0.14-g80-alpha] - 2026-12-23
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Alpha. Installer-only release.
