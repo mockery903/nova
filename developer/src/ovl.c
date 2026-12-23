@@ -590,17 +590,15 @@ void ovl_tick(u32 now)
 {
 #ifdef NOVA_G80
     void hud_blit_both(const u32 *spr, int x, int y, int w, int h);
-    if (e_chip && off_tick(now)) { static u32 bar[64 * 12]; for (int i = 0; i < 64 * 12; i++) bar[i] = 0x00ff00ffu; hud_blit_both(bar, 8, 8, 64, 12); return; }   /* try 3 */
-#if OFF_DIAG                                          /* try 3: a 64x12 bar top left in both OSD buffers every tick: magenta = no
-                                                         power-off screen seen, green = seen (but off_tick drew nothing visible) */
-    { static u32 bar[64 * 12]; extern int p_off_screen(void); u32 c = p_off_screen() ? 0x00ff00ffu : 0xff00ffffu;
-      for (int i = 0; i < 64 * 12; i++) bar[i] = c; hud_blit_both(bar, 8, 8, 64, 12); }
-#endif
-#if OFF_DIAG                                          /* try 2: the three mode bytes live (a note when one changes) */
-    { static u32 last = ~0u; u32 v = p_peek8(((u32)0x3e056u << 4) | 0x0u) | (u32)p_peek8(((u32)0x1d8ddu << 4) | 0x4u) << 8 | (u32)p_peek8(((u32)0x3dfceu << 4) | 0x0u) << 16;
-      if (v != last) { last = v; char m[40], *q = m; static const char hx[] = "0123456789abcdef"; *q++ = 'M';
-          for (int i = 0; i < 3; i++) { u32 x = v >> (8 * i) & 255u; *q++ = ' '; *q++ = hx[x >> 4]; *q++ = hx[x & 15]; }
-          *q++ = ' '; *q++ = 's'; q += fmt_int(q, (int)p_peek16(((u32)0x40u << 12) | 0x426u)); *q = 0; feat_note(m, 3000); } }
+    if (e_chip && off_tick(now)) return;
+#if OFF_DIAG                                          /* try 4: raw values as hex text top left, every tick, every screen:
+                                                         A [3e056c0] B [1d8dd44] C [3dfce90] D 40426 E app F memmode G ack H [3e056c0+451] */
+    { void hud_hex_both(int x, int y, const char *s); static const char hx[] = "0123456789abcdef"; char t[40], *q = t;
+      u32 v[8] = { p_peek8(((u32)0x3e056cu << 4) | 0x0u), p_peek8(((u32)0x1d8dd4u << 4) | 0x4u), p_peek8(((u32)0x3dfce9u << 4) | 0x0u),
+                   p_peek16(((u32)0x40u << 12) | 0x426u), p_peek32(0x01d6dbd4) & 0xffffu, p_peek32(0x03c5b1f4) & 0xffu,
+                   p_peek8(((u32)0x1d993au << 4) | 0x5u), p_peek8(((u32)0x3e05b1u << 4) | 0x1u) };
+      for (int i = 0; i < 8; i++) { int nd = (i == 3 || i == 4) ? 4 : 2; for (int d = nd - 1; d >= 0; d--) *q++ = hx[v[i] >> (4 * d) & 15u]; *q++ = ' '; }
+      q[-1] = 0; hud_hex_both(8, 8, t); }
 #endif
 #endif
 #if AF_PROBE && defined(NOVA_G80)

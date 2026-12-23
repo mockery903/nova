@@ -354,6 +354,22 @@ void hud_blit_both(const u32 *spr, int x, int y, int w, int h)
             for (int i = 0; i < w; i++) d[i] = s[i];
             DC_CLEAN_INV(d, (u32)w * 4); } }
 }
+/* 24 Dec test (power-off line, try 4): hex text (0-9 a-f, space) straight into both OSD buffers, 3x5 font at 3x, black box */
+void hud_hex_both(int x, int y, const char *s)
+{
+    static const u16 F[16] = { 0x7b6f, 0x2c97, 0x73e7, 0x73cf, 0x5bc9, 0x79cf, 0x79ef, 0x7249, 0x7bef, 0x7bcf, 0x7bed, 0x6bae, 0x7927, 0x6b6e, 0x79e7, 0x79e4 };
+    int n = 0; while (s[n]) n++;
+    int w = n * 12 + 6, h = 21;
+    for (int b = 0; b < 2; b++) { u32 fb = b ? OSD1 : OSD0;
+        for (int r = 0; r < h; r++) { u32 *d = (u32 *)(fb + (u32)(y + r) * OSD_STRIDE + (u32)x * 4);
+            for (int i = 0; i < w; i++) {
+                u32 c = 0x000000ffu; int cx = i - 3, cy = r - 3;
+                if (cx >= 0 && cy >= 0 && cy < 15) { int k = cx / 12, px = (cx % 12) / 3, py = cy / 3; char ch = s[k];
+                    int g = ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'f' ? ch - 'a' + 10 : -1;
+                    if (g >= 0 && px < 3 && (F[g] >> (14 - (py * 3 + px)) & 1)) c = 0xffffffffu; }
+                d[i] = c; }
+            DC_CLEAN_INV(d, (u32)w * 4); } }
+}
 #define E_HIDE(e, h, hp) ((e)->pb ? ((e)->pb == 2 ? pb_reason_k(2) : (hp)) : (h))
 #else
 #define E_HIDE(e, h, hp) (h)
