@@ -1010,8 +1010,8 @@ static void preview_item(const vrow *v)
     g_textb_cfit(&F_LG, cx, PV_Y + 112, b, C_TEXT, 0, PV_W - 24);
     int hy = PV_Y + 146;
 #ifdef NOVA_G80
-    if (it->val == &cfg.open_gate || it->val == &og_area) {   /* 19 Dec: sensor diagram + Sensor / File (opengate.c og_info) */
-        og_info_t o; char l1[64], l2[64], t[56]; og_info(cfg.open_gate, og_area, &o); int tk;
+    if (it->val == &cfg.open_gate || it->val == &og_menu || it->val == &og_area) {   /* 19 Dec: sensor diagram + Sensor / File (opengate.c og_info) */
+        og_info_t o; char l1[64], l2[64], t[56]; extern int og_menu; og_info(og_menu, og_area, &o); int tk;
         int dh = (PV_W - 28) * 3448 / 4592, dmax = PV_Y + PV_H - 36 - hy - 24 - 2 * 22; if (dh > dmax) dh = dmax;   /* 3 lines fit */
         og_diagram(PV_X + 14, hy, PV_W - 28, dh, &o); hy += dh + 24;
         int room = (PV_Y + PV_H - 36 - hy) / 22 + 1; if (room > 3) room = 3;   /* lines above the caption */

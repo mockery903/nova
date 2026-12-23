@@ -515,6 +515,13 @@ static const og_w P_FW4K[] = {
  * stays 0 so the 4:3 / 3:2 code paths do not see it). Off stays the camera's own 4K */
 int k4_full, og_menu;                                     /* NOVA.CFG k4_full; og_menu = the Open Gate row: 0 Off, 1 4:3, 2 3:2, 3 16:9 */
 static int k4_on;
+static int k4_why(void)                                   /* OGW_OK, or why 16:9 full width waits */
+{
+    if (p_peek8(G80_FORMAT) != 5 || p_peek8(G80_QUALITY) != 0x2d) return OGW_REC;
+    if (p_peek8(GA(0x20bd,0x43c)) != 0) return OGW_4KPHOTO;
+    if (G80_ESTAB_ON()) return OGW_ESTAB;
+    return OGW_OK;
+}
 static int k4_want(void)
 {
     extern int feat_open_gate(void); int g = feat_open_gate();
@@ -566,9 +573,17 @@ static char *put(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; retur
 static char *num(char *p, int v) { p += fmt_int(p, v); *p = 0; return p; }
 static char *wxh(char *p, int w, int h, int u) { p = num(p, w); p = put(p, u ? "×" : "x"); return num(p, h); }
 /* for asp / area (the menu's values, or the live ones with asp < 0): fills o; returns the set or -1 (o->why) */
+static int k4_why(void);
+extern int k4_full;
 int og_info(int asp, int area, og_info_t *o)
 {
-    if (asp < 0) { asp = armed ? og_asp : 0; area = og_area; }
+    if (asp < 0) { asp = armed ? og_asp : k4_full ? 3 : 0; area = og_area; }
+    if (asp == 3) {                                       /* 24 Dec: 16:9 full width (4592x2584 window, stock 4K encode) */
+        int w = k4_why(); o->why = w; o->asp = 3; o->area = area; o->set = w == OGW_OK ? 99 : -1; o->used = 1; o->x2 = 0;
+        o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = 24;
+        if (w != OGW_OK) { o->sw = o->sh = o->fw = o->fh = 0; o->fps = 0; return -1; }
+        return 99;
+    }
     int w = OGW_OFF, r = asp ? og_pick(asp, area, &w) : -1; o->why = w; o->asp = asp; o->area = area; o->set = r;
     if (r < 0) { o->sw = o->sh = o->fw = o->fh = 0; o->fps = 0; o->x2 = 0; o->used = 0; return -1; }
     const og_set_t *s = &OGS[r];
@@ -580,18 +595,20 @@ int og_text(const og_info_t *o, char *l1, char *l2, int u)
 {
     const char *dot = u ? "  ·  " : " - ", *gt = u ? " › " : " > ";
     if (o->why == OGW_OFF) { put(l1, "OPEN GATE OFF"); put(l2, "4K 16:9 = dashed box"); return 2; }
-    char *p = put(l1, "OPEN GATE "); p = put(p, o->asp == 2 ? "3:2" : "4:3");
+    char *p = put(l1, "OPEN GATE "); p = put(p, o->asp == 3 ? "16:9" : o->asp == 2 ? "3:2" : "4:3");
     if (o->set < 0) {
         p = put(p, dot); put(p, "PAUSED");
         if (o->why == OGW_4KPHOTO) { p = put(l2, "4K Photo on"); p = put(p, dot); put(p, "open gate paused"); }
         else if (o->why == OGW_ESTAB) put(l2, "set E-Stabilization (Video) off");
-        else if (o->why == OGW_REC) put(l2, o->asp == 2 ? "set Rec Quality 4K 30p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
+        else if (o->why == OGW_REC) put(l2, o->asp == 3 ? "set Rec Quality 4K 24p (MP4)" : o->asp == 2 ? "set Rec Quality 4K 30p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
         else if (o->asp == 2) { p = put(l2, "3:2: Crop 30p only"); p = put(p, dot);   /* 30p with Full Sensor: Image Area; 24p / 25p: Rec Quality */
             put(p, p_peek8(G80_QUALITY) == 0x28 ? "set Image Area Crop or Auto" : "set Rec Quality 4K 30p"); }
         else { p = put(l2, "Crop: 24p only"); p = put(p, dot); put(p, "use Full Sensor 2.3K or Auto"); }
         return 1;
     }
     p = put(p, dot);
+    if (o->asp == 3) { p = put(p, "FULL WIDTH"); p = put(p, dot); put(p, "24p");
+        p = wxh(l2, o->sw, o->sh, u); p = put(p, gt); p = wxh(p, o->fw, o->fh, u); p = put(p, dot); put(p, "OVERSAMPLED"); return 0; }
     if (!o->area) { p = put(p, "AUTO"); p = put(p, gt); }
     if (o->used == 2) { p = put(p, "FULL SENSOR 2.3K"); if (o->area) { p = put(p, gt); p = put(p, "4K"); } }   /* 19 Dec: the real detail */
     else p = put(p, "CROP ");
@@ -619,11 +636,12 @@ int og_tag_off;                                           /* 21 Dec (agreed): Op
 void og_ctext(const og_info_t *o, char *b)
 {
 #ifdef NOVA_G80
-    char *p = put(b, o->asp == 2 ? "3:2 " : "4:3 ");       /* 22 Dec (owner): no dot, the column stays narrower */
+    char *p = put(b, o->asp == 3 ? "16:9 " : o->asp == 2 ? "3:2 " : "4:3 ");   /* 22 Dec (owner): no dot, the column stays narrower */
 #else
     char *p = put(b, o->asp == 2 ? "3:2" : "4:3"); p = put(p, "  ·  ");
 #endif
     if (o->set < 0) { put(p, "PAUSED"); return; }
+    if (o->asp == 3) { put(p, "FULL"); return; }
     if (o->used == 2) { put(p, "2.3K"); return; }
     int c = o->sw ? (45920 + o->sw / 2) / o->sw : 10; p = put(p, "CROP "); p = num(p, c / 10); *p++ = '.'; p = num(p, c % 10); put(p, "×");
 }
@@ -633,7 +651,7 @@ void og_hint(const og_info_t *o, char *b)
     b[0] = 0; if (o->set >= 0 || o->why == OGW_OFF) return;
     if (o->why == OGW_4KPHOTO) put(b, "Open gate: 4K Photo is on");
     else if (o->why == OGW_ESTAB) put(b, "Open gate: set E-Stab. off");
-    else if (o->why == OGW_REC) put(b, o->asp == 2 ? "Open gate: set 4K 30p" : "Open gate: set 4K 24/25/30p");
+    else if (o->why == OGW_REC) put(b, o->asp == 3 ? "16:9 full width: set 4K 24p" : o->asp == 2 ? "Open gate: set 4K 30p" : "Open gate: set 4K 24/25/30p");
     else if (o->asp == 2) put(b, p_peek8(G80_QUALITY) == 0x28 ? "Open gate 3:2: set Crop/Auto" : "Open gate 3:2: set 4K 30p");
     else put(b, "Open gate Crop: 24p only");
 }

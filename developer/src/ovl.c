@@ -674,7 +674,8 @@ void ovl_tick(u32 now)
       if (og_tag_mode != lastm && og_tag_mode == 3) og_tag_off = 1;   /* NOVA.CFG og_tag 3 (Off) from before On / Off: migrate */
       og_tag_mode = og_tag_off ? 3 : 2; lastm = og_tag_mode;           /* og_tag still written, so an older NOVA reads it */
       int hid = hud_hidden_reason() || menu_is_open();
-      if (cfg.open_gate) { og_info(-1, 0, &oi); int key = 1 + (oi.set + 1) + 8 * oi.why + 64 * oi.area + 256 * oi.asp;
+      extern int k4_full;
+      if (cfg.open_gate || k4_full) { og_info(-1, 0, &oi); int key = 1 + (oi.set + 1) + 8 * oi.why + 64 * oi.area + 256 * oi.asp;
           amb = oi.set < 0 && oi.why != OGW_OFF;
           gate = !og_tag_off && (oi.set >= 0 || amb);
           if (key != okey) { okey = key; pend = 1; } }   /* power-on, Open Gate / Image Area / Rec Quality change, pause end */

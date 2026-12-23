@@ -84,7 +84,7 @@ What the words mean:
 | Exposure offset per metering mode | Yes | Yes |
 | AF point scope | Yes | Yes |
 | Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull) | Not on this model | Yes, camera-tested (in the next release) |
-| 4K 24p full width (Open Gate 16:9 full width: whole sensor width scaled to 3840x2160, ~11 % wider) | Not on this model | In testing (not in a release yet) |
+| 4K 24p full width (Open Gate 16:9 full width: whole sensor width scaled to 3840x2160, ~11 % wider) | Not on this model | Camera-tested (not in a release yet); GATE tag and 16:9 guide frame awaiting test |
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (in the next release) |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, in the next release) |
