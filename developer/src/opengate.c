@@ -418,6 +418,7 @@ static int og_pick(int asp, int area, int *w) { return og_pick_q(asp, area, p_pe
 static int og_pick_q(int asp, int area, u32 q, int *w)
 {
     *w = OGW_REC;
+    if (asp == 2) area = 1;                               /* 24 Dec (owner): 3:2 has no Full Sensor set: always Crop 1.21x */
     if (p_peek8(G80_FORMAT) != 5) return -1;
     if (p_peek8(GA(0x20bd,0x43c)) != 0) { *w = OGW_4KPHOTO; return -1; }
     if (G80_ESTAB_ON()) { *w = OGW_ESTAB; return -1; }
@@ -514,33 +515,44 @@ static const og_w P_FW4K[] = {
 /* 24 Dec (owner): a fourth Open Gate choice "16:9 full width" (menu value og_menu 3; stored as k4_full, cfg.open_gate
  * stays 0 so the 4:3 / 3:2 code paths do not see it). Off stays the camera's own 4K */
 int k4_full, og_menu;                                     /* NOVA.CFG k4_full; og_menu = the Open Gate row: 0 Off, 1 4:3, 2 3:2, 3 16:9 */
-static int k4_on;
+/* 24 Dec (owner): 25p / 30p too. Stock 4K 25p / 30p read mode 8 (4644x2400: too few rows for 2584); their rows go to
+ * the 4K Photo slots LVM 35 / 34 (mode 10, 4644x2740, the camera's own 25 / 30 fps timing), as 3:2 30p does (P_32).
+ * ISP load 297 (25p) / 356 (30p) Mpx/s against 287 measured clean at 30p: 30p may tear. Camera test pending */
+static const og_w P_FW25[] = { { P4(0x6f8,0x2ec), 0x17, 0x23 }, { P4(0x6f8,0x51c), 0x17, 0x23 } };   /* 4K 25p rows LVM 23 -> 35 */
+static const og_w P_FW30[] = { { P4(0x6f8,0x260), 0x16, 0x22 }, { P4(0x6f8,0x3f0), 0x16, 0x22 } };   /* 4K 30p rows LVM 22 -> 34 */
+static u32 k4_on;                                         /* the Rec Quality whose set is in, 0 none */
+static int k4_fps(u32 q) { return q == 0x2d ? 24 : q == 0x29 ? 25 : q == 0x28 ? 30 : 0; }
+static const og_w *k4_rows(u32 q, u32 *n) { *n = 2; if (q == 0x29) return P_FW25; if (q == 0x28) return P_FW30; *n = 0; return 0; }
 static int k4_why(void)                                   /* OGW_OK, or why 16:9 full width waits */
 {
-    if (p_peek8(G80_FORMAT) != 5 || p_peek8(G80_QUALITY) != 0x2d) return OGW_REC;
+    if (p_peek8(G80_FORMAT) != 5 || !k4_fps(p_peek8(G80_QUALITY))) return OGW_REC;
     if (p_peek8(GA(0x20bd,0x43c)) != 0) return OGW_4KPHOTO;
     if (G80_ESTAB_ON()) return OGW_ESTAB;
     return OGW_OK;
 }
-static int k4_want(void)
+static u32 k4_want(void)                                  /* the Rec Quality to set up for, 0 none */
 {
     extern int feat_open_gate(void); int g = feat_open_gate();
     og_menu = g ? g : k4_full ? 3 : 0;
-    return k4_full && !g && !armed && !applied && p_peek8(G80_QUALITY) == 0x2d && p_peek8(G80_FORMAT) == 5
-        && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON();
+    return k4_full && !g && !armed && !applied && k4_why() == OGW_OK ? p_peek8(G80_QUALITY) : 0;
 }
+static void k4_put(const og_w *p, u32 n, int on)         /* on: stock -> patched; off: only words that are ours go back */
+{
+    for (u32 i = 0; i < n; i++) if (on) wr(&p[i], p[i].v); else if (rd(&p[i]) == p[i].v) wr(&p[i], p[i].o);
+}
+static int k4_stock(const og_w *p, u32 n) { for (u32 i = 0; i < n; i++) if (rd(&p[i]) != p[i].o) return 0; return 1; }
 int k4_poll(void)                                         /* +1 changed, 0 no change / refused */
 {
     if (p_recording()) return 0;
-    int w = k4_want();
+    u32 w = k4_want(), n;
     if (w == k4_on) return 0;
-    if (w) { for (u32 i = 0; i < NA(P_FW4K); i++) if (rd(&P_FW4K[i]) != P_FW4K[i].o) return 0;   /* stock code only */
-             for (u32 i = 0; i < NA(P_FW4K); i++) wr(&P_FW4K[i], P_FW4K[i].v); }
-    else for (u32 i = 0; i < NA(P_FW4K); i++) if (rd(&P_FW4K[i]) == P_FW4K[i].v) wr(&P_FW4K[i], P_FW4K[i].o);
-    k4_on = w;
+    if (k4_on) { const og_w *r = k4_rows(k4_on, &n); k4_put(r, n, 0); k4_put(P_FW4K, NA(P_FW4K), 0); k4_on = 0; }
+    if (w) { const og_w *r = k4_rows(w, &n);
+             if (!k4_stock(P_FW4K, NA(P_FW4K)) || !k4_stock(r, n)) return 1;   /* stock code only */
+             k4_put(P_FW4K, NA(P_FW4K), 1); k4_put(r, n, 1); k4_on = w; }
     return 1;
 }
-int k4_active(void) { return k4_on; }
+int k4_active(void) { return k4_on != 0; }
 #if OG_NATIVE_TEST >= 3
 u32 og_diag_seq(void) { return og_enc_n + og_enc_lr[0] + og_enc_lr[1] + og_enc_lr[2] + og_enc_lr[3]
 #if OG_NATIVE_TEST == 5
@@ -580,7 +592,7 @@ int og_info(int asp, int area, og_info_t *o)
     if (asp < 0) { asp = armed ? og_asp : k4_full ? 3 : 0; area = og_area; }
     if (asp == 3) {                                       /* 24 Dec: 16:9 full width (4592x2584 window, stock 4K encode) */
         int w = k4_why(); o->why = w; o->asp = 3; o->area = area; o->set = w == OGW_OK ? 99 : -1; o->used = 1; o->x2 = 0;
-        o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = 24;
+        o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = k4_fps(p_peek8(G80_QUALITY));
         if (w != OGW_OK) { o->sw = o->sh = o->fw = o->fh = 0; o->fps = 0; return -1; }
         return 99;
     }
@@ -600,14 +612,14 @@ int og_text(const og_info_t *o, char *l1, char *l2, int u)
         p = put(p, dot); put(p, "PAUSED");
         if (o->why == OGW_4KPHOTO) { p = put(l2, "4K Photo on"); p = put(p, dot); put(p, "open gate paused"); }
         else if (o->why == OGW_ESTAB) put(l2, "set E-Stabilization (Video) off");
-        else if (o->why == OGW_REC) put(l2, o->asp == 3 ? "set Rec Quality 4K 24p (MP4)" : o->asp == 2 ? "set Rec Quality 4K 30p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
+        else if (o->why == OGW_REC) put(l2, o->asp == 3 ? "set Rec Quality 4K 24p / 25p / 30p (MP4)" : o->asp == 2 ? "set Rec Quality 4K 30p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
         else if (o->asp == 2) { p = put(l2, "3:2: Crop 30p only"); p = put(p, dot);   /* 30p with Full Sensor: Image Area; 24p / 25p: Rec Quality */
             put(p, p_peek8(G80_QUALITY) == 0x28 ? "set Image Area Crop or Auto" : "set Rec Quality 4K 30p"); }
         else { p = put(l2, "Crop: 24p only"); p = put(p, dot); put(p, "use Full Sensor 2.3K or Auto"); }
         return 1;
     }
     p = put(p, dot);
-    if (o->asp == 3) { p = put(p, "FULL WIDTH"); p = put(p, dot); put(p, "24p");
+    if (o->asp == 3) { p = put(p, "FULL WIDTH"); p = put(p, dot); p = num(p, o->fps); put(p, "p");
         p = wxh(l2, o->sw, o->sh, u); p = put(p, gt); p = wxh(p, o->fw, o->fh, u); p = put(p, dot); put(p, "OVERSAMPLED"); return 0; }
     if (!o->area) { p = put(p, "AUTO"); p = put(p, gt); }
     if (o->used == 2) { p = put(p, "FULL SENSOR 2.3K"); if (o->area) { p = put(p, gt); p = put(p, "4K"); } }   /* 19 Dec: the real detail */
@@ -651,9 +663,38 @@ void og_hint(const og_info_t *o, char *b)
     b[0] = 0; if (o->set >= 0 || o->why == OGW_OFF) return;
     if (o->why == OGW_4KPHOTO) put(b, "Open gate: 4K Photo is on");
     else if (o->why == OGW_ESTAB) put(b, "Open gate: set E-Stab. off");
-    else if (o->why == OGW_REC) put(b, o->asp == 3 ? "16:9 full width: set 4K 24p" : o->asp == 2 ? "Open gate: set 4K 30p" : "Open gate: set 4K 24/25/30p");
-    else if (o->asp == 2) put(b, p_peek8(G80_QUALITY) == 0x28 ? "Open gate 3:2: set Crop/Auto" : "Open gate 3:2: set 4K 30p");
+    else if (o->why == OGW_REC) put(b, o->asp == 3 ? "16:9 full width: set 4K (MP4)" : o->asp == 2 ? "Open gate: set 4K 30p" : "Open gate: set 4K 24/25/30p");
+    else if (o->asp == 2) put(b, "Open gate 3:2: set 4K 30p");
     else put(b, "Open gate Crop: 24p only");
+}
+/* 24 Dec (owner): the menu preview shows what a choice records even when the live settings do not allow it now
+ * (the set nearest to them), plus an amber note on what it needs. area_row: the Image Area row has the focus */
+int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
+{
+    note[0] = 0;
+    int r = og_info(asp, area, o), w = o->why;
+    if (asp == 3) {
+        if (r < 0) { o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = 24; o->set = 99; o->used = 1; }
+        if (area_row) put(note, "Image Area: no effect with 16:9 full width");
+        else if (w == OGW_REC) put(note, "Needs Rec Quality 4K 24p / 25p / 30p (MP4)");
+        if (o->fps == 30 && !note[0]) put(note, "30p: experimental (may tear)");
+    } else if (asp == 1 || asp == 2) {
+        if (r < 0) { int c = -1, f = -1, q = p_peek8(G80_QUALITY);
+            for (u32 i = 0; i < NS; i++) if (OGS[i].asp == asp) {
+                int better = OGS[i].q == q;
+                if (OGS[i].area == 1 && (c < 0 || better)) c = (int)i;
+                if (OGS[i].area == 2 && (f < 0 || better)) f = (int)i; }
+            int a = asp == 2 ? 1 : area; r = a == 1 ? c : a == 2 ? f : c >= 0 ? c : f;
+            if (r >= 0) { const og_set_t *s = &OGS[r]; o->set = r; o->sw = s->sw; o->sh = s->sh; o->fw = s->fw; o->fh = s->fh;
+                          o->fps = s->fps; o->x2 = s->mode == 4; o->used = s->area; } }
+        if (asp == 2 && area_row) put(note, "3:2 always records Crop 1.21x");
+        else if (w == OGW_REC || w == OGW_COMBO)
+            put(note, asp == 2 ? "Needs Rec Quality 4K 30p (MP4)" : o->used == 1 ? "Crop: needs Rec Quality 4K 24p (MP4)"
+                               : "Needs Rec Quality 4K 24p / 25p / 30p (MP4)");
+    }
+    if (!note[0] && w == OGW_4KPHOTO) put(note, "Paused while 4K Photo is on");
+    if (!note[0] && w == OGW_ESTAB) put(note, "Needs E-Stabilization (Video) off");
+    return r;
 }
 /* sensor diagram (menu preview card / S9 help): outer = the 4592x3448 sensor, filled = recorded area (checker = 2x2),
  * dashed = native 4K (4128x2322); amber outline when paused / not possible. Drawn from the numbers: no images. */

@@ -4,7 +4,8 @@
 enum { OGW_OK = 0, OGW_REC, OGW_4KPHOTO, OGW_COMBO, OGW_OFF, OGW_ESTAB };    /* og_info why: ok, Rec Quality / Format, 4K Photo, combination, off, E-Stabilization */
 typedef struct { int set, why, asp, area, used, fps, x2, sw, sh, fw, fh; } og_info_t;
 extern int og_area;                                       /* Image Area: 0 Auto, 1 Crop, 2 Full Sensor */
-int og_info(int asp, int area, og_info_t *o);             /* asp < 0: the live settings */
+int og_info(int asp, int area, og_info_t *o);
+int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row);   /* menu preview + amber note */             /* asp < 0: the live settings */
 extern int og_menu, k4_full;                                /* 24 Dec: Open Gate row Off / 4:3 / 3:2 / 16:9 full width */
 int og_text(const og_info_t *o, char *l1, char *l2, int u);
 void og_ctext(const og_info_t *o, char *b);                 /* GATE row text, >= 24 bytes */

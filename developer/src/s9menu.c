@@ -1084,8 +1084,9 @@ static void draw_help(void)
     g_fill(x0, y0, x1 - x0, h, C9_BG); frame9(x0, y0, x1 - x0, h, 0, 2, C9_FRAME);
 #ifdef NOVA_G80
     if (help_val && (help_val == &cfg.open_gate || help_val == &og_menu || help_val == &og_area)) {   /* 19 Dec: sensor diagram (opengate.c) */
-        og_info_t o; char l1[64], l2[64], t[48]; extern int og_menu; og_info(og_menu, og_area, &o); int tk;
+        og_info_t o; char l1[64], l2[64], t[48], nt[56]; og_info_menu(og_menu, og_area, &o, nt, help_val == &og_area); int tk;
         og_diagram(x0 + 14, y0 + 16, 176, 132, &o);
+        if (nt[0]) draw_lines(nt, x0 + 14, y0 + 174, x1 - x0 - 120, 26, RGB(255, 176, 32), 0, SX_SMALL);   /* 24 Dec: what it needs */
         int tx = x0 + 204, ty = y0 + 40;
         if ((tk = og_text(&o, l1, l2, 0)) != 0) draw_lines(l2, tx, ty, x1 - tx - 12, 34, tk == 1 ? RGB(255, 176, 32) : C9_TEXT, 0, SX_SMALL);
         else { t[0] = 0; char *q = s_cat(t, "Sensor "); q += fmt_int(q, o.sw); q = s_cat(q, "x"); fmt_int(q, o.sh); small(tx, ty, t, C9_TEXT);
