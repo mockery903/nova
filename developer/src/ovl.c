@@ -574,17 +574,28 @@ static int off_tick(u32 now)                          /* 1 = the power-off line 
 #if OFF_DIAG
         { char *q = off_txt; while (*q) q++; *q++ = ' '; *q++ = '['; for (int i = 0; i < 3; i++) *q++ = (m >> i) & 1 ? (char)('1' + i) : '-'; *q++ = ']'; *q = 0; }
 #endif
-        off_on = 1; off_m = m; hud_invalidate(e_off); hud_show(e_off, 1);
+        off_on = 1; off_m = m; hud_invalidate(e_off); hud_show(e_off, 1); e_off->force = 1;
     } else if (!m && off_on) {                        /* not expected (power-off does not come back): give the chip its memory back */
         hud_show_sync(e_off, 0); off_on = 0; chip_kind = -1; hud_invalidate(e_chip);
     }
-    hud_tick(now); return off_on;
+    hud_tick(now);
+#if OFF_DIAG                                          /* try 2: also straight into both OSD buffers, every tick while up */
+    if (off_on) { void hud_blit_both(const u32 *spr, int x, int y, int w, int h); d_off(e_off, spr_chip, OFF_W, OFF_H, 0);
+                  hud_blit_both(spr_chip, (SCR_W - OFF_W) / 2, 330, OFF_W, OFF_H); }
+#endif
+    return off_on;
 }
 #endif
 void ovl_tick(u32 now)
 {
 #ifdef NOVA_G80
     if (e_chip && off_tick(now)) return;
+#if OFF_DIAG                                          /* try 2: the three mode bytes live (a note when one changes) */
+    { static u32 last = ~0u; u32 v = p_peek8(((u32)0x3e056u << 4) | 0x0u) | (u32)p_peek8(((u32)0x1d8ddu << 4) | 0x4u) << 8 | (u32)p_peek8(((u32)0x3dfceu << 4) | 0x0u) << 16;
+      if (v != last) { last = v; char m[40], *q = m; static const char hx[] = "0123456789abcdef"; *q++ = 'M';
+          for (int i = 0; i < 3; i++) { u32 x = v >> (8 * i) & 255u; *q++ = ' '; *q++ = hx[x >> 4]; *q++ = hx[x & 15]; }
+          *q++ = ' '; *q++ = 's'; q += fmt_int(q, (int)p_peek16(((u32)0x40u << 12) | 0x426u)); *q = 0; feat_note(m, 3000); } }
+#endif
 #endif
 #if AF_PROBE && defined(NOVA_G80)
     af_probe(now);

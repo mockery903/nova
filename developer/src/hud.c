@@ -346,6 +346,14 @@ static int pb_reason_k(u32 k)                                            /* 24 D
     return HUD_HIDE_NONE;
 }
 static int pb_reason(void) { return pb_reason_k(1); }
+/* 24 Dec test (power-off line, try 2): the sprite straight into both LCD OSD buffers, no ownership rules. NOVA task only */
+void hud_blit_both(const u32 *spr, int x, int y, int w, int h)
+{
+    for (int b = 0; b < 2; b++) { u32 fb = b ? OSD1 : OSD0;
+        for (int r = 0; r < h; r++) { u32 *d = (u32 *)(fb + (u32)(y + r) * OSD_STRIDE + (u32)x * 4); const u32 *s = spr + r * w;
+            for (int i = 0; i < w; i++) d[i] = s[i];
+            DC_CLEAN_INV(d, (u32)w * 4); } }
+}
 #define E_HIDE(e, h, hp) ((e)->pb ? ((e)->pb == 2 ? pb_reason_k(2) : (hp)) : (h))
 #else
 #define E_HIDE(e, h, hp) (h)
