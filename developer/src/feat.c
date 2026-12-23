@@ -638,7 +638,7 @@ static void sscan_warn_poll(void)
     if (!need) { if (!cfg.sscan) warned_hz = -1; return; }
     if (warned_hz == cfg.sscan_hz) return;
     warned_hz = cfg.sscan_hz;
-    { static char m[80]; char *p; u32 h = (need + 9) / 10;      /* 0.1 Hz steps, rounded up */
+    { static char m[80]; char *p; m[0] = 0; u32 h = (need + 9) / 10;      /* 0.1 Hz steps, rounded up */
       p = s_cat(m, "Synchro Scan: too low for this mode, use "); p += fmt_int(p, (int)(h / 10)); *p++ = '.';
       *p++ = (char)('0' + h % 10); s_cat(p, " Hz or more");
       set_status(m); if (menu_is_open()) menu_toast(feat_status(), 5000); }   /* closed: the chip says it (fits 176 px) */
@@ -2064,7 +2064,7 @@ void rack_key(u32 phys)                                            /* key task, 
 }
 static void rk_note(const char *a, int v)
 {
-    char m[48], *q = s_cat(m, a);
+    char m[48], *q; m[0] = 0; q = s_cat(m, a);                     /* s_cat appends: start empty */
     if (v >= 0) { *q++ = ' '; q += fmt_int(q, v); *q = 0; }
     feat_note(m, 1500);
 }
@@ -2128,7 +2128,7 @@ int rack_tag(char *p)
     if (!rk_hooked) return 0;
     if (!rk_on) rk_dir = 0;
     char *q = p;
-    *q++ = rk_pt[0] >= 0 ? 'A' : '-'; *q++ = rk_dir == 1 ? '>' : rk_dir == 2 ? '<' : '-'; *q++ = rk_pt[1] >= 0 ? 'B' : '-'; *q++ = ' ';
+    *q++ = rk_pt[0] >= 0 ? 'A' : '-'; *q++ = rk_dir == 1 ? '>' : rk_dir == 2 ? '<' : '-'; *q++ = rk_pt[1] >= 0 ? 'B' : '-'; *q++ = ' '; *q = 0;
     static const char *const T[5] = {"0.5s", "1s", "2s", "3s", "5s"}; q = s_cat(q, T[rack_time < 0 || rack_time > 4 ? 2 : rack_time]);
     *q = 0;
     return rk_pt[0] >= 0 && rk_pt[1] >= 0 ? 1 : 2;
