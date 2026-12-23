@@ -43,6 +43,13 @@ SERVICE_START = ("The camera was not found. Unplug the USB cable. Check that the
                  "Switch the camera ON while holding them and let go when the screen comes on. "
                  "To check: in MENU > Setup, the bottom of the list now shows ROM BACKUP. Then plug the USB cable back in.")
 
+POST_WRITE_ACTIONS = [
+    "Look at the camera first. If a progress bar is still showing, or the screen is dark or busy, wait: it may "
+    "still be writing its firmware. Do not switch it off or touch the cable.",
+    "Once the camera shows its normal screen, unplug the USB cable and plug it in again.",
+    "Only if the camera has been on its normal screen for a while and still is not found, switch it off and on.",
+]
+
 SERVICE_ACTIONS = (["Unplug the USB cable and switch the camera off."] + SERVICE_ON_STEPS
                    + ["Then plug the USB cable back in."])
 
@@ -222,14 +229,21 @@ class Flow:
                     raise
                 if self._modern():
                     notfound = "not found" in str(e)
+                    after_write = why == "post-update check"
                     r = self.ui.screen(
                         key="notfound", icon="alert", style="warn", headline="We can't reach the camera",
                         text=("The computer does not see the camera." if notfound else
                               str(e).split("\n  (detail")[0]),
-                        actions=SERVICE_ACTIONS if notfound else
-                        ["Unplug the USB cable and plug it in again.", "Switch the camera off and on."],
+                        actions=(POST_WRITE_ACTIONS if after_write else
+                                 SERVICE_ACTIONS if notfound else
+                                 ["Unplug the USB cable and plug it in again.", "Switch the camera off and on."]),
                         button="Try again", secondary="Stop")
                     if r != "primary":
+                        raise
+                elif why == "post-update check" and tries == 1:
+                    for line in POST_WRITE_ACTIONS:
+                        self.ui.say("  " + line)
+                    if not self.ui.ask_yes("Try again now?", True):
                         raise
                 elif not self.ui.ask_yes("Try again now?", True):
                     raise
@@ -434,7 +448,8 @@ class Flow:
             r = self.ui.screen(
                 key="uninstall-confirm", icon="chip", style="warn", lock=True, headline="Put Panasonic's firmware back",
                 text="The camera will now rewrite its firmware with Panasonic's. This takes a few minutes. If an "
-                     "error appears or the bar stops early, the camera keeps its current firmware.",
+                     "error appears before the bar starts, nothing has been written and the camera keeps its current "
+                     "firmware. Once the bar is moving, do not switch the camera off, even if it seems stuck.",
                 actions=["On the camera, choose Yes and press MENU/SET.",
                          "A progress bar fills up. It takes a few minutes.",
                          "Wait until the camera restarts by itself."],
@@ -922,7 +937,8 @@ class Flow:
                 text=("The camera will now rewrite its firmware. This takes a few minutes. "
                       + ("First the installer unlocks the camera over USB (temporary: taking the battery out undoes "
                          "it). " if need_key else "No USB unlock this time: the camera already trusts NOVA. ")
-                      + "If an error appears or the bar stops early, the camera keeps its old firmware."),
+                      + "If an error appears before the bar starts, nothing has been written and the camera keeps its old "
+                         "firmware. Once the bar is moving, do not switch the camera off, even if it seems stuck."),
                 button="Start the update", secondary="Cancel",
                 checkbox="I understand: until the camera has restarted by itself I will not switch it off, open the "
                          "battery or card door, or touch the cable.")
@@ -936,9 +952,10 @@ class Flow:
                            "Until it has restarted by itself: do not switch it off, do not open the",
                            "battery or card door, do not touch the cable."])
             self._confirm("UPDATE", "start the update",
-                          "if an error appears or the bar stops early, the camera keeps its old firmware: switch it "
-                          "off and on and run the installer again. If the camera does not start any more, do not "
-                          "keep trying; send the log file.")
+                          "if an error appears before the bar starts, nothing has been written: switch the camera off and "
+                          "on and run the installer again. Once the bar is moving, do not switch the camera off, even "
+                          "if it seems stuck. If the camera does not start any more, do not keep trying; send the "
+                          "log file.")
         if need_key:
             rc = self._ram_key(prof)
             if rc != 0:
