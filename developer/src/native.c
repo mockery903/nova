@@ -291,6 +291,7 @@ int fn_extra_set(int (*h)(int code))             /* G9P: handler for codes 0x63 
     p_code_patch(FN_SITE, b, 4);
     return 0;
 }
+int nv_fn_slot(void) { return fn_slot; }            /* G80 NOVA Fn: the camera's Fn button for NOVA (-1 = none) */
 void fn_keep(void)                                   /* g9menu slow tick: the camera reloaded its Fn table (e.g. after a recording) */
 {
     if (fn_slot < 0) return;

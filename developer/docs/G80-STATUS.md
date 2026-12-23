@@ -154,6 +154,7 @@ Risks before the camera test:
 | 3 | Card keeper: target card with its own LUT01.GX3 | DONE 23 Dec (camera, 1.0.13-alpha 8aa2ad83): silver with Live LUT EX03~1 (.cube) swapped to formatted gold holding its own LUT01.GX3 (TARGET, db869785); Copy NOVA? Yes: LUT01.GX3 byte-identical, Live LUT written as LUT02.GX3 (header EX03~1), NOVA.CFG lut=4 lutname=EX03~1 lutbase.LUT02.GX3=0; TARGET still listed, EX03~1 still selected | done |
 | 4 | 4K 24p full width | Uncropped 4K readout (the camera's own 4K 24p already works); investigate the G80's 4K readout setup first | unknown |
 | 5 | Later | Auto keep (background Keep NOVA; re-reads after playback, clashes with the webcam's use of the arena), top-left NOVA space | - |
+| 6 | Preview LUT (research) | Owner idea 23 Dec: record with one LUT (e.g. V-Log L) while the monitor / LVF shows another. The camera has one 3D LUT for picture and view, so this needs a separate colour stage in the display path (monitor / LVF adjust, or HDMI out); not looked at yet | research first |
 
 Off the roadmap (owner 23 Dec): **save / restore camera settings** (restore always ends in a write of the camera's
 settings flash; not worth the risk), **Camera menu theme** (hidden: its ~120 KiB image pool has no free RAM on the G80); **long .cube names** on copied cards: not a priority; **Thai, Arabic, Persian, Hindi** (the camera's other languages: Thai marks, right-to-left layout and shaping, Devanagari conjuncts; left for now) (NOVA's firmware file calls create 8.3 names only).
