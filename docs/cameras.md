@@ -89,7 +89,7 @@ What the words mean:
 | Night mode (red screen) | Yes | Yes |
 | View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Camera-tested: clips untouched, off in playback, steps aside for night mode (not in a release yet) |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, in the next release) |
-| Save / restore camera settings | Yes | Not yet |
+| Save / restore camera settings | Yes | Not yet (row hidden) |
 
 ### Menus and display
 

@@ -11,21 +11,18 @@ static const char *const HIDE[] = {                                        /* co
     "Min. shutter speed",                                                     /* owner 22 Dec: the G80 has its own Min. Shtr Speed (Rec menu); NOVA's table patch was ignored */
     "Auto level control off",                                                 /* owner 22 Dec: the G80 has its own Mic Level Adj. / Limiter (F3 tone test: NOVA's byte changed nothing) */
     "Camera menu theme",                                                      /* owner 23 Dec: hidden; its 120 KiB image pool has no free RAM home on the G80 (pool built at 16 bytes, mkg80.py) */
+    "Save / restore camera settings",                                         /* owner 24 Dec: hidden (was SOON); settings block in flash not mapped */
+    "Check file", "Delete file",                                              /* act on the saved settings file: need Save / restore first */
     "Ultraviolet",                                                            /* owner 18 Dec: novelty look, hidden on the G80 */                                          /* the G80 has Cinelike D / V built in; NOVA's pointer rewrite range covers G80 firmware data */
 };
-static const char *const SOON[] = {                                        /* portable, not ported yet: greyed, "Not available yet" */
-    "Save / restore camera settings",                                         /* settings block layout (saved to flash) not mapped */
-    "Check file", "Delete file",                                              /* act on the saved settings file: need Save / restore first */
+static const char *const KEEP_EXP[] = {                                    /* owner 24 Dec: EXPERIMENTAL stays only on rows that patch recording; NEW badges and other EXPERIMENTAL tags dropped on the G80 */
+    "Open Gate", "Image Area", "Hidden quality", "Remove 29:59 limit",
 };
-static const char *const UNTESTED[] = {                                    /* 14 Dec 2026 HW-verified and removed: Tone tuner, Colour mixer, WB warmth, WB tint, Red frame while recording, NOVA Fn, Lock rows (Operation lock), Night mode, AF point scope, Film WB, Apply instantly, L.Monochrome D, WB / style while recording, Exposure comp. in M; 15 Dec: USB webcam (1080p30), Webcam: camera HUD (rear-screen OSD) */
-                                                                          /* 22 Dec HW-verified and removed: ISO Auto max. (video), Hue per colour, Look colour, Texture (video / live), Exposure offset adjust */
-                                                                          /* 17 Dec: Synchro Scan verified (1/30..1/800, presets) */
-    
-    "Screenshot",                                                         /* 19 Dec: Frame guide + Safe area verified (camera GUI pass) */
-};
+/* 24 Dec: SOON rows hidden; UNTESTED list empty. Verified earlier and removed: Tone tuner, Colour mixer, WB warmth, WB tint, Red frame while recording, NOVA Fn,
+ * Lock rows, Night mode, AF point scope, Film WB, Apply instantly, L.Monochrome D, WB / style while recording, Exposure comp. in M, USB webcam, Webcam HUD,
+ * ISO Auto max. (video), Hue per colour, Look colour, Texture, Exposure offset adjust, Synchro Scan, Frame guide, Safe area. Screenshot: GX80 test builds only */
+#define N_KEEP_EXP (sizeof KEEP_EXP / sizeof KEEP_EXP[0])
 #define N_HIDE (sizeof HIDE / sizeof HIDE[0])
-#define N_SOON (sizeof SOON / sizeof SOON[0])
-#define N_UNTESTED (sizeof UNTESTED / sizeof UNTESTED[0])
 #else
 static const char *const HIDE[1] = { 0 }, *const UNTESTED[1] = { 0 }, *const SOON[1] = { 0 };
 #define N_HIDE 0u
@@ -43,10 +40,19 @@ static void walk(const page *p, int depth)
         item *it = &p->items[i];
         if (it->type != IT_HEADER) {
             if (in(it->label, HIDE, N_HIDE)) it->flags |= FL_MHIDE;
+#ifdef NOVA_G80
+            it->flags &= ~FL_NEW;
+            if (!in(it->label, KEEP_EXP, N_KEEP_EXP)) it->flags &= ~FL_EXP;
+#else
             else if (in(it->label, SOON, N_SOON)) it->flags |= FL_RESEARCH;
             else if (in(it->label, UNTESTED, N_UNTESTED)) it->flags |= FL_UNTESTED;
+#endif
         }
         if (it->type == IT_SUB && it->sub && !(it->flags & FL_MHIDE)) walk(it->sub, depth + 1);
     }
 }
-void model_ui_apply(const page *const *tabs, int n) { if (!N_HIDE && !N_UNTESTED && !N_SOON) return; for (int i = 0; i < n; i++) walk(tabs[i], 0); }
+void model_ui_apply(const page *const *tabs, int n) {
+#ifndef NOVA_G80
+    if (!N_HIDE && !N_UNTESTED && !N_SOON) return;
+#endif
+    for (int i = 0; i < n; i++) walk(tabs[i], 0); }
