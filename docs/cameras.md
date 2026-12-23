@@ -86,7 +86,7 @@ What the words mean:
 | Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull) | Not on this model | Yes, camera-tested (in the next release) |
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (in the next release) |
 | Night mode (red screen) | Yes | Yes |
-| NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11; at most two touch Fn) | Yes | Yes (per button: camera-tested, in the next release) |
+| NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, in the next release) |
 | Save / restore camera settings | Yes | Not yet |
 
 ### Menus and display
