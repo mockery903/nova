@@ -562,6 +562,13 @@ static void key_lut(u32 k)
         else { int i = r + d; while (i >= 0 && i < nlr && lr_kind[i] != LR_HEADER) i += d; if (i >= 0 && i < nlr) { L.sel = i; list_move(1, 0); } else if (d < 0) { L.sel = 1; list_move(-1, 0); } }
     }
     if (k & K_MENU) lut_activate(r, 0);
+#ifdef NOVA_G80
+    if ((k & K_PLAY) && lr_kind[r] == LR_LUT) {          /* 24 Dec (owner): PLAY on a LUT = make it the View Assist LUT, again = off */
+        static char m[64]; int idx = lr_val[r] + 1; va_pick = 0;
+        if (va_lut == idx) { va_last = va_lut; va_lut = 0; menu_toast("View Assist off", 1200); }
+        else { va_lut = va_last = idx; m[0] = 0; s_cat(s_cat(m, tr("View Assist: ")), lut_name[idx - 1]); menu_toast(m, 1800); }
+        va_changed(); }
+#endif
 }
 static void shelf_step(int d) { int t = sh_target + d; if (t < 0) { sh_nudge = -1; return; } if (t >= sh_n) { sh_nudge = 1; return; } sh_target = t; }
 static void shelf_load(void)
@@ -1249,7 +1256,7 @@ static void preview_lut(void)
     const char *h = k == LR_OFF ? "Switch the 3D LUT stage off: the camera's own colour" : k == LR_STRENGTH ? "0% = the base only (camera style, or plain V-Log L), 100% = the full LUT" : k == LR_BASE ? "V-Log L: NOVA sets the V-Log L curve and feeds the LUT V-Log, as Lumix Real Time LUTs"
                   : k == LR_MODE ? (lut_mode_item->help ? lut_mode_item->help : "")
 #ifdef NOVA_G80
-                  : k == LR_VA ? "Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on"
+                  : k == LR_VA ? "Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on"
                   : k == LR_VAPB ? "Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change"
 #endif
                   : "Tap to load it into the camera's 9x9x9 colour table, tap again to switch it off";
@@ -1264,6 +1271,11 @@ static void draw_lut(void)
     g_rrect(PV_X, PV_Y, PV_W, PV_H, 16, C_CARD); g_clip(PV_X, PV_Y, PV_W, PV_H); preview_lut(); g_noclip();
     draw_list_rows(lrow, lut_scrub);
     int k = L.n ? lr_kind[L.sel] : 0;
+#ifdef NOVA_G80
+    if (!touch_mode && k == LR_LUT) { hint h[] = { { "^v", "Select", K_DOWN }, { "<>", "Pack", K_RIGHT }, { "SET", cfg.lut == lr_val[L.sel] + 1 ? "Off" : "Apply", K_MENU },
+                                                   { "PLAY", va_lut == lr_val[L.sel] + 1 ? "View off" : "View", K_PLAY }, { "Fn2", "Back", K_FN2 }, { "DISP", "Peek", K_DISP } }; ui_hints(h, 6); }
+    else
+#endif
     if (!touch_mode) { hint h[] = { { "^v", "Select", K_DOWN }, { "<>", k == LR_LUT ? "Pack" : "Change", K_RIGHT }, { "SET", k == LR_LUT && cfg.lut == lr_val[L.sel] + 1 ? "Off" : "Apply", K_MENU }, { "Fn2", "Back", K_FN2 }, { "DISP", "Peek", K_DISP } }; ui_hints(h, 5); }
     if (tc.down && tc.mode == M_SCRUB) { char c[12]; fmt_int(c, ui_lut_strength); s_cat(c, "%"); ui_bubble(clampi(tc.x, 60, PV_X - 60), row_y(tc.id & 0xfff) + 4, c); }
 }
