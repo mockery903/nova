@@ -2094,8 +2094,27 @@ void rack_fn_press(int slot)                                       /* UI task: c
     if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
     if (rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull();  /* touch Fn: no hold, taps set A, B, then pull */
 }
+/* 23 Dec (owner): the camera's own MF guide bar during a pull. 0x23b82a(show, timed) sets the "guide visible" flag and
+ * redraws; the bar then follows the real lens position by itself. The ring detector never fires for a NOVA move, so
+ * NOVA shows it at the pull start, again each second, and hides it 1 s after the pull (unless the ring is in use). */
+#define RK_GUIDE  ((0x23b82u << 4) | 0xa)
+#define RK_RING   ((0x20bb09u << 4) | 0xc)                          /* lens byte G+0x4e0: ring active */
+static int rk_gon; static u32 rk_gt, rk_gend;
+static void rk_guide(void)                                         /* NOVA's task, every tick */
+{
+    if (R16(RK_GUIDE) != 0xb510 || R16(RK_GUIDE + 2) != 0xb158) return;   /* stock entry: push {r4, lr}; cbz */
+    u32 now = p_ticks();
+    if (rk_on && R8(RK_MODE) == 3) {
+        rk_gend = now;
+        if (!rk_gon || now - rk_gt >= 1000u) { if (p_ui_call(RK_GUIDE | 1, 1, 1, 0, 0) >= 0) { rk_gon = 1; rk_gt = now; } }
+    } else if (rk_gon && now - rk_gend >= 1000u) {
+        rk_gon = 0;
+        if (!(R8(RK_RING) & 1)) p_ui_call(RK_GUIDE | 1, 0, 0, 0, 0);
+    }
+}
 void rack_tick(void)                                               /* NOVA's task */
 {
+    if (rk_hooked) rk_guide();
     int e = rk_kev;
     if (!e) return;
     rk_kev = 0;
