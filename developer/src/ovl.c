@@ -589,7 +589,13 @@ static int off_tick(u32 now)                          /* 1 = the power-off line 
 void ovl_tick(u32 now)
 {
 #ifdef NOVA_G80
-    if (e_chip && off_tick(now)) return;
+    void hud_blit_both(const u32 *spr, int x, int y, int w, int h);
+    if (e_chip && off_tick(now)) { static u32 bar[64 * 12]; for (int i = 0; i < 64 * 12; i++) bar[i] = 0x00ff00ffu; hud_blit_both(bar, 8, 8, 64, 12); return; }   /* try 3 */
+#if OFF_DIAG                                          /* try 3: a 64x12 bar top left in both OSD buffers every tick: magenta = no
+                                                         power-off screen seen, green = seen (but off_tick drew nothing visible) */
+    { static u32 bar[64 * 12]; extern int p_off_screen(void); u32 c = p_off_screen() ? 0x00ff00ffu : 0xff00ffffu;
+      for (int i = 0; i < 64 * 12; i++) bar[i] = c; hud_blit_both(bar, 8, 8, 64, 12); }
+#endif
 #if OFF_DIAG                                          /* try 2: the three mode bytes live (a note when one changes) */
     { static u32 last = ~0u; u32 v = p_peek8(((u32)0x3e056u << 4) | 0x0u) | (u32)p_peek8(((u32)0x1d8ddu << 4) | 0x4u) << 8 | (u32)p_peek8(((u32)0x3dfceu << 4) | 0x0u) << 16;
       if (v != last) { last = v; char m[40], *q = m; static const char hx[] = "0123456789abcdef"; *q++ = 'M';
