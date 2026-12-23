@@ -2673,3 +2673,31 @@ Rack focus: lens hook site differs
 16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 =? 16:9 全寬（4K 24p 或 25p MP4）：整個感光元件寬度縮放至 3840x2160，比相機 4K 寬約 11 %（不可與 4K照片或電子防震同時使用）。更高的 4K 影片。4:3 3328x2496 於 24p（裁切或全感應器）及 25/30p（全感應器）。3:2 3504x2336 於 30p（裁切）。畫格速率取自錄影畫質 4K（MP4）；相機的寬高比設定會被忽略。新影片也可在相機上播放
 
+# 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
+View Assist in playback
+=? 播放時檢視輔助
+
+Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change
+=? 關閉：播放時按錄製原樣顯示片段。開啟：檢視輔助 LUT 也套用於播放，左上角的 VIEW 標記會提示。檔案永不改變
+
+View Assist in playback on: a VIEW tag shows it
+=? 播放時檢視輔助開啟：VIEW 標記提示
+
+View Assist in playback off
+=? 播放時檢視輔助關閉
+
+View Assist: 
+= 檢視輔助：
+
+A VIEW TAG SHOWS WHILE IT IS ON
+=? 開啟時顯示 VIEW 標記
+
+View off
+=? 檢視關閉
+
+View
+= 檢視
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
+=? 僅限顯示器 / LVF：在錄製畫面上疊加第二個 LUT（例如錄製 V-Log，以 V-Log 轉 709 觀看）。僅色調與飽和度。快捷：在下方 LUT 上按 PLAY。或在此按 SET，再於 LUT 上按 SET；< > = 關閉 / 開啟
+

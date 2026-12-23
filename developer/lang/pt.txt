@@ -2663,3 +2663,31 @@ Clip audio repair FAILED:
 16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 =? 16:9 largura total (4K 24p ou 25p MP4): toda a largura do sensor escalada para 3840x2160, cerca de 11 % mais larga que o 4K da câmara (não com Foto 4K nem Estabiliz. eletrónica). Vídeo 4K mais alto. 4:3 3328x2496 a 24p (Recorte ou Sensor completo) e 25/30p (Sensor completo). 3:2 3504x2336 a 30p (Recorte). Fotogramas conforme a Qualidade de gravação 4K (MP4); o Aspeto da câmara é ignorado. Os clips novos também são reproduzidos na câmara
 
+# 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
+View Assist in playback
+=? View Assist na reprodução
+
+Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change
+=? Desl.: a reprodução mostra os clipes como foram gravados. Lig.: o LUT do View Assist também colore a reprodução e uma etiqueta VIEW no canto superior esquerdo indica-o. Os ficheiros nunca mudam
+
+View Assist in playback on: a VIEW tag shows it
+=? View Assist na reprodução lig.: uma etiqueta VIEW indica-o
+
+View Assist in playback off
+=? View Assist na reprodução desl.
+
+View Assist: 
+= View Assist: 
+
+A VIEW TAG SHOWS WHILE IT IS ON
+=? UMA ETIQUETA VIEW APARECE QUANDO LIGADO
+
+View off
+=? View desl.
+
+View
+= View
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
+=? Só monitor / LVF: um segundo LUT por cima do que grava (p. ex. gravar V-Log, ver V-Log para 709). Só tom e saturação. Rápido: PLAY num LUT abaixo. Ou SET aqui, depois SET num LUT; < > = desl. / lig.
+

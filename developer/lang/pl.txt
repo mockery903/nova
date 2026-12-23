@@ -2666,3 +2666,31 @@ Clip audio repair FAILED:
 16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 =? 16:9 pełna szerokość (4K 24p lub 25p MP4): cała szerokość matrycy przeskalowana do 3840x2160, ok. 11 % szerzej niż 4K aparatu (nie ze Zdjęciem 4K ani stabilizacją elektroniczną). Wyższe wideo 4K. 4:3 3328x2496 przy 24p (Kadr lub Pełna matryca) i 25/30p (Pełna matryca). 3:2 3504x2336 przy 30p (Kadr). Klatkaż z Jakość nagr. 4K (MP4); ustawienie Proporcje obrazu aparatu jest pomijane. Nowe klipy odtwarzają się też w aparacie
 
+# 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
+View Assist in playback
+=? View Assist w odtwarzaniu
+
+Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change
+=? Wył.: odtwarzanie pokazuje klipy tak, jak zostały nagrane. Wł.: LUT View Assist barwi też odtwarzanie, a znacznik VIEW w lewym górnym rogu to pokazuje. Pliki nigdy się nie zmieniają
+
+View Assist in playback on: a VIEW tag shows it
+=? View Assist w odtwarzaniu wł.: pokazuje to znacznik VIEW
+
+View Assist in playback off
+=? View Assist w odtwarzaniu wył.
+
+View Assist: 
+= View Assist: 
+
+A VIEW TAG SHOWS WHILE IT IS ON
+=? ZNACZNIK VIEW WIDAĆ, GDY JEST WŁĄCZONY
+
+View off
+=? View wył.
+
+View
+= View
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
+=? Tylko monitor / LVF: drugi LUT na tym, co nagrywasz (np. nagrywaj V-Log, oglądaj V-Log do 709). Tylko ton i nasycenie. Szybko: PLAY na LUT poniżej. Lub SET tutaj, potem SET na LUT; < > = wył. / wł.
+

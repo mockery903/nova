@@ -2642,3 +2642,31 @@ Clip audio repair FAILED:
 16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 =? 16:9 повна ширина (4K 24p або 25p MP4): уся ширина сенсора, масштаб до 3840x2160, приблизно на 11 % ширше за 4K камери (не з 4K фото та Е-стабілізацією). Вище 4K-відео. 4:3 3328x2496 при 24p (Кроп або Весь сенсор) і 25/30p (Весь сенсор). 3:2 3504x2336 при 30p (Кроп). Частота кадрів з Якість запису 4K (MP4); Формат кадру камери ігнорується. Нові кліпи також відтворюються в камері
 
+# 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
+View Assist in playback
+=? Допомога перегляду при відтворенні
+
+Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change
+=? Вимк.: відтворення показує кліпи такими, як їх записано. Увімк.: LUT допомоги перегляду фарбує й відтворення, а мітка VIEW угорі ліворуч це показує. Файли ніколи не змінюються
+
+View Assist in playback on: a VIEW tag shows it
+=? Допомога перегляду при відтворенні увімк.: це показує мітка VIEW
+
+View Assist in playback off
+=? Допомога перегляду при відтворенні вимк.
+
+View Assist: 
+= Допомога перегляду: 
+
+A VIEW TAG SHOWS WHILE IT IS ON
+=? ПОКИ УВІМК., ВИДНО МІТКУ VIEW
+
+View off
+=? Перегляд вимк.
+
+View
+= Перегляд
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
+=? Лише монітор / LVF: другий LUT поверх того, що записується (напр. запис V-Log, перегляд V-Log у 709). Лише тон і насиченість. Швидко: PLAY на LUT нижче. Або SET тут, потім SET на LUT; < > = вимк / увімк
+

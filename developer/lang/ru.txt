@@ -2666,3 +2666,31 @@ Clip audio repair FAILED:
 16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 =? 16:9 полная ширина (4K 24p или 25p MP4): вся ширина сенсора, масштаб до 3840x2160, примерно на 11 % шире 4K камеры (не с 4K фото и электронной стабилизацией). Более высокое 4K-видео. 4:3 3328x2496 при 24p (Кроп или Весь сенсор) и 25/30p (Весь сенсор). 3:2 3504x2336 при 30p (Кроп). Частота кадров из Кач-во зап. 4K (MP4); Формат кадра камеры игнорируется. Новые клипы также воспроизводятся в камере
 
+# 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
+View Assist in playback
+=? View Assist при просмотре
+
+Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change
+=? Выкл.: просмотр показывает клипы такими, как они записаны. Вкл.: LUT View Assist окрашивает и просмотр, а метка VIEW слева вверху это показывает. Файлы никогда не меняются
+
+View Assist in playback on: a VIEW tag shows it
+=? View Assist при просмотре вкл.: это показывает метка VIEW
+
+View Assist in playback off
+=? View Assist при просмотре выкл.
+
+View Assist: 
+= View Assist: 
+
+A VIEW TAG SHOWS WHILE IT IS ON
+=? ПОКА ВКЛ., ВИДНА МЕТКА VIEW
+
+View off
+=? View выкл.
+
+View
+= View
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
+=? Только экран / LVF: второй LUT поверх записываемого (напр. запись в V-Log, просмотр V-Log в 709). Только тон и насыщенность. Быстро: PLAY на LUT ниже. Или SET здесь, затем SET на LUT; < > = выкл / вкл
+

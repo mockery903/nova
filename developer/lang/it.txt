@@ -2668,3 +2668,31 @@ Clip audio repair FAILED:
 16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 =? 16:9 larghezza piena (4K 24p o 25p MP4): tutta la larghezza del sensore scalata a 3840x2160, circa l'11 % più larga del 4K della fotocamera (non con FOTO 4K o stabilizzazione elettronica). Video 4K più alto. 4:3 3328x2496 a 24p (Crop o Sensore pieno) e 25/30p (Sensore pieno). 3:2 3504x2336 a 30p (Crop). Frequenza da Qualità reg. 4K (MP4); il Formato della fotocamera è ignorato. I nuovi clip si riproducono anche in fotocamera
 
+# 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
+View Assist in playback
+=? View Assist in riproduzione
+
+Off: playback shows your clips as recorded. On: the View Assist LUT also colours playback, and a VIEW tag at the top left says so. Your files never change
+=? Off: la riproduzione mostra le clip come registrate. On: la LUT di View Assist colora anche la riproduzione e un tag VIEW in alto a sinistra lo indica. I file non cambiano mai
+
+View Assist in playback on: a VIEW tag shows it
+=? View Assist in riproduzione on: lo indica un tag VIEW
+
+View Assist in playback off
+=? View Assist in riproduzione off
+
+View Assist: 
+= View Assist: 
+
+A VIEW TAG SHOWS WHILE IT IS ON
+=? UN TAG VIEW APPARE QUANDO È ATTIVO
+
+View off
+=? Vista off
+
+View
+= Vista
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
+=? Solo monitor / LVF: una seconda LUT sopra ciò che registri (es. registra in V-Log, guarda V-Log a 709). Solo tono e saturazione. Rapido: PLAY su una LUT sotto. Oppure SET qui, poi SET su una LUT; < > = off / on
+
