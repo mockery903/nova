@@ -1084,8 +1084,8 @@ static int va_build(int lut1)
 void va_changed(void) { va_built = -1; }
 static void va_tick(int open)
 {
-    extern int p_shoot_lv(void), p_playback(void);        /* 24 Dec (owner): not in playback (clips looked graded), unless va_pb */
-    static u32 lv_lost; int lv = p_shoot_lv() || (va_pb && p_playback());           /* 24 Dec (owner: flickered off while recording): a short blink */
+    extern int p_shoot_lv(void);                          /* 24 Dec (owner): not in playback (clips looked graded), unless va_pb */
+    static u32 lv_lost; int lv = p_shoot_lv() || va_pb;  /* va_pb: everywhere except a NOVA menu */           /* 24 Dec (owner: flickered off while recording): a short blink */
     if (lv) lv_lost = 0; else if (!lv_lost) lv_lost = p_ticks() | 1;   /* of the memory mode is not playback: wait 0.8 s */
     int want = va_lut > 0 && va_lut <= n_luts && !open && (lv || p_ticks() - lv_lost < 800u);
     if (want && va_built != va_lut) {
