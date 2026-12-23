@@ -880,7 +880,10 @@ void hud_image_rect(int *x0, int *y0, int *x1, int *y1)
         { extern int og_mode4(void); if (og_fps() == 30 && og_mode4()) { *x0 = 40; *y0 = 0; *x1 = 680; *y1 = 480; return; } }
         if (og_fps() == 30) { *x0 = 0; *y0 = 0; *x1 = 720; *y1 = 480; return; }
         *x0 = 40; *y0 = 0; *x1 = 680; *y1 = 480; return; } }
-    { extern int k4_active(void); if (k4_active() || p_recording()) { *x0 = 0; *y0 = 38; *x1 = 720; *y1 = 442; return; } }   /* 24 Dec (owner): 16:9 full width / recording: the 16:9 frame */
+    { extern int k4_active(void), p_creative_video(void);                 /* 24 Dec (owner): 16:9 full width / recording: the 16:9 frame; */
+      if (k4_active() || p_recording() || p_creative_video()) { *x0 = 0; *y0 = 38; *x1 = 720; *y1 = 442; return; } }   /* Creative Video
+                                                                              without a running open gate set shows 16:9 whatever the
+                                                                              photo Aspect Ratio says (owner: 3:2 drew a 3:2 guide) */
 #endif
     u16 asp = p_peek16(S2_BASE + 0x67c);                                 /* 0x100 4:3, 0x200 3:2, 0x300 16:9, 0x400 1:1 */
     switch (asp) {                                                       /* monitor style (px, from the table at 0x3dfc1ac) */

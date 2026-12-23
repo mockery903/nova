@@ -531,6 +531,7 @@ static int ss_submode_ok(void) { u8 m = p_peek8(SS_CAP); return (m == 0x11 || m 
 /* port13 G80: the rewritten D_MODE word reads 0x12 in Creative Video M (hardware, 12 Dec 2026), not 0x0d, and no byte
  * of S2 holds 0x0d there: Creative Video is taken from the capability record instead (byte 2 = 1, read 0x10112 in CV M) */
 static int ss_is_cv(void) { return p_peek8(SS_CAP + 2) == 1; }
+int p_creative_video(void) { return ss_is_cv(); }   /* 24 Dec: hud.c picture frame */
 #else
 static int ss_is_cv(void) { return p_peek8(D_MODE) == 0x0d; }
 #endif
