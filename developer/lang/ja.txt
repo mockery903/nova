@@ -2498,3 +2498,178 @@ Wind Noise Canceller
 
 i.Dynamic Range
 = iDレンジコントロール
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+View Assist: shows when the menu closes
+= ビューアシスト: メニューを閉じると表示されます
+
+View Assist off
+= ビューアシストOFF
+
+View Assist
+= ビューアシスト
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+= モニターとLVFのみ: 記録する映像の上に2つ目のLUTを表示します(例: ライブLUTでV-Logを記録し、V-Logから709へのLUTで見る)。トーンカーブと彩度のみ反映され、ルックの色相変化は表示されません。HDMIには出力されず、ナイトモード中とこのメニューを開いている間はOFFです
+
+16:9 full width
+= 16:9全幅
+
+16:9 full width on
+= 16:9全幅ON
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+= 16:9全幅: 画質設定 4K 24pまたは25p MP4を待っています(4Kフォトなし、電子手ブレ補正OFF)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? クロップ: オーバーサンプリングの4Kディテール(4:3は24pで1.11倍、3:2は30pで1.21倍。3:2は常にクロップ)。フルセンサー2.3K(4:3のみ): センサー全体を1画素おきに読み出し、FHDよりやや細かく、4Kに拡大します。オート: 可能ならクロップ、不可ならフルセンサー2.3K。オープンゲートがOFFまたは16:9のときは無効です
+
+4K 24p
+= 4K 24p
+
+Slowest
+= 最も遅い
+
+Faster
+= より速い
+
+Fastest
+= 最速
+
+Smooth
+= スムーズ
+
+Linear
+= リニア
+
+AF speed (video)
+= AFスピード(動画)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+= 動画記録中にコンティニュアスAFがフォーカスを動かす速さ。最も遅い: 1/4速、スロー: 1/2速。穏やかなピント送り向け(小さな補正はレンズの最も遅いステップのまま)。ファスト1.5倍、より速い2倍、最速3倍。標準: カメラ本来の速さ
+
+Rack focus time
+= ラックフォーカス時間
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+= ラックフォーカス(NOVA Fnの機能、インターフェース > NOVA Fn。レンズはMF): ボタンを約1秒押し続けてA点を設定、もう一度でB点。短く押すとこの時間でもう一方の点へピントを送ります。タッチFnでは: ダブルタップで点を設定、タップで送ります
+
+Rack focus movement
+= ラックフォーカスの動き
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+= スムーズ: フォーカスプラーのように穏やかに始まり穏やかに終わります。リニア: 最初から最後まで同じ速さ
+
+OFF
+= OFF
+
+ON
+= ON
+
+WB: AWB
+= WB: AWB
+
+Rack focus
+= ラックフォーカス
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+= ボタン未設定
+
+Camera Fn settings stay;
+= カメラのFn設定はそのまま。
+
+None = the camera's own.
+= なし = カメラ本来の機能。
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= マルチ
+
+No AE pass yet
+=? AE未実行
+
+None, code 
+= なし、コード 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+= マルチ測光の測光露出に加算(+ = 明るく): P / A / Sの写真と動画、ライブビューにも反映。露出補正はさらにその上に加算されます
+
+Camera metering
+= カメラの測光モード
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+= カメラ本体の測光モード(撮影メニュー)。このモードに対応する上の行だけが使われます
+
+Offset in use
+= 適用中のオフセット
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+= 前回の自動露出でそのモードに加算された量(Mには自動露出はありません)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+= このボタンの機能(なし = カメラ本来の機能)。設定中はボタンをNOVAが使い、カメラには伝わりません
+
+What this touch tab does (None = the camera's own function)
+= このタッチタブの機能(なし = カメラ本来の機能)
+
+Fn11 (rear dial press)
+= Fn11(後ダイヤル押し)
+
+NOVA Fn
+= NOVA Fn
+
+PROCESS
+=? 現像
+
+View Assist LUT set: shows when the menu closes
+= ビューアシストLUTを設定: メニューを閉じると表示されます
+
+View Assist on
+= ビューアシストON
+
+Now pick the View Assist LUT below (SET)
+= 下でビューアシストのLUTを選んでください(SET)
+
+View Assist: pick cancelled
+= ビューアシスト: 選択を取り消しました
+
+View: 
+= ビュー: 
+
+PICK A LUT BELOW WITH SET
+= SETで下のLUTを選択
+
+MONITOR / LVF ONLY: SET = PICK
+= モニター / LVFのみ: SET = 選択
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+= モニター / LVFのみ: 記録する映像の上に2つ目のLUT(例: V-Logで記録し、V-Logから709で見る)。トーンと彩度のみ。SETを押し、下のLUTでSET。< > = OFF / ON
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+= 16:9全幅(撮像エリア: 4:3 / 3:2のみ)
+
+Rack focus: B set
+= ラックフォーカス: B点を設定
+
+Rack focus: A set
+= ラックフォーカス: A点を設定
+
+Rack focus: set the lens to MF
+= ラックフォーカス: レンズをMFにしてください
+
+Rack focus: hold the button to set A and B
+= ラックフォーカス: ボタンを長押ししてAとBを設定
+
+Rack focus: lens hook site differs
+=? ラックフォーカス: レンズフックの位置が異なります
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9全幅(4K 24p/25p MP4): センサーの全幅を3840x2160に縮小、カメラの4Kより約11 %広い(4Kフォト・電子手ブレ補正とは併用不可)。縦に広い4K動画。4:3 3328x2496は24p(クロップまたはフルセンサー)と25/30p(フルセンサー)。3:2 3504x2336は30p(クロップ)。フレームレートは画質設定の4K(MP4)で決まり、カメラの画像横縦比は無視されます。新しいクリップはカメラでも再生できます
+

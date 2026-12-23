@@ -2498,3 +2498,178 @@ Wind Noise Canceller
 
 i.Dynamic Range
 = 智能动态范围
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+View Assist: shows when the menu closes
+= 显示辅助：关闭菜单后显示
+
+View Assist off
+= 显示辅助关
+
+View Assist
+=? 显示辅助
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+= 仅监视器和LVF：在录制画面上叠加第二个LUT(例如用实时LUT录制V-Log，用V-Log转709的LUT观看)。仅保留色调曲线和饱和度：风格的色相变化不会显示。HDMI上无效，夜间模式开启时及本菜单打开时关闭
+
+16:9 full width
+= 16:9全宽
+
+16:9 full width on
+= 16:9全宽开
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+= 16:9全宽：等待录制质量4K 24p或25p MP4(无4K照片，电子防抖关)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? 裁剪：超采样，4K细节(4:3在24p为1.11x，3:2在30p为1.21x；3:2始终裁剪)。全传感器2.3K(仅4:3)：整个传感器，隔一个像素读取，细节略多于FHD，放大到4K。自动：尽量裁剪，否则全传感器2.3K。开闸为关或16:9时无效
+
+4K 24p
+= 4K 24p
+
+Slowest
+= 最慢
+
+Faster
+= 更快
+
+Fastest
+= 最快
+
+Smooth
+= 平滑
+
+Linear
+= 线性
+
+AF speed (video)
+= AF速度(视频)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+= 录制视频时连续AF移动对焦的速度。最慢：1/4速度，慢：1/2速度，用于更柔和的移焦(小幅修正保持镜头最慢的步进)。快 1.5x，更快 2x，最快 3x。原版：相机自身的速度
+
+Rack focus time
+= 移焦时间
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+= 移焦(NOVA Fn功能，界面 > NOVA Fn；镜头设为MF)：按住按钮约1秒设定A点，再次按住设定B点；短按则在此时间内将焦点移到另一点。触摸Fn：双击设定点，单击移焦
+
+Rack focus movement
+= 移焦方式
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+= 平滑：像跟焦员一样平缓地开始和结束。线性：全程速度相同
+
+OFF
+= 关
+
+ON
+= 开
+
+WB: AWB
+= 白平衡：AWB
+
+Rack focus
+=? 移焦
+
+NOVA Fn: 
+= NOVA Fn：
+
+No button set
+= 未设置按钮
+
+Camera Fn settings stay;
+= 相机Fn设置保持不变；
+
+None = the camera's own.
+= 无 = 相机自身功能。
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= 多点
+
+No AE pass yet
+= 尚无AE
+
+None, code 
+= 无，代码 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+= 在多点测光的测光曝光上增加(+ = 更亮)：P / A / S下的照片和视频，实时取景也会显示。曝光补偿仍会另外叠加
+
+Camera metering
+= 相机测光
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+= 相机自身的测光模式(拍摄菜单)。只使用上方对应此模式的那一行
+
+Offset in use
+= 当前偏移
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+= 上次自动曝光为该模式增加的量(M没有自动曝光)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+= 此按钮的功能(无 = 相机自身功能)。设置后按钮归NOVA使用：相机不会收到
+
+What this touch tab does (None = the camera's own function)
+= 此触摸标签的功能(无 = 相机自身功能)
+
+Fn11 (rear dial press)
+= Fn11(按下后转盘)
+
+NOVA Fn
+= NOVA Fn
+
+PROCESS
+=? 冲洗
+
+View Assist LUT set: shows when the menu closes
+= 显示辅助LUT已设置：关闭菜单后显示
+
+View Assist on
+= 显示辅助开
+
+Now pick the View Assist LUT below (SET)
+= 请在下方选择显示辅助LUT(SET)
+
+View Assist: pick cancelled
+= 显示辅助：已取消选择
+
+View: 
+= 显示：
+
+PICK A LUT BELOW WITH SET
+= 用SET选择下方LUT
+
+MONITOR / LVF ONLY: SET = PICK
+= 仅监视器 / LVF：SET = 选择
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+= 仅监视器 / LVF：在录制画面上叠加第二个LUT(例如录制V-Log，以V-Log转709观看)。仅色调和饱和度。按SET，再在下方LUT上按SET；< > = 关 / 开
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+= 16:9全宽(成像区域：仅4:3 / 3:2)
+
+Rack focus: B set
+= 移焦：已设定B点
+
+Rack focus: A set
+= 移焦：已设定A点
+
+Rack focus: set the lens to MF
+= 移焦：请将镜头设为MF
+
+Rack focus: hold the button to set A and B
+= 移焦：按住按钮设定A和B
+
+Rack focus: lens hook site differs
+= 移焦：镜头挂钩位置不同
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9全宽(4K 24p或25p MP4)：整个传感器宽度缩放至3840x2160，比相机4K宽约11 %(不可与4K照片或电子防抖同用)。更高的4K视频。4:3 3328x2496，24p(裁剪或全传感器)和25/30p(全传感器)。3:2 3504x2336，30p(裁剪)。帧率取自录制质量4K(MP4)；忽略相机的高宽比设置。新剪辑也可在相机中回放
+

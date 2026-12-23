@@ -2278,3 +2278,361 @@ Time Zone
 
 Viewfinder Settings
 =? Sökarinställningar
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+= Mix 
+
+View Assist: shows when the menu closes
+=? View Assist: visas när menyn stängs
+
+View Assist off
+=? View Assist av
+
+Looks
+=? Looks
+
+Look
+=? Look
+
+Live LUT
+= Live LUT
+
+View Assist
+=? View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Endast skärm och LVF: visar en andra LUT ovanpå det du spelar in (t.ex. spela in V-Log med Live LUT, visa en V-Log till 709-LUT). Förenklad till tonkurvor + mättnad: en looks nyansändringar syns inte. Inte på HDMI, av när nattläge är på och när denna meny är öppen
+
+16:9 full width
+=? 16:9 full bredd
+
+16:9 full width on
+=? 16:9 full bredd på
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 full bredd: väntar på Insp.kvalitet 4K 24p eller 25p MP4 (inget 4K-foto, E-stabilisering av)
+
+4K bitrate (experimental)
+=? 4K-bithastighet (experiment)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Beskuren: översamplad, 4K-detalj (4:3 1.11x i 24p, 3:2 1.21x i 30p; 3:2 är alltid Beskuren). Hel sensor 2.3K (endast 4:3): hela sensorn, varannan pixel, lite mer detalj än FHD, uppskalad till 4K. Auto: Beskuren där det går, annars Hel sensor 2.3K. Ingen effekt när Open Gate är Av eller 16:9
+
+Open gate
+=? Open gate
+
+4K 24p full width
+=? 4K 24p full bredd
+
+4K 24p
+= 4K 24p
+
+90% (action)
+=? 90% (action)
+
+Slowest
+=? Långsammast
+
+Faster
+=? Snabbare
+
+Fastest
+=? Snabbast
+
+Smooth
+=? Mjuk
+
+Linear
+=? Linjär
+
+AF speed (video)
+=? AF-hastighet (film)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Hur snabbt kontinuerlig AF flyttar fokus under videoinspelning. Långsammast: fjärdedels fart, Långsam: halv fart, för mjukare fokusdrag (små korrigeringar stannar på objektivets långsammaste steg). Snabb 1.5x, Snabbare 2x, Snabbast 3x. Original: kamerans egen fart
+
+Rack focus time
+=? Fokusdrag: tid
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Fokusdrag (en NOVA Fn-funktion, Gränssnitt > NOVA Fn; objektivet på MF): håll knappen ca 1 s för att sätta punkt A, igen för B; ett kort tryck drar fokus till den andra punkten på denna tid. På en pek-Fn: dubbeltryck sätter en punkt, ett tryck drar
+
+Rack focus movement
+=? Fokusdrag: rörelse
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Mjuk: börjar och slutar mjukt, som en skärpedragare. Linjär: samma fart hela vägen
+
+Mono
+= Mono
+
+OFF
+=? AV
+
+ON
+=? PÅ
+
+Touch Fn6
+=? Pek-Fn6
+
+Touch Fn7
+=? Pek-Fn7
+
+Touch Fn8
+=? Pek-Fn8
+
+Touch Fn9
+=? Pek-Fn9
+
+Touch Fn10
+=? Pek-Fn10
+
+Touch Fn5
+=? Pek-Fn5
+
+WB: AWB
+=? WB: AWB
+
+Rack focus
+=? Fokusdrag
+
+Auto ISO: 
+=? Auto ISO: 
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Ingen knapp vald
+
+Camera Fn settings stay;
+=? Kamerans Fn-inställningar kvarstår;
+
+None = the camera's own.
+=? Ingen = kamerans egen.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= Flermätning
+
+No AE pass yet
+=? Ingen AE-mätning än
+
+None, code 
+=? Ingen, kod 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Läggs till den uppmätta exponeringen vid flermätning (+ = ljusare): foto och video i P / A / S, Live View visar det. Exponeringskompensation läggs fortfarande till ovanpå
+
+Camera metering
+=? Kamerans mätning
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Kamerans eget Mätningsläge (Inspelningsmenyn). Bara raden ovan för detta läge används
+
+Offset in use
+=? Aktiv förskjutning
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Vad den senaste automatiska exponeringen lade till för det läget (M har ingen automatisk exponering)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Vad knappen gör (Ingen = kamerans egen funktion). Knappen tillhör NOVA medan den är vald: kameran ser den inte
+
+What this touch tab does (None = the camera's own function)
+=? Vad pekfliken gör (Ingen = kamerans egen funktion)
+
+Fn11 (rear dial press)
+=? Fn11 (tryck på bakre ratten)
+
+NOVA Fn
+= NOVA Fn
+
+Auto ISO
+=? Auto ISO
+
+ISO Auto max. (video)
+=? Max. Auto ISO (film)
+
+MY LOOKS
+=? MINA LOOKS
+
+PROCESS
+=? PROCESS
+
+View Assist LUT set: shows when the menu closes
+=? View Assist-LUT vald: visas när menyn stängs
+
+View Assist on
+=? View Assist på
+
+Now pick the View Assist LUT below (SET)
+=? Välj nu View Assist-LUT nedan (SET)
+
+View Assist: pick cancelled
+=? View Assist: val avbrutet
+
+Films: only those this card can load
+=? Filmer: bara de som kortet kan ladda
+
+Films: all, also those not on this card
+=? Filmer: alla, även de som inte finns på kortet
+
+UNTESTED
+=? OTESTAD
+
+EXPERIMENTAL
+=? EXPERIMENTELL
+
+COMING LATER
+=? KOMMER SENARE
+
+Sensor 
+=? Sensor 
+
+View: 
+=? Vy: 
+
+IN CAMERA
+=? I KAMERAN
+
+OF THE ACTIVE CARD LUT
+=? FÖR AKTIV KORT-LUT
+
+CAMERA COLOUR
+=? KAMERANS FÄRG
+
+PICK A LUT BELOW WITH SET
+=? VÄLJ EN LUT NEDAN MED SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? ENDAST SKÄRM / LVF: SET = VÄLJ
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Endast skärm / LVF: en andra LUT ovanpå det du spelar in (t.ex. spela in V-Log, visa V-Log till 709). Bara ton och mättnad. SET, sedan SET på en LUT nedan; < > = av / på
+
+OPACITY 
+=? OPACITET 
+
+LUT PREVIEW
+=? LUT-FÖRHANDSVISNING
+
+AVAILABLE
+=? TILLGÄNGLIG
+
+NOT ON CARD
+=? INTE PÅ KORTET
+
+FILM LOADED
+=? FILM LADDAD
+
+Film
+= Film
+
+ON THE SHELF
+=? PÅ HYLLAN
+
+VS CAMERA
+=? MOT KAMERAN
+
+CHARACTER
+=? KARAKTÄR
+
+CHART
+=? DIAGRAM
+
+3D LUT "
+=? 3D-LUT "
+
+NOVA look "
+=? NOVA-look "
+
+LIVE LUT
+=? LIVE LUT
+
+LOADS LIVE
+=? LADDAS LIVE
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 full bredd (Bildområde: endast 4:3 / 3:2)
+
+Open gate: 
+=? Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p av: kamerans kvalitet tillbaka till 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: slå av Open gate först
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: sätt först Dold kvalitet tillbaka till Kameramenyn
+
+4K 24p needs Rec Format MP4
+=? 4K 24p kräver Inspelningsformat MP4
+
+4K 24p: not while recording
+=? 4K 24p: inte under inspelning
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: kamerans UI-uppgift nås inte, kvalitet inte satt: inget tillämpat
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p full bredd: sätt först kamerans Bildformat till 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: sätt först Insp.kvalitet till 4K 24p i kamerans meny
+
+Synchro Scan: 
+=? Synkronisera skanning: 
+
+Rack focus: B set
+=? Fokusdrag: B satt
+
+Rack focus: A set
+=? Fokusdrag: A satt
+
+Rack focus: set the lens to MF
+=? Fokusdrag: ställ objektivet på MF
+
+Rack focus: hold the button to set A and B
+=? Fokusdrag: håll knappen för att sätta A och B
+
+Rack focus: lens hook site differs
+=? Fokusdrag: objektivets hookplats skiljer sig
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p av: Insp.kvalitet ändrades
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p av: kamerans UI körde inte kvalitetsbytet (stäng menyn och försök igen)
+
+4K 24p off
+=? 4K 24p av
+
+4K bitrate: the recording failed, back to Camera
+=? 4K-bithastighet: inspelningen misslyckades, tillbaka till Kamera
+
+Open gate clip playable in camera: 
+=? Open gate-klipp spelbart i kameran: 
+
+Open gate playback mark FAILED: 
+=? Open gate-uppspelningsmärke MISSLYCKADES: 
+
+Clip audio repaired: 
+=? Klippets ljud reparerat: 
+
+Clip audio repair FAILED: 
+=? Reparation av klippets ljud MISSLYCKADES: 
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 full bredd (4K 24p eller 25p MP4): hela sensorbredden skalad till 3840x2160, cirka 11 % bredare än kamerans 4K (inte med 4K-foto eller E-stabilisering). Högre 4K-video. 4:3 3328x2496 i 24p (Beskuren eller Hel sensor) och 25/30p (Hel sensor). 3:2 3504x2336 i 30p (Beskuren). Bildfrekvens från Insp.kvalitet 4K (MP4); kamerans Bildformat ignoreras. Nya klipp kan även spelas upp i kameran

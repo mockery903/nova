@@ -2296,3 +2296,352 @@ Time Zone
 
 Viewfinder Settings
 =? Ρυθμίσεις σκοπεύτρου
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+=? Μίξη 
+
+View Assist: shows when the menu closes
+=? Βοήθεια προβολής: εμφανίζεται όταν κλείσει το μενού
+
+View Assist off
+=? Βοήθεια προβολής ανενεργή
+
+Look
+= Look
+
+Live LUT
+= Live LUT
+
+View Assist
+=? Βοήθεια προβολής
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Μόνο οθόνη και LVF: δείχνει δεύτερο LUT πάνω από ό,τι εγγράφετε (π.χ. εγγραφή V-Log με το Live LUT, προβολή με LUT V-Log σε 709). Μόνο καμπύλες τόνου + κορεσμός: οι αλλαγές απόχρωσης ενός look δεν φαίνονται. Όχι σε HDMI, ανενεργό με τη νυχτερινή λειτ. και όσο είναι ανοιχτό αυτό το μενού
+
+16:9 full width
+=? 16:9 πλήρες πλάτος
+
+16:9 full width on
+=? 16:9 πλήρες πλάτος ενεργό
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 πλήρες πλάτος: αναμένει Ποιότητ. λήψης 4K 24p ή 25p MP4 (όχι 4K Photo, ηλεκτρ. σταθεροποίηση off)
+
+4K bitrate (experimental)
+=? Bitrate 4K (πειραματικό)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Περικοπή: υπερδειγματοληψία, λεπτομέρεια 4K (4:3 1.11x σε 24p, 3:2 1.21x σε 30p, το 3:2 πάντα Περικοπή). Πλήρης αισθητήρας 2.3K (μόνο 4:3): όλος ο αισθητήρας, κάθε 2ο pixel, λίγο πιο λεπτομερές από FHD, κλιμάκωση σε 4K. Αυτόματα: Περικοπή όπου γίνεται, αλλιώς Πλήρης αισθητήρας 2.3K. Χωρίς επίδραση με Open Gate σε Off ή 16:9
+
+Open gate
+= Open gate
+
+4K 24p full width
+=? 4K 24p πλήρες πλάτος
+
+4K 24p
+= 4K 24p
+
+Slowest
+=? Αργότατο
+
+Faster
+=? Ταχύτερο
+
+Fastest
+=? Ταχύτατο
+
+Smooth
+=? Ομαλό
+
+Linear
+=? Γραμμικό
+
+AF speed (video)
+=? Ταχύτητα AF (βίντεο)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Πόσο γρήγορα το συνεχές AF μετακινεί την εστίαση στην εγγραφή βίντεο. Αργότατο: το ένα τέταρτο, Αργό: η μισή ταχύτητα, για πιο ήπιες μεταφορές εστίασης (οι μικρές διορθώσεις μένουν στο πιο αργό βήμα του φακού). Γρήγορο 1.5x, Ταχύτερο 2x, Ταχύτατο 3x. Αρχικό: η ταχύτητα της κάμερας
+
+Rack focus time
+=? Χρόνος μεταφ. εστίασης
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Μεταφορά εστίασης (λειτουργία NOVA Fn, Διεπαφή > NOVA Fn, φακός σε MF): κρατήστε το πλήκτρο περ. 1 s για το σημείο A, ξανά για το B. Σύντομο πάτημα μεταφέρει την εστίαση στο άλλο σημείο σε αυτόν τον χρόνο. Σε Fn αφής: διπλό άγγιγμα ορίζει σημείο, άγγιγμα μεταφέρει
+
+Rack focus movement
+=? Κίνηση μεταφ. εστίασης
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Ομαλό: ξεκινά και τελειώνει ήπια, σαν focus puller. Γραμμικό: ίδια ταχύτητα σε όλη τη διαδρομή
+
+OFF
+= OFF
+
+ON
+= ON
+
+USB webcam
+=? Κάμερα web USB
+
+Touch Fn6
+=? Fn6 αφής
+
+Touch Fn7
+=? Fn7 αφής
+
+Touch Fn8
+=? Fn8 αφής
+
+Touch Fn9
+=? Fn9 αφής
+
+Touch Fn10
+=? Fn10 αφής
+
+Touch Fn5
+=? Fn5 αφής
+
+WB: AWB
+= WB: AWB
+
+Rack focus
+=? Μεταφορά εστίασης
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Κανένα πλήκτρο
+
+Camera Fn settings stay;
+=? Οι ρυθμίσεις Fn κάμερας μένουν,
+
+None = the camera's own.
+=? Κανένα = της κάμερας.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+=? Πολλαπλή
+
+No AE pass yet
+=? Δεν έγινε ακόμη AE
+
+None, code 
+=? Κανένα, κωδ. 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Προστίθεται στη μετρημένη έκθεση στην πολλαπλή φωτομέτρηση (+ = φωτεινότερο): φωτογραφίες και βίντεο σε P / A / S, η ζωντανή προβολή το δείχνει. Η αντιστ. έκθεσης προστίθεται επιπλέον
+
+Camera metering
+=? Φωτομέτρηση κάμερας
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Η Λειτ.φωτομ. της κάμερας (μενού λήψης). Χρησιμοποιείται μόνο η παραπάνω σειρά για αυτή τη λειτουργία
+
+Offset in use
+=? Διόρθωση σε χρήση
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Τι πρόσθεσε το τελευταίο πέρασμα αυτόματης έκθεσης για αυτή τη λειτουργία (το M δεν έχει αυτόματη έκθεση)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Τι κάνει αυτό το πλήκτρο (Κανένα = η λειτουργία της κάμερας). Όσο είναι ορισμένο, το πλήκτρο ανήκει στο NOVA: η κάμερα δεν το βλέπει
+
+What this touch tab does (None = the camera's own function)
+=? Τι κάνει αυτή η καρτέλα αφής (Κανένα = η λειτουργία της κάμερας)
+
+Fn11 (rear dial press)
+=? Fn11 (πάτημα πίσω επιλογέα)
+
+NOVA Fn
+= NOVA Fn
+
+MY LOOKS
+=? ΤΑ LOOK ΜΟΥ
+
+PROCESS
+=? ΕΜΦΑΝΙΣΗ
+
+View Assist LUT set: shows when the menu closes
+=? LUT Βοήθειας προβολής ορίστηκε: εμφανίζεται όταν κλείσει το μενού
+
+View Assist on
+=? Βοήθεια προβολής ενεργή
+
+Now pick the View Assist LUT below (SET)
+=? Τώρα επιλέξτε παρακάτω το LUT Βοήθειας προβολής (SET)
+
+View Assist: pick cancelled
+=? Βοήθεια προβολής: η επιλογή ακυρώθηκε
+
+Films: only those this card can load
+=? Φιλμ: μόνο όσα μπορεί να φορτώσει αυτή η κάρτα
+
+Films: all, also those not on this card
+=? Φιλμ: όλα, και όσα δεν είναι σε αυτή την κάρτα
+
+UNTESTED
+=? ΜΗ ΔΟΚΙΜΑΣΜΕΝΟ
+
+EXPERIMENTAL
+=? ΠΕΙΡΑΜΑΤΙΚΟ
+
+COMING LATER
+=? ΕΡΧΕΤΑΙ ΣΥΝΤΟΜΑ
+
+View: 
+=? Προβολή: 
+
+Off  ·  
+= Off  ·  
+
+IN CAMERA
+=? ΣΤΗΝ ΚΑΜΕΡΑ
+
+OF THE ACTIVE CARD LUT
+=? ΤΟΥ ΕΝΕΡΓΟΥ LUT ΚΑΡΤΑΣ
+
+CAMERA COLOUR
+=? ΧΡΩΜΑ ΚΑΜΕΡΑΣ
+
+PICK A LUT BELOW WITH SET
+=? ΕΠΙΛΕΞΤΕ LUT ΠΑΡΑΚΑΤΩ ΜΕ SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? ΜΟΝΟ ΟΘΟΝΗ / LVF: SET = ΕΠΙΛΟΓΗ
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Μόνο οθόνη / LVF: δεύτερο LUT πάνω από ό,τι εγγράφετε (π.χ. εγγραφή V-Log, προβολή V-Log σε 709). Μόνο τόνος και κορεσμός. SET, μετά SET σε ένα LUT παρακάτω. < > = off / on
+
+OPACITY 
+=? ΑΔΙΑΦΑΝΕΙΑ 
+
+LUT PREVIEW
+=? ΠΡΟΕΠΙΣΚΟΠΗΣΗ LUT
+
+AVAILABLE
+=? ΔΙΑΘΕΣΙΜΑ
+
+NOT ON CARD
+=? ΟΧΙ ΣΤΗΝ ΚΑΡΤΑ
+
+FILM LOADED
+=? ΦΙΛΜ ΦΟΡΤΩΘΗΚΕ
+
+ON THE SHELF
+=? ΣΤΟ ΡΑΦΙ
+
+VS CAMERA
+=? ΕΝΑΝΤΙ ΚΑΜΕΡΑΣ
+
+CHARACTER
+=? ΧΑΡΑΚΤΗΡΑΣ
+
+CHART
+=? ΔΙΑΓΡΑΜΜΑ
+
+3D LUT "
+= 3D LUT "
+
+NOVA look "
+= NOVA look "
+
+LIVE LUT
+= LIVE LUT
+
+LOADS LIVE
+=? ΦΟΡΤΩΝΕΙ ΖΩΝΤΑΝΑ
+
+Real Time LUT
+=? LUT πραγματικού χρόνου
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 πλήρες πλάτος (Περιοχή εικόνας: μόνο 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p off: η ποιότητα κάμερας επανήλθε σε 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: απενεργοποιήστε πρώτα το Open gate
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: επαναφέρετε πρώτα την Κρυφή ποιότητα σε Μενού κάμερας
+
+4K 24p needs Rec Format MP4
+=? 4K 24p χρειάζεται Μορφή λήψης MP4
+
+4K 24p: not while recording
+=? 4K 24p: όχι κατά την εγγραφή
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: η εργασία UI της κάμερας δεν είναι προσβάσιμη, η ποιότητα δεν ορίστηκε: δεν εφαρμόστηκε τίποτα
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p πλήρες πλάτος: ορίστε πρώτα την Αναλ. πλευρών της κάμερας σε 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: ορίστε πρώτα Ποιότητ. λήψης 4K 24p στο μενού κάμερας
+
+Could not add Cinelike to the camera menu (code -0)
+=? Δεν προστέθηκε το Cinelike στο μενού κάμερας (κωδ. -0)
+
+Synchro Scan: 
+= Synchro Scan: 
+
+Saved NOVA
+=? Αποθηκεύτηκε NOVA
+
+Rack focus: B set
+=? Μεταφορά εστίασης: ορίστηκε B
+
+Rack focus: A set
+=? Μεταφορά εστίασης: ορίστηκε A
+
+Rack focus: set the lens to MF
+=? Μεταφορά εστίασης: βάλτε τον φακό σε MF
+
+Rack focus: hold the button to set A and B
+=? Μεταφορά εστίασης: κρατήστε το πλήκτρο για A και B
+
+Rack focus: lens hook site differs
+=? Μεταφορά εστίασης: το σημείο hook φακού διαφέρει
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p off: η Ποιότητ. λήψης άλλαξε
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p off: το UI της κάμερας δεν εκτέλεσε την αλλαγή ποιότητας (κλείστε το μενού και ξαναδοκιμάστε)
+
+4K 24p off
+= 4K 24p off
+
+4K bitrate: the recording failed, back to Camera
+=? Bitrate 4K: η εγγραφή απέτυχε, επιστροφή σε Κάμερα
+
+Open gate clip playable in camera: 
+=? Κλιπ open gate αναπαράγεται στην κάμερα: 
+
+Open gate playback mark FAILED: 
+=? Σήμανση αναπαραγωγής open gate ΑΠΕΤΥΧΕ: 
+
+Clip audio repaired: 
+=? Ήχος κλιπ επισκευάστηκε: 
+
+Clip audio repair FAILED: 
+=? Επισκευή ήχου κλιπ ΑΠΕΤΥΧΕ: 
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 πλήρες πλάτος (4K 24p ή 25p MP4): όλο το πλάτος του αισθητήρα σε 3840x2160, περίπου 11 % ευρύτερο από το 4K της κάμερας (όχι με 4K Photo ή ηλεκτρ. σταθεροποίηση). Ψηλότερο βίντεο 4K. 4:3 3328x2496 σε 24p (Περικοπή ή Πλήρης αισθητήρας) και 25/30p (Πλήρης αισθητήρας). 3:2 3504x2336 σε 30p (Περικοπή). Ρυθμός καρέ από Ποιότητ. λήψης 4K (MP4), η Αναλ. πλευρών της κάμερας αγνοείται. Τα νέα κλιπ παίζουν και στην κάμερα
+

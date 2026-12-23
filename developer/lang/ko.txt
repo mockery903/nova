@@ -2498,3 +2498,178 @@ Wind Noise Canceller
 
 i.Dynamic Range
 = i.다이내믹 레인지
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+View Assist: shows when the menu closes
+= 뷰 어시스트: 메뉴를 닫으면 표시
+
+View Assist off
+= 뷰 어시스트 꺼짐
+
+View Assist
+= 뷰 어시스트
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? 모니터와 LVF 전용: 녹화되는 영상 위에 두 번째 LUT를 표시 (예: 라이브 LUT로 V-Log 녹화, V-Log-709 변환 LUT로 보기). 톤 커브와 채도만 반영: 룩의 색조 변화는 표시되지 않음. HDMI에는 없음, 야간 모드 중과 이 메뉴가 열려 있는 동안 꺼짐
+
+16:9 full width
+= 16:9 전체 폭
+
+16:9 full width on
+= 16:9 전체 폭 켜짐
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+= 16:9 전체 폭: 화질 4K 24p 또는 25p MP4 대기 중 (4K 포토 없음, 전자식 손떨림 보정 꺼짐)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? 크롭: 오버샘플링, 4K 디테일 (4:3 24p 1.11x, 3:2 30p 1.21x, 3:2는 항상 크롭). 풀 센서 2.3K (4:3 전용): 센서 전체, 2픽셀마다 1개, FHD보다 조금 더 높은 디테일, 4K로 업스케일. 자동: 가능하면 크롭, 아니면 풀 센서 2.3K. 오픈 게이트가 꺼짐 또는 16:9이면 효과 없음
+
+4K 24p
+= 4K 24p
+
+Slowest
+= 가장 느리게
+
+Faster
+= 더 빠르게
+
+Fastest
+= 가장 빠르게
+
+Smooth
+= 부드럽게
+
+Linear
+= 선형
+
+AF speed (video)
+= AF 속도 (동영상)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+= 동영상 녹화 중 연속 AF가 초점을 움직이는 속도. 가장 느리게: 1/4 속도, 느리게: 1/2 속도, 더 부드러운 초점 이동용 (작은 보정은 렌즈의 가장 느린 단계 유지). 빠르게 1.5x, 더 빠르게 2x, 가장 빠르게 3x. 기본: 카메라 자체 속도
+
+Rack focus time
+= 랙 포커스 시간
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+= 랙 포커스 (NOVA Fn 기능, 인터페이스 > NOVA Fn, 렌즈는 MF): 버튼을 약 1초 누르고 있으면 A 지점 설정, 한 번 더 하면 B. 짧게 누르면 이 시간 동안 다른 지점으로 초점 이동. 터치 Fn: 두 번 탭하면 지점 설정, 탭하면 이동
+
+Rack focus movement
+= 랙 포커스 움직임
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+= 부드럽게: 포커스 풀러처럼 부드럽게 시작하고 끝남. 선형: 처음부터 끝까지 같은 속도
+
+OFF
+= 꺼짐
+
+ON
+= 켜짐
+
+WB: AWB
+= WB: AWB
+
+Rack focus
+= 랙 포커스
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+= 설정된 버튼 없음
+
+Camera Fn settings stay;
+= 카메라 Fn 설정은 유지;
+
+None = the camera's own.
+= 없음 = 카메라 자체 기능.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= 멀티
+
+No AE pass yet
+=? 아직 AE 없음
+
+None, code 
+= 없음, 코드 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+= 멀티 측광의 측광 노출에 더함 (+ = 밝게): P / A / S의 사진과 동영상, 라이브 뷰에도 표시. 노출 보정은 그 위에 추가로 더해짐
+
+Camera metering
+= 카메라 측광
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+= 카메라 자체의 측광 모드 (촬영 메뉴). 이 모드에 해당하는 위의 행만 사용됨
+
+Offset in use
+= 적용 중인 오프셋
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+= 마지막 자동 노출에서 그 모드에 더해진 값 (M은 자동 노출 없음)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+= 이 버튼의 기능 (없음 = 카메라 자체 기능). 설정된 동안 버튼은 NOVA가 사용하며 카메라는 인식하지 않음
+
+What this touch tab does (None = the camera's own function)
+= 이 터치 탭의 기능 (없음 = 카메라 자체 기능)
+
+Fn11 (rear dial press)
+= Fn11 (후면 다이얼 누르기)
+
+NOVA Fn
+= NOVA Fn
+
+PROCESS
+=? 현상
+
+View Assist LUT set: shows when the menu closes
+= 뷰 어시스트 LUT 설정됨: 메뉴를 닫으면 표시
+
+View Assist on
+= 뷰 어시스트 켜짐
+
+Now pick the View Assist LUT below (SET)
+= 이제 아래에서 뷰 어시스트 LUT 선택 (SET)
+
+View Assist: pick cancelled
+= 뷰 어시스트: 선택 취소됨
+
+View: 
+= 뷰: 
+
+PICK A LUT BELOW WITH SET
+= SET으로 아래 LUT 선택
+
+MONITOR / LVF ONLY: SET = PICK
+= 모니터 / LVF 전용: SET = 선택
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+= 모니터 / LVF 전용: 녹화 영상 위에 두 번째 LUT (예: V-Log로 녹화, V-Log-709로 보기). 톤과 채도만. SET 후 아래 LUT에서 SET; < > = 꺼짐 / 켜짐
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+= 16:9 전체 폭 (이미지 영역: 4:3 / 3:2 전용)
+
+Rack focus: B set
+= 랙 포커스: B 설정됨
+
+Rack focus: A set
+= 랙 포커스: A 설정됨
+
+Rack focus: set the lens to MF
+= 랙 포커스: 렌즈를 MF로 설정
+
+Rack focus: hold the button to set A and B
+= 랙 포커스: 버튼을 길게 눌러 A와 B 설정
+
+Rack focus: lens hook site differs
+=? 랙 포커스: 렌즈 후크 위치 불일치
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 전체 폭 (4K 24p 또는 25p MP4): 센서 전체 폭을 3840x2160으로 축소, 카메라 4K보다 약 11 % 넓음 (4K 포토, 전자식 손떨림 보정과 함께 사용 불가). 더 높은 4K 동영상. 4:3 3328x2496 24p (크롭 또는 풀 센서), 25/30p (풀 센서). 3:2 3504x2336 30p (크롭). 프레임 레이트는 화질 4K (MP4)를 따름. 카메라의 화면비율 설정은 무시됨. 새 클립은 카메라에서도 재생
+

@@ -2483,3 +2483,196 @@ Time Zone
 
 Viewfinder Settings
 =? Ajustes del visor
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+View Assist: shows when the menu closes
+= View Assist: se muestra al cerrar el menú
+
+View Assist off
+= View Assist off
+
+View Assist
+= View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+= Solo monitor y LVF: muestra una segunda LUT sobre lo que grabas (p. ej. grabar V-Log con la Live LUT, ver una LUT de V-Log a 709). Reducida a curvas de tono + saturación: los cambios de tono de un look no se ven. No en HDMI, desactivada con el modo nocturno activo y mientras este menú está abierto
+
+16:9 full width
+= 16:9 ancho completo
+
+16:9 full width on
+= 16:9 ancho completo on
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 ancho completo: espera Calidad grab. 4K 24p o 25p MP4 (sin Foto 4K, estabilización electrónica off)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+= Recorte: sobremuestreado, detalle 4K (4:3 1,11x a 24p, 3:2 1,21x a 30p; 3:2 siempre es Recorte). Sensor completo 2.3K (solo 4:3): todo el sensor, un píxel de cada 2, algo más de detalle que FHD, escalado a 4K. Auto: Recorte cuando se puede, si no Sensor completo 2.3K. Sin efecto con Open Gate en Off o 16:9
+
+Slowest
+= La más lenta
+
+Faster
+= Más rápida
+
+Fastest
+= La más rápida
+
+Smooth
+= Suave
+
+Linear
+= Lineal
+
+AF speed (video)
+= Velocidad AF (vídeo)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+= Lo rápido que el AF continuo mueve el enfoque al grabar vídeo. La más lenta: un cuarto de velocidad, Lenta: media velocidad, para cambios de foco más suaves (las pequeñas correcciones siguen en el paso más lento del objetivo). Rápida 1,5x, Más rápida 2x, La más rápida 3x. Original: la velocidad propia de la cámara
+
+Rack focus time
+=? Tiempo cambio de foco
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+= Cambio de foco (una función NOVA Fn, Interfaz > NOVA Fn; objetivo en MF): mantén el botón aprox. 1 s para fijar el punto A, otra vez para B; una pulsación corta lleva el foco al otro punto en este tiempo. En un Fn táctil: doble toque fija un punto, un toque lo lleva
+
+Rack focus movement
+=? Movimiento cambio de foco
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+= Suave: empieza y termina con suavidad, como un foquista. Lineal: la misma velocidad todo el recorrido
+
+Touch Fn10
+= Fn10 táctil
+
+Rack focus
+=? Cambio de foco
+
+No button set
+= Ningún botón asignado
+
+Camera Fn settings stay;
+= Los ajustes Fn de la cámara quedan;
+
+None = the camera's own.
+= Ninguna = la de la cámara.
+
+Multi
+= Múltiple
+
+No AE pass yet
+= Aún no hay pasada AE
+
+None, code 
+= Ninguno, código 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+= Se suma a la exposición medida con medición múltiple (+ = más claro): fotos y vídeo en P / A / S, la imagen en directo lo muestra. La compensación de exposición se añade encima
+
+Camera metering
+= Medición de la cámara
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+= El Modo medición de la cámara (menú Grab.). Solo se usa la fila de arriba para este modo
+
+Offset in use
+= Compensación en uso
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+= Lo que la última pasada de exposición automática añadió para ese modo (M no tiene exposición automática)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+= Qué hace este botón (Ninguna = la función propia de la cámara). Mientras está asignado, el botón es de NOVA: la cámara no lo ve
+
+What this touch tab does (None = the camera's own function)
+= Qué hace esta pestaña táctil (Ninguna = la función propia de la cámara)
+
+Fn11 (rear dial press)
+=? Fn11 (pulsar dial trasero)
+
+PROCESS
+= PROCESO
+
+View Assist LUT set: shows when the menu closes
+= LUT de View Assist fijada: se muestra al cerrar el menú
+
+View Assist on
+= View Assist on
+
+Now pick the View Assist LUT below (SET)
+= Ahora elige abajo la LUT de View Assist (SET)
+
+View Assist: pick cancelled
+= View Assist: selección cancelada
+
+Films: only those this card can load
+= Películas: solo las que esta tarjeta puede cargar
+
+Films: all, also those not on this card
+= Películas: todas, también las que no están en esta tarjeta
+
+UNTESTED
+=? SIN PROBAR
+
+View: 
+= Vista: 
+
+PICK A LUT BELOW WITH SET
+= ELIGE UNA LUT ABAJO CON SET
+
+MONITOR / LVF ONLY: SET = PICK
+= SOLO MONITOR / LVF: SET = ELEGIR
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+= Solo monitor / LVF: una segunda LUT sobre lo que grabas (p. ej. grabar V-Log, ver V-Log a 709). Solo tono y saturación. SET, luego SET en una LUT de abajo; < > = off / on
+
+AVAILABLE
+= DISPONIBLES
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+= 16:9 ancho completo (Área de imagen: solo 4:3 / 3:2)
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+= 4K 24p: tarea de la UI de la cámara inaccesible, calidad no fijada: nada aplicado
+
+Could not add Cinelike to the camera menu (code -0)
+= No se pudo añadir Cinelike al menú de la cámara (code -0)
+
+Saved NOVA
+= Guardado NOVA
+
+Rack focus: B set
+=? Cambio de foco: B fijado
+
+Rack focus: A set
+=? Cambio de foco: A fijado
+
+Rack focus: set the lens to MF
+= Cambio de foco: pon el objetivo en MF
+
+Rack focus: hold the button to set A and B
+= Cambio de foco: mantén el botón para fijar A y B
+
+Rack focus: lens hook site differs
+= Cambio de foco: punto de enganche del objetivo distinto
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+= 4K 24p off: la UI de la cámara no hizo el cambio de calidad (cierra el menú y reintenta)
+
+4K bitrate: the recording failed, back to Camera
+= Tasa de bits 4K: la grabación falló, vuelta a Cámara
+
+Open gate clip playable in camera: 
+= Clip open gate reproducible en la cámara: 
+
+Open gate playback mark FAILED: 
+= Marca de reproducción open gate FALLIDA: 
+
+Clip audio repaired: 
+= Audio del clip reparado: 
+
+Clip audio repair FAILED: 
+= Reparación del audio del clip FALLIDA: 
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 ancho completo (4K 24p o 25p MP4): todo el ancho del sensor escalado a 3840x2160, un 11 % más ancho que el 4K de la cámara (no con Foto 4K ni estabilización electrónica). Vídeo 4K más alto. 4:3 3328x2496 a 24p (Recorte o Sensor completo) y 25/30p (Sensor completo). 3:2 3504x2336 a 30p (Recorte). Frecuencia según Calidad grab. 4K (MP4); se ignora el Aspecto de la cámara. Los clips nuevos también se reproducen en la cámara
+

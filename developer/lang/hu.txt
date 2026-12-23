@@ -2290,3 +2290,352 @@ Time Zone
 
 Viewfinder Settings
 =? Kereső beállítások
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+= Mix 
+
+View Assist: shows when the menu closes
+=? View Assist: a menü bezárásakor látszik
+
+View Assist off
+=? View Assist ki
+
+Look
+=? Look
+
+View Assist
+=? View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Csak monitor és LVF: egy második LUT-ot mutat a felvett kép fölött (pl. V-Log felvétel az Élő LUT-tal, nézet V-Log-ról 709-re alakító LUT-tal). Tónusgörbékre + telítettségre egyszerűsítve: a look színárnyalat-változásai nem látszanak. HDMI-n nem, éjszakai módban és amíg ez a menü nyitva van, ki van kapcsolva
+
+16:9 full width
+=? 16:9 teljes szélesség
+
+16:9 full width on
+=? 16:9 teljes szélesség be
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 teljes szélesség: Felv. minőség 4K 24p vagy 25p MP4 kell (4K fotó nélkül, E-stabilizálás ki)
+
+4K bitrate (experimental)
+=? 4K bitráta (kísérleti)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Vágás: túlmintavételezett, 4K részlet (4:3 1,11x 24p-ben, 3:2 1,21x 30p-ben; a 3:2 mindig Vágás). Teljes szenzor 2.3K (csak 4:3): az egész szenzor, minden 2. pixel, kicsit több részlet mint FHD, 4K-ra skálázva. Auto: Vágás ahol lehet, egyébként Teljes szenzor 2.3K. Hatástalan, ha az Open Gate ki van kapcsolva vagy 16:9
+
+Open gate
+=? Open gate
+
+4K 24p full width
+=? 4K 24p teljes szélesség
+
+4K 24p
+= 4K 24p
+
+Slowest
+=? Leglassabb
+
+Faster
+=? Gyorsabb
+
+Fastest
+=? Leggyorsabb
+
+Smooth
+=? Lágy
+
+Linear
+=? Lineáris
+
+AF speed (video)
+=? AF-sebesség (videó)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Milyen gyorsan mozgatja a folyamatos AF az élességet videofelvétel közben. Leglassabb: negyed sebesség, Lassú: fél sebesség, finomabb élességáthúzáshoz (a kis korrekciók az objektív leglassabb lépésén maradnak). Gyors 1,5x, Gyorsabb 2x, Leggyorsabb 3x. Eredeti: a kamera saját sebessége
+
+Rack focus time
+=? Élességáthúzás ideje
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Élességáthúzás (NOVA Fn funkció, Kezelőfelület > NOVA Fn; objektív MF-en): tartsa a gombot kb. 1 s-ig az A ponthoz, újra a B-hez; egy rövid nyomás ennyi idő alatt a másik pontra húzza az élességet. Érintéses Fn-en: dupla koppintás pontot állít, egy koppintás áthúz
+
+Rack focus movement
+=? Élességáthúzás mozgása
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Lágy: finoman indul és áll meg, mint egy élességállító. Lineáris: végig azonos sebesség
+
+Mono
+= Mono
+
+OFF
+=? KI
+
+ON
+=? BE
+
+Touch Fn6
+=? Érint. Fn6
+
+Touch Fn7
+=? Érint. Fn7
+
+Touch Fn8
+=? Érint. Fn8
+
+Touch Fn9
+=? Érint. Fn9
+
+Touch Fn10
+=? Érint. Fn10
+
+Touch Fn5
+=? Érint. Fn5
+
+Rack focus
+=? Élességáthúzás
+
+Auto ISO: 
+=? Auto ISO: 
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Nincs beállított gomb
+
+Camera Fn settings stay;
+=? A kamera Fn-beállításai maradnak;
+
+None = the camera's own.
+=? Nincs = a kamera sajátja.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= Multi
+
+No AE pass yet
+=? Még nincs AE-mérés
+
+None, code 
+=? Nincs, kód 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Hozzáadódik a mért expozícióhoz multi fénymérésnél (+ = világosabb): fotók és videó P / A / S módban, az élő kép is mutatja. Az expozíciókorrekció ezen felül adódik hozzá
+
+Camera metering
+=? Kamera fénymérése
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? A kamera saját Fénymér. módja (Felvétel menü). Csak a fenti, ehhez a módhoz tartozó sor számít
+
+Offset in use
+=? Használt eltolás
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Amit az utolsó automatikus expozíció ehhez a módhoz hozzáadott (M-ben nincs automatikus expozíció)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Mit csinál a gomb (Nincs = a kamera saját funkciója). Beállítva a gomb a NOVA-é: a kamera nem érzékeli
+
+What this touch tab does (None = the camera's own function)
+=? Mit csinál az érintőfül (Nincs = a kamera saját funkciója)
+
+Fn11 (rear dial press)
+=? Fn11 (hátsó tárcsa nyomása)
+
+NOVA Fn
+= NOVA Fn
+
+Auto ISO
+=? Auto ISO
+
+MY LOOKS
+=? SAJÁT LOOKOK
+
+PROCESS
+=? ELŐHÍVÁS
+
+View Assist LUT set: shows when the menu closes
+=? View Assist LUT beállítva: a menü bezárásakor látszik
+
+View Assist on
+=? View Assist be
+
+Now pick the View Assist LUT below (SET)
+=? Most válassza ki lent a View Assist LUT-ot (SET)
+
+View Assist: pick cancelled
+=? View Assist: választás megszakítva
+
+Films: only those this card can load
+=? Filmek: csak amit ez a kártya betölthet
+
+Films: all, also those not on this card
+=? Filmek: mind, azok is, amelyek nincsenek a kártyán
+
+UNTESTED
+=? NEM TESZTELT
+
+EXPERIMENTAL
+=? KÍSÉRLETI
+
+COMING LATER
+=? KÉSŐBB ÉRKEZIK
+
+View: 
+=? Nézet: 
+
+IN CAMERA
+=? A KAMERÁBAN
+
+OF THE ACTIVE CARD LUT
+=? AZ AKTÍV KÁRTYÁS LUT-HOZ
+
+CAMERA COLOUR
+=? KAMERA SZÍNEI
+
+PICK A LUT BELOW WITH SET
+=? VÁLASSZON LUT-OT LENT SET-TEL
+
+MONITOR / LVF ONLY: SET = PICK
+=? CSAK MONITOR / LVF: SET = VÁLASZT
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Csak monitor / LVF: második LUT a felvett kép fölött (pl. V-Log felvétel, nézet V-Log-ról 709-re). Csak tónus és telítettség. SET, majd SET egy lenti LUT-on; < > = ki / be
+
+OPACITY 
+=? FEDÉS 
+
+LUT PREVIEW
+=? LUT ELŐNÉZET
+
+AVAILABLE
+=? ELÉRHETŐ
+
+NOT ON CARD
+=? NINCS A KÁRTYÁN
+
+FILM LOADED
+=? FILM BETÖLTVE
+
+Film
+= Film
+
+ON THE SHELF
+=? A POLCON
+
+VS CAMERA
+=? VS KAMERA
+
+CHARACTER
+=? KARAKTER
+
+CHART
+=? GRAFIKON
+
+3D LUT "
+=? 3D LUT "
+
+NOVA look "
+=? NOVA look "
+
+LIVE LUT
+=? ÉLŐ LUT
+
+LOADS LIVE
+=? ÉLŐBEN TÖLT
+
+Real Time LUT
+=? Valós idejű LUT
+
+Monitor
+= Monitor
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 teljes szélesség (Képterület: csak 4:3 / 3:2)
+
+Open gate: 
+=? Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p ki: kameraminőség vissza 4K 23.98p-re
+
+4K 24p: switch Open gate off first
+=? 4K 24p: előbb kapcsolja ki az Open gate-et
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: előbb állítsa vissza a Rejtett minőséget Kameramenü-re
+
+4K 24p needs Rec Format MP4
+=? 4K 24p-hez Felv. formátum MP4 kell
+
+4K 24p: not while recording
+=? 4K 24p: felvétel közben nem
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: a kamera UI-feladata nem érhető el, minőség nincs beállítva: semmi sem változott
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p teljes szélesség: előbb állítsa a kamera Képarányát 16:9-re
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: előbb állítsa a Felv. minőséget 4K 24p-re a kamera menüjében
+
+Synchro Scan: 
+=? Szinkron beolvasás: 
+
+Rack focus: B set
+=? Élességáthúzás: B beállítva
+
+Rack focus: A set
+=? Élességáthúzás: A beállítva
+
+Rack focus: set the lens to MF
+=? Élességáthúzás: állítsa az objektívet MF-re
+
+Rack focus: hold the button to set A and B
+=? Élességáthúzás: tartsa a gombot A és B beállításához
+
+Rack focus: lens hook site differs
+=? Élességáthúzás: eltérő objektív hook-hely
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p ki: a Felv. minőség megváltozott
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p ki: a kamera UI nem hajtotta végre a minőségváltást (zárja be a menüt, és próbálja újra)
+
+4K 24p off
+=? 4K 24p ki
+
+4K bitrate: the recording failed, back to Camera
+=? 4K bitráta: a felvétel sikertelen, vissza: Kamera
+
+Open gate clip playable in camera: 
+=? Open gate klip lejátszható a kamerában: 
+
+Open gate playback mark FAILED: 
+=? Open gate lejátszási jelölés SIKERTELEN: 
+
+Clip audio repaired: 
+=? Klip hangja javítva: 
+
+Clip audio repair FAILED: 
+=? Klip hangjának javítása SIKERTELEN: 
+
+Instant
+=? Instant
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 teljes szélesség (4K 24p vagy 25p MP4): a teljes szenzorszélesség 3840x2160-ra skálázva, kb. 11 %-kal szélesebb a kamera 4K-jánál (4K fotóval és E-stabilizálással nem). Magasabb 4K videó. 4:3 3328x2496 24p-ben (Vágás vagy Teljes szenzor) és 25/30p-ben (Teljes szenzor). 3:2 3504x2336 30p-ben (Vágás). Képfrekvencia a Felv. minőség 4K (MP4) szerint; a kamera Képarány beállítása figyelmen kívül marad. Az új klipek a kamerán is lejátszhatók

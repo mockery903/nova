@@ -2227,3 +2227,409 @@ Wind Noise Canceller
 
 i.Dynamic Range
 =? i.Dynamisk
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+= Mix 
+
+Standard
+= Standard
+
+View Assist: shows when the menu closes
+=? View Assist: vises når menyen lukkes
+
+View Assist off
+=? View Assist av
+
+Looks
+=? Looks
+
+Look
+=? Look
+
+Live LUT
+= Live LUT
+
+View Assist
+=? View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Kun skjerm og LVF: viser en ekstra LUT oppå det du tar opp (f.eks. ta opp V-Log med Live LUT, se en V-Log til 709-LUT). Redusert til tonekurver + metning: fargetoneendringer i en look vises ikke. Ikke på HDMI, av mens nattmodus er på og mens denne menyen er åpen
+
+16:9 full width
+=? 16:9 full bredde
+
+16:9 full width on
+=? 16:9 full bredde på
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 full bredde: venter på Opptakskvalitet 4K 24p eller 25p MP4 (ikke 4K Foto, E-stabilisering av)
+
+Synchro Scan
+=? Synchro Scan
+
+4K bitrate (experimental)
+=? 4K-bitrate (eksperimentell)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Crop: oversamplet, 4K-detalj (4:3 1.11x ved 24p, 3:2 1.21x ved 30p; 3:2 er alltid Crop). Full Sensor 2.3K (kun 4:3): hele sensoren, hver 2. piksel, litt mer detalj enn FHD, oppskalert til 4K. Auto: Crop der det går, ellers Full Sensor 2.3K. Ingen effekt mens Open Gate er Av eller 16:9
+
+Open gate
+=? Open gate
+
+4K 24p full width
+=? 4K 24p full bredde
+
+4K 24p
+= 4K 24p
+
+90% (action)
+=? 90% (action)
+
+Auto
+= Auto
+
+Normal
+= Normal
+
+Slowest
+=? Langsomst
+
+Faster
+=? Raskere
+
+Fastest
+=? Raskest
+
+Smooth
+=? Myk
+
+Linear
+=? Lineær
+
+AF speed (video)
+=? AF-hastighet (video)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Hvor raskt kontinuerlig AF flytter fokus under videoopptak. Langsomst: kvart hastighet, Langsom: halv hastighet, for mykere fokusdrag (små korreksjoner blir på objektivets tregeste trinn). Rask 1.5x, Raskere 2x, Raskest 3x. Original: kameraets egen hastighet
+
+Rack focus time
+=? Fokusdrag: tid
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Fokusdrag (en NOVA Fn-funksjon, Grensesnitt > NOVA Fn; objektiv på MF): hold knappen ca. 1 s for å sette punkt A, igjen for B; et kort trykk drar fokus til det andre punktet på denne tiden. På en touch-Fn: dobbelttrykk setter et punkt, et trykk drar
+
+Rack focus movement
+=? Fokusdrag: bevegelse
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Myk: starter og slutter mykt, som en fokuspuller. Lineær: samme hastighet hele veien
+
+Mono
+= Mono
+
+Hold MENU
+=? Hold MENU
+
+Hold DISP.
+=? Hold DISP.
+
+Hold Fn1
+=? Hold Fn1
+
+OFF
+=? AV
+
+ON
+=? PÅ
+
+Video
+=? Film
+
+Touch Fn6
+=? Touch-Fn6
+
+Touch Fn7
+=? Touch-Fn7
+
+Touch Fn8
+=? Touch-Fn8
+
+Touch Fn9
+=? Touch-Fn9
+
+Touch Fn10
+=? Touch-Fn10
+
+Touch Fn5
+=? Touch-Fn5
+
+WB: AWB
+=? WB: AWB
+
+Rack focus
+=? Fokusdrag
+
+Auto ISO: 
+=? Auto ISO: 
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Ingen knapp valgt
+
+Camera Fn settings stay;
+=? Kameraets Fn-innstillinger beholdes;
+
+None = the camera's own.
+=? Ingen = kameraets egen.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= Multi
+
+Spot
+= Spot
+
+No AE pass yet
+=? Ingen AE-måling ennå
+
+None, code 
+=? Ingen, kode 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Legges til den målte eksponeringen ved multi-måling (+ = lysere): bilder og video i P / A / S, live view viser det. Eksponeringskompensasjon legges fortsatt på i tillegg
+
+Camera metering
+=? Kameraets måling
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Kameraets egen Målemodus (Opptaksmenyen). Bare raden ovenfor for denne modusen brukes
+
+Offset in use
+=? Aktiv forskyvning
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Hva den siste automatiske eksponeringen la til for den modusen (M har ingen automatisk eksponering)
+
+Hold (Fn1 / Fn2)
+=? Hold (Fn1 / Fn2)
+
+Full
+=? Fullskjerm
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Hva knappen gjør (Ingen = kameraets egen funksjon). Knappen tilhører NOVA mens den er valgt: kameraet ser den ikke
+
+What this touch tab does (None = the camera's own function)
+=? Hva berøringsfanen gjør (Ingen = kameraets egen funksjon)
+
+Fn11 (rear dial press)
+=? Fn11 (trykk på bakre hjul)
+
+NOVA Fn
+= NOVA Fn
+
+Auto ISO
+=? Auto ISO
+
+MY LOOKS
+=? MINE LOOKS
+
+PROCESS
+=? PROSESS
+
+View Assist LUT set: shows when the menu closes
+=? View Assist-LUT valgt: vises når menyen lukkes
+
+View Assist on
+=? View Assist på
+
+Now pick the View Assist LUT below (SET)
+=? Velg nå View Assist-LUT nedenfor (SET)
+
+View Assist: pick cancelled
+=? View Assist: valg avbrutt
+
+Films: only those this card can load
+=? Filmer: bare de kortet kan laste
+
+Films: all, also those not on this card
+=? Filmer: alle, også de som ikke er på kortet
+
+UNTESTED
+=? UTESTET
+
+EXPERIMENTAL
+=? EKSPERIMENTELL
+
+COMING LATER
+=? KOMMER SENERE
+
+Sensor 
+=? Sensor 
+
+View: 
+=? Visning: 
+
+IN CAMERA
+=? I KAMERAET
+
+OF THE ACTIVE CARD LUT
+=? FOR AKTIV KORT-LUT
+
+CAMERA COLOUR
+=? KAMERAETS FARGE
+
+PICK A LUT BELOW WITH SET
+=? VELG EN LUT NEDENFOR MED SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? KUN SKJERM / LVF: SET = VELG
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Kun skjerm / LVF: en ekstra LUT oppå det du tar opp (f.eks. ta opp V-Log, se V-Log til 709). Bare tone og metning. SET, deretter SET på en LUT nedenfor; < > = av / på
+
+OPACITY 
+=? OPASITET 
+
+LUT PREVIEW
+=? LUT-FORHÅNDSVISNING
+
+AVAILABLE
+=? TILGJENGELIG
+
+NOT ON CARD
+=? IKKE PÅ KORTET
+
+FILM LOADED
+=? FILM LADET
+
+Film
+= Film
+
+ON THE SHELF
+=? PÅ HYLLA
+
+VS CAMERA
+=? MOT KAMERAET
+
+CHARACTER
+=? KARAKTER
+
+CHART
+=? DIAGRAM
+
+3D LUT "
+=? 3D-LUT "
+
+LIVE LUT
+=? LIVE LUT
+
+LOADS LIVE
+=? LASTES LIVE
+
+Real Time LUT
+=? Sanntids-LUT
+
+(Video)
+=? (Film)
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 full bredde (Bildeområde: kun 4:3 / 3:2)
+
+Open gate: 
+=? Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p av: kamerakvalitet tilbake til 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: slå av Open gate først
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: sett først Skjult kvalitet tilbake til Kameramenyen
+
+4K 24p needs Rec Format MP4
+=? 4K 24p krever opptaksformat MP4
+
+4K 24p: not while recording
+=? 4K 24p: ikke under opptak
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: kameraets UI-oppgave kan ikke nås, kvalitet ikke satt: ingenting brukt
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p full bredde: sett først kameraets Bildeformat til 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: sett først Opptakskvalitet til 4K 24p i kameramenyen
+
+Tone
+=? Tone
+
+ +tone
+=?  +tone
+
+Synchro Scan: 
+=? Synchro Scan: 
+
+Start
+=? Start
+
+Rack focus: B set
+=? Fokusdrag: B satt
+
+Rack focus: A set
+=? Fokusdrag: A satt
+
+Rack focus: set the lens to MF
+=? Fokusdrag: sett objektivet på MF
+
+Rack focus: hold the button to set A and B
+=? Fokusdrag: hold knappen for å sette A og B
+
+Rack focus: lens hook site differs
+=? Fokusdrag: objektivets hooksted avviker
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p av: Opptakskvalitet ble endret
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p av: kameraets UI kjørte ikke kvalitetsbyttet (lukk menyen og prøv igjen)
+
+4K 24p off
+=? 4K 24p av
+
+4K bitrate: the recording failed, back to Camera
+=? 4K-bitrate: opptaket mislyktes, tilbake til Kamera
+
+Open gate clip playable in camera: 
+=? Open gate-klipp kan spilles av i kameraet: 
+
+Open gate playback mark FAILED: 
+=? Open gate-avspillingsmerke MISLYKTES: 
+
+Clip audio repaired: 
+=? Klippets lyd reparert: 
+
+Clip audio repair FAILED: 
+=? Reparasjon av klippets lyd MISLYKTES: 
+
+Instant
+=? Instantfilm
+
+Histogram
+= Histogram
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 full bredde (4K 24p eller 25p MP4): hele sensorbredden skalert til 3840x2160, ca. 11 % bredere enn kameraets 4K (ikke med 4K Foto eller E-stabilisering). Høyere 4K-video. 4:3 3328x2496 ved 24p (Crop eller Full Sensor) og 25/30p (Full Sensor). 3:2 3504x2336 ved 30p (Crop). Bildefrekvens fra Opptakskvalitet 4K (MP4); kameraets Bildeformat ignoreres. Nye klipp spilles også av i kameraet

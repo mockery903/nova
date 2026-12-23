@@ -2299,3 +2299,346 @@ Time Zone
 
 Viewfinder Settings
 =? Vizör ayarları
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+=? Karışım 
+
+View Assist: shows when the menu closes
+=? Görüntü Yardımı: menü kapanınca görünür
+
+View Assist off
+=? Görüntü Yardımı kapalı
+
+View Assist
+=? Görüntü Yardımı
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Yalnızca monitör ve LVF: kaydettiğinizin üzerine ikinci bir LUT gösterir (ör. Canlı LUT ile V-Log kaydedin, V-Log'dan 709'a LUT ile izleyin). Ton eğrileri + doygunluğa indirgenir: bir görünümün renk tonu değişiklikleri görünmez. HDMI'da yok; gece modu açıkken ve bu menü açıkken kapalı
+
+16:9 full width
+=? 16:9 tam genişlik
+
+16:9 full width on
+=? 16:9 tam genişlik açık
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 tam genişlik: Kyt kalitesi 4K 24p veya 25p MP4 bekleniyor (4K Foto yok, E-Sabitleme kapalı)
+
+4K bitrate (experimental)
+=? 4K bit hızı (deneysel)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Kırpma: aşırı örneklenmiş, 4K detay (24p'de 4:3 1.11x, 30p'de 3:2 1.21x; 3:2 her zaman Kırpma). Tam Sensör 2.3K (yalnızca 4:3): tüm sensör, her 2. piksel, FHD'den biraz daha fazla detay, 4K'ya büyütülür. Otomatik: mümkünse Kırpma, değilse Tam Sensör 2.3K. Open Gate Kapalı veya 16:9 iken etkisiz
+
+Open gate
+= Open gate
+
+4K 24p full width
+=? 4K 24p tam genişlik
+
+4K 24p
+= 4K 24p
+
+Amber
+=? Kehribar
+
+Slowest
+=? En yavaş
+
+Faster
+=? Daha hızlı
+
+Fastest
+=? En hızlı
+
+Smooth
+=? Yumuşak
+
+Linear
+=? Doğrusal
+
+AF speed (video)
+=? AF hızı (video)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Video kaydı sırasında sürekli AF'nin odağı ne kadar hızlı taşıdığı. En yavaş: çeyrek hız, Yavaş: yarım hız, daha yumuşak odak geçişleri için (küçük düzeltmeler objektifin en yavaş adımında kalır). Hızlı 1.5x, Daha hızlı 2x, En hızlı 3x. Orijinal: kameranın kendi hızı
+
+Rack focus time
+=? Odak kaydırma süresi
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Odak kaydırma (bir NOVA Fn işlevi, Arayüz > NOVA Fn; objektif MF'de): A noktası için tuşu yaklaşık 1 s basılı tutun, B için tekrar; kısa basış odağı bu sürede diğer noktaya taşır. Dokunmatik Fn'de: çift dokunma bir nokta ayarlar, dokunma taşır
+
+Rack focus movement
+=? Odak kaydırma hareketi
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Yumuşak: bir odak çekici gibi yavaşça başlar ve biter. Doğrusal: baştan sona aynı hız
+
+Mono
+= Mono
+
+OFF
+=? KAPALI
+
+ON
+=? AÇIK
+
+Touch Fn6
+=? Dokunmatik Fn6
+
+Touch Fn7
+=? Dokunmatik Fn7
+
+Touch Fn8
+=? Dokunmatik Fn8
+
+Touch Fn9
+=? Dokunmatik Fn9
+
+Touch Fn10
+=? Dokunmatik Fn10
+
+Touch Fn5
+=? Dokunmatik Fn5
+
+Rack focus
+=? Odak kaydırma
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Ayarlı tuş yok
+
+Camera Fn settings stay;
+=? Kamera Fn ayarları kalır;
+
+None = the camera's own.
+=? Yok = kameranın kendisi.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+=? Çoklu
+
+No AE pass yet
+=? Henüz AE geçişi yok
+
+None, code 
+=? Yok, kod 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Çoklu ölçümde ölçülen pozlamaya eklenir (+ = daha parlak): P / A / S'de fotoğraf ve video, canlı görüntü bunu gösterir. Pozlama telafisi yine üstüne eklenir
+
+Camera metering
+=? Kamera ölçümü
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Kameranın kendi Ölçüm modu (Kayıt menüsü). Yalnızca bu modun yukarıdaki satırı kullanılır
+
+Offset in use
+=? Kullanılan ofset
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Son otomatik pozlama geçişinin o mod için eklediği (M'de otomatik pozlama yok)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Bu tuşun yaptığı (Yok = kameranın kendi işlevi). Ayarlıyken tuş NOVA'nındır: kamera onu görmez
+
+What this touch tab does (None = the camera's own function)
+=? Bu dokunmatik sekmenin yaptığı (Yok = kameranın kendi işlevi)
+
+Fn11 (rear dial press)
+=? Fn11 (arka kadran basışı)
+
+NOVA Fn
+= NOVA Fn
+
+MY LOOKS
+=? GÖRÜNÜMLERİM
+
+PROCESS
+=? İŞLEM
+
+View Assist LUT set: shows when the menu closes
+=? Görüntü Yardımı LUT'u ayarlandı: menü kapanınca görünür
+
+View Assist on
+=? Görüntü Yardımı açık
+
+Now pick the View Assist LUT below (SET)
+=? Şimdi aşağıdan Görüntü Yardımı LUT'unu seçin (SET)
+
+View Assist: pick cancelled
+=? Görüntü Yardımı: seçim iptal edildi
+
+Films: only those this card can load
+=? Filmler: yalnızca bu kartın yükleyebildikleri
+
+Films: all, also those not on this card
+=? Filmler: tümü, bu kartta olmayanlar da
+
+UNTESTED
+=? TEST EDİLMEDİ
+
+EXPERIMENTAL
+=? DENEYSEL
+
+COMING LATER
+=? YAKINDA
+
+View: 
+=? Görüntü: 
+
+IN CAMERA
+=? KAMERADA
+
+OF THE ACTIVE CARD LUT
+=? ETKİN KART LUT'UNUN
+
+CAMERA COLOUR
+=? KAMERA RENGİ
+
+PICK A LUT BELOW WITH SET
+=? AŞAĞIDAN SET İLE LUT SEÇİN
+
+MONITOR / LVF ONLY: SET = PICK
+=? YALNIZCA MONİTÖR / LVF: SET = SEÇ
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Yalnızca monitör / LVF: kaydettiğinizin üzerine ikinci bir LUT (ör. V-Log kaydedin, V-Log'dan 709'a izleyin). Yalnızca ton ve doygunluk. SET, sonra aşağıda bir LUT'ta SET; < > = kapalı / açık
+
+OPACITY 
+=? OPAKLIK 
+
+LUT PREVIEW
+=? LUT ÖNİZLEME
+
+AVAILABLE
+=? MEVCUT
+
+NOT ON CARD
+=? KARTTA YOK
+
+FILM LOADED
+=? FİLM YÜKLENDİ
+
+Film
+= Film
+
+ON THE SHELF
+=? RAFTA
+
+VS CAMERA
+=? KAMERAYA GÖRE
+
+CHARACTER
+=? KARAKTER
+
+CHART
+=? GRAFİK
+
+3D LUT "
+= 3D LUT "
+
+LIVE LUT
+=? CANLI LUT
+
+LOADS LIVE
+=? CANLI YÜKLER
+
+Real Time LUT
+=? Gerçek zamanlı LUT
+
+(Video)
+= (Video)
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 tam genişlik (Görüntü alanı: yalnızca 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p kapalı: kamera kalitesi 4K 23.98p'ye döndü
+
+4K 24p: switch Open gate off first
+=? 4K 24p: önce Open gate'i kapatın
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: önce Gizli kaliteyi Kamera menüsü'ne alın
+
+4K 24p needs Rec Format MP4
+=? 4K 24p için Kayıt Formatı MP4 gerekir
+
+4K 24p: not while recording
+=? 4K 24p: kayıt sırasında olmaz
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: kamera arayüz görevine ulaşılamıyor, kalite ayarlanmadı: hiçbir şey uygulanmadı
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p tam genişlik: önce kameranın En-boy oranını 16:9 yapın
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: önce kamera menüsünde Kyt kalitesini 4K 24p yapın
+
+Could not add Cinelike to the camera menu (code -0)
+=? Cinelike kamera menüsüne eklenemedi (kod -0)
+
+Synchro Scan: 
+= Synchro Scan: 
+
+Saved NOVA
+=? Kaydedildi NOVA
+
+Rack focus: B set
+=? Odak kaydırma: B ayarlandı
+
+Rack focus: A set
+=? Odak kaydırma: A ayarlandı
+
+Rack focus: set the lens to MF
+=? Odak kaydırma: objektifi MF'ye alın
+
+Rack focus: hold the button to set A and B
+=? Odak kaydırma: A ve B için tuşu basılı tutun
+
+Rack focus: lens hook site differs
+=? Odak kaydırma: objektif kanca yeri farklı
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p kapalı: Kyt kalitesi değiştirildi
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p kapalı: kamera arayüzü kalite değişikliğini yapmadı (menüyü kapatıp tekrar deneyin)
+
+4K 24p off
+=? 4K 24p kapalı
+
+4K bitrate: the recording failed, back to Camera
+=? 4K bit hızı: kayıt başarısız, Kamera'ya dönüldü
+
+Open gate clip playable in camera: 
+=? Open gate klibi kamerada oynatılabilir: 
+
+Open gate playback mark FAILED: 
+=? Open gate oynatma işareti BAŞARISIZ: 
+
+Clip audio repaired: 
+=? Klip sesi onarıldı: 
+
+Clip audio repair FAILED: 
+=? Klip sesi onarımı BAŞARISIZ: 
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 tam genişlik (4K 24p veya 25p MP4): sensörün tüm genişliği 3840x2160'a ölçeklenir, kameranın 4K'sından yaklaşık %11 daha geniş (4K Foto veya E-Sabitleme ile değil). Daha yüksek 4K video. 24p'de 4:3 3328x2496 (Kırpma veya Tam Sensör) ve 25/30p (Tam Sensör). 30p'de 3:2 3504x2336 (Kırpma). Kare hızı Kyt kalitesi 4K (MP4)'ten; kameranın En-boy oranı ayarı yok sayılır. Yeni klipler kamerada da oynatılır
+

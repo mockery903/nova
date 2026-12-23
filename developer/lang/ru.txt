@@ -2377,3 +2377,292 @@ Time Zone
 
 Viewfinder Settings
 =? Настройки видоискателя
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+=? Смесь 
+
+View Assist: shows when the menu closes
+=? View Assist: появится после закрытия меню
+
+View Assist off
+= View Assist выкл.
+
+View Assist
+= View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Только экран и LVF: второй LUT поверх записываемого изображения (напр. запись в V-Log с Live LUT, просмотр через LUT V-Log в 709). Только тоновые кривые + насыщенность: сдвиги оттенка образа не видны. Не на HDMI, выкл. при ночном режиме и пока открыто это меню
+
+16:9 full width
+= 16:9 полная ширина
+
+16:9 full width on
+= 16:9 полная ширина вкл.
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 полная ширина: ждёт Кач-во зап. 4K 24p или 25p MP4 (без 4K фото, электронная стабилизация выкл.)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Кроп: с передискретизацией, детализация 4K (4:3 1.11x при 24p, 3:2 1.21x при 30p; 3:2 всегда Кроп). Весь сенсор 2.3K (только 4:3): весь сенсор, каждый 2-й пиксель, чуть детальнее FHD, апскейл до 4K. Авто: Кроп где возможно, иначе Весь сенсор 2.3K. Не действует, если Open Gate Выкл или 16:9
+
+Slowest
+=? Медленнее всего
+
+Faster
+= Быстрее
+
+Fastest
+=? Быстрее всего
+
+Smooth
+= Плавно
+
+Linear
+= Линейно
+
+AF speed (video)
+= Скорость AF (видео)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Как быстро непрерывный AF перемещает фокус при записи видео. Медленнее всего: четверть скорости, Медленно: половина, для мягких переводов фокуса (мелкие поправки остаются на самом медленном шаге объектива). Быстро 1,5x, Быстрее 2x, Быстрее всего 3x. Исходная: собственная скорость камеры
+
+Rack focus time
+=? Время rack focus
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Rack focus (функция NOVA Fn, Интерфейс > NOVA Fn; объектив в MF): удерживайте кнопку ~1 с, чтобы задать точку A, снова для B; короткое нажатие переводит фокус в другую точку за это время. На сенсорной Fn: двойное касание задаёт точку, касание переводит
+
+Rack focus movement
+=? Движение rack focus
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Плавно: мягкий старт и остановка, как у фокус-пуллера. Линейно: одинаковая скорость всё время
+
+Touch Fn6
+=? Сенс. Fn6
+
+Touch Fn7
+=? Сенс. Fn7
+
+Touch Fn8
+=? Сенс. Fn8
+
+Touch Fn9
+=? Сенс. Fn9
+
+Touch Fn10
+=? Сенс. Fn10
+
+Touch Fn5
+=? Сенс. Fn5
+
+Rack focus
+= Rack focus
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+= Кнопка не задана
+
+Camera Fn settings stay;
+=? Настройки Fn камеры остаются;
+
+None = the camera's own.
+=? Нет = функция камеры.
+
+Multi
+=? Многозон.
+
+No AE pass yet
+=? Ещё нет прохода AE
+
+None, code 
+=? Нет, код 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Добавляется к замеренной экспозиции при многозонном замере (+ = светлее): фото и видео в P / A / S, живой вид это показывает. Коррекция экспозиции добавляется сверху
+
+Camera metering
+=? Замер камеры
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Собственный Режим замера камеры (меню записи). Используется только строка выше для этого режима
+
+Offset in use
+=? Текущая поправка
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Что добавил последний проход автоэкспозиции для этого режима (в M нет автоэкспозиции)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Что делает эта кнопка (Нет = собственная функция камеры). Пока задана, кнопка принадлежит NOVA: камера её не видит
+
+What this touch tab does (None = the camera's own function)
+=? Что делает эта сенсорная вкладка (Нет = собственная функция камеры)
+
+Fn11 (rear dial press)
+=? Fn11 (нажатие заднего диска)
+
+PROCESS
+=? ПРОЦЕСС
+
+View Assist LUT set: shows when the menu closes
+=? LUT для View Assist задан: появится после закрытия меню
+
+View Assist on
+= View Assist вкл.
+
+Now pick the View Assist LUT below (SET)
+=? Теперь выберите LUT для View Assist ниже (SET)
+
+View Assist: pick cancelled
+=? View Assist: выбор отменён
+
+Films: only those this card can load
+=? Плёнки: только те, что эта карта может загрузить
+
+Films: all, also those not on this card
+=? Плёнки: все, также те, которых нет на этой карте
+
+UNTESTED
+= НЕ ПРОВЕРЕНО
+
+EXPERIMENTAL
+= ЭКСПЕРИМЕНТАЛЬНО
+
+COMING LATER
+=? СКОРО
+
+View: 
+=? View: 
+
+IN CAMERA
+= В КАМЕРЕ
+
+OF THE ACTIVE CARD LUT
+=? АКТИВНОГО LUT С КАРТЫ
+
+CAMERA COLOUR
+=? ЦВЕТ КАМЕРЫ
+
+PICK A LUT BELOW WITH SET
+=? ВЫБЕРИТЕ LUT НИЖЕ КНОПКОЙ SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? ТОЛЬКО ЭКРАН / LVF: SET = ВЫБОР
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Только экран / LVF: второй LUT поверх записываемого (напр. запись в V-Log, просмотр V-Log в 709). Только тон и насыщенность. SET, затем SET на LUT ниже; < > = выкл / вкл
+
+OPACITY 
+= НЕПРОЗРАЧНОСТЬ 
+
+LUT PREVIEW
+=? ПРЕДПРОСМОТР LUT
+
+AVAILABLE
+=? ДОСТУПНЫЕ
+
+FILM LOADED
+= ПЛЁНКА ЗАГРУЖЕНА
+
+ON THE SHELF
+=? НА ПОЛКЕ
+
+VS CAMERA
+=? VS КАМЕРА
+
+CHARACTER
+=? ХАРАКТЕР
+
+CHART
+=? ТАБЛИЦА
+
+3D LUT "
+=? 3D LUT "
+
+LIVE LUT
+= LIVE LUT
+
+LOADS LIVE
+=? ЗАГРУЖАЕТ ВЖИВУЮ
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 полная ширина (Область кадра: только 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p выкл: качество камеры снова 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: сначала выключите Open gate
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: сначала верните Скрытое качество на Меню камеры
+
+4K 24p needs Rec Format MP4
+=? 4K 24p: нужен Формат записи MP4
+
+4K 24p: not while recording
+=? 4K 24p: не во время записи
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: задача UI камеры недоступна, качество не задано: ничего не применено
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p полная ширина: сначала задайте Формат камеры 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: сначала задайте Кач-во зап. 4K 24p в меню камеры
+
+Could not add Cinelike to the camera menu (code -0)
+=? Не удалось добавить Cinelike в меню камеры (код -0)
+
+Saved NOVA
+=? Сохранено: NOVA
+
+Rack focus: B set
+= Rack focus: B задана
+
+Rack focus: A set
+= Rack focus: A задана
+
+Rack focus: set the lens to MF
+=? Rack focus: переведите объектив в MF
+
+Rack focus: hold the button to set A and B
+=? Rack focus: удерживайте кнопку, чтобы задать A и B
+
+Rack focus: lens hook site differs
+=? Rack focus: место хука объектива отличается
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p выкл: Кач-во зап. изменено
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p выкл: UI камеры не выполнил смену качества (закройте меню и повторите)
+
+4K 24p off
+= 4K 24p выкл.
+
+4K bitrate: the recording failed, back to Camera
+=? Битрейт 4K: запись не удалась, назад к Камера
+
+Open gate clip playable in camera: 
+=? Клип open gate воспроизводим в камере: 
+
+Open gate playback mark FAILED: 
+=? Пометка воспроизв. open gate НЕ УДАЛАСЬ: 
+
+Clip audio repaired: 
+=? Звук клипа исправлен: 
+
+Clip audio repair FAILED: 
+=? Исправление звука клипа НЕ УДАЛОСЬ: 
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 полная ширина (4K 24p или 25p MP4): вся ширина сенсора, масштаб до 3840x2160, примерно на 11 % шире 4K камеры (не с 4K фото и электронной стабилизацией). Более высокое 4K-видео. 4:3 3328x2496 при 24p (Кроп или Весь сенсор) и 25/30p (Весь сенсор). 3:2 3504x2336 при 30p (Кроп). Частота кадров из Кач-во зап. 4K (MP4); Формат кадра камеры игнорируется. Новые клипы также воспроизводятся в камере
+

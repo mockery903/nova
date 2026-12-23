@@ -2380,3 +2380,289 @@ Time Zone
 
 Viewfinder Settings
 =? Etsimen asetukset
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+=? Sekoitus 
+
+View Assist: shows when the menu closes
+=? View Assist: näkyy, kun valikko sulkeutuu
+
+View Assist off
+= View Assist pois
+
+View Assist
+= View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Vain näyttö ja LVF: näyttää toisen LUTin tallennettavan kuvan päällä (esim. tallenna V-Log Live LUTilla, katso V-Log–709-LUTilla). Rajoitettu sävykäyriin + värikylläisyyteen: lookin sävymuutokset eivät näy. Ei HDMI:ssä, pois yötilan ollessa päällä ja tämän valikon ollessa auki
+
+16:9 full width
+= 16:9 täysi leveys
+
+16:9 full width on
+= 16:9 täysi leveys päällä
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 täysi leveys: odottaa Kuvan laatu 4K 24p tai 25p MP4 (ei 4K-kuvaa, E-vakautus pois)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Rajaus: ylinäytteistetty, 4K-tarkkuus (4:3 1.11x 24p:llä, 3:2 1.21x 30p:llä; 3:2 on aina Rajaus). Koko kenno 2.3K (vain 4:3): koko kenno, joka 2. pikseli, hieman tarkempi kuin FHD, skaalattu 4K:ksi. Auto: Rajaus kun mahdollista, muuten Koko kenno 2.3K. Ei vaikutusta, kun Open Gate on Pois tai 16:9
+
+Slowest
+= Hitain
+
+Faster
+= Nopeampi
+
+Fastest
+= Nopein
+
+Smooth
+= Pehmeä
+
+Linear
+= Lineaarinen
+
+AF speed (video)
+= AF-nopeus (video)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Kuinka nopeasti jatkuva AF siirtää tarkennusta videota tallennettaessa. Hitain: neljännesnopeus, Hidas: puolinopeus, pehmeämpiin tarkennussiirtoihin (pienet korjaukset pysyvät objektiivin hitaimmalla askeleella). Nopea 1,5x, Nopeampi 2x, Nopein 3x. Alkuperäinen: kameran oma nopeus
+
+Rack focus time
+=? Rack focus -aika
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Rack focus (NOVA Fn -toiminto, Käyttöliittymä > NOVA Fn; objektiivi MF:llä): pidä painiketta noin 1 s asettaaksesi pisteen A, uudelleen B:lle; lyhyt painallus siirtää tarkennuksen toiseen pisteeseen tässä ajassa. Kosketus-Fn:ssä: kaksoisnapautus asettaa pisteen, napautus siirtää
+
+Rack focus movement
+=? Rack focus -liike
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Pehmeä: alkaa ja päättyy pehmeästi, kuin tarkennusavustaja. Lineaarinen: sama nopeus koko matkan
+
+Touch Fn6
+=? Kosketus-Fn6
+
+Touch Fn7
+=? Kosketus-Fn7
+
+Touch Fn8
+=? Kosketus-Fn8
+
+Touch Fn9
+=? Kosketus-Fn9
+
+Touch Fn10
+=? Kosketus-Fn10
+
+Touch Fn5
+=? Kosketus-Fn5
+
+Rack focus
+= Rack focus
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+= Ei asetettua painiketta
+
+Camera Fn settings stay;
+=? Kameran Fn-asetukset säilyvät;
+
+None = the camera's own.
+=? Ei mitään = kameran oma.
+
+Multi
+=? Monialue
+
+No AE pass yet
+=? Ei vielä AE-kierrosta
+
+None, code 
+=? Ei mitään, koodi 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Lisätään mitattuun valotukseen monialuemittauksessa (+ = kirkkaampi): kuvat ja video P / A / S -tiloissa, live view näyttää sen. Valotuksen korjaus lisätään vielä päälle
+
+Camera metering
+=? Kameran valonmittaus
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Kameran oma Valonmittaus (Tallennusvalikko). Vain yllä olevaa riviä tälle tilalle käytetään
+
+Offset in use
+=? Käytössä oleva siirto
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Mitä viimeisin automaattivalotuksen kierros lisäsi tälle tilalle (M:ssä ei ole automaattivalotusta)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Mitä tämä painike tekee (Ei mitään = kameran oma toiminto). Painike on NOVAn, kun asetettu: kamera ei näe sitä
+
+What this touch tab does (None = the camera's own function)
+=? Mitä tämä kosketusvälilehti tekee (Ei mitään = kameran oma toiminto)
+
+Fn11 (rear dial press)
+=? Fn11 (takavalitsimen painallus)
+
+PROCESS
+=? PROSESSI
+
+View Assist LUT set: shows when the menu closes
+=? View Assist -LUT asetettu: näkyy, kun valikko sulkeutuu
+
+View Assist on
+= View Assist päällä
+
+Now pick the View Assist LUT below (SET)
+=? Valitse nyt View Assist -LUT alta (SET)
+
+View Assist: pick cancelled
+=? View Assist: valinta peruttu
+
+Films: only those this card can load
+=? Filmit: vain ne, jotka tämä kortti voi ladata
+
+Films: all, also those not on this card
+=? Filmit: kaikki, myös ne, jotka eivät ole tällä kortilla
+
+UNTESTED
+= TESTAAMATON
+
+EXPERIMENTAL
+= KOKEELLINEN
+
+COMING LATER
+=? TULOSSA MYÖHEMMIN
+
+View: 
+=? View: 
+
+IN CAMERA
+= KAMERASSA
+
+OF THE ACTIVE CARD LUT
+=? AKTIIVISEN KORTTI-LUTIN
+
+CAMERA COLOUR
+=? KAMERAN VÄRI
+
+PICK A LUT BELOW WITH SET
+=? VALITSE LUT ALTA SET:LLÄ
+
+MONITOR / LVF ONLY: SET = PICK
+=? VAIN NÄYTTÖ / LVF: SET = VALITSE
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Vain näyttö / LVF: toinen LUT tallennettavan kuvan päällä (esim. tallenna V-Log, katso V-Log–709). Vain sävy ja värikylläisyys. SET, sitten SET alla olevalla LUTilla; < > = pois / päällä
+
+OPACITY 
+= PEITTÄVYYS 
+
+LUT PREVIEW
+=? LUT-ESIKATSELU
+
+AVAILABLE
+=? SAATAVILLA
+
+FILM LOADED
+= FILMI LADATTU
+
+ON THE SHELF
+=? HYLLYLLÄ
+
+VS CAMERA
+=? VS KAMERA
+
+CHARACTER
+=? LUONNE
+
+CHART
+=? VÄRIKARTTA
+
+LIVE LUT
+= LIVE LUT
+
+LOADS LIVE
+=? LATAUTUU LIVENÄ
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 täysi leveys (Kuva-ala: vain 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p pois: kameran laatu takaisin 4K 23.98p:hen
+
+4K 24p: switch Open gate off first
+=? 4K 24p: kytke ensin Open gate pois
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: palauta ensin Piilotettu laatu Kameran valikkoon
+
+4K 24p needs Rec Format MP4
+=? 4K 24p vaatii Tallennusformaatti MP4
+
+4K 24p: not while recording
+=? 4K 24p: ei tallennuksen aikana
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: kameran UI-tehtävää ei tavoiteta, laatua ei asetettu: mitään ei sovellettu
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p täysi leveys: aseta ensin kameran Kuvasuhde 16:9:ksi
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: aseta ensin Kuvan laatu 4K 24p kameran valikossa
+
+Could not add Cinelike to the camera menu (code -0)
+=? Cinelikea ei voitu lisätä kameran valikkoon (koodi -0)
+
+Saved NOVA
+=? Tallennettu: NOVA
+
+Rack focus: B set
+= Rack focus: B asetettu
+
+Rack focus: A set
+= Rack focus: A asetettu
+
+Rack focus: set the lens to MF
+=? Rack focus: aseta objektiivi MF:lle
+
+Rack focus: hold the button to set A and B
+=? Rack focus: pidä painiketta asettaaksesi A ja B
+
+Rack focus: lens hook site differs
+=? Rack focus: objektiivin koukkukohta poikkeaa
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p pois: Kuvan laatua muutettiin
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p pois: kameran UI ei suorittanut laadun muutosta (sulje valikko ja yritä uudelleen)
+
+4K 24p off
+= 4K 24p pois
+
+4K bitrate: the recording failed, back to Camera
+=? 4K-bittinopeus: tallennus epäonnistui, takaisin Kameraan
+
+Open gate clip playable in camera: 
+=? Open gate -leike toistettavissa kamerassa: 
+
+Open gate playback mark FAILED: 
+=? Open gate -toistomerkintä EPÄONNISTUI: 
+
+Clip audio repaired: 
+=? Leikkeen ääni korjattu: 
+
+Clip audio repair FAILED: 
+=? Leikkeen äänen korjaus EPÄONNISTUI: 
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 täysi leveys (4K 24p tai 25p MP4): koko kennon leveys skaalattuna 3840x2160:een, noin 11 % leveämpi kuin kameran 4K (ei 4K-kuvan tai E-vakautuksen kanssa). Korkeampi 4K-video. 4:3 3328x2496 24p:llä (Rajaus tai Koko kenno) ja 25/30p:llä (Koko kenno). 3:2 3504x2336 30p:llä (Rajaus). Kuvataajuus Tallennuslaadun 4K (MP4) mukaan; kameran Kuvasuhde-asetus ohitetaan. Uudet leikkeet toistuvat myös kamerassa
+

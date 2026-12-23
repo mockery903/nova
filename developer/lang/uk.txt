@@ -2308,3 +2308,337 @@ Wind Noise Canceller
 
 i.Dynamic Range
 =? Інтел. динам. діапазон
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+=? Мікс 
+
+View Assist: shows when the menu closes
+=? Допомога перегляду: з'явиться, коли меню закриється
+
+View Assist off
+=? Допомога перегляду вимк.
+
+Live LUT
+= Live LUT
+
+View Assist
+=? Допомога перегляду
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Лише монітор і LVF: показує другий LUT поверх того, що записується (напр. запис V-Log з Live LUT, перегляд через LUT V-Log у 709). Лише тонові криві + насиченість: зміни відтінку образу не видно. Не на HDMI, вимк. у нічному режимі та поки це меню відкрите
+
+16:9 full width
+=? 16:9 повна ширина
+
+16:9 full width on
+=? 16:9 повна ширина увімк.
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 повна ширина: чекає Якість запису 4K 24p або 25p MP4 (без 4K фото, Е-стабілізація вимк.)
+
+Synchro Scan
+= Synchro Scan
+
+4K bitrate (experimental)
+=? Бітрейт 4K (експеримент.)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Кроп: з передискретизацією, деталізація 4K (4:3 1.11x при 24p, 3:2 1.21x при 30p; 3:2 завжди Кроп). Весь сенсор 2.3K (лише 4:3): увесь сенсор, кожен 2-й піксель, трохи детальніше за FHD, апскейл до 4K. Авто: Кроп де можливо, інакше Весь сенсор 2.3K. Не діє, коли Open Gate Вимк або 16:9
+
+Open gate
+= Open gate
+
+4K 24p full width
+=? 4K 24p повна ширина
+
+4K 24p
+= 4K 24p
+
+Slowest
+=? Найповільніше
+
+Faster
+=? Швидше
+
+Fastest
+=? Найшвидше
+
+Smooth
+=? Плавно
+
+Linear
+=? Лінійно
+
+AF speed (video)
+=? Швидкість AF (відео)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Наскільки швидко безперервний AF переводить фокус під час запису відео. Найповільніше: чверть швидкості, Повільно: половина, для м'якших переводів фокуса (малі корекції лишаються на найповільнішому кроці об'єктива). Швидко 1.5x, Швидше 2x, Найшвидше 3x. Початкова: власна швидкість камери
+
+Rack focus time
+=? Час переводу фокуса
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Перевід фокуса (функція NOVA Fn, Інтерфейс > NOVA Fn; об'єктив на MF): утримуйте кнопку ~1 s, щоб задати точку A, ще раз для B; коротке натискання переводить фокус на іншу точку за цей час. На сенсорній Fn: подвійний дотик задає точку, дотик переводить
+
+Rack focus movement
+=? Рух переводу фокуса
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Плавно: м'який старт і зупинка, як у фокус-пулера. Лінійно: однакова швидкість увесь час
+
+OFF
+=? ВИМК
+
+ON
+=? УВІМК
+
+Touch Fn6
+=? Сенсорна Fn6
+
+Touch Fn7
+=? Сенсорна Fn7
+
+Touch Fn8
+=? Сенсорна Fn8
+
+Touch Fn9
+=? Сенсорна Fn9
+
+Touch Fn10
+=? Сенсорна Fn10
+
+Touch Fn5
+=? Сенсорна Fn5
+
+Rack focus
+=? Перевід фокуса
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Кнопок не задано
+
+Camera Fn settings stay;
+=? Налашт. Fn камери лишаються;
+
+None = the camera's own.
+=? Немає = функція камери.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+=? Багатозонний
+
+No AE pass yet
+=? Ще немає проходу AE
+
+None, code 
+=? Немає, код 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Додається до виміряної експозиції в багатозонному замірі (+ = світліше): фото й відео в P / A / S, живий вигляд це показує. Експокорекція додається зверху
+
+Camera metering
+=? Замір камери
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Власний Режим заміру камери (меню запису). Використовується лише рядок вище для цього режиму
+
+Offset in use
+=? Поточна корекція
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Що додав останній прохід автоекспозиції для цього режиму (у M немає автоекспозиції)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Що робить ця кнопка (Немає = власна функція камери). Поки задано, кнопка належить NOVA: камера її не бачить
+
+What this touch tab does (None = the camera's own function)
+=? Що робить ця сенсорна вкладка (Немає = власна функція камери)
+
+Fn11 (rear dial press)
+=? Fn11 (натиск. заднього диска)
+
+NOVA Fn
+= NOVA Fn
+
+MY LOOKS
+=? МОЇ ОБРАЗИ
+
+PROCESS
+=? ПРОЦЕС
+
+View Assist LUT set: shows when the menu closes
+=? LUT допомоги перегляду задано: з'явиться, коли меню закриється
+
+View Assist on
+=? Допомога перегляду увімк.
+
+Now pick the View Assist LUT below (SET)
+=? Тепер виберіть LUT допомоги перегляду нижче (SET)
+
+View Assist: pick cancelled
+=? Допомога перегляду: вибір скасовано
+
+Films: only those this card can load
+=? Плівки: лише ті, що ця карта може завантажити
+
+Films: all, also those not on this card
+=? Плівки: усі, також ті, яких немає на карті
+
+UNTESTED
+=? НЕ ПЕРЕВІРЕНО
+
+EXPERIMENTAL
+=? ЕКСПЕРИМЕНТ
+
+COMING LATER
+=? БУДЕ ПІЗНІШЕ
+
+View: 
+=? Перегляд: 
+
+IN CAMERA
+=? У КАМЕРІ
+
+OF THE ACTIVE CARD LUT
+=? АКТИВНОГО LUT З КАРТИ
+
+CAMERA COLOUR
+=? КОЛІР КАМЕРИ
+
+PICK A LUT BELOW WITH SET
+=? ВИБЕРІТЬ LUT НИЖЧЕ КНОПКОЮ SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? ЛИШЕ МОНІТОР / LVF: SET = ВИБІР
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Лише монітор / LVF: другий LUT поверх того, що записується (напр. запис V-Log, перегляд V-Log у 709). Лише тон і насиченість. SET, потім SET на LUT нижче; < > = вимк / увімк
+
+OPACITY 
+=? НЕПРОЗОРІСТЬ 
+
+LUT PREVIEW
+=? ПЕРЕГЛЯД LUT
+
+AVAILABLE
+=? ДОСТУПНІ
+
+NOT ON CARD
+=? НЕМАЄ НА КАРТІ
+
+FILM LOADED
+=? ПЛІВКУ ЗАВАНТАЖЕНО
+
+ON THE SHELF
+=? НА ПОЛИЦІ
+
+VS CAMERA
+=? VS КАМЕРА
+
+CHARACTER
+=? ХАРАКТЕР
+
+CHART
+=? ГРАФІК
+
+3D LUT "
+= 3D LUT "
+
+LIVE LUT
+= LIVE LUT
+
+LOADS LIVE
+=? ЗАВАНТАЖУЄ НАЖИВО
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 повна ширина (Область кадру: лише 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p вимк.: якість камери знову 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: спершу вимкніть Open gate
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: спершу поверніть Приховану якість на Меню камери
+
+4K 24p needs Rec Format MP4
+=? 4K 24p потребує Формат запису MP4
+
+4K 24p: not while recording
+=? 4K 24p: не під час запису
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: задача UI камери недоступна, якість не задано: нічого не застосовано
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p повна ширина: спершу задайте Формат камери 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: спершу задайте Якість запису 4K 24p у меню камери
+
+Could not add Cinelike to the camera menu (code -0)
+=? Не вдалося додати Cinelike до меню камери (код -0)
+
+Synchro Scan: 
+= Synchro Scan: 
+
+Saved NOVA
+=? Збережено NOVA
+
+Rack focus: B set
+=? Перевід фокуса: B задано
+
+Rack focus: A set
+=? Перевід фокуса: A задано
+
+Rack focus: set the lens to MF
+=? Перевід фокуса: перемкніть об'єктив на MF
+
+Rack focus: hold the button to set A and B
+=? Перевід фокуса: утримуйте кнопку, щоб задати A і B
+
+Rack focus: lens hook site differs
+=? Перевід фокуса: місце хука об'єктива відрізняється
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p вимк.: Якість запису змінено
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p вимк.: UI камери не виконав зміну якості (закрийте меню й повторіть)
+
+4K 24p off
+=? 4K 24p вимк.
+
+4K bitrate: the recording failed, back to Camera
+=? Бітрейт 4K: запис не вдався, назад до Камера
+
+Open gate clip playable in camera: 
+=? Кліп open gate відтворюється в камері: 
+
+Open gate playback mark FAILED: 
+=? Мітка відтворення open gate НЕ ВДАЛАСЯ: 
+
+Clip audio repaired: 
+=? Звук кліпу виправлено: 
+
+Clip audio repair FAILED: 
+=? Виправлення звуку кліпу НЕ ВДАЛОСЯ: 
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 повна ширина (4K 24p або 25p MP4): уся ширина сенсора, масштаб до 3840x2160, приблизно на 11 % ширше за 4K камери (не з 4K фото та Е-стабілізацією). Вище 4K-відео. 4:3 3328x2496 при 24p (Кроп або Весь сенсор) і 25/30p (Весь сенсор). 3:2 3504x2336 при 30p (Кроп). Частота кадрів з Якість запису 4K (MP4); Формат кадру камери ігнорується. Нові кліпи також відтворюються в камері
+

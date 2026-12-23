@@ -2374,3 +2374,292 @@ Time Zone
 
 Viewfinder Settings
 =? Zoekerinstellingen
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+= Mix 
+
+View Assist: shows when the menu closes
+=? View Assist: zichtbaar zodra het menu sluit
+
+View Assist off
+= View Assist uit
+
+View Assist
+= View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Alleen monitor en LVF: toont een tweede LUT bovenop wat je opneemt (bijv. opnemen in V-Log met de Live LUT, kijken met een V-Log-naar-709-LUT). Beperkt tot tooncurves + verzadiging: tintverschuivingen van een look zijn niet te zien. Niet op HDMI, uit zolang nachtmodus aan is en zolang dit menu open is
+
+16:9 full width
+= 16:9 volle breedte
+
+16:9 full width on
+= 16:9 volle breedte aan
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 volle breedte: wacht op Opn. kwaliteit 4K 24p of 25p MP4 (geen 4K-foto, E-stabilisatie uit)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Uitsnede: oversampled, 4K-detail (4:3 1,11x bij 24p, 3:2 1,21x bij 30p; 3:2 is altijd Uitsnede). Hele sensor 2.3K (alleen 4:3): de hele sensor, elke 2e pixel, iets meer detail dan FHD, opgeschaald naar 4K. Auto: Uitsnede waar mogelijk, anders Hele sensor 2.3K. Geen effect als Open Gate op Uit of 16:9 staat
+
+Slowest
+= Langzaamst
+
+Faster
+= Sneller
+
+Fastest
+= Snelst
+
+Smooth
+= Vloeiend
+
+Linear
+= Lineair
+
+AF speed (video)
+= AF-snelheid (video)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Hoe snel continue AF de focus verplaatst tijdens video-opname. Langzaamst: kwart snelheid, Langzaam: halve snelheid, voor zachtere focusverschuivingen (kleine correcties blijven op de langzaamste stap van het objectief). Snel 1,5x, Sneller 2x, Snelst 3x. Origineel: de eigen snelheid van de camera
+
+Rack focus time
+=? Rack focus-tijd
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Rack focus (een NOVA Fn-functie, Interface > NOVA Fn; objectief op MF): houd de knop ca. 1 s ingedrukt om punt A te zetten, nogmaals voor B; kort drukken verschuift de focus in deze tijd naar het andere punt. Op een touch-Fn: dubbeltikken zet een punt, tikken verschuift
+
+Rack focus movement
+=? Rack focus-beweging
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Vloeiend: begint en eindigt zacht, zoals een focus puller. Lineair: overal dezelfde snelheid
+
+Touch Fn6
+=? Touch-Fn6
+
+Touch Fn7
+=? Touch-Fn7
+
+Touch Fn8
+=? Touch-Fn8
+
+Touch Fn9
+=? Touch-Fn9
+
+Touch Fn10
+=? Touch-Fn10
+
+Touch Fn5
+=? Touch-Fn5
+
+Rack focus
+= Rack focus
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+= Geen knop ingesteld
+
+Camera Fn settings stay;
+=? Fn-instellingen camera blijven;
+
+None = the camera's own.
+=? Geen = die van de camera.
+
+Multi
+= Multi
+
+No AE pass yet
+=? Nog geen AE-meting
+
+None, code 
+=? Geen, code 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Opgeteld bij de gemeten belichting bij multimeting (+ = lichter): foto's en video in P / A / S, de live view toont het. Belichtingscorrectie komt er nog bovenop
+
+Camera metering
+=? Meetfunctie camera
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? De eigen Meetfunctie van de camera (Opnamemenu). Alleen de rij hierboven voor deze functie wordt gebruikt
+
+Offset in use
+=? Gebruikte correctie
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Wat de laatste automatische belichtingsmeting voor die functie optelde (M heeft geen automatische belichting)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Wat deze knop doet (Geen = de eigen functie van de camera). De knop is van NOVA zolang ingesteld: de camera ziet hem niet
+
+What this touch tab does (None = the camera's own function)
+=? Wat dit aanraaktabblad doet (Geen = de eigen functie van de camera)
+
+Fn11 (rear dial press)
+=? Fn11 (achterwiel indrukken)
+
+PROCESS
+=? PROCES
+
+View Assist LUT set: shows when the menu closes
+=? View Assist-LUT ingesteld: zichtbaar zodra het menu sluit
+
+View Assist on
+= View Assist aan
+
+Now pick the View Assist LUT below (SET)
+=? Kies nu hieronder de View Assist-LUT (SET)
+
+View Assist: pick cancelled
+=? View Assist: kiezen geannuleerd
+
+Films: only those this card can load
+=? Films: alleen die deze kaart kan laden
+
+Films: all, also those not on this card
+=? Films: alle, ook die niet op deze kaart
+
+UNTESTED
+= NIET GETEST
+
+EXPERIMENTAL
+= EXPERIMENTEEL
+
+COMING LATER
+= KOMT LATER
+
+View: 
+=? View: 
+
+IN CAMERA
+= IN DE CAMERA
+
+OF THE ACTIVE CARD LUT
+=? VAN DE ACTIEVE KAART-LUT
+
+CAMERA COLOUR
+= CAMERAKLEUR
+
+PICK A LUT BELOW WITH SET
+=? KIES HIERONDER EEN LUT MET SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? ALLEEN MONITOR / LVF: SET = KIEZEN
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Alleen monitor / LVF: een tweede LUT bovenop wat je opneemt (bijv. opnemen in V-Log, kijken met V-Log naar 709). Alleen toon en verzadiging. SET, dan SET op een LUT hieronder; < > = uit / aan
+
+OPACITY 
+= DEKKING 
+
+LUT PREVIEW
+=? LUT-VOORBEELD
+
+AVAILABLE
+= BESCHIKBAAR
+
+FILM LOADED
+= FILM GELADEN
+
+ON THE SHELF
+=? OP DE PLANK
+
+VS CAMERA
+=? T.O.V. CAMERA
+
+CHARACTER
+=? KARAKTER
+
+CHART
+=? KLEURENKAART
+
+LIVE LUT
+= LIVE LUT
+
+LOADS LIVE
+=? LAADT LIVE
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 volle breedte (Beeldgebied: alleen 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p uit: camerakwaliteit terug naar 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: zet eerst Open gate uit
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: zet Verborgen kwaliteit eerst terug op Cameramenu
+
+4K 24p needs Rec Format MP4
+=? 4K 24p vraagt Opname-indeling MP4
+
+4K 24p: not while recording
+=? 4K 24p: niet tijdens opname
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: UI-taak van de camera niet bereikbaar, kwaliteit niet ingesteld: niets toegepast
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p volle breedte: zet eerst de Aspectratio van de camera op 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: zet eerst Opn. kwaliteit op 4K 24p in het cameramenu
+
+Could not add Cinelike to the camera menu (code -0)
+=? Kon Cinelike niet aan het cameramenu toevoegen (code -0)
+
+Saved NOVA
+=? Opgeslagen: NOVA
+
+Rack focus: B set
+= Rack focus: B ingesteld
+
+Rack focus: A set
+= Rack focus: A ingesteld
+
+Rack focus: set the lens to MF
+=? Rack focus: zet het objectief op MF
+
+Rack focus: hold the button to set A and B
+=? Rack focus: houd de knop ingedrukt om A en B te zetten
+
+Rack focus: lens hook site differs
+=? Rack focus: hookplek objectief wijkt af
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p uit: Opn. kwaliteit is gewijzigd
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p uit: de camera-UI voerde de kwaliteitswijziging niet uit (sluit het menu en probeer opnieuw)
+
+4K 24p off
+= 4K 24p uit
+
+4K bitrate: the recording failed, back to Camera
+=? 4K-bitrate: de opname mislukte, terug naar Camera
+
+Open gate clip playable in camera: 
+=? Open gate-clip afspeelbaar in camera: 
+
+Open gate playback mark FAILED: 
+=? Open gate-afspeelmarkering MISLUKT: 
+
+Clip audio repaired: 
+=? Clipaudio hersteld: 
+
+Clip audio repair FAILED: 
+=? Clipaudio-herstel MISLUKT: 
+
+Monitor / Display
+=? Monitor / Display
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 volle breedte (4K 24p of 25p MP4): de hele sensorbreedte geschaald naar 3840x2160, ongeveer 11 % breder dan de 4K van de camera (niet met 4K-foto of E-stabilisatie). Hogere 4K-video. 4:3 3328x2496 bij 24p (Uitsnede of Hele sensor) en 25/30p (Hele sensor). 3:2 3504x2336 bij 30p (Uitsnede). Beeldfrequentie uit Opnamekwaliteit 4K (MP4); de beeldverhouding van de camera wordt genegeerd. Nieuwe clips spelen ook in de camera af
+

@@ -2275,3 +2275,367 @@ Time Zone
 
 Viewfinder Settings
 =? Setări Vizor
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+Mix 
+=? Amestec 
+
+View Assist: shows when the menu closes
+=? Asistenţă vizualizare: apare la închiderea meniului
+
+View Assist off
+=? Asistenţă vizualizare oprită
+
+Look
+= Look
+
+View Assist
+=? Asistenţă vizualizare
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+=? Doar monitor şi LVF: afişează un al doilea LUT peste ce înregistraţi (ex. înregistraţi V-Log cu LUT-ul live, vedeţi un LUT V-Log spre 709). Redus la curbe de ton + saturaţie: schimbările de nuanţă ale unui look nu apar. Nu pe HDMI, oprit cât modul noapte e pornit şi cât acest meniu e deschis
+
+16:9 full width
+=? 16:9 lăţime completă
+
+16:9 full width on
+=? 16:9 lăţime completă pornit
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+=? 16:9 lăţime completă: aşteaptă Calitate Înreg 4K 24p sau 25p MP4 (fără Foto 4K, E-Stabilizare oprită)
+
+4K bitrate (experimental)
+=? Bitrate 4K (experimental)
+
+Open Gate
+= Open Gate
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Decupat: supraeşantionat, detaliu 4K (4:3 1.11x la 24p, 3:2 1.21x la 30p; 3:2 e mereu Decupat). Senzor complet 2.3K (doar 4:3): tot senzorul, fiecare al 2-lea pixel, puţin mai mult detaliu decât FHD, scalat la 4K. Auto: Decupat unde se poate, altfel Senzor complet 2.3K. Fără efect cât Open Gate e Oprit sau 16:9
+
+Open gate
+= Open gate
+
+4K 24p full width
+=? 4K 24p lăţime completă
+
+4K 24p
+= 4K 24p
+
+Ultraviolet
+=? Ultraviolet
+
+Slowest
+=? Cel mai lent
+
+Faster
+=? Mai rapid
+
+Fastest
+=? Cel mai rapid
+
+Smooth
+=? Lin
+
+Linear
+=? Liniar
+
+AF speed (video)
+=? Viteză AF (video)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+=? Cât de repede mută AF continuu focalizarea în timpul filmării. Cel mai lent: un sfert din viteză, Lent: jumătate, pentru treceri de focalizare mai blânde (corecţiile mici rămân la cel mai lent pas al obiectivului). Rapid 1.5x, Mai rapid 2x, Cel mai rapid 3x. Original: viteza proprie a camerei
+
+Rack focus time
+=? Timp mutare focalizare
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+=? Mutare focalizare (o funcţie NOVA Fn, Interfaţă > NOVA Fn; obiectiv pe MF): ţineţi butonul cca. 1 s pentru punctul A, din nou pentru B; o apăsare scurtă mută focalizarea la celălalt punct în acest timp. Pe un Fn tactil: dublă atingere setează un punct, o atingere mută
+
+Rack focus movement
+=? Profil mutare focalizare
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+=? Lin: porneşte şi se opreşte blând, ca un focus puller. Liniar: aceeaşi viteză tot drumul
+
+Teal
+=? Turcoaz
+
+Mono
+= Mono
+
+OFF
+=? OPRIT
+
+ON
+=? PORNIT
+
+Touch Fn6
+=? Fn6 tactil
+
+Touch Fn7
+=? Fn7 tactil
+
+Touch Fn8
+=? Fn8 tactil
+
+Touch Fn9
+=? Fn9 tactil
+
+Touch Fn10
+=? Fn10 tactil
+
+Touch Fn5
+=? Fn5 tactil
+
+WB: AWB
+= WB: AWB
+
+WB: Incandescent
+=? WB: Incandescent
+
+Rack focus
+=? Mutare focalizare
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+=? Niciun buton setat
+
+Camera Fn settings stay;
+=? Setările Fn ale camerei rămân;
+
+None = the camera's own.
+=? Niciunul = cea a camerei.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+=? Multiplă
+
+No AE pass yet
+=? Încă nicio trecere AE
+
+None, code 
+=? Niciunul, cod 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+=? Adăugat la expunerea măsurată în măsurare multiplă (+ = mai luminos): foto şi video în P / A / S, imaginea live îl arată. Compensarea expunerii se adaugă în continuare
+
+Camera metering
+=? Măsurare cameră
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+=? Mod măsurare propriu al camerei (meniul Înreg). Se foloseşte doar rândul de mai sus pentru acest mod
+
+Offset in use
+=? Decalaj aplicat
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+=? Ce a adăugat ultima trecere de autoexpunere pentru acel mod (M nu are autoexpunere)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+=? Ce face acest buton (Niciunul = funcţia proprie a camerei). Cât e setat, butonul e al NOVA: camera nu îl vede
+
+What this touch tab does (None = the camera's own function)
+=? Ce face această filă tactilă (Niciunul = funcţia proprie a camerei)
+
+Fn11 (rear dial press)
+=? Fn11 (apăsare disc spate)
+
+NOVA Fn
+= NOVA Fn
+
+ISO Auto max. (video)
+=? ISO Auto max. (video)
+
+MY LOOKS
+=? LOOK-URILE MELE
+
+PROCESS
+=? PROCES
+
+View Assist LUT set: shows when the menu closes
+=? LUT Asistenţă vizualizare setat: apare la închiderea meniului
+
+View Assist on
+=? Asistenţă vizualizare pornită
+
+Now pick the View Assist LUT below (SET)
+=? Acum alegeţi LUT-ul Asistenţă vizualizare mai jos (SET)
+
+View Assist: pick cancelled
+=? Asistenţă vizualizare: alegere anulată
+
+Films: only those this card can load
+=? Filme: doar cele pe care cardul le poate încărca
+
+Films: all, also those not on this card
+=? Filme: toate, şi cele care nu sunt pe card
+
+UNTESTED
+=? NETESTAT
+
+EXPERIMENTAL
+=? EXPERIMENTAL
+
+COMING LATER
+=? ÎN CURÂND
+
+View: 
+=? Vedere: 
+
+IN CAMERA
+=? ÎN CAMERĂ
+
+Card
+= Card
+
+OF THE ACTIVE CARD LUT
+=? AL LUT-ULUI ACTIV DE PE CARD
+
+CAMERA COLOUR
+=? CULOAREA CAMEREI
+
+PICK A LUT BELOW WITH SET
+=? ALEGEŢI UN LUT MAI JOS CU SET
+
+MONITOR / LVF ONLY: SET = PICK
+=? DOAR MONITOR / LVF: SET = ALEGE
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+=? Doar monitor / LVF: un al doilea LUT peste ce înregistraţi (ex. înregistraţi V-Log, vedeţi V-Log spre 709). Doar ton şi saturaţie. SET, apoi SET pe un LUT de mai jos; < > = oprit / pornit
+
+OPACITY 
+=? OPACITATE 
+
+LUT PREVIEW
+=? PREVIZUALIZARE LUT
+
+AVAILABLE
+=? DISPONIBILE
+
+NOT ON CARD
+=? NU E PE CARD
+
+FILM LOADED
+=? FILM ÎNCĂRCAT
+
+Film
+= Film
+
+ON THE SHELF
+=? PE RAFT
+
+VS CAMERA
+=? FAŢĂ DE CAMERĂ
+
+CHARACTER
+=? CARACTER
+
+CHART
+=? DIAGRAMĂ
+
+LIVE LUT
+=? LUT LIVE
+
+LOADS LIVE
+=? SE ÎNCARCĂ LIVE
+
+Real Time LUT
+=? LUT timp real
+
+(Video)
+= (Video)
+
+Monitor
+= Monitor
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+=? 16:9 lăţime completă (Zonă imagine: doar 4:3 / 3:2)
+
+Open gate: 
+= Open gate: 
+
+4K 24p off: camera quality back to 4K 23.98p
+=? 4K 24p oprit: calitatea camerei revine la 4K 23.98p
+
+4K 24p: switch Open gate off first
+=? 4K 24p: opriţi întâi Open gate
+
+4K 24p: set Hidden quality back to Camera menu first
+=? 4K 24p: readuceţi întâi Calitate ascunsă la Meniu cameră
+
+4K 24p needs Rec Format MP4
+=? 4K 24p necesită Format Înreg MP4
+
+4K 24p: not while recording
+=? 4K 24p: nu în timpul înregistrării
+
+4K 24p: camera UI task not reachable, quality not set: nothing applied
+=? 4K 24p: sarcina UI a camerei inaccesibilă, calitate nesetată: nimic aplicat
+
+4K 24p full width: set the camera's Aspect Ratio to 16:9 first
+=? 4K 24p lăţime completă: setaţi întâi Raport aspect al camerei pe 16:9
+
+4K 24p: set Rec Quality to 4K 24p in the camera menu first
+=? 4K 24p: setaţi întâi Calitate Înreg pe 4K 24p în meniul camerei
+
+Could not add Cinelike to the camera menu (code -0)
+=? Cinelike nu a putut fi adăugat în meniul camerei (cod -0)
+
+Synchro Scan: 
+= Synchro Scan: 
+
+Saved NOVA
+=? Salvat NOVA
+
+Rack focus: B set
+=? Mutare focalizare: B setat
+
+Rack focus: A set
+=? Mutare focalizare: A setat
+
+Rack focus: set the lens to MF
+=? Mutare focalizare: treceţi obiectivul pe MF
+
+Rack focus: hold the button to set A and B
+=? Mutare focalizare: ţineţi butonul pentru a seta A şi B
+
+Rack focus: lens hook site differs
+=? Mutare focalizare: locul hook-ului obiectivului diferă
+
+4K 24p off: Rec Quality was changed
+=? 4K 24p oprit: Calitate Înreg a fost schimbată
+
+4K 24p off: the camera UI did not run the quality change (close the menu and retry)
+=? 4K 24p oprit: UI-ul camerei nu a aplicat schimbarea calităţii (închideţi meniul şi reîncercaţi)
+
+4K 24p off
+=? 4K 24p oprit
+
+4K bitrate: the recording failed, back to Camera
+=? Bitrate 4K: înregistrarea a eşuat, revenire la Cameră
+
+Open gate clip playable in camera: 
+=? Clip open gate redabil în cameră: 
+
+Open gate playback mark FAILED: 
+=? Marcaj redare open gate EŞUAT: 
+
+Clip audio repaired: 
+=? Audio clip reparat: 
+
+Clip audio repair FAILED: 
+=? Reparare audio clip EŞUATĂ: 
+
+Instant
+= Instant
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 lăţime completă (4K 24p sau 25p MP4): toată lăţimea senzorului scalată la 3840x2160, cu circa 11 % mai lat decât 4K-ul camerei (nu cu Foto 4K sau E-Stabilizare). Video 4K mai înalt. 4:3 3328x2496 la 24p (Decupat sau Senzor complet) şi 25/30p (Senzor complet). 3:2 3504x2336 la 30p (Decupat). Cadenţa din Calitate Înreg 4K (MP4); Raportul aspect al camerei e ignorat. Clipurile noi rulează şi în cameră
+

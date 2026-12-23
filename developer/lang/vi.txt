@@ -2498,3 +2498,178 @@ Wind Noise Canceller
 
 i.Dynamic Range
 = Động i.
+
+# 24 Dec 2026: View Assist, 16:9 full width, AF speed, rack focus, NOVA Fn, exposure offset, menu labels
+View Assist: shows when the menu closes
+= View Assist: hiện khi đóng menu
+
+View Assist off
+= Tắt View Assist
+
+View Assist
+= View Assist
+
+Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open
+= Chỉ màn hình và LVF: hiện LUT thứ hai lên trên hình đang ghi (vd. ghi V-Log với Live LUT, xem bằng LUT V-Log sang 709). Chỉ còn đường cong tông + độ bão hòa: thay đổi sắc độ của look không hiện. Không có trên HDMI, tắt khi chế độ đêm bật và khi menu này mở
+
+16:9 full width
+= 16:9 toàn bề ngang
+
+16:9 full width on
+= Bật 16:9 toàn bề ngang
+
+16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
+= 16:9 toàn bề ngang: chờ Chất lượng Ghi 4K 24p hoặc 25p MP4 (không Ảnh 4K, Ổn định điện tử tắt)
+
+Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Crop: lấy mẫu dư, chi tiết 4K (4:3 1.11x ở 24p, 3:2 1.21x ở 30p; 3:2 luôn là Crop). Toàn cảm biến 2.3K (chỉ 4:3): cả cảm biến, cách 1 điểm ảnh, chi tiết hơn FHD một chút, phóng lên 4K. Tự động: Crop khi có thể, nếu không Toàn cảm biến 2.3K. Không tác dụng khi Open Gate Tắt hoặc 16:9
+
+4K 24p
+= 4K 24p
+
+Slowest
+= Chậm nhất
+
+Faster
+= Nhanh hơn
+
+Fastest
+= Nhanh nhất
+
+Smooth
+= Mượt
+
+Linear
+= Tuyến tính
+
+AF speed (video)
+= Tốc độ AF (video)
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed
+= Tốc độ AF liên tục dịch chuyển lấy nét khi quay phim. Chậm nhất: 1/4 tốc độ, Chậm: 1/2 tốc độ, để chuyển nét nhẹ nhàng hơn (chỉnh nhỏ vẫn theo bước chậm nhất của ống kính). Nhanh 1.5x, Nhanh hơn 2x, Nhanh nhất 3x. Gốc: tốc độ của chính máy
+
+Rack focus time
+= Thời gian chuyển nét
+
+Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls
+= Chuyển nét (chức năng NOVA Fn, Giao diện > NOVA Fn; ống kính ở MF): giữ nút khoảng 1 s để đặt điểm A, lần nữa cho B; nhấn nhanh sẽ chuyển nét sang điểm kia trong thời gian này. Trên Fn chạm: chạm đúp đặt điểm, chạm một lần để chuyển
+
+Rack focus movement
+= Kiểu chuyển nét
+
+Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way
+= Mượt: bắt đầu và kết thúc nhẹ nhàng, như người kéo nét. Tuyến tính: cùng tốc độ suốt quá trình
+
+OFF
+= TẮT
+
+ON
+= BẬT
+
+WB: AWB
+= WB: AWB
+
+Rack focus
+=? Chuyển nét
+
+NOVA Fn: 
+= NOVA Fn: 
+
+No button set
+= Chưa đặt nút
+
+Camera Fn settings stay;
+= Cài đặt Fn của máy giữ nguyên;
+
+None = the camera's own.
+= Không = chức năng của máy.
+
+NOVA Fn B
+= NOVA Fn B
+
+NOVA Fn A
+= NOVA Fn A
+
+Multi
+= Đa mức
+
+No AE pass yet
+=? Chưa có lượt AE
+
+None, code 
+= Không, mã 
+
+Added to the metered exposure in multi metering (+ = brighter): photos and video in P / A / S, the live view shows it. Exposure compensation still adds on top
+= Cộng vào phơi sáng đo được khi đo sáng đa mức (+ = sáng hơn): ảnh và video ở P / A / S, live view cũng hiện. Bù phơi sáng vẫn cộng thêm
+
+Camera metering
+= Đo sáng của máy
+
+The camera's own Metering Mode (Rec menu). Only the row above for this mode is used
+= Chế độ đo sáng của chính máy (menu Ghi). Chỉ dùng dòng ở trên cho chế độ này
+
+Offset in use
+= Độ lệch đang dùng
+
+What the last auto-exposure pass added for that mode (M has no auto exposure)
+= Lượng mà lần phơi sáng tự động gần nhất đã cộng cho chế độ đó (M không có phơi sáng tự động)
+
+What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it
+= Chức năng của nút này (Không = chức năng của máy). Khi đã đặt, nút thuộc về NOVA: máy không nhận được
+
+What this touch tab does (None = the camera's own function)
+= Chức năng của tab chạm này (Không = chức năng của máy)
+
+Fn11 (rear dial press)
+= Fn11 (nhấn vòng xoay sau)
+
+NOVA Fn
+= NOVA Fn
+
+PROCESS
+=? XỬ LÝ
+
+View Assist LUT set: shows when the menu closes
+= Đã đặt LUT View Assist: hiện khi đóng menu
+
+View Assist on
+= Bật View Assist
+
+Now pick the View Assist LUT below (SET)
+= Giờ chọn LUT View Assist bên dưới (SET)
+
+View Assist: pick cancelled
+= View Assist: đã hủy chọn
+
+View: 
+= Xem: 
+
+PICK A LUT BELOW WITH SET
+= CHỌN LUT BÊN DƯỚI BẰNG SET
+
+MONITOR / LVF ONLY: SET = PICK
+= CHỈ MÀN HÌNH / LVF: SET = CHỌN
+
+Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on
+= Chỉ màn hình / LVF: LUT thứ hai lên trên hình đang ghi (vd. ghi V-Log, xem V-Log sang 709). Chỉ tông và độ bão hòa. SET, rồi SET trên một LUT bên dưới; < > = tắt / bật
+
+16:9 full width (Image Area: 4:3 / 3:2 only)
+= 16:9 toàn bề ngang (Vùng ảnh: chỉ 4:3 / 3:2)
+
+Rack focus: B set
+= Chuyển nét: đã đặt B
+
+Rack focus: A set
+= Chuyển nét: đã đặt A
+
+Rack focus: set the lens to MF
+= Chuyển nét: đặt ống kính sang MF
+
+Rack focus: hold the button to set A and B
+= Chuyển nét: giữ nút để đặt A và B
+
+Rack focus: lens hook site differs
+=? Chuyển nét: vị trí hook ống kính khác
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 toàn bề ngang (4K 24p hoặc 25p MP4): toàn bộ bề ngang cảm biến thu về 3840x2160, rộng hơn 4K của máy khoảng 11 % (không dùng với Ảnh 4K hoặc Ổn định điện tử). Video 4K cao hơn. 4:3 3328x2496 ở 24p (Crop hoặc Toàn cảm biến) và 25/30p (Toàn cảm biến). 3:2 3504x2336 ở 30p (Crop). Tốc độ k.hình theo Chất lượng Ghi 4K (MP4); Tỉ lệ khung hình của máy bị bỏ qua. Clip mới cũng phát được trên máy
+
