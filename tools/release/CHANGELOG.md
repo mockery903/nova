@@ -5,6 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). Each release lists the archive's SHA-256 and the
 loader API level it requires.
 
+## [1.0.14-g80-alpha] - 2026-12-23
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Alpha. Installer-only release.
+
+Archive: `NOVA-1.0.13-g80-alpha.zip` (card files unchanged; About still shows 1.0.13), SHA-256 `fdda57141b62053e594012476cc59fe2850c0e1c508b8ec2926f2c32718357d7`, loader API level `1`
+
+### Fixed
+- **Firmware 1.61 camera check.** The 1.61 profile in 1.0.13 still carried firmware 1.60's RAM block hashes and
+  public-key offsets, so on a 1.61 body the installer stopped safely at the camera check and never wrote anything.
+  It now uses the real 1.61 values: version block `0xa0000`, hook block `0x2c9c00`, and the update-verify public
+  key at offsets `0x24e` / `0x34e` (shifted +0x80 from 1.60). Checked against read-only captures from two 1.61
+  G85 bodies. Contributed by FFEI6221 (mockery903/nova#3).
+- **Calibration backup check.** The installer skipped the calibration backup whenever the `.bin.json` sidecar
+  existed. It now also requires `eep_area20.bin` itself at its full size (49,152 bytes). Contributed by
+  FFEI6221 (mockery903/nova#2).
+
+The 1.61 install is still experimental and has not been done on any 1.61 body.
+
 ## [1.0.13-g80-alpha] - 2026-12-23
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Alpha.

@@ -11,7 +11,7 @@ different inside or because a feature has not been ported yet.
 | Family | Bodies | Firmware | Status |
 |---|---|---|---|
 | **GX80** | DMC-GX80, DMC-GX85, DMC-GX7 Mark II | 1.2 and 1.3 | Pre-release. Tested in full on a GX80 (region EG), firmware 1.2 and 1.3. |
-| **G80** | DMC-G80, DMC-G85, DMC-G81, DMC-G8 | 1.6 | Beta. See below per body. |
+| **G80** | DMC-G80, DMC-G85, DMC-G81, DMC-G8 | 1.6 (factory 1.61: experimental) | Beta. See below per body. Factory firmware 1.61: experimental install from installer 1.0.14-g80-alpha, behind an off-by-default checkbox; not yet done on any 1.61 body. |
 
 G80 family, per body:
 
