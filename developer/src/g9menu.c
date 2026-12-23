@@ -155,6 +155,7 @@ static volatile int fn_last_id, fn_last_r; static volatile u32 fn_seq; static u3
 int fnk_fn[11];                                              /* NOVA.CFG fn1..fn11: FN_FUNC index per button (slot = button - 1) */
 static const u32 FNK_BIT[11] = {0x80000u, 0x20000u, 0x10u, 0x80u, 0x4000u, 0, 0, 0, 0, 0, 0x8000u};   /* raw key bits (23 Dec) */
 volatile u32 fnk_own; static u32 fnk_down; static volatile int fnk_use[11];
+static int fnk_xs[3] = { -1, -1, -1 }; static u8 fnk_xsv[3];    /* 24 Dec: touch Fn beyond two share code A; found by slot */
 static int fnk_btn[2], fnk_func[2];                          /* the touch buttons on code A / B: button (slot + 1), function */
 static int *const FN_BTN_V[2] = { &fnk_btn[0], &fnk_btn[1] };
 static int *const FN_FN_V[2] = { &fnk_func[0], &fnk_func[1] };
@@ -209,6 +210,10 @@ static int slot_take(int k, int slot)
  * code as the one to restore on release (the user may have changed the camera's own Fn setting meanwhile). */
 static void fn_keep_slots(void)
 {
+#ifdef NOVA_G80
+    for (int i = 0; i < 3; i++) { if (fnk_xs[i] < 0) continue; u8 m = p_peek8(FN_MIRROR + (u32)fnk_xs[i]);
+        if (m != G9P_FN_CODE_A && m <= 0x67 && !(m >= 0x62 && m <= 0x64)) { fnk_xsv[i] = m; p_poke8(FN_MIRROR + (u32)fnk_xs[i], G9P_FN_CODE_A); } }
+#endif
     for (int k = 0; k < 2; k++) {
         if (fn_slot[k] < 0) continue;
         u8 m = p_peek8(FN_MIRROR + (u32)fn_slot[k]);
@@ -216,6 +221,38 @@ static void fn_keep_slots(void)
         fn_saved[k] = m; p_poke8(FN_MIRROR + (u32)fn_slot[k], FN_CODE[k]);
     }
 }
+#ifdef NOVA_G80
+static int fn_do(int f, int slot)                             /* UI task: run FN_FUNC index f for button slot */
+{
+    int id = g9p_fn_id(f), r; (void)slot;
+    if (!id) return 1;
+    if (id == G9P_FN_OPEN_NOVA) { nova_request_open(); r = 1; }                                    /* only flags NOVA's task (UI task context) */
+#ifdef NOVA_G80
+    else if (id == G9P_FN_FALSE_COLOUR) { extern volatile int fc_request; fc_request = 1; r = 1; }   /* NOVA's task switches the LUT */
+    else if (id == G9P_FN_RACK) { void rack_fn_press(int slot); rack_fn_press(slot); r = 1; }   /* NOVA's task sees hold / release */
+#endif
+    else r = g9_fn_run(id, 1);
+    fn_last_id = id; fn_last_r = r; fn_seq++;
+    return 1;
+}
+#ifdef NOVA_G80
+static int g9p_fn_touch(int slot, int code)                   /* UI task (native.c, slot known) */
+{
+    (void)code;
+    if (slot < 5 || slot > 9 || !fnk_use[slot]) return 0;
+    return fn_do(fnk_use[slot], slot);
+}
+#endif
+int g9p_fn_code(int code)                                    /* UI task */
+{
+    int k = code == G9P_FN_CODE_A ? 0 : code == G9P_FN_CODE_B ? 1 : -1;
+    if (k < 0 || fn_slot[k] < 0) return 0;
+#ifdef NOVA_G80
+    if (k == 0 && (fnk_xs[0] >= 0 || fnk_xs[1] >= 0 || fnk_xs[2] >= 0)) return 1;   /* code A is shared: button unknown, do nothing */
+#endif
+    return fn_do(*FN_FN_V[k], fn_slot[k]);
+}
+#else
 int g9p_fn_code(int code)                                    /* UI task */
 {
     int k = code == G9P_FN_CODE_A ? 0 : code == G9P_FN_CODE_B ? 1 : -1;
@@ -223,14 +260,11 @@ int g9p_fn_code(int code)                                    /* UI task */
     int id = g9p_fn_id(*FN_FN_V[k]), r;
     if (!id) return 1;
     if (id == G9P_FN_OPEN_NOVA) { nova_request_open(); r = 1; }                                    /* only flags NOVA's task (UI task context) */
-#ifdef NOVA_G80
-    else if (id == G9P_FN_FALSE_COLOUR) { extern volatile int fc_request; fc_request = 1; r = 1; }   /* NOVA's task switches the LUT */
-    else if (id == G9P_FN_RACK) { void rack_fn_press(int slot); rack_fn_press(fn_slot[k]); r = 1; }   /* NOVA's task sees hold / release */
-#endif
     else r = g9_fn_run(id, 1);
     fn_last_id = id; fn_last_r = r; fn_seq++;
     return 1;
 }
+#endif
 static int fn_apply(void)
 {
     int need = 0, r = 0;
@@ -240,7 +274,7 @@ static int fn_apply(void)
         if (*ob[k] > 0 && *ob[k] <= 11 && *of[k] && !fnk_fn[*ob[k] - 1]) fnk_fn[*ob[k] - 1] = *of[k];
         *ob[k] = 0; *of[k] = 0;
     }
-    int tn = 0, rk_slot = -1, too_many = 0; u32 own = 0; extern int nv_fn_slot(void); int nvs = nv_fn_slot();
+    int tn = 0, rk_slot = -1, xn = 0, xw[3] = { -1, -1, -1 }; u32 own = 0; extern int nv_fn_slot(void); int nvs = nv_fn_slot();
     fnk_btn[0] = fnk_btn[1] = fnk_func[0] = fnk_func[1] = 0;
     for (int s = 0; s < 11; s++) {
         int f = fnk_fn[s] > 0 && fnk_fn[s] < FN_N ? fnk_fn[s] : 0;
@@ -252,7 +286,7 @@ static int fn_apply(void)
             if (g9p_fn_id(f) == G9P_FN_RACK) { if (rk_slot < 0) rk_slot = s; continue; }   /* feat.c times its own button */
             own |= FNK_BIT[s];
         } else if (tn < 2) { fnk_btn[tn] = s + 1; fnk_func[tn] = f; tn++; }
-        else too_many = 1;
+        else if (xn < 3) xw[xn++] = s;
     }
     fnk_down &= own; fnk_own = own;
 #endif
@@ -277,6 +311,14 @@ static int fn_apply(void)
 #endif
     }
 #ifdef NOVA_G80
+#ifdef NOVA_G80
+    { extern int (*volatile fn_slot_hook)(int, int); fn_slot_hook = g9p_fn_touch;
+      for (int i = 0; i < 3; i++) {                           /* extra touch buttons: code A in their slot (RAM copy only) */
+          int want = fn_slot[0] >= 0 ? xw[i] : -1;            /* needs the code A route installed */
+          if (fnk_xs[i] >= 0 && fnk_xs[i] != want) { if (p_peek8(FN_MIRROR + (u32)fnk_xs[i]) == G9P_FN_CODE_A) p_poke8(FN_MIRROR + (u32)fnk_xs[i], fnk_xsv[i]); fnk_xs[i] = -1; }
+          if (want >= 0 && fnk_xs[i] != want) { u8 m = p_peek8(FN_MIRROR + (u32)want);
+              if (m <= 0x67 && !(m >= 0x62 && m <= 0x64)) { fnk_xsv[i] = m; fnk_xs[i] = want; p_poke8(FN_MIRROR + (u32)want, G9P_FN_CODE_A); } } } }
+#endif
     { void rack_assigned(int on, int slot); int rk = rk_slot >= 0, rs = rk_slot; for (int k = 0; !rk && k < 2; k++) if (fn_slot[k] >= 0 && g9p_fn_id(*FN_FN_V[k]) == G9P_FN_RACK) { rk = 1; rs = fn_slot[k]; } rack_assigned(rk, rs); }
 #endif
     g9_fn_set_hold_id(G9FN_AF_SCOPE); g9_fn_hold_mask = hold;
@@ -286,9 +328,6 @@ static int fn_apply(void)
 #endif
     if (fn_extra_set(fn_on_any ? g9p_fn_code : 0) < 0) { slot_release(0); slot_release(1); fn_on_any = 0; st("NOVA Fn: Fn hook site differs", 0); return -1; }
     if (!fn_on_any) { g9_fnx_remove(); g9_afscope_remove(); }
-#ifdef NOVA_G80
-    if (too_many) st("NOVA Fn: at most two touch Fn buttons (the first two are used)", 0); else
-#endif
     if (r == G9P_ERR_ARG) st("NOVA Fn: that button is already used by NOVA", 0);
     else if (r < 0) st("NOVA Fn: that button holds no camera function", 0);
     else st(fn_on_any ? "NOVA Fn active (until power-off; camera Fn settings unchanged)" : "NOVA Fn: no button assigned", 0);
@@ -296,7 +335,7 @@ static int fn_apply(void)
 }
 static void fn_changed(item *it) { (void)it; fn_apply(); menu_toast(status, 1800); }
 #ifdef NOVA_G80
-static int fnk_on(int s) { return fnk_use[s] && ((FNK_BIT[s] && ((fnk_own & FNK_BIT[s]) || g9p_fn_id(fnk_use[s]) == G9P_FN_RACK)) || (!FNK_BIT[s] && ((fnk_btn[0] == s + 1 && fn_slot[0] >= 0) || (fnk_btn[1] == s + 1 && fn_slot[1] >= 0)))); }
+static int fnk_on(int s) { return fnk_use[s] && ((FNK_BIT[s] && ((fnk_own & FNK_BIT[s]) || g9p_fn_id(fnk_use[s]) == G9P_FN_RACK)) || (!FNK_BIT[s] && ((fnk_btn[0] == s + 1 && fn_slot[0] >= 0) || (fnk_btn[1] == s + 1 && fn_slot[1] >= 0) || fnk_xs[0] == s || fnk_xs[1] == s || fnk_xs[2] == s))); }
 const char *g9p_inf_fn(item *it)
 {
     (void)it; static char b[48]; b[0] = 0; int n = 0;
@@ -417,7 +456,7 @@ static item it_fn[] = {
 #ifdef NOVA_G80
 #define FNK_ROW(n, i, h) {n, IT_CHOICE, FL_EXP, IC_TOUCH_APP, &fnk_fn[i], FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, h, 0},
 #define FNK_PH "What this button does (None = the camera's own function). The button is NOVA's while set: the camera does not see it"
-#define FNK_TH "What this touch tab does (None = the camera's own function). At most two touch Fn buttons"
+#define FNK_TH "What this touch tab does (None = the camera's own function)"
  FNK_ROW("Fn1", 0, FNK_PH) FNK_ROW("Fn2", 1, FNK_PH) FNK_ROW("Fn3", 2, FNK_PH) FNK_ROW("Fn4", 3, FNK_PH) FNK_ROW("Fn5", 4, FNK_PH)
  FNK_ROW("Touch Fn6", 5, FNK_TH) FNK_ROW("Touch Fn7", 6, FNK_TH) FNK_ROW("Touch Fn8", 7, FNK_TH) FNK_ROW("Touch Fn9", 8, FNK_TH) FNK_ROW("Touch Fn10", 9, FNK_TH)
  FNK_ROW("Fn11 (rear dial press)", 10, FNK_PH)
@@ -473,6 +512,7 @@ void g9p_remove_all(void)
     slot_release(0); slot_release(1);
 #ifdef NOVA_G80
     fnk_own = 0; { void rack_assigned(int on, int slot); rack_assigned(0, -1); }
+    for (int i = 0; i < 3; i++) if (fnk_xs[i] >= 0) { if (p_peek8(FN_MIRROR + (u32)fnk_xs[i]) == G9P_FN_CODE_A) p_poke8(FN_MIRROR + (u32)fnk_xs[i], fnk_xsv[i]); fnk_xs[i] = -1; }
 #endif
     if (fn_on_any) { fn_extra_set(0); g9_fnx_remove(); g9_afscope_remove(); } fn_on_any = 0; g9_fn_hold_mask = 0;
     if (ae_on) g9_ae_remove(); ae_on = 0;

@@ -231,31 +231,71 @@ static volatile u32 fn_on, fn_calls;
 static int fn_slot = -1; static u8 fn_saved_m, fn_saved_u;
 static int (*volatile fn_extra)(int code);       /* G9P: NOVA Fn A / B codes 0x63 / 0x64 (g9menu.c) */
 
+#ifdef NOVA_G80
+/* 24 Dec: which touch Fn tab (slot 5..9) was pressed. The handler gets only the code; the touch path's frame holds the
+ * tab id (static research, scratchpad af/fnslot_report.md): sp0[3] = return 0x335a05, sp0[0] = tab id. Checked against
+ * the Fn table: the slot must hold this code. -1 = not known (the code A / B route then runs). */
+int (*volatile fn_slot_hook)(int slot, int code);
+static int nv_fn_touch_slot(const u32 *sp0, int code)
+{
+    if (!sp0 || sp0[3] != ((0x335a0u << 4) | 5)) return -1;
+    u32 v = sp0[0];
+    int s = v == 0 || v == 0x61 ? 5 : v == 1 || v == 0x1117 ? 6 : v == 0x1118 ? 7 : v == 0x1119 ? 8 : v == 0x111a ? 9 : -1;
+    if (s < 0 || p_peek8(FN_MIRROR + (u32)s) != (u8)code) return -1;
+    return s;
+}
+#endif
+#ifdef NOVA_G80
+__attribute__((used, noinline)) int nv_fn_filter(int code, const u32 *sp0)       /* UI task; 1 = consumed */
+#else
 __attribute__((used, noinline)) int nv_fn_filter(int code)       /* UI task; 1 = consumed */
+#endif
 {
     void (*h)(int) = fn_handler;
+#ifdef NOVA_G80
+    if ((code == 0x63 || code == 0x64) && fn_on) { int (*sh)(int, int) = fn_slot_hook; int s = nv_fn_touch_slot(sp0, code);
+        if (s >= 0 && sh && sh(s, code)) { fn_calls++; return 1; } }
+#endif
     if ((code == 0x63 || code == 0x64) && fn_on) { int (*e)(int) = fn_extra; if (e && e(code)) { fn_calls++; return 1; } return 0; }   /* G9P */
     if (code != NV_FN_CODE || !h || !fn_on) return 0;
     fn_calls++; h(code); return 1;
 }
 /* entered by b.w from 0x217e3a with r0 = function code, lr = caller's return address */
+#ifdef NOVA_G80
+__attribute__((used)) const u32 nv_fn_back = FN_BACK;                    /* past the two displaced instructions (Thumb) */
+#endif
 __asm__(
     "  .section .text.nv_fn_tramp,\"ax\",%progbits\n"
     "  .syntax unified\n  .thumb\n  .align 2\n"
     "  .global nv_fn_tramp\n  .type nv_fn_tramp, %function\n  .thumb_func\n"
     "nv_fn_tramp:\n"
+#ifdef NOVA_G80
+    "  mov r12, sp\n"                        /* the handler's entry sp: nv_fn_filter reads the caller's frame */
     "  push {r0, r1, r2, r3, r4, lr}\n"      /* 6 words: keeps 8-byte stack alignment */
+    "  mov r1, r12\n"
+#else
+    "  push {r0, r1, r2, r3, r4, lr}\n"      /* 6 words: keeps 8-byte stack alignment */
+#endif
     "  bl nv_fn_filter\n"
     "  cmp r0, #0\n"
     "  pop {r0, r1, r2, r3, r4, lr}\n"
     "  bne 1f\n"
     "  push {r4, r5, r6, lr}\n"              /* the two displaced instructions */
+#ifdef NOVA_G80
+    "  movs r6, #1\n"                        /* 24 Dec: the G80 entry is movs r6 (FN_ORIG); the GX80 return below ran a */
+    "  ldr r12, =nv_fn_back\n"               /* GX80 address inside another G80 function on every camera Fn code */
+    "  ldr r12, [r12]\n"
+#else
     "  movs r4, #1\n"
     "  movw r12, #0x7e3f\n"
     "  movt r12, #0x0021\n"                  /* 0x217e3f */
+#endif
     "  bx r12\n"
     "1:movs r0, #1\n"                        /* like the executor's normal return value */
     "  bx lr\n"
+#ifdef NOVA_G80
+    "  .ltorg\n"
+#endif
     "  .size nv_fn_tramp, .-nv_fn_tramp\n"
     "  .text\n");
 extern void nv_fn_tramp(void);
