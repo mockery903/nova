@@ -4,6 +4,9 @@ typedef unsigned int u32; typedef unsigned short u16; typedef unsigned char u8; 
 #define SCR_W 720
 #define SCR_H 480
 #define KP_PROBE 0                           /* 20 Dec 2026 card keeper probe (fw.c kp_poll): 1 = test build only */
+#ifndef AF_PROBE
+#define AF_PROBE 0                           /* 23 Dec 2026 AF logger (ovl.c af_probe, G80): 1 = test build only */
+#endif
 #ifndef MK_PROBE
 #define MK_PROBE 0                           /* 21 Dec 2026 folder-create probe (feat.c mk_probe, G80): 1 = test build only */
 #endif

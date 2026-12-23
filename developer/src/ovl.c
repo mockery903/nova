@@ -529,8 +529,27 @@ static void guides_update(void)
     hud_unlock(irq);
 }
 /* NOVA task, menu closed, every loop (~30 ms): decide what is visible, redraw what changed, let the HUD write it */
+#if AF_PROBE && defined(NOVA_G80)
+/* 23 Dec 2026 AF probe (test build only): every NOVA tick, the lens-status window 0x1dae300..0x1dae500 is compared with the
+ * last copy; changed halfwords go to af_log as {tick, n} then n x {offset, value}. Stops when full. Read over service USB
+ * (out/nova_payload.sym: af_log, af_pos). Reads only: no firmware patch. */
+#define AFW_LO (0x1dae3u << 8)
+#define AFW_N 256
+u32 af_log[12288]; u32 af_pos; static u16 af_last[AFW_N]; static int af_init;
+static void af_probe(u32 now)
+{
+    if (af_pos + 2 + AFW_N > 12288u) return;
+    volatile const u16 *w = (volatile const u16 *)AFW_LO; u32 h = af_pos, n = 0; af_pos += 2;
+    for (int i = 0; i < AFW_N; i++) { u16 v = w[i]; if (!af_init || v != af_last[i]) { af_last[i] = v; af_log[af_pos++] = (u32)i << 16 | v; n++; } }
+    af_init = 1; if (!n) { af_pos = h; return; }
+    af_log[h] = now; af_log[h + 1] = n;
+}
+#endif
 void ovl_tick(u32 now)
 {
+#if AF_PROBE && defined(NOVA_G80)
+    af_probe(now);
+#endif
 #ifdef NOVA_G80
 #ifdef NOVA_G80
     iso_tick(now);
