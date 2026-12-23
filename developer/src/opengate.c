@@ -501,6 +501,35 @@ int og_poll(void)
     return -1;
 }
 void og_uv_changed(void) { }
+/* 24 Dec (owner): 4K 24p full width. Stock 4K 24p reads mode 9 (4644x2600, 1:1) and the ISP takes a 4128x2322 window
+ * (1.11x crop) scaled to 3840x2160. The window function 0x127846 gets the 16:9 photo size 4592x2584 instead: ~11 %
+ * wider and taller, same sensor mode, same encoder (static research, scratchpad af/4kfull_report.md). r8 / the height
+ * also feed FHD 16:9 and 4K Photo, so the patch is in only while Rec Quality is 4K 24p MP4, open gate off, no 4K Photo,
+ * E-Stab off; changed only while not recording. NOT camera-tested yet. */
+static const og_w P_FW4K[] = {
+    { P4(0x127,0x952), 0x0820f241u, 0x18f0f241u },        /* movw r8, #4128 -> #4592 (width, 16:9 branches) */
+    { P4(0x127,0x9c4), 0x1012f640u, 0x2018f640u },        /* movw r0, #2322 -> #2584 (height, movie branch) */
+    { P4(0x127,0x988), 0x1012f640u, 0x2018f640u },        /*                          (height, 4K Photo flag branch) */
+};
+int k4_full;                                              /* NOVA.CFG k4_full: 0 off, 1 on */
+static int k4_on;
+static int k4_want(void)
+{
+    return k4_full && !armed && !applied && p_peek8(G80_QUALITY) == 0x2d && p_peek8(G80_FORMAT) == 5
+        && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON();
+}
+int k4_poll(void)                                         /* +1 changed, 0 no change / refused */
+{
+    if (p_recording()) return 0;
+    int w = k4_want();
+    if (w == k4_on) return 0;
+    if (w) { for (u32 i = 0; i < NA(P_FW4K); i++) if (rd(&P_FW4K[i]) != P_FW4K[i].o) return 0;   /* stock code only */
+             for (u32 i = 0; i < NA(P_FW4K); i++) wr(&P_FW4K[i], P_FW4K[i].v); }
+    else for (u32 i = 0; i < NA(P_FW4K); i++) if (rd(&P_FW4K[i]) == P_FW4K[i].v) wr(&P_FW4K[i], P_FW4K[i].o);
+    k4_on = w;
+    return 1;
+}
+int k4_active(void) { return k4_on; }
 #if OG_NATIVE_TEST >= 3
 u32 og_diag_seq(void) { return og_enc_n + og_enc_lr[0] + og_enc_lr[1] + og_enc_lr[2] + og_enc_lr[3]
 #if OG_NATIVE_TEST == 5

@@ -220,6 +220,14 @@ static const char *const GATE[] = {"Off", "4:3 24p"};
 static void assist_changed2(item *it) { (void)it; feat_apply_assist(); }
 static void video_changed(item *it) { (void)it; feat_apply_video(); menu_toast(feat_status(), 2000); }
 #ifdef NOVA_G80
+extern int k4_full; int k4_poll(void); int k4_active(void);
+static void k4_changed(item *it)
+{
+    (void)it; k4_poll();
+    menu_toast(k4_active() ? "4K 24p full width: on" : k4_full ? "4K 24p full width: waits for Rec Quality 4K 24p MP4 (no Open Gate, 4K Photo, E-Stab)" : "4K 24p full width: off", 2500);
+}
+#endif
+#ifdef NOVA_G80
 /* port13 G80: real bitrates. The quality records say 200/100/50M, but the rate-control record of each mode caps the frame
  * size (206249 / 103124 / 47999 B, the same at every frame rate): measured 12 Dec 2026 FHD 60p ALL-I 93 Mbps, FHD 30p ALL-I
  * 41..51 Mbps (all frames I). The other values are that cap x fps. */
@@ -319,6 +327,7 @@ static item it_video[] = {
 #ifdef NOVA_G80
  {"Open Gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &cfg.open_gate, GATE, N(GATE), 0,0,0,0, video_changed, 0, "Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera", 0},
  {"Image Area", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_area, og_area_name, 3, 0,0,0,0, video_changed, 0, "Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p). Full Sensor 2.3K: the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off", 0},
+ {"4K 24p full width", IT_TOGGLE, FL_EXP, IC_ASPECT_RATIO, &k4_full, 0,0, 0,0,0,0, k4_changed, 0, "Rec Quality 4K 24p (MP4): the full sensor width scaled to 3840x2160, about 11 % wider and taller than the camera's 4K. Not with Open Gate, 4K Photo or E-Stabilization (Video). Test feature", 0},
  {"Open gate tag", IT_CHOICE, 0, IC_ASPECT_RATIO, &og_tag_off, OGTAG, N(OGTAG), 0,0,0,0, 0, 0, "Live-view GATE tag, top left: aspect and 2.3K or crop factor. Paused: outlined tag, and the reason for 3 s in the middle", 0},
 #else
  {"Open gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &cfg.open_gate, GATE, N(GATE), 0,0,0,0, video_changed, 0, "Rec Quality 4K 24p + Aspect Ratio 4:3: 3328x2496 24p from the full sensor height (crop 1.11). Not with 4K Photo", 0},
