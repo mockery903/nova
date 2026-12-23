@@ -1515,8 +1515,11 @@ int feat_guide_combo(int x0, int y0, int x1, int y1, int *ha, int *hb, int *va, 
 {
     if (cfg.guides != 9) return 0;
     int lw = x1 - x0, lh = y1 - y0, h = lw * 9 / 16, w = lh * 9 / 16;
-    if (h >= lh - 2 || w >= lw - 2) return 0;
-    *ha = y0 + (lh - h) / 2; *hb = *ha + h - 2; *va = x0 + (lw - w) / 2; *vb = *va + w - 2; return 1;
+    if (w >= lw - 2) return 0;
+    *va = x0 + (lw - w) / 2; *vb = *va + w - 2;
+    if (h >= lh - 2) return 2;                          /* 24 Dec (owner): a 16:9 picture (4K, FHD, 16:9 full width) is its own
+                                                           16:9 frame: only the 9:16 lines, *ha / *hb untouched */
+    *ha = y0 + (lh - h) / 2; *hb = *ha + h - 2; return 1;
 }
 #endif
 int feat_guide_lines(int x0, int y0, int x1, int y1, int *a, int *b)

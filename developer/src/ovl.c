@@ -188,7 +188,7 @@ static int nat_add(int k, int x0, int y0, int x1, int y1)               /* LCD p
 static int nat_build(int kind, int x0, int y0, int x1, int y1, int a, int b, int ca, int cb)
 {
     int k = 0;
-    if (kind == 1 || kind == 3) { k = nat_add(k, x0, a, x1, a + 2); k = nat_add(k, x0, b, x1, b + 2); }
+    if (kind == 1 || (kind == 3 && a >= y0)) { k = nat_add(k, x0, a, x1, a + 2); k = nat_add(k, x0, b, x1, b + 2); }
     if (kind == 2) { k = nat_add(k, a, y0, a + 2, y1); k = nat_add(k, b, y0, b + 2, y1); }
     if (kind == 3) for (int l = 0; l < 2; l++) { int x = l ? cb : ca;
         for (int y = y0; y < y1 && k < NAT_MAX; y += 24) { if ((y <= a + 2 && y + 12 >= a) || (y <= b + 2 && y + 12 >= b)) continue;
@@ -417,7 +417,7 @@ static void safe_update(void)
     {   /* 19 Dec (owner): inside the frame guide when one is on; with 16:9 + 9:16, inside the 16:9 frame */
         int a = 0, b = 0, kind = feat_guide_lines(x0, y0, x1, y1, &a, &b);
 #ifdef NOVA_G80
-        { int ca = 0, cb = 0; int feat_guide_combo(int, int, int, int, int *, int *, int *, int *); if (feat_guide_combo(x0, y0, x1, y1, &a, &b, &ca, &cb)) kind = 1; }
+        { int ca = 0, cb = 0; int feat_guide_combo(int, int, int, int, int *, int *, int *, int *); if (feat_guide_combo(x0, y0, x1, y1, &a, &b, &ca, &cb) == 1) kind = 1; }
 #endif
         if (kind == 1 && b > a + 2) { y0 = a + 2; y1 = b; } else if (kind == 2 && b > a + 2) { x0 = a + 2; x1 = b; }
     }
@@ -479,7 +479,7 @@ static void guides_update(void)
     int x0, y0, x1, y1, a = 0, b = 0; hud_image_rect(&x0, &y0, &x1, &y1);
     int kind = feat_guide_lines(x0, y0, x1, y1, &a, &b);
 #ifdef NOVA_G80
-    int ca = 0, cb = 0; { int feat_guide_combo(int, int, int, int, int *, int *, int *, int *); if (feat_guide_combo(x0, y0, x1, y1, &a, &b, &ca, &cb)) kind = 3; }
+    int ca = 0, cb = 0; { int feat_guide_combo(int, int, int, int, int *, int *, int *, int *); int r = feat_guide_combo(x0, y0, x1, y1, &a, &b, &ca, &cb); if (r) kind = 3; if (r == 2) a = b = -1000; }   /* 2: no 16:9 lines */
 #endif
     int key = kind | cfg.guides << 2 | cfg.guide_color << 6 | x0 << 9 | y0 << 19;
     if (key == g_key) return;
@@ -517,7 +517,7 @@ static void guides_update(void)
                                            is left out (two own pieces on one spot make one of them yield) */
         int lw = x1 - x0, seg = (lw / 20) & ~3; if (seg > 72) seg = 72;
         for (int i = 0; i < 72 * 2; i++) spr_gh[i] = c;
-        for (int l = 0; l < 2; l++) for (int k = 0; k < 20 && n_guides < NGUIDE; k++) { hud_elem *e = e_guide[n_guides++]; if (!e) continue;
+        if (a >= y0) for (int l = 0; l < 2; l++) for (int k = 0; k < 20 && n_guides < NGUIDE; k++) { hud_elem *e = e_guide[n_guides++]; if (!e) continue;
             e->w = seg; e->h = 2; e->spr[0] = e->spr[1] = spr_gh; hud_place(e, x0 + (lw - 20 * seg) / 2 + k * seg, l ? b : a); e->seq++; e->want = 1; }
         int lh = y1 - y0, vs = lh / 40, nd = 20; if (vs > 60) vs = 60;
         for (int i = 0; i < 4 * 60; i++) { spr_gvl[i] = (i & 3) < 2 ? c : 0; spr_gvr[i] = (i & 3) >= 2 ? c : 0; }
