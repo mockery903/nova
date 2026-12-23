@@ -2701,3 +2701,7 @@ View
 Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
 =? Chỉ màn hình / LVF: LUT thứ hai lên trên hình đang ghi (vd. ghi V-Log, xem V-Log sang 709). Chỉ tông và độ bão hòa. Nhanh: PLAY trên một LUT bên dưới. Hoặc SET tại đây, rồi SET trên một LUT; < > = tắt / bật
 
+
+# 24 Dec 2026 (3): power-off line
+Camera OK. Shown because NOVA unlocked 30p / 60p.
+=? Máy ảnh vẫn ổn. Hiện vì NOVA đã mở khóa 30p / 60p.

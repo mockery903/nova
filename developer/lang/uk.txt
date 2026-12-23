@@ -2670,3 +2670,7 @@ View
 Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
 =? Лише монітор / LVF: другий LUT поверх того, що записується (напр. запис V-Log, перегляд V-Log у 709). Лише тон і насиченість. Швидко: PLAY на LUT нижче. Або SET тут, потім SET на LUT; < > = вимк / увімк
 
+
+# 24 Dec 2026 (3): power-off line
+Camera OK. Shown because NOVA unlocked 30p / 60p.
+=? Камера в порядку. Показано, бо NOVA відкрила 30p / 60p.

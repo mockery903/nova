@@ -2668,3 +2668,7 @@ View
 Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. Quick: PLAY on a LUT below. Or SET here, then SET on a LUT; < > = off / on
 =? Csak monitor / LVF: második LUT a felvett kép fölött (pl. V-Log felvétel, nézet V-Log-ról 709-re). Csak tónus és telítettség. Gyorsan: PLAY egy lenti LUT-on. Vagy SET itt, majd SET egy LUT-on; < > = ki / be
 
+
+# 24 Dec 2026 (3): power-off line
+Camera OK. Shown because NOVA unlocked 30p / 60p.
+=? A fényképező rendben van. Azért látható, mert a NOVA feloldotta a 30p / 60p módot.

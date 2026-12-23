@@ -549,17 +549,25 @@ static void af_probe(u32 now)
 #endif
 #ifdef NOVA_G80
 /* 24 Dec (owner): one line under the camera's power-off "!" (region unlocked by the 30p / 60p frame rates). The "!" screen
- * stays up while the camera saves its settings; NOVA only draws pixels (no setting, no flash). The line borrows the chip's
- * sprite memory (the chip is never shown again on the way out) and yields to the camera's pixels like any element. */
-#define OFF_DIAG 1                                    /* test build: the mode bytes that matched, after the text */
-#define OFF_W 440                                     /* OFF_W * OFF_H <= spr_chip (EV_W * EV_H = 9680 px) */
-#define OFF_H 22
-static hud_elem *e_off; static int off_on, off_m; static char off_txt[96];
-static void d_off(hud_elem *e, u32 *px, int w, int h, void *u)
+ * stays up while the camera saves its settings; NOVA only draws pixels (no setting, no flash). The box borrows the chip's
+ * sprite memory (the chip is never shown again on the way out). */
+#define OFF_W 680                                     /* 24 Dec (owner: bigger): 2 lines in F_MD, drawn in strips of OFF_SH rows */
+#define OFF_H 70
+#define OFF_SH 14                                     /* OFF_W * OFF_SH <= spr_chip (EV_W * EV_H = 9680 px) */
+#define OFF_Y 318
+static int off_on; static char off_l1[64], off_l2[128];
+static void off_line(const font **f, const char *t, int maxw)
+{   /* F_MD, or F_SM when a translation is too long for the box */
+    *f = g_text_w(&F_MD, t) <= maxw ? &F_MD : &F_SM;
+}
+static void d_off_strip(u32 *px, int y0)              /* rows y0 .. y0 + OFF_SH of the box */
 {
-    (void)e; (void)u; draw_begin(px, w, h); g_clear(0); g_clip(0, 0, w, h);
-    g_fill(0, 0, w, h, RGBA(20, 20, 20, 200));
-    g_textb_cfit(&F_SM, w / 2, h / 2 + 6, off_txt, RGB(245, 245, 245), 0, w - 12);
+    const font *f1, *f2; int w = OFF_W, h = OFF_SH;
+    draw_begin(px, w, h); g_clear(0); g_clip(0, 0, w, h);
+    g_fill(0, 0, w, h, RGBA(20, 20, 20, 210));
+    off_line(&f1, off_l1, w - 24); off_line(&f2, off_l2, w - 24);
+    g_textb_cfit(f1, w / 2, 28 - y0, off_l1, RGB(245, 245, 245), 0, w - 24);
+    g_textb_cfit(f2, w / 2, 58 - y0, off_l2, RGB(245, 245, 245), 0, w - 24);
     g_noclip(); draw_end(px, w, h);
 }
 static int off_tick(u32 now)                          /* 1 = the power-off line is up: skip the rest of the overlay work */
@@ -567,39 +575,32 @@ static int off_tick(u32 now)                          /* 1 = the power-off line 
     extern int p_off_screen(void); int m = p_off_screen();
     if (!m && !off_on) return 0;
     if (m && !off_on) {
-        if (!e_off) { e_off = hud_add(30, HUD_SLOT_FIXED, OFF_W, OFF_H, spr_chip, 0, d_off, 0); if (!e_off) return 0;
-                      e_off->pb = 2; e_off->info = 0; hud_place(e_off, (SCR_W - OFF_W) / 2, 330); }
-        hud_show_sync(e_chip, 0); e_chip->dirty = 0;  /* the compositor no longer reads spr_chip */
-        off_txt[0] = 0; s_cat(off_txt, "Camera OK. Shown because NOVA unlocked 30p / 60p.");   /* gfx translates on draw */
-#if OFF_DIAG
-        { char *q = off_txt; while (*q) q++; *q++ = ' '; *q++ = '['; for (int i = 0; i < 3; i++) *q++ = (m >> i) & 1 ? (char)('1' + i) : '-'; *q++ = ']'; *q = 0; }
-#endif
-        off_on = 1; off_m = m; hud_invalidate(e_off); hud_show(e_off, 1); e_off->force = 1;
+        hud_show_sync(e_chip, 0); e_chip->dirty = 0;  /* the compositor no longer reads spr_chip: the strips borrow it */
+        {   /* the translated text, split after its first sentence: "Camera OK." above, the reason below */
+            extern const char *p_off_text(void); extern const char *tr(const char *en); const char *t = tr(p_off_text()); int k = 0, n = 0;
+            while (t[k] && n == 0) { if (t[k] == '.' && t[k + 1] == ' ') n = k + 1;
+                                     else if ((u8)t[k] == 0xe3 && (u8)t[k + 1] == 0x80 && (u8)t[k + 2] == 0x82) n = k + 3;   /* 。 */
+                                     k++; }
+            if (!n || n >= (int)sizeof off_l1) { off_l1[0] = 0; n = 0; } else { for (int i = 0; i < n; i++) off_l1[i] = t[i]; off_l1[n] = 0; }
+            while (t[n] == ' ') n++;
+            int i = 0; while (t[n] && i < (int)sizeof off_l2 - 1) off_l2[i++] = t[n++]; off_l2[i] = 0;
+        }
+        off_on = 1;
     } else if (!m && off_on) {                        /* not expected (power-off does not come back): give the chip its memory back */
-        hud_show_sync(e_off, 0); off_on = 0; chip_kind = -1; hud_invalidate(e_chip);
+        off_on = 0; chip_kind = -1; hud_invalidate(e_chip);
     }
     hud_tick(now);
-#if OFF_DIAG                                          /* try 2: also straight into both OSD buffers, every tick while up */
-    if (off_on) { void hud_blit_both(const u32 *spr, int x, int y, int w, int h); d_off(e_off, spr_chip, OFF_W, OFF_H, 0);
-                  hud_blit_both(spr_chip, (SCR_W - OFF_W) / 2, 330, OFF_W, OFF_H); }
-#endif
+    /* camera-verified 24 Dec (try 4): the line goes straight into both OSD buffers every tick (the HUD pass is not used on
+     * this screen), strip by strip through the chip sprite */
+    if (off_on) { void hud_blit_both(const u32 *spr, int x, int y, int w, int h);
+        for (int y0 = 0; y0 < OFF_H; y0 += OFF_SH) { d_off_strip(spr_chip, y0); hud_blit_both(spr_chip, (SCR_W - OFF_W) / 2, OFF_Y + y0, OFF_W, OFF_SH); } }
     return off_on;
 }
 #endif
 void ovl_tick(u32 now)
 {
 #ifdef NOVA_G80
-    void hud_blit_both(const u32 *spr, int x, int y, int w, int h);
     if (e_chip && off_tick(now)) return;
-#if OFF_DIAG                                          /* try 4: raw values as hex text top left, every tick, every screen:
-                                                         A [3e056c0] B [1d8dd44] C [3dfce90] D 40426 E app F memmode G ack H [3e056c0+451] */
-    { void hud_hex_both(int x, int y, const char *s); static const char hx[] = "0123456789abcdef"; char t[40], *q = t;
-      u32 v[8] = { p_peek8(((u32)0x3e056cu << 4) | 0x0u), p_peek8(((u32)0x1d8dd4u << 4) | 0x4u), p_peek8(((u32)0x3dfce9u << 4) | 0x0u),
-                   p_peek16(((u32)0x40u << 12) | 0x426u), p_peek32(0x01d6dbd4) & 0xffffu, p_peek32(0x03c5b1f4) & 0xffu,
-                   p_peek8(((u32)0x1d993au << 4) | 0x5u), p_peek8(((u32)0x3e05b1u << 4) | 0x1u) };
-      for (int i = 0; i < 8; i++) { int nd = (i == 3 || i == 4) ? 4 : 2; for (int d = nd - 1; d >= 0; d--) *q++ = hx[v[i] >> (4 * d) & 15u]; *q++ = ' '; }
-      q[-1] = 0; hud_hex_both(8, 8, t); }
-#endif
 #endif
 #if AF_PROBE && defined(NOVA_G80)
     af_probe(now);

@@ -71,6 +71,7 @@ What the words mean:
 | Synchro Scan in 0.1 Hz steps | Yes | Yes, plus presets for 50 / 60 Hz mains |
 | Shutter angle and flicker-safe shutter steps | Not on this model | Yes |
 | Frame rates: add 25p / 50p (PAL) or keep 30p / 60p | Through the [region unlock](region-unlock.md) | Yes, in the NOVA menu |
+| A line on the power-off "!" screen that says the camera is fine (that screen appears when the 30p / 60p frame rates are unlocked) | Not on this model | Yes, camera-tested (next release) |
 | Auto level control off (microphone) | Yes | Camera has its own (Mic Level Adj. / Limiter) |
 | Red frame while recording | Yes | Yes |
 | Frame guides, outside-the-frame darkening, safe areas | Yes | Yes, plus guide colour |

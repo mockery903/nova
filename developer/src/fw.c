@@ -349,7 +349,8 @@ int p_arena_free(void) { return p_peek32(0x03c5b1f4) == 0x18 && !st_recording();
 int p_shoot_lv(void) { return p_peek32(0x03c5b1f4) == 0x18; }   /* 24 Dec: recording-mode live view (also while recording); playback = 0x23 */
 /* 24 Dec (research, scratchpad shutdown/report.md): the power-off screen is full-screen mode 0x12; pb1 0xa209a0 draws the
  * "!" instead of the logo while the saved initial-settings state 0x40426 is 0 (region unlocked). Which mode byte NOVA can
- * read at that moment is still being tested: bit 0 = pb1 [0x3e056c0], bit 1 = main [0x1d8dd44], bit 2 = [0x3dfce90].
+ * reads 0x12 then: bit 0 = pb1 [0x3e056c0], bit 1 = main [0x1d8dd44], bit 2 = [0x3dfce90]; any one counts. Camera-verified
+ * 24 Dec (try 4, after the address fix: the shift forms were one hex digit short).
  * Written in shift form: G80 addresses, kept out of the GX80 address rewrite. Reads only. */
 int p_off_screen(void)
 {
@@ -359,6 +360,7 @@ int p_off_screen(void)
     if (p_peek8(((u32)0x3dfce9u << 4) | 0x0u) == 0x12) m |= 4;
     return m && p_peek16(((u32)0x40u << 12) | 0x426u) == 0 ? m : 0;
 }
+const char *p_off_text(void) { return "Camera OK. Shown because NOVA unlocked 30p / 60p."; }   /* here: lang scan reads fw.c */
 int p_playback(void) { return p_peek32(0x03c5b1f4) != 0x18; }   /* 24 Dec: not recording-mode live view = playback (and its menus); 0x23 was a guess: owner test failed */
 #endif      /* current memory mode (what memmode_get 0x2b6fca returns) == live view in recording mode */
 #ifdef NOVA_G80
