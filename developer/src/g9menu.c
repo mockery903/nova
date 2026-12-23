@@ -35,8 +35,8 @@ const char *const G9P_ISOHI[G9P_N_ISOHI] = {"AUTO (3200)", "200", "250", "320", 
 static const u16 ISOHI_V[G9P_N_ISOHI] = {0, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600};
 
 #ifdef NOVA_G80                                             /* the G80 has five Fn buttons (Fn1..Fn5) and touch Fn6..Fn10 */
-static const char *const FN_BTN[] = {"Off", "Fn1", "Fn2", "Fn3", "Fn4", "Fn5", "Touch Fn6", "Touch Fn7", "Touch Fn8", "Touch Fn9", "Touch Fn10"};
-#define FN_SLOT_MAX 9
+static const char *const FN_BTN[] = {"Off", "Fn1", "Fn2", "Fn3", "Fn4", "Fn5", "Touch Fn6", "Touch Fn7", "Touch Fn8", "Touch Fn9", "Touch Fn10", "Fn11"};   /* Fn11 = rear dial press, table slot 10 (23 Dec) */
+#define FN_SLOT_MAX 10
 #else
 static const char *const FN_BTN[] = {"Off", "Fn1", "Fn2", "Fn3", "Fn4", "Touch Fn5", "Touch Fn6", "Touch Fn7", "Touch Fn8", "Touch Fn9"};
 #define FN_SLOT_MAX 8
@@ -48,6 +48,7 @@ static const char *const FN_FUNC[] = {"None", "AF point scope", "Night mode",
     "Open NOVA"
 #ifdef NOVA_G80
     , "False colour"                                        /* toggles the Live LUT False colour, back to the LUT (or none) before */
+    , "Rack focus"                                          /* 23 Dec: hold = set A / B, press = pull to the other point (MF) */
 #endif
     };                                           /* slim: replaces the separate "Fn button for NOVA" (Interface); the Rating 1..5 entries (cut) are gone */
 #define FN_N N(FN_FUNC)
@@ -60,6 +61,7 @@ int g9p_fn_id(int i)
     if (i <= 26) return G9FN_VIDEO_REC + (i - 24);
 #ifdef NOVA_G80
     if (i == 28) return G9P_FN_FALSE_COLOUR;
+    if (i == 29) return G9P_FN_RACK;
 #endif
     return G9P_FN_OPEN_NOVA;                                /* 27: handled here, not by g9_fn_run */
 }
@@ -188,6 +190,7 @@ int g9p_fn_code(int code)                                    /* UI task */
     if (id == G9P_FN_OPEN_NOVA) { nova_request_open(); r = 1; }                                    /* only flags NOVA's task (UI task context) */
 #ifdef NOVA_G80
     else if (id == G9P_FN_FALSE_COLOUR) { extern volatile int fc_request; fc_request = 1; r = 1; }   /* NOVA's task switches the LUT */
+    else if (id == G9P_FN_RACK) { void rack_fn_press(int slot); rack_fn_press(fn_slot[k]); r = 1; }   /* NOVA's task sees hold / release */
 #endif
     else r = g9_fn_run(id, 1);
     fn_last_id = id; fn_last_r = r; fn_seq++;
@@ -210,8 +213,15 @@ static int fn_apply(void)
         int e = slot_take(k, want);
         if (e < 0) { slot_release(k); r = e; }                  /* kept in cfg (so stepping on works); shown as not applied */
         else if (fn_slot[k] >= 0 && g9p_fn_id(*FN_FN_V[k]) == G9FN_AF_SCOPE && cfg.g9_af_hold)
+#ifdef NOVA_G80
+        { u32 rack_slot_bit(int slot); hold = rack_slot_bit(fn_slot[k]); }                        /* G80 key bits measured 23 Dec (Fn2 is 0x20000, not 0x80 = Fn4) */
+#else
             hold = fn_slot[k] == 0 ? K_FN1 : fn_slot[k] == 1 ? K_FN2 : 0;                         /* release seen by the key filter (Fn1/Fn2 only) */
+#endif
     }
+#ifdef NOVA_G80
+    { void rack_assigned(int on); int rk = 0; for (int k = 0; k < 2; k++) if (fn_slot[k] >= 0 && g9p_fn_id(*FN_FN_V[k]) == G9P_FN_RACK) rk = 1; rack_assigned(rk); }
+#endif
     g9_fn_set_hold_id(G9FN_AF_SCOPE); g9_fn_hold_mask = hold;
     fn_on_any = fn_slot[0] >= 0 || fn_slot[1] >= 0;
     if (fn_extra_set(fn_on_any ? g9p_fn_code : 0) < 0) { slot_release(0); slot_release(1); fn_on_any = 0; st("NOVA Fn: Fn hook site differs", 0); return -1; }

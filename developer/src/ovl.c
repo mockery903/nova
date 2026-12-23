@@ -551,6 +551,7 @@ void ovl_tick(u32 now)
     af_probe(now);
 #endif
 #ifdef NOVA_G80
+    { void rack_tick(void); rack_tick(); }                       /* 23 Dec: Rack focus button hold / release */
 #ifdef NOVA_G80
     iso_tick(now);
 #endif
@@ -697,7 +698,7 @@ void ovl_tick(u32 now)
             feat_note(m, 3000); } }
 #endif
       /* the tag column: rebuilt each tick, redrawn when its text or hollow tags change */
-      if (e_col) { char c[160], *p = c; int hol = 0, rows = 0, cw = 0;
+      if (e_col) { char c[160], *p = c, *rkp = 0; int hol = 0, rows = 0, cw = 0;
           { if (nat) feat_tag_rows(p); else { p[0] = '\x01'; p[1] = 0; } while (*p) p++;
               *p++ = '\x01'; *p = 0;
               if (gate) { og_ctext(&oi, p); while (*p) p++; if (amb) hol |= 4; }
@@ -711,11 +712,16 @@ void ovl_tick(u32 now)
                           if (ss_s == 1) hol |= 8; }
               { extern int g9_ae_expo_tag(char *p); char x[24]; int xs = cfg.hud ? g9_ae_expo_tag(x) : 0;   /* 22 Dec (agreed): EXPO row */
                 if (xs) { *p++ = '\x01'; for (const char *q = x; *q; ) *p++ = *q++; *p = 0; if (xs == 2) hol |= 32; } }
+              { extern int rack_tag(char *p); char x[16]; int rs = rack_tag(x);         /* 23 Dec (agreed): RACK row, hollow until A and B are set */
+                if (rs) { rkp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
+                          while (sep < 5) { *p++ = '\x01'; sep++; }
+                          for (const char *q = x; *q; ) *p++ = *q++; *p = 0; if (rs == 2) hol |= 64; } }
               for (const char *r = c; ; ) { const char *e0 = r; while (*r && *r != '\x01') r++;   /* rows, and the widest name: the box */
                   if (r > e0) { char nm[64]; int n = (int)(r - e0) < 63 ? (int)(r - e0) : 63; for (int i = 0; i < n; i++) nm[i] = e0[i]; nm[n] = 0;
                                 rows++; int a = g_text_w(&F_MD, nm); if (a > cw) cw = a; }                       /* is only as wide as the text */
                   if (!*r) break; r++; }
-              { static const char *const tg[6] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO" }; int tw = 0; for (int i = 0; i < 6; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W; }
+              { static const char *const tg[7] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK" }; int tw = 0; for (int i = 0; i < 7; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;
+              if (rkp && rows * 24 * cw > COL_W * COL_H) { *rkp = 0; rows--; hol &= ~64; } }   /* RACK row only while the sprite fits its buffer */
           int same = hol == col_hol; for (int i = 0; same && (c[i] || col_txt[i]); i++) if (c[i] != col_txt[i]) same = 0;
           if (!same || rows != col_rows || cw != col_w) { u32 irq;
               for (int i = 0; i < 160; i++) { col_txt[i] = c[i]; if (!c[i]) break; } col_hol = hol;

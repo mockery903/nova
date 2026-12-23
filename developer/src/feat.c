@@ -1297,13 +1297,13 @@ static void chip_alpha(int w, int h, int a)               /* fade: scale the alp
 void feat_draw_tag(int x, int y, int w, int h, const char *t, int hollow);
 void feat_draw_tags(int w, const char *b, int hol)
 {
-    static const char *const tg[6] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO" };   /* hol bit 4: the SYNC row shows a shutter angle;
+    static const char *const tg[7] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK" };   /* hol bit 4: the SYNC row shows a shutter angle;
                                                                                         row 4 EXPO, hollow = bit 5 (22 Dec) */
-    int tw = 0, y = 2; for (int r = 0; r < 6; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
-    for (int r = 0; r < 5 && *b; r++) {
+    int tw = 0, y = 2; for (int r = 0; r < 7; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
+    for (int r = 0; r < 6 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
-        feat_draw_tag(0, y, tw, 20, tg[r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        feat_draw_tag(0, y, tw, 20, tg[r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
         g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
     }
@@ -1492,8 +1492,8 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, ss_flk, sh_ang, sh_ai, af_vs;
-#define G80_EXTRA_ITEMS(X) X(af_vspeed, af_vs, 0, 5, 2) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, ss_flk, sh_ang, sh_ai, af_vs, rack_time, rack_ease;
+#define G80_EXTRA_ITEMS(X) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -1940,73 +1940,169 @@ void af_vs_apply(void)
 }
 #endif
 #ifdef NOVA_G80
-/* 23 Dec 2026: lens-drive hook for rack focus (research: scratchpad af/rack_report.md). The focus dispatcher 0x274cf6 runs
- * every frame in the lens task and ends with the tail call "b.w 0x27444a" at 0x275416. RACK_PROBE builds replace that
- * with b.w rack_tramp, which runs rack_lens_tick (one lens command per request from the rack_in mailbox, MF only) and
- * then continues to 0x27444a. Every build restores a stale branch an earlier build left there (warm restart). */
+/* 23 Dec 2026 (agreed design, memory g80-rack-focus-design): RACK FOCUS. Lens drive research: scratchpad af/rack_report.md.
+ * The focus dispatcher 0x274cf6 runs every frame in the lens task and ends with the tail call "b.w 0x27444a" at 0x275416.
+ * While Rack focus is on a NOVA Fn button that branch goes to rack_tramp, which runs rack_lens_tick and continues to
+ * 0x27444a. A pull is a train of plain lens moves (command 0x1f) to the next point of a linear or smooth (ease in / out)
+ * curve, one per frame: camera-tested 23 Dec (2 s / 5 s pulls, no reversals, <= 8 units a frame, on target). MF only: if
+ * the lens leaves MF or the AF engine wants the lens, the pull stops at once. Every build restores a stale branch an
+ * earlier build left at the site (warm restart). */
 #define RK_SITE ((0x27541u << 4) | 6)
 static const u8 RK_ORIG[4] = {0xff, 0xf7, 0x18, 0xb8};            /* b.w 0x27444a */
 void rack_unstale(void) { if (p_stale_own(RK_SITE)) p_code_patch(RK_SITE, RK_ORIG, 4); }
-#if RACK_PROBE
 #define RK_S    (0x1df584u << 4)                                   /* AF engine struct */
 #define RK_G    ((0x20babbu << 4) | 0xc)                           /* lens glue */
 #define RK_MODE (0x1d8fbbu << 4)                                   /* focus mode byte: 3 MF */
-#define RK_BUSY ((0x202bc6u << 4) | 4)
+#define RK_POS  (RK_G + 0x4e6)                                     /* true lens position (lens reply) */
 #define R8(a)  (*(volatile u8 *)(a))
 #define R16(a) (*(volatile u16 *)(a))
 #define R32(a) (*(volatile u32 *)(a))
-/* Mailbox. USB service writes go to memory behind the data cache, so a cache line the CPU also writes gets its USB values
- * overwritten (seen 23 Dec). Requests therefore sit alone in one 32-byte line the CPU only reads (invalidated before
- * each read); the hook answers in a separate line. USB: write target, cmd (0x1f plain / 0x20 with speed), speed, then
- * seq = done + 1 LAST; the hook sends one command when seq != done and sets done = seq. */
-struct rk_in { u16 seq, target, cmd, speed; u32 pad[6]; };
-struct rk_out { u32 magic; u16 done, pad; u32 calls, sent, busy, drop[4]; u16 last_pos, last_tgt; };
-volatile struct rk_in rack_in __attribute__((aligned(32)));
-volatile struct rk_out rack_out __attribute__((aligned(32))) = {0x4b434152u};
 u32 rack_next = (0x27444u << 4) | 0xb;                             /* 0x27444a, Thumb */
 static const u32 rk_send = (0x2743eu << 4) | 7;                    /* 0x2743e6(r0 = command id), Thumb */
-void rack_lens_tick(void)
+int rack_time = 2, rack_ease;                                      /* NOVA.CFG rack_time 0..4 = 0.5 / 1 / 2 / 3 / 5 s; rack_ease 0 Smooth, 1 Linear */
+static const u16 RK_MS[5] = {500, 1000, 2000, 3000, 5000};
+static int rk_hooked;
+static int rk_ok(void) { return R8(RK_MODE) == 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1 && !(R32(RK_G + 0x628) | R32(RK_G + 0x62c)); }
+static int rk_clamp(int t) { int lo = (i16)R16(RK_S + 0x4c), hi = (i16)R16(RK_S + 0x4e); if (hi <= lo) { lo = 0; hi = 2035; } return t < lo ? lo : t > hi ? hi : t; }   /* limits read 0 / 0 in MF (23 Dec) */
+static u32 rk_sent;
+static void rk_move(u32 cmd, int t, int sp)                       /* lens task only */
 {
-    rack_out.calls++;
-    __asm__ volatile("mcr p15, 0, %0, c7, c14, 1\n dsb" :: "r"((u32)&rack_in) : "memory");  /* DCCIMVAC: clean (only the start-up zeroing can be dirty) + drop the cached copy */
-    u16 seq = rack_in.seq;
-    if (seq == rack_out.done) return;
-    rack_out.done = seq;                                           /* one command per request, whatever happens below */
-    if (rack_in.cmd != 0x1f && rack_in.cmd != 0x20) { rack_out.drop[3]++; return; }
-    int why = R8(RK_MODE) != 3 ? 0 : R8(RK_S + 0x6cd) ? 1 : R8(RK_G + 0x4e3) != 1 ? 2 : (R32(RK_G + 0x628) | R32(RK_G + 0x62c)) ? 3 : -1;
-    if (why >= 0) { rack_out.drop[why]++; return; }
-    if (R8(RK_BUSY) & 0x80) rack_out.busy++;                       /* 0x202bc64 bit 7: lens-info flag, constant 0x80 in MF (23 Dec), NOT busy: counted only */
-    int lo = (i16)R16(RK_S + 0x4c), hi = (i16)R16(RK_S + 0x4e), t = rack_in.target, pos = R16(RK_G + 0x4e6);
-    if (hi <= lo) { lo = 0; hi = 2035; }                           /* limits read 0 / 0 in MF (23 Dec) */
-    if (t < lo) t = lo;
-    if (t > hi) t = hi;
-    rack_out.last_pos = (u16)pos; rack_out.last_tgt = (u16)t;
+    int pos = R16(RK_POS);
     if (t == pos) return;
     R16(RK_G + 0xa02) = R32(RK_G + 0x65c) == 2 ? R16(RK_G + 0x4cc) : R16(RK_G + 0x4ce);
     R16(RK_G + 0x3f0) = (u16)t;
-    u32 cmd = rack_in.cmd == 0x20 ? 0x20 : 0x1f;
     if (cmd == 0x20) {
-        int sp = rack_in.speed, mx = R16(RK_S + 8);
+        int mx = R16(RK_S + 8);
         if (sp < 1) sp = 1;
         if (mx && sp > mx) sp = mx;
         R8(RK_G + 0x3f7) = t > pos; R16(RK_G + 0x3ee) = (u16)t; R16(RK_G + 0x3f8) = (u16)sp;
     } else R8(RK_G + 0x3f6) = t > pos;
     ((void (*)(u32))rk_send)(cmd);
-    rack_out.sent++;
+    rk_sent++;
+}
+/* pull state: the UI side writes rq_* then bumps rq_seq; the lens task starts it (same core: plain variables) */
+static volatile int rq_to, rq_ease, rq_seq, rk_seen; static volatile u32 rq_dur;
+static volatile int rk_on, rk_from, rk_to, rk_ease, rk_lastw; static u32 rk_t0, rk_dur;
+static void rk_ramp_tick(void)
+{
+    if (!rk_ok()) { rk_on = 0; return; }                           /* left MF / AF took over: stop at once */
+    u32 el = p_ticks() - rk_t0; int f = el >= rk_dur ? 4096 : (int)(el * 4096u / rk_dur);   /* 0..4096 */
+    if (rk_ease) f = (f * f >> 12) * (3 * 4096 - 2 * f) >> 12;    /* smoothstep */
+    int w = rk_from + (rk_to - rk_from) * f / 4096;
+    if (w != rk_lastw) { rk_move(0x1f, w, 0); rk_lastw = w; }
+    if (el >= rk_dur) rk_on = 0;
+}
+#if RACK_PROBE
+/* test mailbox, written over service USB. USB writes go to memory behind the data cache, so a cache line the CPU also
+ * writes gets its USB values overwritten (seen 23 Dec): requests sit alone in one 32-byte line the CPU only reads
+ * (cleaned + invalidated before each read); answers in a separate line. seq != done = one request: cmd 0x1f plain move,
+ * 0x20 move at speed, 0x30 pull over dur_ms (ease 1 smooth). */
+struct rk_in { u16 seq, target, cmd, speed, dur_ms, ease, every, pad0; u32 pad[4]; };
+struct rk_out { u32 magic; u16 done, pad; u32 calls, sent, busy, drop[4]; u16 last_pos, last_tgt; u32 ramp_t, ramp_n; };
+volatile struct rk_in rack_in __attribute__((aligned(32)));
+volatile struct rk_out rack_out __attribute__((aligned(32))) = {0x4b434152u};
+u16 rack_tr[2][640]; u32 rack_trn; static int rk_tail;
+static void rk_probe(void)
+{
+    rack_out.calls++; rack_out.sent = rk_sent;
+    if ((rk_on || rk_tail > 0) && rack_trn < 640) { rack_tr[0][rack_trn] = (u16)(p_ticks() - rk_t0); rack_tr[1][rack_trn] = R16(RK_POS); rack_trn++; }
+    if (!rk_on && rk_tail > 0) rk_tail--;
+    __asm__ volatile("mcr p15, 0, %0, c7, c14, 1\n dsb" :: "r"((u32)&rack_in) : "memory");  /* DCCIMVAC */
+    u16 seq = rack_in.seq;
+    if (seq == rack_out.done) return;
+    rack_out.done = seq;
+    u32 cmd = rack_in.cmd;
+    if (cmd != 0x1f && cmd != 0x20 && cmd != 0x30) { rack_out.drop[3]++; return; }
+    if (!rk_ok()) { rack_out.drop[0]++; return; }
+    int t = rk_clamp(rack_in.target); rack_out.last_pos = R16(RK_POS); rack_out.last_tgt = (u16)t;
+    if (cmd == 0x30) { rq_to = t; rq_ease = rack_in.ease; rq_dur = rack_in.dur_ms ? rack_in.dur_ms : 1000; rq_seq++; rack_trn = 0; rk_tail = 60; return; }
+    rk_on = 0; rk_move(cmd, t, rack_in.speed);
+}
+#endif
+void rack_lens_tick(void)                                          /* lens task, every frame (rack_tramp) */
+{
+    if (rq_seq != rk_seen) {
+        rk_seen = rq_seq;
+        if (rq_to < 0) rk_on = 0;                                  /* stop */
+        else if (rk_ok()) { rk_from = rk_lastw = R16(RK_POS); rk_to = rq_to; rk_ease = rq_ease; rk_dur = rq_dur ? rq_dur : 1000; rk_t0 = p_ticks(); rk_on = 1; }
+    }
+    if (rk_on) rk_ramp_tick();
+#if RACK_PROBE
+    rk_probe();
+#endif
 }
 __attribute__((naked)) void rack_tramp(void)
 {
     __asm__ volatile("push {r0-r3, r12, lr}\n bl rack_lens_tick\n pop {r0-r3, r12, lr}\n ldr r12, =rack_next\n ldr r12, [r12]\n bx r12\n .ltorg\n");
 }
-static void rack_hook(void)
+static int rack_hook(int on)                                       /* 1 = installed */
 {
-    if (R16(RK_SITE) != 0xf7ff || R16(RK_SITE + 2) != 0xb818) return;   /* stock b.w 0x27444a only */
-    u32 off = ((u32)&rack_tramp & ~1u) - (RK_SITE + 4);
-    u32 s = (off >> 24) & 1, i1 = (off >> 23) & 1, i2 = (off >> 22) & 1; u8 b[4];
-    u16 h1 = (u16)(0xf000 | (s << 10) | ((off >> 12) & 0x3ff)), h2 = (u16)(0x9000 | (((~(i1 ^ s)) & 1) << 13) | (((~(i2 ^ s)) & 1) << 11) | ((off >> 1) & 0x7ff));
-    b[0] = (u8)h1; b[1] = (u8)(h1 >> 8); b[2] = (u8)h2; b[3] = (u8)(h2 >> 8); p_code_patch(RK_SITE, b, 4);
+    if (on && !rk_hooked) {
+        if (R16(RK_SITE) != 0xf7ff || R16(RK_SITE + 2) != 0xb818) return 0;   /* stock b.w 0x27444a only */
+        u32 off = ((u32)&rack_tramp & ~1u) - (RK_SITE + 4);
+        u32 s = (off >> 24) & 1, i1 = (off >> 23) & 1, i2 = (off >> 22) & 1; u8 b[4];
+        u16 h1 = (u16)(0xf000 | (s << 10) | ((off >> 12) & 0x3ff)), h2 = (u16)(0x9000 | (((~(i1 ^ s)) & 1) << 13) | (((~(i2 ^ s)) & 1) << 11) | ((off >> 1) & 0x7ff));
+        b[0] = (u8)h1; b[1] = (u8)(h1 >> 8); b[2] = (u8)h2; b[3] = (u8)(h2 >> 8); p_code_patch(RK_SITE, b, 4); rk_hooked = 1;
+    } else if (!on && rk_hooked && !rk_on) { p_code_patch(RK_SITE, RK_ORIG, 4); rk_hooked = 0; }
+    return rk_hooked;
 }
-#endif
+/* ---- UI side: points, Fn button, HUD row ---- */
+static int rk_pt[2] = {-1, -1}, rk_next_pt, rk_dir;               /* stored points A / B (lens units), which one a hold stores next */
+static u32 rk_press_t, rk_press_mask; static int rk_press;          /* a press waiting for its hold / release */
+static void rk_note(const char *a, int v)
+{
+    char m[48], *q = s_cat(m, a);
+    if (v >= 0) { *q++ = ' '; q += fmt_int(q, v); *q = 0; }
+    feat_note(m, 1500);
+}
+static void rk_store(void)
+{
+    int pos = R16(RK_POS), k = rk_next_pt;
+    rk_pt[k] = pos; rk_next_pt = k ^ 1;
+    rk_note(k ? tr("Rack focus: B set") : tr("Rack focus: A set"), -1);
+}
+static void rk_pull(void)
+{
+    if (R8(RK_MODE) != 3) { rk_note(tr("Rack focus: set the lens to MF"), -1); return; }
+    if (rk_pt[0] < 0 || rk_pt[1] < 0) { rk_note(tr("Rack focus: hold the button to set A and B"), -1); return; }
+    int pos = R16(RK_POS), da = pos - rk_pt[0], db = pos - rk_pt[1];
+    if (da < 0) da = -da;
+    if (db < 0) db = -db;
+    int to = rk_on ? (rk_to == rk_pt[0] ? 1 : 0) : (da <= db ? 1 : 0);   /* the other point (during a pull: reverse) */
+    rk_dir = to ? 1 : 2;
+    rq_to = rk_clamp(rk_pt[to]); rq_ease = !rack_ease; rq_dur = RK_MS[rack_time < 0 || rack_time > 4 ? 2 : rack_time]; rq_seq++;
+}
+/* which raw key bit each Fn slot has on the G80 (measured 23 Dec: Fn1..Fn5, Fn11 = slot 10); touch Fn6..10: none */
+static const u32 RK_KEYBIT[11] = {0x80000u, 0x20000u, 0x10u, 0x80u, 0x4000u, 0, 0, 0, 0, 0, 0x8000u};
+u32 rack_slot_bit(int slot) { return slot >= 0 && slot < 11 ? RK_KEYBIT[slot] : 0; }
+void rack_fn_press(int slot)                                       /* UI task: the Fn button with Rack focus was pressed */
+{
+    if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
+    u32 m = rack_slot_bit(slot);
+    if (!m) { if (rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull(); return; }   /* touch Fn: no hold, taps set A, B, then pull */
+    rk_press = 1; rk_press_t = p_ticks(); rk_press_mask = m;
+}
+void rack_tick(void)                                               /* NOVA's task */
+{
+    if (!rk_press) return;
+    extern u32 nova_raw_keys(void);
+    u32 held = p_ticks() - rk_press_t;
+    if (nova_raw_keys() & rk_press_mask) { if (held >= 700u) { rk_press = 0; rk_store(); } return; }
+    if (held < 40u) return;                                        /* the key scan may not show the press yet */
+    rk_press = 0; rk_pull();
+}
+void rack_assigned(int on) { if (!on) { rk_press = 0; rack_hook(0); } else rack_hook(1); }
+/* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
+int rack_tag(char *p)
+{
+    if (!rk_hooked) return 0;
+    if (!rk_on) rk_dir = 0;
+    char *q = p;
+    *q++ = rk_pt[0] >= 0 ? 'A' : '-'; *q++ = rk_dir == 1 ? '>' : rk_dir == 2 ? '<' : '-'; *q++ = rk_pt[1] >= 0 ? 'B' : '-'; *q++ = ' ';
+    static const char *const T[5] = {"0.5s", "1s", "2s", "3s", "5s"}; q = s_cat(q, T[rack_time < 0 || rack_time > 4 ? 2 : rack_time]);
+    *q = 0;
+    return rk_pt[0] >= 0 && rk_pt[1] >= 0 ? 1 : 2;
+}
 #endif
 /* "Reset NOVA settings": everything back to the defaults and switched off, the file removed (the next change writes a new one) */
 void feat_reset_all(void)
@@ -2047,7 +2143,7 @@ void feat_boot_apply(void)
     if (af_vs != 2) af_vs_apply();
     rack_unstale();
 #if RACK_PROBE
-    rack_hook();
+    rack_hook(1);
 #endif
 #endif
     cfg.br4k = 0;                                                      /* 1.0: 4K bitrate (experimental) is never re-applied at start: Camera */
