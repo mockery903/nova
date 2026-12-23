@@ -1112,7 +1112,11 @@ static const char *sect_sub(int i, char *b)
     const section *s = &sects[i]; char t[48]; b[0] = 0;
     if (s->kind == SK_SHELF) { if (cfg.look) { s_cat(b, film_name(cfg.look)); s_cat(b, tr(" loaded")); } else s_cat(b, tr("Camera style")); s_cat(b, "  ·  "); fmt_int(t, look_count() + 1); s_cat(b, t); s_cat(b, tr(" films on the shelf")); return b; }
     if (s->kind == SK_LUT) { if (cfg.lut > 0 && cfg.lut <= n_luts) { s_cat(b, lut_name[cfg.lut - 1]); }
-        else { s_cat(b, tr("Off  ·  ")); fmt_int(t, n_luts); s_cat(b, t); s_cat(b, tr(" LUTs")); } return b; }
+#ifdef NOVA_G80
+        else if (va_lut > 0 && va_lut <= n_luts) s_cat(b, tr("Off"));
+        if (va_lut > 0 && va_lut <= n_luts) { s_cat(b, tr("  ·  View: ")); s_cat(b, lut_name[va_lut - 1]); }   /* 24 Dec (owner) */
+#endif
+        else if (!(cfg.lut > 0 && cfg.lut <= n_luts)) { s_cat(b, tr("Off  ·  ")); fmt_int(t, n_luts); s_cat(b, t); s_cat(b, tr(" LUTs")); } return b; }
     int k = 0;                                                        /* what is switched on here */
     for (int j = 0; j < s->ntabs && k < 2; j++) { const page *p = g_tabs[s->tabs[j]];
         for (int q = 0; q < p->n && k < 2; q++) { const item *it = &p->items[q]; if (!it->val || (it->flags & FL_RESEARCH)) continue;
@@ -1128,6 +1132,9 @@ static void home_tile(int i, int focus, int pressed)
     g_rrect(x, y, w, h, 16, pressed ? ui_gray(30) : C_CARD);
     if (pressed) ui_press_fill(x, y, w, h, 16);
     int on = s->kind == SK_LUT && cfg.lut > 0;
+#ifdef NOVA_G80
+    if (s->kind == SK_LUT && va_lut > 0) on = 1;
+#endif
     icon_at(s->icon, x + 32, y + 32, focus || on ? C_ACCENT : C_TEXT2);
     if (on) g_disc((x + w - 22) * 256, (y + 22) * 256, 5 * 256, C_ACCENT);
     sect_sub(i, b);

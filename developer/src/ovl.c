@@ -717,11 +717,17 @@ void ovl_tick(u32 now)
                 if (rs) { rkp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
                           while (sep < 5) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q; ) *p++ = *q++; *p = 0; if (rs == 2) hol |= 64; } }
+              char *vwp = 0;
+              { extern int va_tag(char *b); char x[24]; int vs = va_tag(x);          /* 24 Dec (owner): VIEW row, the View Assist LUT */
+                if (vs) { vwp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
+                          while (sep < 6) { *p++ = '\x01'; sep++; }
+                          for (const char *q = x; *q && p < c + 150; ) *p++ = *q++; *p = 0; if (vs == 2) hol |= 128; } }
               for (const char *r = c; ; ) { const char *e0 = r; while (*r && *r != '\x01') r++;   /* rows, and the widest name: the box */
                   if (r > e0) { char nm[64]; int n = (int)(r - e0) < 63 ? (int)(r - e0) : 63; for (int i = 0; i < n; i++) nm[i] = e0[i]; nm[n] = 0;
                                 rows++; int a = g_text_w(&F_MD, nm); if (a > cw) cw = a; }                       /* is only as wide as the text */
                   if (!*r) break; r++; }
-              { static const char *const tg[7] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK" }; int tw = 0; for (int i = 0; i < 7; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;
+              { static const char *const tg[8] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW" }; int tw = 0; for (int i = 0; i < 8; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;
+              if (vwp && rows * 24 * cw > COL_W * COL_H) { *vwp = 0; rows--; hol &= ~128; }   /* VIEW, then RACK, only while the sprite fits */
               if (rkp && rows * 24 * cw > COL_W * COL_H) { *rkp = 0; rows--; hol &= ~64; } }   /* RACK row only while the sprite fits its buffer */
           int same = hol == col_hol; for (int i = 0; same && (c[i] || col_txt[i]); i++) if (c[i] != col_txt[i]) same = 0;
           if (!same || rows != col_rows || cw != col_w) { u32 irq;

@@ -1078,7 +1078,7 @@ static int va_build(int lut1)
             int db = ob - nb, dr = orr - nr; int m = (db < 0 ? -db : db) + (dr < 0 ? -dr : dr);   /* L1 length */
             acc += m * 64 * 64 / (40 * slope); n++; }
     }
-    va_sat = n ? acc / n : 0x40; if (va_sat < 16) va_sat = 16; if (va_sat > 160) va_sat = 160;
+    va_sat = n ? acc / n : 0x40; if (va_sat < 0) va_sat = 0;   /* 0 = a black-and-white view LUT */ if (va_sat > 160) va_sat = 160;
     return 1;
 }
 const char *va_status(void) { return va_msg == 1 ? "View Assist on" : va_msg == 2 ? "View Assist waits: night mode is on" : va_msg == 3 ? "View Assist: LUT not readable" : va_msg == 4 ? "View Assist: refused (firmware)" : "View Assist off"; }
@@ -1087,14 +1087,22 @@ void va_changed(void) { va_built = -1; }
 static void va_tick(int open)
 {
     extern int p_shoot_lv(void);                          /* 24 Dec (owner): not in playback (clips looked graded) */
-    int want = va_lut > 0 && va_lut <= n_luts && !open && p_shoot_lv();
+    static u32 lv_lost; int lv = p_shoot_lv();           /* 24 Dec (owner: flickered off while recording): a short blink */
+    if (lv) lv_lost = 0; else if (!lv_lost) lv_lost = p_ticks() | 1;   /* of the memory mode is not playback: wait 0.8 s */
+    int want = va_lut > 0 && va_lut <= n_luts && !open && (lv || p_ticks() - lv_lost < 800u);
     if (want && va_built != va_lut) {
         if (va_build(va_lut)) { va_built = va_lut; if (g9_va_active()) g9_va_apply(0, 0); }
         else { va_msg = 3; return; } }
     if (!want) { if (g9_va_active()) g9_va_apply(0, 0); if (!va_lut) va_msg = 0; return; }
     if (!g9_va_active() || !g9_night_active()) { int r = g9_va_apply(va_w, va_sat); va_msg = r == 0 ? 1 : r == -2 /* G9P_ERR_STATE */ ? 2 : 4; }
-    else g9_va_poll();
 }
+/* the VIEW tag row: 0 none, 1 on, 2 set but not acting (night mode, HDMI, LUT unreadable) */
+int va_tag(char *b)
+{
+    b[0] = 0; if (!cfg.hud || va_lut <= 0 || va_lut > n_luts) return 0;
+    s_cat(b, lut_name[va_lut - 1]); return g9_va_active() && va_msg == 1 ? 1 : 2;
+}
+const char *va_name(void) { return va_lut > 0 && va_lut <= n_luts ? lut_name[va_lut - 1] : 0; }
 #endif
 /* select a Live LUT (1-based, 0 = off) with the base rules above; also used for the base switch of a card LUT */
 void feat_lut_select(int lut1)
@@ -1360,13 +1368,13 @@ static void chip_alpha(int w, int h, int a)               /* fade: scale the alp
 void feat_draw_tag(int x, int y, int w, int h, const char *t, int hollow);
 void feat_draw_tags(int w, const char *b, int hol)
 {
-    static const char *const tg[7] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK" };   /* hol bit 4: the SYNC row shows a shutter angle;
+    static const char *const tg[8] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW" };   /* hol bit 4: the SYNC row shows a shutter angle;
                                                                                         row 4 EXPO, hollow = bit 5 (22 Dec) */
-    int tw = 0, y = 2; for (int r = 0; r < 7; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
-    for (int r = 0; r < 6 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec) */
+    int tw = 0, y = 2; for (int r = 0; r < 8; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
+    for (int r = 0; r < 7 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
-        feat_draw_tag(0, y, tw, 20, tg[r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        feat_draw_tag(0, y, tw, 20, tg[r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
         g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
     }
@@ -2280,6 +2288,9 @@ void step_max(int id, u32 t0) { extern int menu_is_open(void); u32 d = p_ticks()
 void feat_tick(u32 now, int open)
 {
     g9p_tick(now, open);   /* G9P */
+#ifdef NOVA_G80
+    g9_va_poll();          /* 24 Dec: every tick, the camera's saturation rewrites showed between slow ticks */
+#endif
     { u32 t0 = p_ticks(); feat_autosave_tick(now, open); step_max(1, t0); t0 = p_ticks(); cs_auto_tick(now, open); step_max(2, t0); } vq_trace_tick(now);
     { static u32 key_t; if (nova_raw_keys()) key_t = now ? now : 1;      /* b24: card LUT tables built in the background */
       (void)key_t; if (!open) { u32 t0 = p_ticks(); cube_cache_step(); step_max(3, t0); } }   /* b26: never while a menu is open */
