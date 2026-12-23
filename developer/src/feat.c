@@ -470,7 +470,7 @@ void ecm_set(int on, int autoiso_only); void ecm_poll(void);
 static void gate_status(void)                             /* the toast: the same numbers as the tag (opengate.c og_text) */
 {
     static char st[128]; char l1[64], l2[64]; og_info_t o;
-    if (!cfg.open_gate) { set_status("Open gate off"); return; }
+    if (!cfg.open_gate) { extern int k4_full; set_status(k4_full ? "16:9 full width (Image Area: 4:3 / 3:2 only)" : "Open gate off"); return; }
     og_info(-1, 0, &o); og_text(&o, l1, l2, 0);
     st[0] = 0; char *p = s_cat(st, l1); p = s_cat(p, ": "); s_cat(p, l2); set_status(st);
 }
