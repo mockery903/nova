@@ -27,10 +27,18 @@
 #define SS_TOP    68          /* sub-screen rows (gui_animation1 / lut-library-03) */
 #define SS_PITCH  57
 #define SS_ROWS   6
-#define MAXROWS   400
+#ifdef NOVA_G80
+#define MAXROWS   400         /* 24 Dec: 300 dropped NOVA rows silently once NOVA Fn grew (G80) */
+#else
+#define MAXROWS   300
+#endif
 #define MAXSUBS   48
 #define PAGE      8           /* rows per page */
+#ifdef NOVA_G80
 #define NV_MAX    280
+#else
+#define NV_MAX    200
+#endif
 /* ------------------------------------------------------------------ colours (SPEC.md: real captures where available) */
 #define C9_BG     RGB(0,0,0)
 #define C9_TEXT   RGB(222,222,222)
