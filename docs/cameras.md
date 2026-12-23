@@ -86,7 +86,7 @@ What the words mean:
 | EC wheel (front or rear wheel sets exposure compensation) | Not on this model | Yes |
 | Exposure offset per metering mode | Yes | Yes |
 | AF point scope | Yes | Yes |
-| Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull) | Not on this model | Yes, camera-tested (next release) |
+| Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull; also while recording, Smooth or Linear, touch Fn) | Not on this model | Yes, camera-tested (next release) |
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (next release) |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, next release) |
