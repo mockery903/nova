@@ -16,7 +16,7 @@ static const char *const HIDE[] = {                                        /* co
     "Ultraviolet",                                                            /* owner 18 Dec: novelty look, hidden on the G80 */                                          /* the G80 has Cinelike D / V built in; NOVA's pointer rewrite range covers G80 firmware data */
 };
 static const char *const KEEP_EXP[] = {                                    /* owner 24 Dec: EXPERIMENTAL stays only on rows that patch recording; NEW badges and other EXPERIMENTAL tags dropped on the G80 */
-    "Open Gate", "Image Area", "Hidden quality", "Remove 29:59 limit",
+    "Hidden quality",                                                         /* owner 24 Dec: Remove 29:59 limit, Open Gate, Image Area verified, label dropped */
 };
 /* 24 Dec: SOON rows hidden; UNTESTED list empty. Verified earlier and removed: Tone tuner, Colour mixer, WB warmth, WB tint, Red frame while recording, NOVA Fn,
  * Lock rows, Night mode, AF point scope, Film WB, Apply instantly, L.Monochrome D, WB / style while recording, Exposure comp. in M, USB webcam, Webcam HUD,
