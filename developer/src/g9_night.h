@@ -32,3 +32,8 @@ void g9_night_remove(void);                     /* restore the original table an
 void g9_night_poll(void);                       /* NOVA task, ~2..10 Hz: re-request a commit if the hardware lost it */
 int  g9_night_toggle(void);                     /* Fn G9FN_NIGHT_MODE: returns 1 = now on, 0 = now off, <0 error    */
 int  g9_night_active(void);                     /* 1 when red curves are installed                                 */
+#ifdef NOVA_G80
+int  g9_va_apply(const u32 *w33, int sat_q6);   /* View Assist curves (33 words R/G/B) + chroma gain Q6; NULL = off */
+int  g9_va_active(void);
+void g9_va_poll(void);
+#endif

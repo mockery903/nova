@@ -31,6 +31,14 @@ static g9_night_cfg cur = G9_NIGHT_CFG_DEFAULT;
 static u32 want[2][MTX_WORDS];          /* what each output variant should hold while installed */
 static u16 fw_sat = 0x40;               /* last firmware chroma gain seen (restored when we stop forcing 0) */
 static u8  sat_forced;
+#ifdef NOVA_G80
+static u16 sat_last;                    /* the value we last forced */
+static u8  va_on;                       /* G80 View Assist owns the curves (night mode not installed) */
+static u16 va_sat = 0x40;               /* View Assist chroma gain, Q6, relative to the firmware's own value */
+#define VA_ON va_on
+#else
+#define VA_ON 0
+#endif
 
 static u32 tab_addr(u32 i, u32 out) { return MTX_TABLE + i * 8u + out * 4u; }
 
@@ -113,7 +121,7 @@ static void write_table(int restore)
 static int luma_wanted(void)
 {
     u32 a = active_out();
-    if (!installed || !cur.luma || a > 1) return 0;
+    if (!installed || VA_ON || !cur.luma || a > 1) return 0;
     return a == 0 ? cur.lcd_on : cur.evf_on;
 }
 
@@ -124,6 +132,28 @@ static void sat_write(u16 v)
     p_call(IRQ_RESTORE, cpsr, 0, 0, 0);
 }
 
+#ifdef NOVA_G80
+static int sat_target(void)             /* the chroma gain to force now, -1 = the firmware's own */
+{
+    if (luma_wanted()) return 0;
+    if (installed && va_on && active_out() <= 1) { u32 t = (u32)va_sat * fw_sat / 64u; return (int)(t > 0xff ? 0xff : t); }
+    return -1;
+}
+static void sat_update(void)
+{
+    u16 v = (u16)p_peek32(HW_SAT);
+    int t = sat_target();
+    if (t >= 0) {
+        if (v != (u16)t) { if (!sat_forced || v != sat_last) fw_sat = v;   /* a firmware rewrite: its new value */
+            if (va_on && !luma_wanted()) { u32 n = (u32)va_sat * fw_sat / 64u; t = (int)(n > 0xff ? 0xff : n); }
+            sat_last = (u16)t; sat_write((u16)t); }
+        sat_forced = 1;
+    } else if (sat_forced) {
+        if (v == sat_last) sat_write(fw_sat);  /* only undo our own value; a firmware rewrite meanwhile is kept */
+        sat_forced = 0;
+    }
+}
+#else
 static void sat_update(void)
 {
     u16 v = (u16)p_peek32(HW_SAT);
@@ -135,6 +165,7 @@ static void sat_update(void)
         sat_forced = 0;
     }
 }
+#endif
 
 int g9_night_active(void) { return installed; }
 
@@ -147,6 +178,9 @@ int g9_night_apply(const g9_night_cfg *c)
     cur.evf_level = c->evf_level; cur.luma = c->luma;      /* field copies: no memcpy in freestanding code */
     master = (c->lcd_on || c->evf_on);
     if (!master) { g9_night_remove(); return 0; }
+#ifdef NOVA_G80
+    va_on = 0;                                             /* night mode wins over View Assist */
+#endif
     if (!have_orig) {
         for (i = 0; i < MTX_WORDS; i++) {
             orig_tab[i * 2]     = p_peek32(tab_addr(i, 0));
@@ -199,3 +233,26 @@ int g9_night_toggle(void)
     if (!c.evf_level) c.evf_level = 3;
     return g9_night_apply(&c) == 0 ? 1 : G9P_ERR_STATE;
 }
+
+#ifdef NOVA_G80
+/* 24 Dec: G80 View Assist. The same display-only curve stage, written with three fitted curves (w33 = R, G, B as
+ * 33 register words) and a chroma gain (Q6, relative to the user's Monitor / LVF saturation). Both outputs (LCD,
+ * EVF) get the same curves; HDMI gets nothing. Night mode wins: while it is installed this refuses. */
+int g9_va_apply(const u32 *w33, int sat_q6)
+{
+    u32 i;
+    if (!verified && g9_night_init() != 0) return G9P_ERR_VERSION;
+    if (installed && !va_on) return G9P_ERR_STATE;          /* night mode owns the stage */
+    if (!w33) { if (va_on) { va_on = 0; if (have_orig) write_table(1); installed = 0; sat_update(); } return 0; }
+    if (!have_orig) {
+        for (i = 0; i < MTX_WORDS; i++) { orig_tab[i * 2] = p_peek32(tab_addr(i, 0)); orig_tab[i * 2 + 1] = p_peek32(tab_addr(i, 1)); }
+        have_orig = 1;
+    }
+    for (i = 0; i < MTX_WORDS; i++) want[0][i] = want[1][i] = w33[i];
+    va_sat = (u16)(sat_q6 < 0 ? 0x40 : sat_q6 > 0xff ? 0xff : sat_q6);
+    va_on = 1; write_table(0); installed = 1; sat_update();
+    return 0;
+}
+int g9_va_active(void) { return va_on; }
+void g9_va_poll(void) { if (va_on) g9_night_poll(); }
+#endif

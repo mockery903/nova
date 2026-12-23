@@ -1033,6 +1033,68 @@ static void fc_poll(void)
     else { fc_prev = cfg.lut; feat_lut_select(fc); feat_note(tr("False colour on"), 1600); }
 }
 #endif
+#ifdef NOVA_G80
+/* 24 Dec (owner): View Assist. Record one look (the Live LUT, e.g. V-Log L) while the monitor / LVF shows another:
+ * the chosen LUT reduced to three 1D curves (its neutral axis, R / G / B) + one saturation number, written to the
+ * display-only curve stage night mode uses (g9_night.c g9_va_apply; camera-tested 23 Dec: clips stay untouched).
+ * It acts on what the screen shows, so a V-Log -> 709 LUT goes on top of a V-Log recording look. Hue twists of a 3D
+ * look do not survive the reduction. Off while a NOVA menu is open (the stage also colours the menu), while night
+ * mode is on, and on HDMI. va_lut: 0 off, else 1-based LUT index (as cfg.lut). va_range: test, curve input 8 / 10 bit */
+#include "g9_night.h"
+int va_lut, va_range;
+static u32 va_w[33]; static int va_sat = 0x40, va_built = -1, va_built_r = -1, va_msg;
+static u8 va_tab[2187] FAR;
+static const u8 VA_LOG2[16] = { 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5 };   /* segment widths: dense in the shadows (sum 256) */
+static int clamp8(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+static void va_rgb(const u8 *t, int y, int cb, int cr, int rgb[3])
+{
+    int oy, ob, orr; lut9_apply_ycc(t, y, cb, cr, &oy, &ob, &orr); ob -= 128; orr -= 128;   /* full-range BT.601 */
+    rgb[0] = clamp8(oy + ((359 * orr) >> 8)); rgb[1] = clamp8(oy - ((88 * ob + 183 * orr) >> 8)); rgb[2] = clamp8(oy + ((454 * ob) >> 8));
+}
+static int va_build(int lut1)
+{
+    if (lut1 <= 0 || lut1 > n_luts || !feat_lut_table(lut1 - 1, va_tab)) return 0;
+    int k10 = va_range == 1;
+    for (int ch = 0; ch < 3; ch++) {
+        u32 *w = &va_w[ch * 11]; int x = 0, prev = 0;
+        w[0] = 1; w[1] = w[2] = 0;
+        for (int k = 0; k < 16; k++) {
+            int lg = VA_LOG2[k], rgb[3]; x += 1 << lg;
+            va_rgb(va_tab, x > 255 ? 255 : x, 128, 128, rgb);
+            int out = x >= 256 ? rgb[ch] * 256 / 255 : rgb[ch];          /* end point 256 = full scale */
+            int inc = out - prev; if (inc < 0) inc = 0; prev += inc;
+            if (k10) { lg += 2; inc *= 4; }
+            w[1 + k / 8] |= (u32)lg << (4 * (k & 7));
+            w[3 + k / 2] |= (u32)(inc & 0xffff) << (16 * (k & 1));
+        }
+    }
+    /* saturation: the LUT's chroma change around mid tones, less what the curves' contrast already adds */
+    int acc = 0, n = 0; static const short YS[3] = { 80, 128, 176 }, DB[4] = { 40, -40, 0, 0 }, DR[4] = { 0, 0, 40, -40 };
+    for (int i = 0; i < 3; i++) {
+        int y = YS[i], c0[3], lo[3], hi[3], ny, nb, nr; va_rgb(va_tab, y - 16, 128, 128, lo); va_rgb(va_tab, y + 16, 128, 128, hi);
+        int slope = ((lo[0] + lo[1] + lo[2]) - (hi[0] + hi[1] + hi[2])) * -64 / (3 * 32); if (slope < 16) slope = 16;   /* Q6 */
+        lut9_apply_ycc(va_tab, y, 128, 128, &ny, &nb, &nr); (void)c0;
+        for (int d = 0; d < 4; d++) { int oy, ob, orr; lut9_apply_ycc(va_tab, y, 128 + DB[d], 128 + DR[d], &oy, &ob, &orr);
+            int db = ob - nb, dr = orr - nr; int m = (db < 0 ? -db : db) + (dr < 0 ? -dr : dr);   /* L1 length */
+            acc += m * 64 * 64 / (40 * slope); n++; }
+    }
+    va_sat = n ? acc / n : 0x40; if (va_sat < 16) va_sat = 16; if (va_sat > 160) va_sat = 160;
+    return 1;
+}
+const char *va_status(void) { return va_msg == 1 ? "View Assist on" : va_msg == 2 ? "View Assist waits: night mode is on" : va_msg == 3 ? "View Assist: LUT not readable" : va_msg == 4 ? "View Assist: refused (firmware)" : "View Assist off"; }
+int va_sat_q6(void) { return va_sat; }
+void va_changed(void) { va_built = -1; }
+static void va_tick(int open)
+{
+    int want = va_lut > 0 && va_lut <= n_luts && !open;
+    if (want && (va_built != va_lut || va_built_r != va_range)) {
+        if (va_build(va_lut)) { va_built = va_lut; va_built_r = va_range; if (g9_va_active()) g9_va_apply(0, 0); }
+        else { va_msg = 3; return; } }
+    if (!want) { if (g9_va_active()) g9_va_apply(0, 0); if (!va_lut) va_msg = 0; return; }
+    if (!g9_va_active() || !g9_night_active()) { int r = g9_va_apply(va_w, va_sat); va_msg = r == 0 ? 1 : r == -2 /* G9P_ERR_STATE */ ? 2 : 4; }
+    else g9_va_poll();
+}
+#endif
 /* select a Live LUT (1-based, 0 = off) with the base rules above; also used for the base switch of a card LUT */
 void feat_lut_select(int lut1)
 {
@@ -1496,7 +1558,7 @@ extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, 
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(va_range, va_range, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2282,7 +2344,7 @@ void feat_tick(u32 now, int open)
         { extern int og_fh_poll(void); if (og_fh_poll()) { cfg.open_gate = 0; set_status("Open gate off: 4K Photo selected (shares the sensor window)"); menu_toast(feat_status(), 2500); } }
         sscan_poll(); ecm_poll();
 #ifdef NOVA_G80
-        fc_poll(); { extern void fr_poll(void); fr_poll(); }
+        fc_poll(); va_tick(open); { extern void fr_poll(void); fr_poll(); }
         sscan_warn_poll(); { extern void sg_poll(void); extern void sg_set_max(i32 g); int i = cfg.g9_isohiv;
             sg_set_max(i > 0 && i <= 22 ? -256 + ((i - 1) * 256 + 1) / 3 : 768);
             { extern void sg_set_glide(i32 ms); static const short GL[] = {250, 500, 1000, 2000, 4000, 8000};
