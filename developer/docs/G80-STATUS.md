@@ -149,7 +149,7 @@ Risks before the camera test:
 
 | # | Item | What | Estimate |
 |---|---|---|---|
-| 1 | S9 menu in the camera font | F_S9L (Noto Sans, ~33 KB) goes; S9 gets ja / zhs / zht / ko / vi back (now it falls back to the NOVA menu there) | ~1.5 h + test |
+| 1 | S9 menu in the camera font | BUILT 23 Dec (payload 0781ed7e, awaiting camera test): F_S9L pixels gone (asset_blob_s9 73029 -> 39915 B, payload _end 0x90e3b4 -> 0x9063b4); S9 text through natfont.c at 100 / 87 / 80 / 65 % (s9menu.c s9_pct); the condensed width (SX_COND) has no camera equivalent: long labels / values get "..." sooner; prewarm waits while S9 draws (emulator: S9 + HUD set overfilled the 96 KB cache; S9 alone settles at 388 letters, 36 KB); My Menu check mark drawn as two strokes (no U+2713 in the camera font); S9 under ja / zh / ko / vi again (s9_on guard gone). GX80 53b9fd06 | camera test |
 | 2 | AF tuning | Read-only RAM capture AFS vs AFC over USB, then find speed / sensitivity parameters (see g80-af-tuning notes) | capture ~30 min, rest unknown |
 | 3 | Card keeper: target card with its own LUT01.GX3 | DONE 23 Dec (camera, 1.0.13-alpha 8aa2ad83): silver with Live LUT EX03~1 (.cube) swapped to formatted gold holding its own LUT01.GX3 (TARGET, db869785); Copy NOVA? Yes: LUT01.GX3 byte-identical, Live LUT written as LUT02.GX3 (header EX03~1), NOVA.CFG lut=4 lutname=EX03~1 lutbase.LUT02.GX3=0; TARGET still listed, EX03~1 still selected | done |
 | 4 | 4K 24p full width | Uncropped 4K readout (the camera's own 4K 24p already works); investigate the G80's 4K readout setup first | unknown |

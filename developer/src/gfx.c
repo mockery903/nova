@@ -187,6 +187,18 @@ static int text16(const font *f, int x, int ytop, const char *s, u32 c, int trac
 }
 static int raw_w(const font *f, const char *s, int track) { return text16(f, 0, 0, s, 0, track, 0); }
 #ifdef NOVA_G80
+/* s9menu.c (23 Dec 2026): text in the camera's font at pct % of f's own size, baseline at `base`. Width, or -1: a letter
+ * is on its way (nothing drawn; the caller measures and draws again later), or -2: the engine is not up, F_SM drew it */
+int g_nf_text(const font *f, int x, int base, const char *s, u32 c, int pct, int draw)
+{
+    int sh = nf_shrink; nf_shrink = pct >= 100 ? 0 : pct; nf_s9_t = p_ticks();
+    int w = nf_text16(f, x, base - f->ascent, s, c, 0, draw);
+    nf_shrink = sh;
+    if (w >= 0) return w;
+    if (nf_blank() && nf_slot(f) >= 0) { if (draw) nf_missed = 1; return -1; }
+    if (draw) text16(&F_SM, x, base - F_SM.ascent, s, c, 0, 1);
+    return -2;
+}
 /* a font whose glyphs live in a blob of its own (F_EVS, evfont.c); ASCII only, no kerning; draw 0 = measure */
 int g_text_blob(const font *f, const u8 *blob, int x, int ytop, const char *s, u32 c, int draw)
 {

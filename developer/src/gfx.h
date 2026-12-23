@@ -37,6 +37,8 @@ int  g_textb_fit(const font *f, int x, int y, const char *s, u32 c, int track, i
 void g_upper(char *d, const char *s, int n);                       /* phase 4: translated, upper case (UTF-8, Latin / Cyrillic / Greek) */
 #ifdef NOVA_G80
 int  g_text_blob(const font *f, const u8 *blob, int x, int ytop, const char *s, u32 c, int draw);
+int  g_nf_text(const font *f, int x, int base, const char *s, u32 c, int pct, int draw);   /* s9menu.c: camera font; -1 on its way, -2 F_SM drew */
+u32  natfont_gen(void);
 extern const font F_EVS; extern const unsigned char evfont_blob[];
 #endif
 int  g_textb_cfit(const font *f, int xc, int y, const char *s, u32 c, int track, int maxw);

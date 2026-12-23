@@ -158,3 +158,21 @@ held in the memory Barlow frees.
   and Thai at 13, so both are accepted and the loaded font decides), 25 vi (main font, no language font).
 - Translations zhs / zht / ko / vi: machine-assisted drafts with the camera's own terms (osdover string tables, 28 pointer
   tables 0x818c apart from 0x2df340), every letter checked against the fonts. Need native review.
+
+## S9 menu (23 Dec 2026)
+
+The S9 menu's text font F_S9L (Noto Sans, 42 px master) now draws through the same cache: `s9menu.c txt_raw` calls
+`gfx.c g_nf_text` for F_S9L at one of four sizes (100 / 87 / 80 / 65 % of the 1:1 face; each size is its own set of
+cached letters). `gen/mkassets_g80.py` drops F_S9L's pixels (33,114 B) and compacts `asset_blob_s9`; the pictograms and
+icons (F_S9P, F_S9IT, F_S9IS, F_S9IB) keep theirs (checked byte-equal after the move).
+
+- The S9 condensed width (`SX_COND`, values longer than 3 characters) has no camera equivalent: the height decides the
+  size, so long labels and values are cut with "..." sooner.
+- A letter on its way: the text is measured with F_S9L's advances and not drawn; `s9_tick` draws and re-measures when
+  `natfont_gen()` moves.
+- The camera font has no U+2713: the My Menu check mark is two strokes (`g_line`).
+- Cache: the HUD prewarm set (564 letters, 41 KB) plus full ASCII at the four S9 sizes overfills the 96 KB cache, so the
+  prewarm waits while the S9 menu draws (`nf_s9_t`, 2 s). Emulator (run9): after one reset the S9 set settles at 388
+  letters, 36 KB.
+- With the camera font the S9 menu takes Japanese, Chinese, Korean and Vietnamese again (`s9_on()` = `s9_enabled`).
+

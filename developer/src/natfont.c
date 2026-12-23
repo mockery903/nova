@@ -68,6 +68,7 @@ static u32 nf_mem[NF_MEMSZ / 4];
 int nf_shrink = 0;                      /* 22 Dec: % of the size, 0 = off (feat.c: the ISO's last two digits small, as the camera's own) */
 int nf_heavy = 0;                       /* 22 Dec: HUD tags (feat.c) draw heavier, as the camera's own ISO label: key bit 9 of size/bold */
 int nf_on = 1;
+u32 nf_s9_t = 0x80000000u;              /* 23 Dec: last S9 menu text (gfx.c g_nf_text); prewarm waits 2 s after it */
 int nf_missed;                          /* 22 Dec: a text drew blank (letter on its way); ovl.c redraws the chip when letters arrive */
 u32 natfont_gen(void);
 static int nf_warm, nf_warming;      /* HUD set pre-stored (reset with the cache) / pass running */
@@ -426,7 +427,9 @@ static int nf_text16(const font *f, int x, int ytop, const char *s, u32 c, int t
     if (!nf_on || !nf_ready()) return -1;
     if (NF_H->full && !nf_busy) nf_reset();
     if (nf_qt != nf_qh) nf_kick();                           /* a job takes 40: the rest of the ring goes next, missed or not */
-    if (!nf_warm && !nf_warming && nf_base16 && !nf_busy && nf_qt == nf_qh) nf_warm = nf_prewarm();   /* ring empty: next part of the HUD set */
+    if (!nf_warm && !nf_warming && nf_base16 && !nf_busy && nf_qt == nf_qh && p_ticks() - nf_s9_t > 2000u)
+        nf_warm = nf_prewarm();                              /* ring empty: next part of the HUD set (not while the S9 menu draws:
+                                                                its four sizes and the HUD set together overfill the cache) */
     int sb = nf_slot(f); if (sb < 0) return -1;
     if (sb == 0) { nf_kick(); return -1; }                   /* baseline not measured yet */
     if (nf_shrink) { int sz = (sb >> 1) * nf_shrink / 100; if (sz < 6) sz = 6; sb = (sb & 1) | sz << 1; }

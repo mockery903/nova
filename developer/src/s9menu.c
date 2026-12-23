@@ -114,7 +114,7 @@ static int row_top(int i) { return row0() + i * pitch2() / 2; }
 static int bar_h(void) { return pitch2() / 2 - 2; }
 static int label_base(void) { return s9_guide ? 33 : 35; }
 static void utf8_cp(char *b, unsigned cp) { b[0] = (char)(0xe0 | (cp >> 12)); b[1] = (char)(0x80 | ((cp >> 6) & 63)); b[2] = (char)(0x80 | (cp & 63)); b[3] = 0; }
-/* ------------------------------------------------------------------ text: F_S9L 1:1 through gfx.c, scaled variants here */
+/* ------------------------------------------------------------------ text: F_S9L (G80: the camera font, natfont.c), scaled variants here */
 static int find_g(const font *f, unsigned cp)
 {
     if (cp - 32u < (unsigned)f->n && f->cp[cp - 32u] == cp) return (int)(cp - 32u);
@@ -179,10 +179,21 @@ static void glyph_scaled(const glyph *g, const u8 *blob, int x16, int ytop, u32 
     }
 }
 /* text with the baseline at `base`; sx/sy in 1/256; track in 1/16 px. Returns the advance. draw = 0: measure only */
+#ifdef NOVA_G80
+/* 23 Dec 2026: F_S9L has no pixels on the G80 (gen/mkassets_g80.py): its text is the camera's own font (natfont.c), at one
+ * of four sizes (each size is a set of cached letters): 100 / 87 / 80 / 65 % of the 1:1 face. The condensed width (sx < sy)
+ * has no camera equivalent: the height decides. s9_short: a letter was on its way, s9_tick draws again when it arrives */
+static int s9_short; static u32 s9_gen;
+static int s9_pct(int sy) { return sy >= 243 ? 100 : sy >= 215 ? 87 : sy >= 192 ? 80 : 65; }
+#endif
 static int txt_raw(const font *f, int x, int base, const char *s, u32 c, int sx, int sy, int draw)
 {
     int pen = x * 16, prev = -1, ytop = base - f->ascent * sy / 256;
     if (draw) { int cx0, cy0, cx1, cy1; g_getclip(&cx0, &cy0, &cx1, &cy1); if (ytop >= cy1 || ytop + f->height * sy / 256 + 4 <= cy0) draw = 0; }
+#ifdef NOVA_G80
+    if (f == &F_S9L) { int w = g_nf_text(f, x, base, s, c, s9_pct(sy), draw); if (w >= 0) return w;
+        if (w == -1) s9_short = 1; draw = 0; }                            /* the measure below: F_S9L's advances; re-measured when letters land */
+#endif
     while (*s) {
         unsigned cp = next_cp(&s); int gi = find_g(f, cp); const u8 *blob = asset_blob_s9; const glyph *g;
         if (gi >= 0) g = &f->g[gi];
@@ -882,6 +893,9 @@ void s9_tick(u32 t)
     int m1 = spring_step(&sp_bar, bar_goal, dt, 900, 100);
     int m2 = (tc.down && tc.drag && tc.zone == 1) ? 1 : spring_step(&sp_scroll, scroll_to << 16, dt, 520, 100);
     if (!(tc.down && tc.drag) && scroll_to != (r / PAGE) * pp) scroll_to = (r / PAGE) * pp;
+#ifdef NOVA_G80
+    if (s9_short && natfont_gen() != s9_gen) { s9_short = 0; s9_gen = natfont_gen(); cache_sub = -1; anim = 1; return; }   /* letters arrived: draw again (widths re-measured) */
+#endif
     anim = m1 | m2 | tc.down | (opt_item >= 0) | (refresh_at != 0) | (now - fade_t0 < 140) | (ov && now - (u32)ov_t0 < 160) | (toast_msg && now - toast_t0 < toast_ms + 50);
     if (toast_msg && now - toast_t0 > toast_ms) toast_msg = 0;
 }
@@ -962,7 +976,14 @@ static void draw_list(void)
         else { lc = sel && focus != F_LIST ? C9_YEL : C9_TEXT; vc = C9_VAL; }
         (void)onbar;
         if (add_mode) { const row_t *r = row_of(csub(), vis[k]); u16 key = r->kind == RK_NAT ? nm_key(r->ref) : r->kind == RK_NOVA ? nova_key(nv[r->ref]) : 0;
-            for (int m = 0; m < my.count; m++) if (key && my.key[m] == key) { small(LABEL_X - 19, top + label_base() - 2, "\xe2\x9c\x93", inbar ? C9_INK : COL_GREEN.title); break; } }
+            for (int m = 0; m < my.count; m++) if (key && my.key[m] == key) { u32 kc = inbar ? C9_INK : COL_GREEN.title;
+#ifdef NOVA_G80
+                int bx = LABEL_X - 18, by = top + label_base() - 8;   /* the camera font has no \u2713: two strokes */
+                g_line(bx, by - 1, bx + 4, by + 3, 2, kc); g_line(bx + 4, by + 3, bx + 11, by - 8, 2, kc);
+#else
+                small(LABEL_X - 19, top + label_base() - 2, "\xe2\x9c\x93", kc);
+#endif
+                break; } }
         int base = top + label_base(), maxw = labw[k];
         if (labfit[k] == 0) txt(&F_S9L, LABEL_X, base, lab[k], lc, 256, 256, 1);
         else txt_fit(&F_S9L, LABEL_X, base, lab[k], lc, labfit[k] == 1 ? SX_COND : 180, 256, maxw);
