@@ -153,10 +153,10 @@ Risks before the camera test:
 | 2 | AF tuning | Read-only RAM capture AFS vs AFC over USB, then find speed / sensitivity parameters (see g80-af-tuning notes) | capture ~30 min, rest unknown |
 | 3 | Card keeper: target card with its own LUT01.GX3 | Swap to a card that already has LUT01.GX3: NOVA must keep it. exFAT (64 GB gold card) covered by the Keep NOVA + Format tests | 5 min test |
 | 4 | 4K 24p full width | Uncropped 4K readout (the camera's own 4K 24p already works); investigate the G80's 4K readout setup first | unknown |
-| 5 | Later | Auto keep (background Keep NOVA; re-reads after playback, clashes with the webcam's use of the arena), top-left NOVA space, long .cube names (NOVA's firmware file calls create 8.3 names only; needs the firmware's long-name calls or own LFN entries) | - |
+| 5 | Later | Auto keep (background Keep NOVA; re-reads after playback, clashes with the webcam's use of the arena), top-left NOVA space | - |
 
 Off the roadmap (owner 23 Dec): **save / restore camera settings** (restore always ends in a write of the camera's
-settings flash; not worth the risk), **Camera menu theme** (hidden: its ~120 KiB image pool has no free RAM on the G80).
+settings flash; not worth the risk), **Camera menu theme** (hidden: its ~120 KiB image pool has no free RAM on the G80); **long .cube names** on copied cards: not a priority (NOVA's firmware file calls create 8.3 names only).
 Done 23 Dec: no NEW badge on "NOVA on this card" (da005c4).
 
 ## Roadmap (history: 20 Dec 2026, after 1.0.10-g80-beta; updated 22 Dec)
