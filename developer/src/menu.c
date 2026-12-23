@@ -88,7 +88,7 @@ static item hdr_items[4];
 /* LUT browser rows */
 enum { LR_OFF, LR_STRENGTH, LR_MODE, LR_HEADER, LR_LUT, LR_BASE, LR_VA, LR_VAR };
 #ifdef NOVA_G80
-extern int va_lut, va_range; void va_changed(void);     /* 24 Dec: View Assist (feat.c) */
+extern int va_lut; void va_changed(void);     /* 24 Dec: View Assist (feat.c) */
 static int va_pick, va_last;                             /* va_pick: the next LUT chosen with SET goes to View Assist */
 #endif
 static unsigned char lr_kind[MAXR]; static short lr_val[MAXR]; static int nlr; static item *lut_mode_item;
@@ -288,7 +288,7 @@ static void build_lut(void)
     if (looks_tab >= 0) { const page *p = g_tabs[looks_tab]; for (int i = 0; i < p->n; i++) if (p->items[i].type == IT_CHOICE && s_has(p->items[i].label, "LUT")) lut_mode_item = &p->items[i]; }
     lr_kind[nlr] = LR_OFF; nlr++; lr_kind[nlr] = LR_STRENGTH; nlr++; lr_kind[nlr] = LR_BASE; nlr++; if (lut_mode_item) { lr_kind[nlr] = LR_MODE; nlr++; }
 #ifdef NOVA_G80
-    lr_kind[nlr] = LR_VA; nlr++; lr_kind[nlr] = LR_VAR; nlr++;
+    lr_kind[nlr] = LR_VA; nlr++;
 #endif
     for (int k = 0; k < N_LUT_GROUPS; k++) {                     /* "On the card" first (Lumix: card LUTs are V-Log LUTs), then "Built-in" */
         int g = k == 0 ? N_LUT_GROUPS - 1 : k - 1, first = 1;
@@ -530,7 +530,6 @@ static void lut_activate(int r, int dx)
         if (dx) { if (va_lut) { va_last = va_lut; va_lut = 0; } else va_lut = va_last; va_pick = 0; va_changed(); menu_toast(va_lut ? "View Assist on" : "View Assist off", 1200); }
         else { va_pick = !va_pick; menu_toast(va_pick ? "Now pick the View Assist LUT below (SET)" : "View Assist: pick cancelled", 1800); }
         break;
-    case LR_VAR: va_range = !va_range; va_changed(); menu_toast(va_range ? "Curve range 10-bit (test)" : "Curve range 8-bit (test)", 1200); break;
 #endif
     }
 }
@@ -553,7 +552,7 @@ static void key_lut(u32 k)
         int d = k & K_LEFT ? -1 : 1;
         if (lr_kind[r] == LR_STRENGTH || lr_kind[r] == LR_MODE || lr_kind[r] == LR_BASE
 #ifdef NOVA_G80
-            || lr_kind[r] == LR_VA || lr_kind[r] == LR_VAR
+            || lr_kind[r] == LR_VA
 #endif
             ) lut_activate(r, d);
         else { int i = r + d; while (i >= 0 && i < nlr && lr_kind[i] != LR_HEADER) i += d; if (i >= 0 && i < nlr) { L.sel = i; list_move(1, 0); } else if (d < 0) { L.sel = 1; list_move(-1, 0); } }
@@ -1216,9 +1215,6 @@ static void lrow(int i, int y, int sel)
     case LR_VA: { const char *v = va_lut > 0 && va_lut <= n_luts ? lut_name[va_lut - 1] : "Off";
         g_textb(&F_ROW, lx, cy - 2, "View Assist", lc, 0); g_textb(&F_XS, lx, cy + 22, va_pick ? "PICK A LUT BELOW WITH SET" : "MONITOR / LVF ONLY: SET = PICK", va_pick ? C_ACCENT : C_TEXT3, 24);
         value_pill(rx, cy, v, sel); break; }
-    case LR_VAR:
-        g_textb(&F_ROW, lx, cy - 2, "View Assist range", lc, 0); g_textb(&F_XS, lx, cy + 22, "TEST SETTING", C_TEXT3, 24);
-        value_pill(rx, cy, va_range ? "10-bit" : "8-bit", sel); break;
 #endif
     }
 }
@@ -1241,7 +1237,6 @@ static void preview_lut(void)
                   : k == LR_MODE ? (lut_mode_item->help ? lut_mode_item->help : "")
 #ifdef NOVA_G80
                   : k == LR_VA ? "Monitor / LVF only: a second LUT on top of what you record (e.g. record V-Log, view V-Log to 709). Tone and saturation only. SET, then SET on a LUT below; < > = off / on"
-                  : k == LR_VAR ? "Test: pick the range where View Assist with Identity (test) leaves the picture unchanged"
 #endif
                   : "Tap to load it into the camera's 9x9x9 colour table, tap again to switch it off";
     int lines = (PV_Y + PV_H - 40 - (wy + 44)) / 21; if (lines > 0) ui_wrap(&F_SM, h, PV_X + 14, wy + 50, PV_W - 28, 21, C_TEXT2, 1, lines > 5 ? 5 : lines);
@@ -1534,7 +1529,7 @@ static const char *test_label(int i)
     case SC_PAGE: return vr[i].it->type == IT_HEADER ? 0 : vr[i].it->label;
     case SC_LUT: return lr_kind[i] == LR_OFF ? "Off" : lr_kind[i] == LR_STRENGTH ? "Opacity" : lr_kind[i] == LR_BASE ? "Input base" :
 #ifdef NOVA_G80
-        lr_kind[i] == LR_VA ? "View Assist" : lr_kind[i] == LR_VAR ? "View Assist range" :
+        lr_kind[i] == LR_VA ? "View Assist" : 
 #endif
         lr_kind[i] == LR_LUT ? lut_name[lr_val[i]] : 0;
     default: return 0;

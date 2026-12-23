@@ -1039,10 +1039,11 @@ static void fc_poll(void)
  * display-only curve stage night mode uses (g9_night.c g9_va_apply; camera-tested 23 Dec: clips stay untouched).
  * It acts on what the screen shows, so a V-Log -> 709 LUT goes on top of a V-Log recording look. Hue twists of a 3D
  * look do not survive the reduction. Off while a NOVA menu is open (the stage also colours the menu), while night
- * mode is on, and on HDMI. va_lut: 0 off, else 1-based LUT index (as cfg.lut). va_range: test, curve input 8 / 10 bit */
+ * mode is on, and on HDMI. va_lut: 0 off, else 1-based LUT index (as cfg.lut). Curve format (16 segments, inc = rise,
+ * 8-bit input) camera-checked 24 Dec: Identity (test) leaves the picture unchanged */
 #include "g9_night.h"
-int va_lut, va_range;
-static u32 va_w[33]; static int va_sat = 0x40, va_built = -1, va_built_r = -1, va_msg;
+int va_lut;
+static u32 va_w[33]; static int va_sat = 0x40, va_built = -1, va_msg;
 static u8 va_tab[2187] FAR;
 static const u8 VA_LOG2[16] = { 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5 };   /* segment widths: dense in the shadows (sum 256) */
 static int clamp8(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
@@ -1054,16 +1055,15 @@ static void va_rgb(const u8 *t, int y, int cb, int cr, int rgb[3])
 static int va_build(int lut1)
 {
     if (lut1 <= 0 || lut1 > n_luts || !feat_lut_table(lut1 - 1, va_tab)) return 0;
-    int k10 = va_range == 1;
     for (int ch = 0; ch < 3; ch++) {
         u32 *w = &va_w[ch * 11]; int x = 0, prev = 0;
-        w[0] = 1; w[1] = w[2] = 0;
+        for (int i = 0; i < 11; i++) w[i] = 0;                 /* 24 Dec fix: a LUT switch OR-ed onto the old words */
+        w[0] = 1;
         for (int k = 0; k < 16; k++) {
             int lg = VA_LOG2[k], rgb[3]; x += 1 << lg;
             va_rgb(va_tab, x > 255 ? 255 : x, 128, 128, rgb);
             int out = x >= 256 ? rgb[ch] * 256 / 255 : rgb[ch];          /* end point 256 = full scale */
             int inc = out - prev; if (inc < 0) inc = 0; prev += inc;
-            if (k10) { lg += 2; inc *= 4; }
             w[1 + k / 8] |= (u32)lg << (4 * (k & 7));
             w[3 + k / 2] |= (u32)(inc & 0xffff) << (16 * (k & 1));
         }
@@ -1087,8 +1087,8 @@ void va_changed(void) { va_built = -1; }
 static void va_tick(int open)
 {
     int want = va_lut > 0 && va_lut <= n_luts && !open;
-    if (want && (va_built != va_lut || va_built_r != va_range)) {
-        if (va_build(va_lut)) { va_built = va_lut; va_built_r = va_range; if (g9_va_active()) g9_va_apply(0, 0); }
+    if (want && va_built != va_lut) {
+        if (va_build(va_lut)) { va_built = va_lut; if (g9_va_active()) g9_va_apply(0, 0); }
         else { va_msg = 3; return; } }
     if (!want) { if (g9_va_active()) g9_va_apply(0, 0); if (!va_lut) va_msg = 0; return; }
     if (!g9_va_active() || !g9_night_active()) { int r = g9_va_apply(va_w, va_sat); va_msg = r == 0 ? 1 : r == -2 /* G9P_ERR_STATE */ ? 2 : 4; }
@@ -1558,7 +1558,7 @@ extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, 
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(va_range, va_range, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif

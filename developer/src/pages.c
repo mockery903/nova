@@ -181,8 +181,7 @@ static const char *const GRAINS[] = {"Film default", "Off", "Low", "Standard", "
 static const char *const GTYPE[] = {"Lumix", "Rough"};      /* G9G */
 static const char *const TEXT4[] = {"Off", "Low", "Standard", "High"};
 #ifdef NOVA_G80
-extern int va_lut, va_range; void va_changed(void); const char *va_status(void);
-static const char *const VARANGE[] = {"8-bit", "10-bit"};
+extern int va_lut; void va_changed(void); const char *va_status(void);
 static const char *inf_va(item *it)                       /* 24 Dec: the LUT's name; the row's range follows the LUT list */
 {
     it->max = n_luts; if (va_lut > n_luts) va_lut = 0;
@@ -203,7 +202,6 @@ static item it_looks[] = {
  {"Live LUT", IT_SUB, FL_EXP, IC_LAYERS, 0, 0,0, 0,0,0,0, 0, &pg_lut_browser, "3D LUT in the camera's own colour stage: film stocks, false colour", inf_cur_lut},
 #ifdef NOVA_G80
  {"View Assist", IT_INT, FL_EXP, IC_MONITOR, &va_lut, 0,0, 0,MAXLUT,1,0, va_row_changed, 0, "Monitor and LVF only: shows a second LUT on top of what you record (e.g. record V-Log with the Live LUT, view a V-Log to 709 LUT). Reduced to tone curves + saturation: hue changes of a look do not show. Not on HDMI, off while night mode is on and while this menu is open", inf_va},
- {"View Assist range (test)", IT_CHOICE, FL_EXP, IC_TUNE, &va_range, VARANGE, 2, 0,0,0,0, va_row_changed, 0, "Test setting: the display curve's input range. Pick the one where a neutral LUT looks unchanged", 0},
 #endif
  {"Strength", IT_INT, 0, IC_TUNE, &cfg.look_strength, 0,0, 0,100,10,"%", look_changed, 0, "Film: blends its 3D LUT toward neutral (0) / full film (100). Other looks: camera curve to look", 0},
  {"Film variant", IT_INT, 0, IC_LAYERS, &cfg.film_var, 0,0, 0,4,1,0, variant_changed, 0, "Other scans of the same stock in the film LUT collection", inf_variant},
