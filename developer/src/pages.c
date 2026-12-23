@@ -416,7 +416,15 @@ static item it_expo[] = {
 #endif
  G9P_EXPO_ITEMS,   /* G9P */
 };
+#ifdef NOVA_G80
+extern int af_vs; void af_vs_apply(void);
+static const char *const AFVS[] = {"Slow", "Stock", "Fast", "Faster"};
+static void afvs_changed(item *it) { (void)it; af_vs_apply(); }
+#endif
 static item it_focus[] = {
+#ifdef NOVA_G80
+ {"AF speed (video)", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &af_vs, AFVS, N(AFVS), 0,0,0,0, afvs_changed, 0, "How fast continuous AF moves the focus while recording video. Slow: half speed, gentler focus pulls. Fast: 1.5x. Faster: 2x. Stock: the camera's own speed", 0},
+#endif
  G9P_FOCUS_ITEMS,   /* G9P */
 };
 static void camui_changed(item *it) { (void)it; feat_apply_camui(); menu_toast(feat_status(), 2000); }

@@ -1492,8 +1492,8 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, ss_flk, sh_ang, sh_ai;
-#define G80_EXTRA_ITEMS(X) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, ss_flk, sh_ang, sh_ai, af_vs;
+#define G80_EXTRA_ITEMS(X) X(af_vspeed, af_vs, 0, 3, 1) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -1923,6 +1923,22 @@ void feat_load(void)
         buf[n] = 0; cfg_parse(buf); cfg_load_result = k + 1; cfg_stats[4]++; return;
     }
 }
+#ifdef NOVA_G80
+/* 23 Dec 2026 (agreed): "AF speed (video)" Slow x0.5 / Stock / Fast x1.5 / Faster x2. The video (mode 0) AF speed table of the
+ * speed fn 0x277acc is u16x8 at 0x50aa0 (stock 12 24 48 96 192 384 768 1536); a live USB test doubled entries 0-4 and the
+ * recorded AF speed rose (level 1: 1 -> 2, level 2: 3 -> 4/5); 0x4eb40 / 0x4ea50 did nothing in video. Only entries 0-4
+ * (the levels video uses) are scaled; 5-7 stay stock and are the guard that this is the table. RAM only: a cold start reloads it. */
+int af_vs = 1;                                                     /* NOVA.CFG af_vspeed: 0 Slow, 1 Stock, 2 Fast, 3 Faster */
+#define AFV_TAB (0x50aau << 4)
+void af_vs_apply(void)
+{
+    static const u16 base[5] = {12, 24, 48, 96, 192};
+    static const u8 mul[4] = {1, 2, 3, 4};                         /* in halves: x0.5 x1 x1.5 x2 */
+    if (p_peek16(AFV_TAB + 10) != 384 || p_peek16(AFV_TAB + 12) != 768 || p_peek16(AFV_TAB + 14) != 1536) return;
+    int m = af_vs < 0 || af_vs > 3 ? 2 : mul[af_vs];
+    for (int i = 0; i < 5; i++) p_poke16(AFV_TAB + 2 * i, (u16)(base[i] * m / 2));
+}
+#endif
 /* "Reset NOVA settings": everything back to the defaults and switched off, the file removed (the next change writes a new one) */
 void feat_reset_all(void)
 {
@@ -1930,6 +1946,9 @@ void feat_reset_all(void)
     feat_defaults(); s9_cfg_defaults();
     feat_apply_look(); feat_apply_rec_limit(); feat_apply_video(); feat_apply_sscan(); feat_apply_ecm(); feat_apply_assist(); feat_apply_native(); feat_apply_camui();
     feat_grain_changed(); og_uv_changed();
+#ifdef NOVA_G80
+    af_vs_apply();
+#endif
     as_seen = as_written = fnv(nova_scratch, cfg_serialize(nova_scratch)); as_force = 0;
     set_status("NOVA settings reset; NOVA.CFG removed");
 }
@@ -1955,6 +1974,9 @@ void feat_boot_apply(void)
 #endif                                   /* G80: row hidden (22 Dec), an old NOVA.CFG value is not applied */
     if (cfg.ecm) feat_apply_ecm();
     if (cfg.cam_accent) feat_apply_camui();
+#ifdef NOVA_G80
+    if (af_vs != 1) af_vs_apply();
+#endif
     cfg.br4k = 0;                                                      /* 1.0: 4K bitrate (experimental) is never re-applied at start: Camera */
     int w_og = cfg.open_gate, w_c24 = cfg.c24, w_vq = cfg.vq, w_ss = cfg.sscan; boot_note[0] = 0;
     if (!p_recording()) br_apply();                                     /* b20: bitrate tables checked against stock at every start */
