@@ -517,12 +517,13 @@ static const og_w P_FW4K[] = {
 int k4_full, og_menu;                                     /* NOVA.CFG k4_full; og_menu = the Open Gate row: 0 Off, 1 4:3, 2 3:2, 3 16:9 */
 /* 24 Dec (owner): 25p / 30p too. Stock 4K 25p / 30p read mode 8 (4644x2400: too few rows for 2584); their rows go to
  * the 4K Photo slots LVM 35 / 34 (mode 10, 4644x2740, the camera's own 25 / 30 fps timing), as 3:2 30p does (P_32).
- * ISP load 297 (25p) / 356 (30p) Mpx/s against 287 measured clean at 30p: 30p may tear. Camera test pending */
+ * ISP load 297 (25p) / 356 (30p) Mpx/s. 24 Dec camera test: 25p clean (P1080526 / 528), 30p visual glitches: 30p is
+ * not offered (P_FW30 kept for reference) */
 static const og_w P_FW25[] = { { P4(0x6f8,0x2ec), 0x17, 0x23 }, { P4(0x6f8,0x51c), 0x17, 0x23 } };   /* 4K 25p rows LVM 23 -> 35 */
 static const og_w P_FW30[] = { { P4(0x6f8,0x260), 0x16, 0x22 }, { P4(0x6f8,0x3f0), 0x16, 0x22 } };   /* 4K 30p rows LVM 22 -> 34 */
 static u32 k4_on;                                         /* the Rec Quality whose set is in, 0 none */
-static int k4_fps(u32 q) { return q == 0x2d ? 24 : q == 0x29 ? 25 : q == 0x28 ? 30 : 0; }
-static const og_w *k4_rows(u32 q, u32 *n) { *n = 2; if (q == 0x29) return P_FW25; if (q == 0x28) return P_FW30; *n = 0; return 0; }
+static int k4_fps(u32 q) { return q == 0x2d ? 24 : q == 0x29 ? 25 : 0; }
+static const og_w *k4_rows(u32 q, u32 *n) { *n = 2; if (q == 0x29) return P_FW25; (void)P_FW30; *n = 0; return 0; }
 static int k4_why(void)                                   /* OGW_OK, or why 16:9 full width waits */
 {
     if (p_peek8(G80_FORMAT) != 5 || !k4_fps(p_peek8(G80_QUALITY))) return OGW_REC;
@@ -612,7 +613,7 @@ int og_text(const og_info_t *o, char *l1, char *l2, int u)
         p = put(p, dot); put(p, "PAUSED");
         if (o->why == OGW_4KPHOTO) { p = put(l2, "4K Photo on"); p = put(p, dot); put(p, "open gate paused"); }
         else if (o->why == OGW_ESTAB) put(l2, "set E-Stabilization (Video) off");
-        else if (o->why == OGW_REC) put(l2, o->asp == 3 ? "set Rec Quality 4K 24p / 25p / 30p (MP4)" : o->asp == 2 ? "set Rec Quality 4K 30p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
+        else if (o->why == OGW_REC) put(l2, o->asp == 3 ? "set Rec Quality 4K 24p or 25p (MP4)" : o->asp == 2 ? "set Rec Quality 4K 30p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
         else if (o->asp == 2) { p = put(l2, "3:2: Crop 30p only"); p = put(p, dot);   /* 30p with Full Sensor: Image Area; 24p / 25p: Rec Quality */
             put(p, p_peek8(G80_QUALITY) == 0x28 ? "set Image Area Crop or Auto" : "set Rec Quality 4K 30p"); }
         else { p = put(l2, "Crop: 24p only"); p = put(p, dot); put(p, "use Full Sensor 2.3K or Auto"); }
@@ -663,7 +664,7 @@ void og_hint(const og_info_t *o, char *b)
     b[0] = 0; if (o->set >= 0 || o->why == OGW_OFF) return;
     if (o->why == OGW_4KPHOTO) put(b, "Open gate: 4K Photo is on");
     else if (o->why == OGW_ESTAB) put(b, "Open gate: set E-Stab. off");
-    else if (o->why == OGW_REC) put(b, o->asp == 3 ? "16:9 full width: set 4K (MP4)" : o->asp == 2 ? "Open gate: set 4K 30p" : "Open gate: set 4K 24/25/30p");
+    else if (o->why == OGW_REC) put(b, o->asp == 3 ? "16:9 full width: set 4K 24/25p" : o->asp == 2 ? "Open gate: set 4K 30p" : "Open gate: set 4K 24/25/30p");
     else if (o->asp == 2) put(b, "Open gate 3:2: set 4K 30p");
     else put(b, "Open gate Crop: 24p only");
 }
@@ -676,8 +677,7 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
     if (asp == 3) {
         if (r < 0) { o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = 24; o->set = 99; o->used = 1; }
         if (area_row) put(note, "Image Area: no effect with 16:9 full width");
-        else if (w == OGW_REC) put(note, "Needs Rec Quality 4K 24p / 25p / 30p (MP4)");
-        if (o->fps == 30 && !note[0]) put(note, "30p: experimental (may tear)");
+        else if (w == OGW_REC) put(note, "Needs Rec Quality 4K 24p or 25p (MP4)");
     } else if (asp == 1 || asp == 2) {
         if (r < 0) { int c = -1, f = -1, q = p_peek8(G80_QUALITY);
             for (u32 i = 0; i < NS; i++) if (OGS[i].asp == asp) {

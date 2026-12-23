@@ -1012,9 +1012,8 @@ static void preview_item(const vrow *v)
 #ifdef NOVA_G80
     if (it->val == &cfg.open_gate || it->val == &og_menu || it->val == &og_area) {   /* 19 Dec: sensor diagram + Sensor / File (opengate.c og_info) */
         og_info_t o; char l1[64], l2[64], t[56], nt[56]; og_info_menu(og_menu, og_area, &o, nt, it->val == &og_area); int tk;
-        int dh = (PV_W - 28) * 3448 / 4592, dmax = PV_Y + PV_H - 36 - hy - 24 - (nt[0] ? 4 : 2) * 22; if (dh > dmax) dh = dmax;   /* 3 lines (+ note) fit */
+        int dh = (PV_W - 28) * 3448 / 4592, dmax = PV_Y + PV_H - 36 - hy - 24 - 4 * 22; if (dh > dmax) dh = dmax;   /* 24 Dec (owner): one size for every choice (3 lines + note) */
         og_diagram(PV_X + 14, hy, PV_W - 28, dh, &o); hy += dh + 24;
-        if (nt[0]) { ui_wrap(&F_SM, nt, PV_X + 14, hy, PV_W - 28, 22, RGB(255, 176, 32), 1, 2); hy += 2 * 22; }   /* 24 Dec: what it needs */
         int room = (PV_Y + PV_H - 36 - hy) / 22 + 1; if (room > 3) room = 3;   /* lines above the caption */
         if ((tk = og_text(&o, l1, l2, 1)) != 0) { if (room > 0) ui_wrap(&F_SM, l2, PV_X + 14, hy, PV_W - 28, 22, tk == 1 ? RGB(255, 176, 32) : C_TEXT2, 1, room); hy = PV_Y + PV_H; }
         else { t[0] = 0; char *q = s_cat(t, "Sensor "); q += fmt_int(q, o.sw); q = s_cat(q, "×"); q += fmt_int(q, o.sh); if (o.x2) s_cat(q, ", every 2nd pixel");
@@ -1024,6 +1023,8 @@ static void preview_item(const vrow *v)
                if (room > 1) g_textb_cfit(&F_SM, cx, hy, t, C_TEXT2, 0, PV_W - 20); hy += 22;
                if (o.x2) { t[0] = 0; q = s_cat(t, "File "); q += fmt_int(q, o.fw); q = s_cat(q, "×"); q += fmt_int(q, o.fh); s_cat(q, " upscaled"); }
                if (room > 2) g_textb_cfit(&F_SM, cx, hy, o.x2 ? t : "oversampled", C_TEXT3, 0, PV_W - 20); hy += 30; }
+        if (nt[0] && hy < PV_Y + PV_H - 36) { int n = (PV_Y + PV_H - 36 - hy) / 22 + 1; if (n > 2) n = 2;   /* 24 Dec: what it needs, under the numbers */
+            ui_wrap(&F_SM, nt, PV_X + 14, hy, PV_W - 28, 22, RGB(255, 176, 32), 1, n); hy = PV_Y + PV_H; }
         if (hy > PV_Y + PV_H - 70) hy = PV_Y + PV_H;
     } else
 #endif
