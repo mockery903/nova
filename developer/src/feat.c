@@ -1081,8 +1081,6 @@ static int va_build(int lut1)
     va_sat = n ? acc / n : 0x40; if (va_sat < 0) va_sat = 0;   /* 0 = a black-and-white view LUT */ if (va_sat > 160) va_sat = 160;
     return 1;
 }
-const char *va_status(void) { return va_msg == 1 ? "View Assist on" : va_msg == 2 ? "View Assist waits: night mode is on" : va_msg == 3 ? "View Assist: LUT not readable" : va_msg == 4 ? "View Assist: refused (firmware)" : "View Assist off"; }
-int va_sat_q6(void) { return va_sat; }
 void va_changed(void) { va_built = -1; }
 static void va_tick(int open)
 {
@@ -1102,7 +1100,6 @@ int va_tag(char *b)
     b[0] = 0; if (!cfg.hud || va_lut <= 0 || va_lut > n_luts) return 0;
     s_cat(b, lut_name[va_lut - 1]); return g9_va_active() && va_msg == 1 ? 1 : 2;
 }
-const char *va_name(void) { return va_lut > 0 && va_lut <= n_luts ? lut_name[va_lut - 1] : 0; }
 #endif
 /* select a Live LUT (1-based, 0 = off) with the base rules above; also used for the base switch of a card LUT */
 void feat_lut_select(int lut1)

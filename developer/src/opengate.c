@@ -517,13 +517,12 @@ static const og_w P_FW4K[] = {
 int k4_full, og_menu;                                     /* NOVA.CFG k4_full; og_menu = the Open Gate row: 0 Off, 1 4:3, 2 3:2, 3 16:9 */
 /* 24 Dec (owner): 25p / 30p too. Stock 4K 25p / 30p read mode 8 (4644x2400: too few rows for 2584); their rows go to
  * the 4K Photo slots LVM 35 / 34 (mode 10, 4644x2740, the camera's own 25 / 30 fps timing), as 3:2 30p does (P_32).
- * ISP load 297 (25p) / 356 (30p) Mpx/s. 24 Dec camera test: 25p clean (P1080526 / 528), 30p visual glitches: 30p is
- * not offered (P_FW30 kept for reference) */
+ * ISP load 297 (25p) / 356 (30p) Mpx/s. 24 Dec camera test: 25p clean (P1080526 / 528); 30p (rows LVM 22 -> 34,
+ * 0x6f8260 / 0x6f83f0 0x16 -> 0x22) had visual glitches: not offered */
 static const og_w P_FW25[] = { { P4(0x6f8,0x2ec), 0x17, 0x23 }, { P4(0x6f8,0x51c), 0x17, 0x23 } };   /* 4K 25p rows LVM 23 -> 35 */
-static const og_w P_FW30[] = { { P4(0x6f8,0x260), 0x16, 0x22 }, { P4(0x6f8,0x3f0), 0x16, 0x22 } };   /* 4K 30p rows LVM 22 -> 34 */
 static u32 k4_on;                                         /* the Rec Quality whose set is in, 0 none */
 static int k4_fps(u32 q) { return q == 0x2d ? 24 : q == 0x29 ? 25 : 0; }
-static const og_w *k4_rows(u32 q, u32 *n) { *n = 2; if (q == 0x29) return P_FW25; (void)P_FW30; *n = 0; return 0; }
+static const og_w *k4_rows(u32 q, u32 *n) { *n = 2; if (q == 0x29) return P_FW25; *n = 0; return 0; }
 static int k4_why(void)                                   /* OGW_OK, or why 16:9 full width waits */
 {
     if (p_peek8(G80_FORMAT) != 5 || !k4_fps(p_peek8(G80_QUALITY))) return OGW_REC;

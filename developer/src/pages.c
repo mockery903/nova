@@ -178,10 +178,12 @@ static const char *const GRAINS[] = {"Film default", "Off", "Low", "Standard", "
 #else
 #define GRAIN_HELP "JPEG photos only (RAW untouched), through the camera's Rough Monochrome grain stage; type Lumix replaces its output by NOVA's Lumix grain. Try single shots first: long bursts may drop it; Exif may say Rough Monochrome"
 #endif
+#ifndef NOVA_G80
 static const char *const GTYPE[] = {"Lumix", "Rough"};      /* G9G */
+#endif
 static const char *const TEXT4[] = {"Off", "Low", "Standard", "High"};
 #ifdef NOVA_G80
-extern int va_lut; void va_changed(void); const char *va_status(void);
+extern int va_lut; void va_changed(void);
 static const char *inf_va(item *it)                       /* 24 Dec: the LUT's name; the row's range follows the LUT list */
 {
     it->max = n_luts; if (va_lut > n_luts) va_lut = 0;
@@ -222,7 +224,6 @@ static item it_looks[] = {
 };
 static const char *const BR4K[] = {"Camera (100)", "125 Mbps", "150 Mbps", "200 Mbps"};
 #ifdef NOVA_G80
-static const char *const GATE[] = {"Off", "4:3", "3:2"};   /* 19 Dec: rate from Rec Quality, area from Image Area */
 extern const char *og_area_name[3];                       /* Image Area: Auto / Crop 1.11x (3:2 1.21x) / Full Sensor 2.3K (opengate.c) */
 extern int og_area;
 #ifdef NOVA_G80

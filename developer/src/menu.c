@@ -86,7 +86,7 @@ typedef struct { item *it; const page *pg; short idx; } vrow;
 static vrow vr[MAXR]; static int nvr; static const char *v_title, *v_sub; static spring knob[MAXR]; static u32 help_t0;
 static item hdr_items[4];
 /* LUT browser rows */
-enum { LR_OFF, LR_STRENGTH, LR_MODE, LR_HEADER, LR_LUT, LR_BASE, LR_VA, LR_VAR };
+enum { LR_OFF, LR_STRENGTH, LR_MODE, LR_HEADER, LR_LUT, LR_BASE, LR_VA };
 #ifdef NOVA_G80
 extern int va_lut; void va_changed(void);     /* 24 Dec: View Assist (feat.c) */
 static int va_pick, va_last;                             /* va_pick: the next LUT chosen with SET goes to View Assist */
@@ -288,7 +288,7 @@ static void build_lut(void)
     if (looks_tab >= 0) { const page *p = g_tabs[looks_tab]; for (int i = 0; i < p->n; i++) if (p->items[i].type == IT_CHOICE && s_has(p->items[i].label, "LUT")) lut_mode_item = &p->items[i]; }
     lr_kind[nlr] = LR_OFF; nlr++; lr_kind[nlr] = LR_STRENGTH; nlr++; lr_kind[nlr] = LR_BASE; nlr++; if (lut_mode_item) { lr_kind[nlr] = LR_MODE; nlr++; }
 #ifdef NOVA_G80
-    lr_kind[nlr] = LR_VA; nlr++;
+    lr_kind[nlr] = LR_VA; nlr++; va_pick = 0;              /* a pick never outlives the screen */
 #endif
     for (int k = 0; k < N_LUT_GROUPS; k++) {                     /* "On the card" first (Lumix: card LUTs are V-Log LUTs), then "Built-in" */
         int g = k == 0 ? N_LUT_GROUPS - 1 : k - 1, first = 1;

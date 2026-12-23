@@ -793,8 +793,10 @@ static const box NB_GAUGE = { 232, 216, 256, 48 };   /* level gauge around the i
 typedef struct { short x, y; } pos;
 static const pos C_AUDIO_MOVIE[] = { { 208, 404 }, { 608, 224 } };
 static const pos C_AUDIO_PHOTO[] = { { 608, 224 }, { 208, 404 } };
+#ifndef NOVA_G80                                          /* G80: g80_chip_place */
 static const pos C_CHIP_INFO[]   = { { 208, 120 }, { 208, 224 } };
 static const pos C_CHIP_NOINFO[] = { { 208,   8 }, { 208, 120 } };
+#endif
 static const pos C_SCOPE[]       = { { 384, 116 }, { 384,   8 }, { 208, 224 } };
 
 int hud_style(void)
