@@ -427,7 +427,7 @@ static const char *const RKE[] = {"Smooth", "Linear"};
 static item it_focus[] = {
 #ifdef NOVA_G80
  {"AF speed (video)", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &af_vs, AFVS, N(AFVS), 0,0,0,0, afvs_changed, 0, "How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed", 0},
- {"Rack focus time", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_time, RKT, N(RKT), 0,0,0,0, 0, 0, "Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time", 0},
+ {"Rack focus time", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_time, RKT, N(RKT), 0,0,0,0, 0, 0, "Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls", 0},
  {"Rack focus movement", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_ease, RKE, N(RKE), 0,0,0,0, 0, 0, "Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way", 0},
 #endif
  G9P_FOCUS_ITEMS,   /* G9P */

@@ -2091,11 +2091,21 @@ static void rk_pull(void)
 /* which raw key bit each Fn slot has on the G80 (measured 23 Dec: Fn1..Fn5, Fn11 = slot 10); touch Fn6..10: none */
 static const u32 RK_KEYBIT[11] = {0x80000u, 0x20000u, 0x10u, 0x80u, 0x4000u, 0, 0, 0, 0, 0, 0x8000u};
 u32 rack_slot_bit(int slot) { return slot >= 0 && slot < 11 ? RK_KEYBIT[slot] : 0; }
+/* touch Fn (24 Dec, owner): a tab has no hold, so a double tap sets the next point and a single tap pulls (after the
+ * double-tap window); taps also set A and B while a point is missing */
+static volatile int rk_taps; static volatile u32 rk_tap_t;
 void rack_fn_press(int slot)                                       /* UI task: camera Fn event (touch Fn; a physical button is NOVA's own) */
 {
     (void)slot;
+    rk_tap_t = p_ticks(); rk_taps++;
+}
+static void rk_tap_tick(void)                                      /* NOVA's task */
+{
+    int n = rk_taps;
+    if (!n || p_ticks() - rk_tap_t < 350u) return;
+    rk_taps = 0;
     if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
-    if (rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull();  /* touch Fn: no hold, taps set A, B, then pull */
+    if (n >= 2 || rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull();
 }
 /* 23 Dec (owner): the camera's own MF guide bar during a pull. 0x23b82a(show, timed) sets the "guide visible" flag and
  * redraws; the bar then follows the real lens position by itself. The ring detector never fires for a NOVA move, so
@@ -2118,6 +2128,7 @@ static void rk_guide(void)                                         /* NOVA's tas
 void rack_tick(void)                                               /* NOVA's task */
 {
     if (rk_hooked) rk_guide();
+    rk_tap_tick();
     int e = rk_kev;
     if (!e) return;
     rk_kev = 0;
