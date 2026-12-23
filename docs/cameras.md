@@ -87,7 +87,7 @@ What the words mean:
 | 4K 24p/25p full width (Open Gate 16:9 full width: whole sensor width scaled to 3840x2160, ~11 % wider) | Not on this model | Camera-tested 24p and 25p (30p glitched: not offered); GATE tag and 16:9 guide frame camera-tested (not in a release yet) |
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (in the next release) |
 | Night mode (red screen) | Yes | Yes |
-| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | In testing (not in a release yet) |
+| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Camera-tested: clips untouched (not in a release yet); off in playback awaiting test |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, in the next release) |
 | Save / restore camera settings | Yes | Not yet |
 

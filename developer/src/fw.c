@@ -344,7 +344,10 @@ int p_ip_hook(int on)
     return ip_hooked;
 }
 u32 p_ip_calls(void) { return nova_ip_calls; }
-int p_arena_free(void) { return p_peek32(0x03c5b1f4) == 0x18 && !st_recording(); }      /* current memory mode (what memmode_get 0x2b6fca returns) == live view in recording mode */
+int p_arena_free(void) { return p_peek32(0x03c5b1f4) == 0x18 && !st_recording(); }
+#ifdef NOVA_G80
+int p_shoot_lv(void) { return p_peek32(0x03c5b1f4) == 0x18; }   /* 24 Dec: recording-mode live view (also while recording); playback = 0x23 */
+#endif      /* current memory mode (what memmode_get 0x2b6fca returns) == live view in recording mode */
 #ifdef NOVA_G80
 /* ---- card keeper (20 Dec 2026, G80): put NOVA back on a card that lacks it (option 1, memory g80-card-keeper-design) ----
  * NOVAG80.BIN is written from NOVA's own file image in RAM: the linker keeps code, constants and the .data initialiser

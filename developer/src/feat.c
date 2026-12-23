@@ -1086,7 +1086,8 @@ int va_sat_q6(void) { return va_sat; }
 void va_changed(void) { va_built = -1; }
 static void va_tick(int open)
 {
-    int want = va_lut > 0 && va_lut <= n_luts && !open;
+    extern int p_shoot_lv(void);                          /* 24 Dec (owner): not in playback (clips looked graded) */
+    int want = va_lut > 0 && va_lut <= n_luts && !open && p_shoot_lv();
     if (want && va_built != va_lut) {
         if (va_build(va_lut)) { va_built = va_lut; if (g9_va_active()) g9_va_apply(0, 0); }
         else { va_msg = 3; return; } }
