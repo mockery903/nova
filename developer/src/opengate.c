@@ -608,6 +608,8 @@ int og_text(const og_info_t *o, char *l1, char *l2, int u)
 {
     const char *dot = u ? "  ·  " : " - ", *gt = u ? " › " : " > ";
     if (o->why == OGW_OFF) { put(l1, "OPEN GATE OFF"); put(l2, "4K 16:9 = dashed box"); return 2; }
+    if (o->why == OGW_NA) { put(l1, "IMAGE AREA"); put(l2, o->asp == 3 ? "Not used: 16:9 full width always reads the whole width"   /* menu preview only */
+                                                                       : "Full Sensor 2.3K is 4:3 only: 3:2 records Crop 1.21x"); return 1; }
     char *p = put(l1, "OPEN GATE "); p = put(p, o->asp == 3 ? "16:9" : o->asp == 2 ? "3:2" : "4:3");
     if (o->set < 0) {
         p = put(p, dot); put(p, "PAUSED");
@@ -692,6 +694,8 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
             put(note, asp == 2 ? "Needs Rec Quality 4K 30p (MP4)" : o->used == 1 ? "Crop: needs Rec Quality 4K 24p (MP4)"
                                : "Needs Rec Quality 4K 24p / 25p / 30p (MP4)");
     }
+    if (area_row && (asp == 3 || (asp == 2 && area == 2))) {   /* 24 Dec (owner): a choice that does nothing looks empty, not like Crop */
+        o->set = -1; o->why = OGW_NA; note[0] = 0; return -1; }
     if (!note[0] && w == OGW_4KPHOTO) put(note, "Paused while 4K Photo is on");
     if (!note[0] && w == OGW_ESTAB) put(note, "Needs E-Stabilization (Video) off");
     return r;
