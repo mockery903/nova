@@ -1113,8 +1113,7 @@ static const char *sect_sub(int i, char *b)
     if (s->kind == SK_SHELF) { if (cfg.look) { s_cat(b, film_name(cfg.look)); s_cat(b, tr(" loaded")); } else s_cat(b, tr("Camera style")); s_cat(b, "  ·  "); fmt_int(t, look_count() + 1); s_cat(b, t); s_cat(b, tr(" films on the shelf")); return b; }
     if (s->kind == SK_LUT) { if (cfg.lut > 0 && cfg.lut <= n_luts) { s_cat(b, lut_name[cfg.lut - 1]); }
 #ifdef NOVA_G80
-        else if (va_lut > 0 && va_lut <= n_luts) s_cat(b, tr("Off"));
-        if (va_lut > 0 && va_lut <= n_luts) { s_cat(b, tr("  ·  View: ")); s_cat(b, lut_name[va_lut - 1]); }   /* 24 Dec (owner) */
+        if (va_lut > 0 && va_lut <= n_luts) { s_cat(b, tr(b[0] ? "  ·  View: " : "View: ")); s_cat(b, lut_name[va_lut - 1]); }   /* 24 Dec (owner): no "Off" first, the tile is narrow */
 #endif
         else if (!(cfg.lut > 0 && cfg.lut <= n_luts)) { s_cat(b, tr("Off  ·  ")); fmt_int(t, n_luts); s_cat(b, t); s_cat(b, tr(" LUTs")); } return b; }
     int k = 0;                                                        /* what is switched on here */

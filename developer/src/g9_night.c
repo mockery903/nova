@@ -179,6 +179,7 @@ int g9_night_apply(const g9_night_cfg *c)
     master = (c->lcd_on || c->evf_on);
     if (!master) { g9_night_remove(); return 0; }
 #ifdef NOVA_G80
+    if (va_on) { extern void va_satw(int block); va_satw(0); }
     va_on = 0;                                             /* night mode wins over View Assist */
 #endif
     if (!have_orig) {
@@ -235,6 +236,18 @@ int g9_night_toggle(void)
 }
 
 #ifdef NOVA_G80
+/* 24 Dec (owner: View Assist flickered off, more with movement while recording): the camera's display-adjust writer
+ * (G80 0xfe9a0, the only code store to 0x7c056418) rewrote the chroma gain on scene / luminance changes; NOVA put its
+ * value back a tick later. While View Assist is on its store `str r2,[r1]` at 0xfe9d0 is a nop (other registers of the
+ * writer are still written). G80 address in shift form: mkg80 must not translate it. */
+#define VA_SATW ((0xfe9du << 4) | 0)
+void va_satw(int block)
+{
+    static const u8 nop[2] = { 0x00, 0xbf }, org[2] = { 0x0a, 0x60 };
+    u16 c = p_peek16(VA_SATW);
+    if (block && c == 0x600a) p_code_patch(VA_SATW, nop, 2);
+    else if (!block && c == 0xbf00) p_code_patch(VA_SATW, org, 2);
+}
 /* 24 Dec: G80 View Assist. The same display-only curve stage, written with three fitted curves (w33 = R, G, B as
  * 33 register words) and a chroma gain (Q6, relative to the user's Monitor / LVF saturation). Both outputs (LCD,
  * EVF) get the same curves; HDMI gets nothing. Night mode wins: while it is installed this refuses. */
@@ -243,14 +256,14 @@ int g9_va_apply(const u32 *w33, int sat_q6)
     u32 i;
     if (!verified && g9_night_init() != 0) return G9P_ERR_VERSION;
     if (installed && !va_on) return G9P_ERR_STATE;          /* night mode owns the stage */
-    if (!w33) { if (va_on) { va_on = 0; if (have_orig) write_table(1); installed = 0; sat_update(); } return 0; }
+    if (!w33) { if (va_on) { va_satw(0); va_on = 0; if (have_orig) write_table(1); installed = 0; sat_update(); } return 0; }
     if (!have_orig) {
         for (i = 0; i < MTX_WORDS; i++) { orig_tab[i * 2] = p_peek32(tab_addr(i, 0)); orig_tab[i * 2 + 1] = p_peek32(tab_addr(i, 1)); }
         have_orig = 1;
     }
     for (i = 0; i < MTX_WORDS; i++) want[0][i] = want[1][i] = w33[i];
     va_sat = (u16)(sat_q6 < 0 ? 0x40 : sat_q6 > 0xff ? 0xff : sat_q6);
-    va_on = 1; write_table(0); installed = 1; sat_update();
+    va_on = 1; write_table(0); installed = 1; sat_update(); va_satw(1);
     return 0;
 }
 int g9_va_active(void) { return va_on; }
