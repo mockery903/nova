@@ -28,7 +28,7 @@ RIGHT**; G80 family **DISP. + AF/AE LOCK + RIGHT** with the mode dial on **P** a
 
 ## Features per model
 
-The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.12-g80-beta; rows marked *next
+The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.16-g80-beta; rows marked *next
 release* are built and camera-tested on the G80 but not in a published release yet.
 
 What the words mean:
@@ -55,14 +55,14 @@ What the words mean:
 | Tone tuner and colour mixer | Yes | Yes |
 | Texture (video and live view) | Experimental | Yes |
 | Ultraviolet look | Yes | Not on this model |
-| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT (next release) |
+| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT |
 
 ### Video
 
 | Feature | GX80 / GX85 / GX7 II | G80 / G85 / G81 / G8 |
 |---|---|---|
 | Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop) and 24/25/30p (full sensor), 3:2 30p (crop); see the [open gate guide](g80-open-gate.md) |
-| 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered (next release) |
+| 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered |
 | Open gate clips play back in the camera | Not tested | Yes |
 | True 4K 24.00p | Yes | Camera has its own 4K 24p |
 | Higher 4K bitrates (125 / 150 / 200 Mbps) | Experimental | Not on this model |
@@ -71,7 +71,7 @@ What the words mean:
 | Synchro Scan in 0.1 Hz steps | Yes | Yes, plus presets for 50 / 60 Hz mains |
 | Shutter angle and flicker-safe shutter steps | Not on this model | Yes |
 | Frame rates: add 25p / 50p (PAL) or keep 30p / 60p | Through the [region unlock](region-unlock.md) | Yes, in the NOVA menu |
-| A line on the power-off "!" screen that says the camera is fine (that screen appears when the 30p / 60p frame rates are unlocked) | Not on this model | Yes, camera-tested (next release) |
+| A line on the power-off "!" screen that says the camera is fine (that screen appears when the 30p / 60p frame rates are unlocked) | Not on this model | Yes, camera-tested |
 | Auto level control off (microphone) | Yes | Camera has its own (Mic Level Adj. / Limiter) |
 | Red frame while recording | Yes | Yes |
 | Frame guides, outside-the-frame darkening, safe areas | Yes | Yes, plus guide colour |
@@ -87,10 +87,10 @@ What the words mean:
 | EC wheel (front or rear wheel sets exposure compensation) | Not on this model | Yes |
 | Exposure offset per metering mode | Yes | Yes |
 | AF point scope | Yes | Yes |
-| Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull; also while recording, Smooth or Linear, touch Fn) | Not on this model | Yes, camera-tested (next release) |
-| AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested (next release) |
+| Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull; also while recording, Smooth or Linear, touch Fn) | Not on this model | Yes, camera-tested |
+| AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested |
 | Night mode (red screen) | Yes | Yes |
-| NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested, next release) |
+| NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested) |
 | Save / restore camera settings | Yes | Not yet (row hidden) |
 
 ### Menus and display

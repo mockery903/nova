@@ -5,6 +5,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). Each release lists the archive's SHA-256 and the
 loader API level it requires.
 
+## [1.0.16-g80-beta] - 2026-12-24
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
+
+Archive: `NOVA-1.0.16-g80-beta.zip`, SHA-256 `870dc307fb626351123d7a65f8778ca82fff3e89b28cc86e4d377c98ecf00b72`, loader API level `1`
+
+### Added
+- **16:9 full width 4K (24p and 25p).** Open Gate > 16:9 full width uses the whole sensor width, scaled to
+  3840×2160 (about 11 % wider than the camera's 4K). Not at 30p. Pauses with 4K Photo or E-Stabilization.
+- **View Assist.** A second LUT on the monitor and viewfinder only; the recording is not changed. PLAY on a Live
+  LUT row sets or clears it. Option View Assist in playback, with a VIEW tag.
+- **Rack focus.** One NOVA Fn button sets point A and point B, then glides between them (0.5 to 5 s, Smooth or
+  Linear), also while recording and on a touch Fn.
+- **AF speed in video.** Continuous AF speed while recording, from a quarter to three times normal.
+- **A NOVA function on every Fn button** (Fn1 to Fn11, touch tabs and the rear dial press).
+
+### Changed
+- Power-off screen: when 30p / 60p are unlocked, a line under the camera's "!" says it is harmless.
+- Open Gate and Image Area menus show a preview of every choice; 16:9 frame guide and GATE tag for full width.
+- The S9-style menu uses the camera's own font. Frame guides stay in the idle standby screen.
+- No more NEW or SOON labels; rows that do not work on the G80 are hidden.
+- All new texts in 23 languages.
+
+### Fixed
+- Frame guide 16:9 + 9:16 showed nothing on a 16:9 picture (4K, FHD, 16:9 full width). It now shows the 9:16 lines there.
+- In Creative Video the frame guide followed the photo Aspect Ratio (for example 3:2) instead of the 16:9 picture.
+
+### Known issues
+- View Assist also colours the camera's own icons and the red recording frame on screen. Recordings are fine.
+
 ## [1.0.15-g80-alpha] - 2026-12-23
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Alpha. Installer-only release.
