@@ -157,7 +157,7 @@ Risks before the camera test:
 
 Off the roadmap (owner 23 Dec): **save / restore camera settings** (restore always ends in a write of the camera's
 settings flash; not worth the risk), **Camera menu theme** (hidden: its ~120 KiB image pool has no free RAM on the G80); **long .cube names** on copied cards: not a priority; **Thai, Arabic, Persian, Hindi** (the camera's other languages: Thai marks, right-to-left layout and shaping, Devanagari conjuncts; left for now) (NOVA's firmware file calls create 8.3 names only).
-Done 23 Dec: no NEW badge on "NOVA on this card" (da005c4); item 3 (own LUT01.GX3 on the target card) camera-tested.
+Done 23 Dec: no NEW badge on "NOVA on this card" (da005c4); item 3 (own LUT01.GX3 on the target card) camera-tested; frame guides kept in the camera's idle standby view (6566079, payload e411bdf5, camera-tested).
 Open edge (code reading, untested): a Live LUT that is itself LUT01.GX3 and a target card with a different LUT01.GX3: the copy sees the name and writes nothing, so the target's LUT shows under the Live LUT slot (own file still kept).
 
 ## Roadmap (history: 20 Dec 2026, after 1.0.10-g80-beta; updated 22 Dec)
