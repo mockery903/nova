@@ -335,17 +335,18 @@ static int hidden_reason_now(void)
 }
 int hud_hidden_reason(void) { return hidden_reason_now(); }
 #ifdef NOVA_G80
-static int pb_reason(void)                                               /* 24 Dec: elements with pb set, in playback */
+static int pb_reason_k(u32 k)                                            /* 24 Dec: elements with pb set: 1 playback, 2 power-off "!" screen */
 {
-    extern int p_playback(void);
+    extern int p_playback(void), p_off_screen(void);
     if (suspended) return HUD_HIDE_OFF;
     if (disp_owned()) return HUD_HIDE_MENU;
     if ((int)p_peek32(TVSCREEN) != -1) return HUD_HIDE_TV;
-    if (!p_playback()) return HUD_HIDE_APP;
+    if (k == 2 ? !p_off_screen() : !p_playback()) return HUD_HIDE_APP;
     if (!surf_rec()) return HUD_HIDE_NOSURF;
     return HUD_HIDE_NONE;
 }
-#define E_HIDE(e, h, hp) ((e)->pb ? (hp) : (h))
+static int pb_reason(void) { return pb_reason_k(1); }
+#define E_HIDE(e, h, hp) ((e)->pb ? ((e)->pb == 2 ? pb_reason_k(2) : (hp)) : (h))
 #else
 #define E_HIDE(e, h, hp) (h)
 #endif
@@ -656,7 +657,7 @@ void hud_swap_begin(u32 fb)
     u32 ts = p_ticks() - t0; if (ts > ST.sync_ms_max) ST.sync_ms_max = ts;
     int hide0 = hidden_reason_now(); ST.hidden_reason = (u32)hide0;
 #ifdef NOVA_G80
-    int hidep = 0; for (int i = 0; i < n_elem; i++) if (E[i].pb) { hidep = pb_reason(); break; }
+    int hidep = 0; for (int i = 0; i < n_elem; i++) if (E[i].pb == 1) { hidep = pb_reason(); break; }
 #else
     int hidep = 0;
 #endif
@@ -729,7 +730,7 @@ static void task_write(hud_elem *e, u32 now)
     if (IS_MIR(e) && g80_standby()) return;                              /* the standby buffer is shown: the present swap composes */
 #endif
 #ifdef NOVA_G80
-    int show = e->want && e->placed && !(e->pb ? pb_reason() : hidden_reason_now()) && (int)(now - e->yield_until) >= 0 NOT_BEHIND(e);
+    int show = e->want && e->placed && !(e->pb ? pb_reason_k(e->pb) : hidden_reason_now()) && (int)(now - e->yield_until) >= 0 NOT_BEHIND(e);
 #else
     int show = e->want && e->placed && !hidden_reason_now() && (int)(now - e->yield_until) >= 0 NOT_BEHIND(e);
 #endif

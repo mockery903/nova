@@ -547,8 +547,45 @@ static void af_probe(u32 now)
     af_log[h] = now; af_log[h + 1] = n;
 }
 #endif
+#ifdef NOVA_G80
+/* 24 Dec (owner): one line under the camera's power-off "!" (region unlocked by the 30p / 60p frame rates). The "!" screen
+ * stays up while the camera saves its settings; NOVA only draws pixels (no setting, no flash). The line borrows the chip's
+ * sprite memory (the chip is never shown again on the way out) and yields to the camera's pixels like any element. */
+#define OFF_DIAG 1                                    /* test build: the mode bytes that matched, after the text */
+#define OFF_W 440                                     /* OFF_W * OFF_H <= spr_chip (EV_W * EV_H = 9680 px) */
+#define OFF_H 22
+static hud_elem *e_off; static int off_on, off_m; static char off_txt[96];
+static void d_off(hud_elem *e, u32 *px, int w, int h, void *u)
+{
+    (void)e; (void)u; draw_begin(px, w, h); g_clear(0); g_clip(0, 0, w, h);
+    g_fill(0, 0, w, h, RGBA(20, 20, 20, 200));
+    g_textb_cfit(&F_SM, w / 2, h / 2 + 6, off_txt, RGB(245, 245, 245), 0, w - 12);
+    g_noclip(); draw_end(px, w, h);
+}
+static int off_tick(u32 now)                          /* 1 = the power-off line is up: skip the rest of the overlay work */
+{
+    extern int p_off_screen(void); int m = p_off_screen();
+    if (!m && !off_on) return 0;
+    if (m && !off_on) {
+        if (!e_off) { e_off = hud_add(30, HUD_SLOT_FIXED, OFF_W, OFF_H, spr_chip, 0, d_off, 0); if (!e_off) return 0;
+                      e_off->pb = 2; e_off->info = 0; hud_place(e_off, (SCR_W - OFF_W) / 2, 330); }
+        hud_show_sync(e_chip, 0); e_chip->dirty = 0;  /* the compositor no longer reads spr_chip */
+        off_txt[0] = 0; s_cat(off_txt, "Camera OK. Shown because NOVA unlocked 30p / 60p.");   /* gfx translates on draw */
+#if OFF_DIAG
+        { char *q = off_txt; while (*q) q++; *q++ = ' '; *q++ = '['; for (int i = 0; i < 3; i++) *q++ = (m >> i) & 1 ? (char)('1' + i) : '-'; *q++ = ']'; *q = 0; }
+#endif
+        off_on = 1; off_m = m; hud_invalidate(e_off); hud_show(e_off, 1);
+    } else if (!m && off_on) {                        /* not expected (power-off does not come back): give the chip its memory back */
+        hud_show_sync(e_off, 0); off_on = 0; chip_kind = -1; hud_invalidate(e_chip);
+    }
+    hud_tick(now); return off_on;
+}
+#endif
 void ovl_tick(u32 now)
 {
+#ifdef NOVA_G80
+    if (e_chip && off_tick(now)) return;
+#endif
 #if AF_PROBE && defined(NOVA_G80)
     af_probe(now);
 #endif
