@@ -151,13 +151,14 @@ Risks before the camera test:
 |---|---|---|---|
 | 1 | S9 menu in the camera font | F_S9L (Noto Sans, ~33 KB) goes; S9 gets ja / zhs / zht / ko / vi back (now it falls back to the NOVA menu there) | ~1.5 h + test |
 | 2 | AF tuning | Read-only RAM capture AFS vs AFC over USB, then find speed / sensitivity parameters (see g80-af-tuning notes) | capture ~30 min, rest unknown |
-| 3 | Card keeper: target card with its own LUT01.GX3 | Swap to a card that already has LUT01.GX3: NOVA must keep it. exFAT (64 GB gold card) covered by the Keep NOVA + Format tests | 5 min test |
+| 3 | Card keeper: target card with its own LUT01.GX3 | DONE 23 Dec (camera, 1.0.13-alpha 8aa2ad83): silver with Live LUT EX03~1 (.cube) swapped to formatted gold holding its own LUT01.GX3 (TARGET, db869785); Copy NOVA? Yes: LUT01.GX3 byte-identical, Live LUT written as LUT02.GX3 (header EX03~1), NOVA.CFG lut=4 lutname=EX03~1 lutbase.LUT02.GX3=0; TARGET still listed, EX03~1 still selected | done |
 | 4 | 4K 24p full width | Uncropped 4K readout (the camera's own 4K 24p already works); investigate the G80's 4K readout setup first | unknown |
 | 5 | Later | Auto keep (background Keep NOVA; re-reads after playback, clashes with the webcam's use of the arena), top-left NOVA space | - |
 
 Off the roadmap (owner 23 Dec): **save / restore camera settings** (restore always ends in a write of the camera's
 settings flash; not worth the risk), **Camera menu theme** (hidden: its ~120 KiB image pool has no free RAM on the G80); **long .cube names** on copied cards: not a priority (NOVA's firmware file calls create 8.3 names only).
-Done 23 Dec: no NEW badge on "NOVA on this card" (da005c4).
+Done 23 Dec: no NEW badge on "NOVA on this card" (da005c4); item 3 (own LUT01.GX3 on the target card) camera-tested.
+Open edge (code reading, untested): a Live LUT that is itself LUT01.GX3 and a target card with a different LUT01.GX3: the copy sees the name and writes nothing, so the target's LUT shows under the Live LUT slot (own file still kept).
 
 ## Roadmap (history: 20 Dec 2026, after 1.0.10-g80-beta; updated 22 Dec)
 
@@ -211,7 +212,7 @@ Agreed with the owner; order is a proposal. Estimates are coding time plus one c
 
 | Item | What | Estimate |
 |---|---|---|
-| Card keeper edge tests | Card pulled during a copy (must retry); write-locked card (fails cleanly); Keep NOVA then swap to a blank card; a target card that already has LUT01.GX3 keeps it; exFAT card (> 32 GB) folder create | 20 min test |
+| Card keeper edge tests | Card pulled during a copy (must retry); write-locked card (fails cleanly); Keep NOVA then swap to a blank card; exFAT card (> 32 GB) folder create | 20 min test |
 | Untested rows | None left (Live LUT long-list scrolling: owner 22 Dec, works). Auto level control off: hidden on the G80 (owner 22 Dec: F3 tone test, NOVA's byte changed nothing; the camera has its own Mic Level Adj. / Limiter) | camera test |
 | Clean-view guide lag | Going into clean view, the frame guide / darkening took ~1 s to catch up. Owner 22 Dec (later builds): works | done |
 
