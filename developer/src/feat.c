@@ -791,11 +791,20 @@ static void luts_scan_card(void)
     first_cube = n_luts; n_cubes = cube_list(cube_names, MAXCUBE, cube_work, wl); if (n_cubes < 0) n_cubes = 0;
     for (int i = 0; i < n_cubes && n_luts < MAXLUT; i++) { cube_display_name(lut_name[n_luts], cube_names[i]); lut_group[n_luts] = LUT_GROUP_CARD; n_luts++; }
 }
+#ifdef NOVA_G80
+static void va_hold(void); static void va_find(void);   /* 24 Dec: the View Assist LUT found again by name (View Assist below) */
+#endif
 static void luts_rescan_card(void)                /* keeps a selected card LUT only if the same name is still there */
 {
     char keep[20]; int sel = cfg.lut > first_gx3 && cfg.lut <= n_luts; keep[0] = 0;
     if (sel) for (int k = 0; k < 20; k++) keep[k] = lut_name[cfg.lut - 1][k];
+#ifdef NOVA_G80
+    va_hold();
+#endif
     luts_scan_card();
+#ifdef NOVA_G80
+    va_find();
+#endif
     if (sel) { int f = 0; for (int i = first_gx3; i < n_luts && !f; i++) { int k = 0; while (k < 20 && lut_name[i][k] == keep[k] && keep[k]) k++; if (k < 20 && !keep[k] && !lut_name[i][k]) { f = i + 1; } }
         if (f != cfg.lut) feat_lut_select(f); }
 }
@@ -1086,6 +1095,18 @@ static int va_build(int lut1)
     return 1;
 }
 void va_changed(void) { va_built = -1; }
+/* 24 Dec (owner): va_lut is an index into a list that changes with the card (another pack, NOVA's own copy with its mini
+ * pack, other card LUTs). Held by name over a rescan and in NOVA.CFG (valutname), as the Live LUT's lutname. Not found:
+ * View Assist off. The card keeper may name the file it just wrote for it (keeper_va_gx3). */
+static char va_keep[20];
+static void va_hold(void) { if (!va_keep[0] && va_lut > 0 && va_lut <= n_luts) for (int k = 0; k < 20; k++) va_keep[k] = lut_name[va_lut - 1][k]; }
+static void va_find(void)
+{
+    if (!va_keep[0]) return;
+    int f = 0; for (int i = 0; i < n_luts && !f; i++) if (name19(lut_name[i], va_keep)) f = i + 1;
+    if (f != va_lut) { va_lut = f; va_changed(); }
+    va_keep[0] = 0;
+}
 static void va_tick(int open)
 {
     extern int p_shoot_lv(void);                          /* 24 Dec (owner): not in playback (clips looked graded), unless va_pb */
@@ -1618,6 +1639,9 @@ static int cfg_serialize(char *buf)
     EXTRA_ITEMS(X)
 #undef X
     if (cfg.lut > 0 && cfg.lut <= n_luts) { p = s_cat(p, "lutname="); p = s_cat(p, lut_name[cfg.lut - 1]); *p++ = '\n'; *p = 0; }   /* the LUT list depends on the card: found again by name */
+#ifdef NOVA_G80
+    if (va_lut > 0 && va_lut <= n_luts) { p = s_cat(p, "valutname="); p = s_cat(p, lut_name[va_lut - 1]); *p++ = '\n'; *p = 0; }   /* View Assist: the same */
+#endif
     for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600; i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
     p = s9_cfg_save(p);                                                  /* S9: options + My Menu (< 256 bytes) */
     p = s_cat(p, "end\n");
@@ -1683,7 +1707,13 @@ static void luts_rescan_all(void)
 {
     char keep[20]; keep[0] = 0;
     if (cfg.lut > 0 && cfg.lut <= n_luts) for (int k = 0; k < 20; k++) keep[k] = lut_name[cfg.lut - 1][k];
+#ifdef NOVA_G80
+    va_hold();
+#endif
     luts_scan(); lut_loaded = -1; film_key = -1;
+#ifdef NOVA_G80
+    va_find();
+#endif
     int f = 0; if (keep[0]) for (int i = 0; i < n_luts && !f; i++) if (name19(lut_name[i], keep)) f = i + 1;
     feat_lut_select(f);                          /* re-applies the look: film and LUT read from this card's pack */
 }
@@ -1712,14 +1742,18 @@ static void keeper_rec(u8 *r, const char *name, int group, const u8 *tab)
 }
 static int keeper_pack(void)
 {
-    u32 wl; u8 *w = (u8 *)p_scratch(&wl); if (wl < 8u + 2u * LUT_REC) return -1;
-    int n = 0; const char *film = 0;
+    u32 wl; u8 *w = (u8 *)p_scratch(&wl); if (wl < 8u + 3u * LUT_REC) return -1;
+    int n = 0, live = -1; const char *film = 0;
     if (lutfilm_active() && looks[cfg.look - 1].lutname) {
         const look *L = &looks[cfg.look - 1]; film = L->lutname;
         keeper_rec(w + 8, film, L->lut < n_pack_luts ? lut_group[L->lut] : 0, film_tab); n++; }
     int li = cfg.lut - 1;
     if (cfg.lut > 0 && li == lut_loaded && lut_loaded_base == 0 && li < n_pack_luts && !(film && name19(lut_name[li], film))) {
-        keeper_rec(w + 8 + (u32)n * LUT_REC, lut_name[li], lut_group[li], lut_tab); n++; }   /* a card LUT goes as its own file (keeper_live_gx3) */
+        keeper_rec(w + 8 + (u32)n * LUT_REC, lut_name[li], lut_group[li], lut_tab); n++; live = li; }   /* a card LUT goes as its own file (keeper_live_gx3) */
+    int vi = va_lut - 1;                         /* 24 Dec (owner): the View Assist LUT too, from View Assist's own copy of its table
+                                                    (the new card has no pack to read it from); built-in V-Log tables need none */
+    if (va_lut > 0 && va_built == va_lut && vi < n_pack_luts && vi != live && !(film && name19(lut_name[vi], film))) {
+        keeper_rec(w + 8 + (u32)n * LUT_REC, lut_name[vi], lut_group[vi], va_tab); n++; }
     if (!n) return 0;
     w[0] = 'N'; w[1] = 'L'; w[2] = 'U'; w[3] = 'T'; w[4] = (u8)n; w[5] = 0; w[6] = (u8)(LUT_REC & 255); w[7] = (u8)(LUT_REC >> 8);
     return p_keeper_write(LUT_PATH, w, 8u + (u32)n * LUT_REC);
@@ -1789,6 +1823,28 @@ static int keeper_live_gx3(void)                 /* 1 written, 0 nothing to do, 
     up6(w + 16, kk_live.pk);
     if (p_keeper_write(dst, w, 2203)) return -1;
     base_store(dst + 3, kk_live.base);           /* the base goes with the new file name (NOVA.CFG lutbase.LUTnn.GX3) */
+    return 1;
+}
+static int keeper_va_gx3(void)                   /* 24 Dec (owner): a card View Assist LUT not on the card: as LUTnn.GX3 from View Assist's
+                                                    table (raw, as View Assist uses it). 1 written, 0 nothing to do, -1 failed */
+{
+    int vi = va_lut - 1;
+    if (va_lut <= 0 || va_built != va_lut || !feat_lut_is_card(vi) || (va_lut == cfg.lut && kk_live_ok)) return 0;   /* the Live LUT's own: keeper_live_gx3 */
+    char f[CUBE_NAME_LEN], src[24], dst[24]; card_name(vi, f);
+    int gx3 = f[0] == 'L' && f[1] == 'U' && f[2] == 'T' && f[5] == '.' && f[6] == 'G';
+    if (gx3) kk_mkpath(src, "a:\\", -1, f); else cube_path(src, f);
+    if (p_card_has(src)) return 0;
+    int nn = gx3 ? (f[3] - '0') * 10 + (f[4] - '0') : 0;
+    if (nn >= 1 && nn <= 16) kk_mkpath(dst, "a:\\LUT", nn, ".GX3");
+    if (nn < 1 || nn > 16 || p_card_has(dst)) { nn = 0;
+        for (int i = 1; i <= 16 && !nn; i++) { kk_mkpath(dst, "a:\\LUT", i, ".GX3"); if (!p_card_has(dst)) nn = i; } }
+    if (!nn) return -1;
+    u32 wl; u8 *w = (u8 *)p_scratch(&wl); if (wl < 2203) return -1;
+    p_memset(w, 0, 16); w[0] = 'G'; w[1] = 'X'; w[2] = '3'; w[3] = 'L'; w[4] = 1;
+    for (int k = 0; k < 10 && lut_name[vi][k]; k++) w[6 + k] = (u8)lut_name[vi][k];
+    p_memcpy(w + 16, va_tab, 2187);
+    if (p_keeper_write(dst, w, 2203)) return -1;
+    for (int k = 0; k < 20; k++) va_keep[k] = k < 10 ? lut_name[vi][k] : 0;   /* the rescan finds it under the name the file carries */
     return 1;
 }
 static void keeper_lang(void)                    /* 22 Dec: the language in RAM, if the card has no NOVALANG.BIN (option 1) */
@@ -1872,6 +1928,7 @@ static void keeper_tick(int open)
         if (!pack_count()) keeper_pack();        /* option 1: only the film and Live LUT that are on; a pack already on the card
                                                     (kept, or an interrupted update) stays */
         keeper_live_gx3();                       /* the Live LUT, a card LUT whose file is not on the card: as LUTnn.GX3 */
+        keeper_va_gx3();                         /* 24 Dec: the View Assist LUT, the same */
         keeper_looks();                          /* 21 Dec (owner): the looks, all in memory anyway */
         keeper_lang();                           /* 22 Dec: the language in use, as a 1-language NOVALANG.BIN */
         cfg_write_now(); r = p_keeper_loader(); }  /* pack and settings: NOVA starts without them too */
@@ -1986,6 +2043,9 @@ static void cfg_parse(char *buf)
             EXTRA_ITEMS(X)
 #undef X
             if (keyeq(l, "lutname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 19; r++) lutname[k++] = *r; lutname[k] = 0; }
+#ifdef NOVA_G80
+            if (keyeq(l, "valutname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 19; r++) va_keep[k++] = *r; va_keep[k] = 0; }
+#endif
             if (kl > 8 && kl < 8 + CUBE_NAME_LEN && l[0] == 'l' && l[1] == 'u' && l[2] == 't' && l[3] == 'b' && l[4] == 'a' && l[5] == 's' && l[6] == 'e' && l[7] == '.') {
                 char nm[CUBE_NAME_LEN]; int k = 0; for (const char *r = l + 8; r < e; r++) nm[k++] = *r; nm[k] = 0; base_store(nm, v); }
         }
@@ -1996,6 +2056,10 @@ static void cfg_parse(char *buf)
         if (cfg.lut > n_luts || !name19(lut_name[cfg.lut - 1], lutname)) { int f = 0; for (int i = 0; i < n_luts && !f; i++) if (name19(lut_name[i], lutname)) f = i + 1; cfg.lut = f; }
     }
     if (cfg.lut > n_luts) cfg.lut = 0;
+#ifdef NOVA_G80
+    va_find();                                                           /* no valutname (older NOVA.CFG): the index as it was */
+    if (va_lut > n_luts) va_lut = 0;
+#endif
 }
 int cfg_load_result;                                                     /* 1 NOVA.CFG, 2 NOVA.NEW, 0 no file, -1 damaged (defaults) */
 void feat_load(void)
