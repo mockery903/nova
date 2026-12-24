@@ -675,8 +675,8 @@ static void key_peek(u32 k)
     if (k & (K_DISP | K_FN2 | K_MENU)) { compact = 0; return; }
     if (s == SC_SHELF) { if (k & K_LEFT) peek_film_step(-1); if (k & (K_RIGHT | K_DIAL)) peek_film_step(1); return; }
 #ifdef NOVA_G80
-    if (s == SC_LUT && L.n && lr_kind[L.sel] == LR_VA) {        /* 24 Dec (owner): on the View Assist row the strip turns it on / off */
-        if (k & (K_LEFT | K_RIGHT | K_DIAL)) { if (va_lut) { va_last = va_lut; va_lut = 0; } else va_lut = va_last; va_pick = 0; va_changed(); }
+    if (s == SC_LUT && (k & (K_UP | K_DOWN))) {                  /* 24 Dec (owner): up / down turn View Assist on / off; left / right step the LUTs */
+        if (va_lut) { va_last = va_lut; va_lut = 0; } else va_lut = va_last; va_pick = 0; va_changed();
         return; }
 #endif
     if (s == SC_LUT) { int d = k & K_LEFT ? -1 : k & (K_RIGHT | K_DIAL) ? 1 : 0; if (d) { list_move(d, 0); if (lr_kind[L.sel] == LR_LUT) lut_set(lr_val[L.sel]); } return; }
@@ -1478,7 +1478,12 @@ static void draw_peek(void)
     g_textb_cfit(&F_XS, 360, y + 28, lab, C_ACCENT, 48, 400);
     g_textb_cfit(&F_LG, 360, y + 60, val[0] ? val : "—", C_TEXT, 0, 420);
     ui_hit(132, y - 16, SCR_W - 264, SCR_H - (y - 16), HT(T_PEEK, 4), 0);
-    if (!touch_mode) { g_textb(&F_XS, x0 + 120, y + 28, s == SC_SHELF ? "LOADS LIVE" : "", C_TEXT3, 24); g_textb_r(&F_XS, x0 + w - 120, y + 28, "DISP", C_TEXT3, 24); }
+    if (!touch_mode) { g_textb(&F_XS, x0 + 120, y + 28, s == SC_SHELF ? "LOADS LIVE" : "", C_TEXT3, 24); g_textb_r(&F_XS, x0 + w - 120, y + 28, "DISP", C_TEXT3, 24);
+#ifdef NOVA_G80
+        if (s == SC_LUT && (va_lut || va_last)) { char hv[40]; upper(hv, "View Assist", 28); s_cat(hv, va_lut ? " ON" : " OFF");   /* up / down (key_peek) */
+            g_textb(&F_XS, x0 + 120, y + 28, hv, va_lut ? C_ACCENT : C_TEXT3, 24); g_textb(&F_XS, x0 + 120, y + 48, "^v", C_TEXT3, 24); }
+#endif
+    }
 }
 /* ---------------------------------------------------------------- sheets (fos_ui.c ui_sheet; touch pass: big options)
  * picker: a grid of 72 px chips for short lists, a scrolling list of 76 px rows for long ones; risky items ask Apply /
