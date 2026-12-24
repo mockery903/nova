@@ -12,7 +12,7 @@
   <img alt="Cameras: DMC-GX80, GX85, GX7 Mark II" src="https://img.shields.io/badge/cameras-GX80%20%7C%20GX85%20%7C%20GX7%20Mk%20II-FEB518?style=flat-square">
   <img alt="Cameras: DMC-G80, G85, G81, G8 (beta)" src="https://img.shields.io/badge/beta-G80%20%7C%20G85%20%7C%20G81%20%7C%20G8-FEB518?style=flat-square">
   <img alt="Firmware: GX80 1.2 and 1.3, G80 1.6" src="https://img.shields.io/badge/firmware-GX80%201.2%20%C2%B7%201.3%20%7C%20G80%201.6-555?style=flat-square">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange?style=flat-square">
+  <img alt="Status: GX80 pre-release, G80 beta" src="https://img.shields.io/badge/status-GX80%20pre--release%20%7C%20G80%20beta-orange?style=flat-square">
   <img alt="Licence: MIT + Commons Clause (not for sale)" src="https://img.shields.io/badge/licence-MIT%20%2B%20Commons%20Clause-blue?style=flat-square">
 </p>
 
@@ -21,6 +21,7 @@
   <a href="docs/features.md"><b>All features</b></a> ·
   <a href="docs/cameras.md"><b>Cameras</b></a> ·
   <a href="docs/installation-first-time.md"><b>First-time install</b></a> ·
+  <a href="docs/beta-g80.md"><b>G80 beta guide</b></a> ·
   <a href="docs/webcam.md"><b>Webcam</b></a> ·
   <a href="docs/troubleshooting.md"><b>Help</b></a> ·
   <a href="developer/DEVELOPERS.md"><b>For tinkerers</b></a>
@@ -37,8 +38,10 @@ into the camera's own memory.
 > [!IMPORTANT]
 > **NOVA is pre-release software.** I have tested the current release (**[v1.0.0](https://github.com/frxncyyy/nova/releases/tag/v1.0.0)**)
 > in an emulator, in the PC simulator, and fully on my own **Lumix GX80 (region EG)** running firmware **1.2 and 1.3**
-> (including the Windows and Linux installers, Remove NOVA, all camera features, and the 1080p USB webcam). Read
-> [Safety and limitations](#safety-and-limitations) before you use it.
+> (including the Windows and Linux installers, Remove NOVA, all camera features, and the 1080p USB webcam).
+> The G80 family build is in beta. The current G80 release is
+> **[1.0.16-g80-beta](https://github.com/mockery903/nova/releases/tag/v1.0.16-g80-beta)**. It was tested on a DMC-G80 with firmware 1.6.
+> Read [Safety and limitations](#safety-and-limitations) before you use it.
 
 ## Supported cameras
 
@@ -54,6 +57,8 @@ been ported yet: **[features per camera](docs/cameras.md)**.
 > **Lumix G80 / G85 / G81 / G8 (firmware 1.6):** G80 builds are published at
 > [mockery903/nova releases](https://github.com/mockery903/nova/releases). Report G80-family problems at
 > [mockery903/nova/issues](https://github.com/mockery903/nova/issues).
+> Two illustrated guides explain G80 features in detail:
+> the **[open gate guide](https://mockery903.github.io/nova/g80-open-gate.html)** and the **[View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html)**.
 
 ## A look inside
 
@@ -75,11 +80,30 @@ been ported yet: **[features per camera](docs/cameras.md)**.
   </tr>
 </table>
 
-More screens: [docs/features.md](docs/features.md) and [docs/images/screens](docs/images/screens).
+The screens above show the GX80 build. On the G80 family NOVA draws its text in the camera's own font, and the video
+and exposure pages have their own rows:
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/screens/g80/home.png" alt="NOVA home screen on the G80 in the camera's own font"><br><sub><b>NOVA home</b> in the camera's font</sub></td>
+    <td width="33%"><img src="docs/images/screens/g80/video-open-gate.png" alt="Open Gate choices 4:3, 3:2 and 16:9 full width"><br><sub><b>Open Gate</b>: 4:3, 3:2 and 16:9 full width</sub></td>
+    <td width="33%"><img src="docs/images/screens/g80/video-shutter.png" alt="Shutter rows with shutter angle and Synchro Scan presets"><br><sub><b>Shutter angle</b> and Synchro Scan presets</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/screens/g80/exposure-picker.png" alt="Smooth ISO choices Off, Auto and Manual"><br><sub><b>Smooth ISO</b> for Creative Video M</sub></td>
+    <td><img src="docs/images/screens/g80/lut-vlog.png" alt="Live LUT page with View Assist rows and a V-Log L LUT on"><br><sub><b>Live LUT</b> with the View Assist rows</sub></td>
+    <td><img src="docs/images/screens/g80/s9-nova.png" alt="NOVA tab in the S9-style menu on the G80"><br><sub><b>S9-style menu</b> in the camera's font</sub></td>
+  </tr>
+</table>
+
+More screens: [docs/features.md](docs/features.md), [docs/images/screens](docs/images/screens) and
+[docs/images/screens/g80](docs/images/screens/g80).
 
 ## What you get
 
 > Items marked **(experimental)** are new and have not been fully tested on a camera yet.
+> Items marked **(G80)** exist only on the G80 / G85 / G81 / G8. Items marked **(GX80)** exist only on the
+> GX80 / GX85 / GX7 Mark II. The [features per camera](docs/cameras.md) page lists every difference.
 
 ### Looks for photographers
 
@@ -94,50 +118,72 @@ More screens: [docs/features.md](docs/features.md) and [docs/images/screens](doc
 - **Real-Time LUTs** (called *Live LUT* in the menu) – like the LUTs on newer Lumix cameras: 300+ built-in LUTs and
   **your own `.cube` files** from the card, with a base (camera style or V-Log L), opacity and a live preview.
 - **V-Log L** – the real V-Log L curve, plus *V-Log L (709 colour)*, with the matching LUT loaded automatically.
-- **Cinelike D and Cinelike V** – the camera's hidden picture styles, added to its own Photo Style menu.
+- **Cinelike D and Cinelike V** **(GX80)** – the camera's hidden picture styles, added to its own Photo Style menu.
+  The G80 family has these styles built in.
 - **L.Monochrome D** – Panasonic's L.Monochrome D black-and-white curve.
 - **Tone tuner and colour mixer** – contrast, shadows, highlights, midtones and levels with a live curve; saturation
   and hue for eight colour bands.
 - **Texture** for video and live view (less noise reduction, more detail). **(experimental)**
+- **View Assist** **(G80)** – the monitor and viewfinder show a second LUT. The recording does not change. You can
+  record flat V-Log L and still watch a normal picture. Guide: **[View Assist](https://mockery903.github.io/nova/g80-view-assist.html)**.
 
 ### Video
 
-- **Open gate 4:3 24p** – 3328×2496 from almost the whole sensor (crop 1.11).
-- **True 4K 24.00p** (crop) and **full-width 23.98p / 24.00p**, with a fix so the camera can play the 24.00p files
+- **Open gate** – on the GX80 it records 4:3 24p at 3328×2496 from almost the whole sensor (crop 1.11). On the
+  G80 it records 4:3 at 24p, 25p and 30p from the whole sensor, and 3:2 as a crop. Guide: **[open gate](https://mockery903.github.io/nova/g80-open-gate.html)**.
+- **4K 16:9 full width** **(G80)** – records 24p and 25p from the whole sensor width and scales it to 3840×2160. The picture is
+  about 11 % wider than the camera's own 4K.
+- **True 4K 24.00p** **(GX80)** (crop) and **full-width 23.98p / 24.00p**, with a fix so the camera can play the 24.00p files
   back.
-- **Higher 4K bitrates** – 125, 150 or 200 Mbps (needs a fast V60 card). **(experimental)**
+- **Higher 4K bitrates** **(GX80)** – 125, 150 or 200 Mbps (needs a fast V60 card). **(experimental)**
 - **Hidden Full HD qualities** – FHD 200 Mbps ALL-Intra (60p / 30p / 24p), 100 and 50 Mbps, HD 720 60p.
 - **No 29:59 recording limit.**
 - **Synchro Scan** in 0.1 Hz steps, to remove banding from screens and lights.
+- **Shutter angle** **(G80)** – set the shutter as an angle (for example 180°). Flicker-safe steps follow the mains
+  frequency.
+- **Frame rates** **(G80)** – add 25p / 50p on an NTSC body or keep 30p / 60p on a PAL body, in the NOVA menu. When
+  30p / 60p are unlocked, the camera shows a "!" screen at power-off. NOVA adds a line there that says the camera is
+  fine.
 - **Auto level control off** for the microphone, and a **red frame while recording**.
 - **Frame guides** (2.39:1, 2:1, 1.85:1, 16:9, 4:3, 1:1, 4:5, 9:16), darkening outside the frame, safe areas.
 
 ### Exposure and handling
 
 - **Exposure compensation in M** (useful with Auto ISO).
-- **Minimum shutter speed** and **Auto ISO lower / upper limits** for photo and video.
+- **Minimum shutter speed** **(GX80)** and **Auto ISO lower / upper limits** for photo and video.
+- **Smooth ISO** **(G80)** – in Creative Video M the gain glides from one ISO to the next. It does not jump.
+- **EC wheel** **(G80)** – the front or rear wheel sets exposure compensation.
+- **Rack focus** **(G80)** – hold an Fn button to store focus points A and B. Press it to pull focus between them.
+  This also works while recording.
+- **AF speed (video)** **(G80)** – from Slowest to Fastest (0.25x to 3x).
 - **Exposure offset** per metering mode, **AF point scope**, **night mode** (red screen) for monitor and viewfinder.
 - **NOVA Fn** – put one of 32 NOVA functions on an Fn button: one-press white balance, one-press Photo Style,
-  operation lock and more.
-- **Save camera settings** to the card and check them later.
+  operation lock and more. On the G80 each Fn button (Fn1 to Fn11) can carry its own function.
+- **Save camera settings** **(GX80)** to the card and check them later.
 
 ### Menus
 
 - **NOVA's own touch menu** – large tiles, big buttons, drag to scroll, swipe from the left edge to go back,
   *Peek* (DISP.) to see the picture while you adjust.
 - **Lumix S9-style menu** – one modern menu for all 145 camera settings and NOVA, with **My Menu**.
-- **Camera menu theme** – gives the camera's own menus the look of recent Lumix cameras.
-- **Languages** – English built in; Italian, German, French and Spanish complete; Finnish, Polish, Russian,
-  Portuguese and Dutch partly translated. [More](docs/languages.md)
+- **Camera menu theme** **(GX80)** – gives the camera's own menus the look of recent Lumix cameras.
+- **HUD style and clean view** **(G80)** – NOVA's tags can look like NOVA pills or like the camera's own icons. The
+  exposure readout appears for 2 seconds while you change a value.
+- **Languages** – English built in. Italian, German, French and Spanish are complete. Finnish, Polish, Russian,
+  Portuguese and Dutch are partly translated. On the G80 NOVA uses the camera's own font, and it adds Japanese,
+  Chinese, Korean and Vietnamese. [More](docs/languages.md)
 - **Start-up indicator** – a small chip and/or the camera's lamp shows that NOVA is starting and when it is ready.
 - **Settings are saved automatically** on the card.
 - **Shutter count** in *About*.
+- **Keep NOVA for swap/format** **(G80)** – NOVA comes back on the card after a card swap or a format in the camera.
+  NOVA can also copy itself to another card.
 
 ### Connectivity
 
-- **USB webcam (1080p, 30 fps)** – turn your GX80 into a crisp 1920×1080 webcam over its own USB cable with the
+- **USB webcam (1080p, 30 fps)** – turn your camera into a crisp 1920×1080 webcam over its own USB cable with the
   standalone **NOVA Webcam** app (Windows, macOS and Linux; OBS Virtual Camera on Windows/macOS, `v4l2loopback` on
-  Linux, plus a local HTTP MJPEG stream). Optional camera HUD overlay **(experimental)**. Guide:
+  Linux, plus a local HTTP MJPEG stream). Optional camera HUD overlay **(experimental)**. On the G80 the camera's
+  microphone sound reaches OBS through a Browser source. Guide:
   **[docs/webcam.md](docs/webcam.md)**.
 
 Every feature, with screenshots: **[docs/features.md](docs/features.md)**.
@@ -215,6 +261,9 @@ installer again for updates. Details: [docs/using-nova.md#updating](docs/using-n
 (nothing breaks). Copy `NOVA.CFG` and `LUTS` to a computer first, format, run the installer again (or copy the release
 files back), then put `NOVA.CFG` and `LUTS` back.
 
+On the G80 family NOVA can keep itself through a format. Choose **Tools > Keep NOVA for swap/format** before you
+format the card. NOVA then writes its files back to the card after the format.
+
 ## Download
 
 Download **[NOVA 1.0.0](https://github.com/frxncyyy/nova/releases/tag/v1.0.0)** from the
@@ -222,6 +271,11 @@ Download **[NOVA 1.0.0](https://github.com/frxncyyy/nova/releases/tag/v1.0.0)** 
 **NOVA Installer** for your computer (`NOVA-Installer-1.0.0-windows-x64.zip`, `…-macos-arm64.zip` for Apple Silicon,
 `…-macos-x64.zip` for Intel Macs, `…-linux-x64.tar.gz`) and the standalone **NOVA Webcam** app
 (`NOVA-Webcam-1.0.0-…`), each with its SHA-256 in `NOVA-1.0.0.zip.sha256`, `SHA256SUMS` and `SHA256SUMS-webcam`.
+
+**G80 / G85 / G81 / G8:** download **[NOVA 1.0.16-g80-beta](https://github.com/mockery903/nova/releases/tag/v1.0.16-g80-beta)** from the
+[mockery903/nova releases](https://github.com/mockery903/nova/releases). It has `NOVA-1.0.16-g80-beta.zip` for
+updates and the NOVA Installer for Windows, macOS (Apple Silicon and Intel) and Linux. The installer already
+contains NOVA. Follow the [G80 beta guide](docs/beta-g80.md).
 
 ## Safety and limitations
 
@@ -240,8 +294,9 @@ Please read this – it is short.
   tested; use a fast card and check your clips before an important shoot.
 - **Firmware version matters.** NOVA is made for firmware **1.2** and **1.3** (one card works for both; each build
   refuses to run on a version it was not made for). I have fully tested both firmware 1.2 and 1.3 on my **Lumix GX80
-  (region EG)**. The G80 family needs firmware **1.6**; the G80 build is in beta (see
-  [features per camera](docs/cameras.md)).
+  (region EG)**. The G80 family needs firmware **1.6**. The G80 build is in beta (see
+  [features per camera](docs/cameras.md)). Bodies that came with firmware **1.61** have an experimental install
+  option in the installer. It is off by default, and no 1.61 body has run NOVA yet.
 - **macOS is only partly tested.** I have tested the installer and NOVA Webcam on Windows and Linux with my GX80. A
   tester ran the installer engine's read-only camera check from the command line on an Apple Silicon Mac with a G85:
   service mode and the read-only checks work there. The Mac app itself has not been run with a camera yet.
@@ -253,8 +308,10 @@ Please read this – it is short.
 
 It is not strictly required, but **I strongly recommend doing it** ([docs/region-unlock.md](docs/region-unlock.md)).
 On a stock camera, Panasonic hides the USB service interface (`04da:2370`) on normal boots, so you otherwise have to
-start the camera in temporary service mode (**PLAYBACK + AF/AE LOCK + RIGHT** on mode dial **P**) every time you use
-the installer or **NOVA Webcam**. Doing the region unlock once keeps USB access available on every normal power-on
+start the camera in temporary service mode every time you use
+the installer or **NOVA Webcam**. On the GX80 family hold **PLAYBACK + AF/AE LOCK + RIGHT** with the mode dial on
+**P**. On the G80 family hold **DISP. + AF/AE LOCK + RIGHT** with the mode dial on **P** and the drive mode on
+**Single**. Doing the region unlock once keeps USB access available on every normal power-on
 (making installation, troubleshooting and webcam use plug-and-play) and unlocks 30p/60p on PAL bodies for 30 fps
 webcam streaming.
 </details>
@@ -283,6 +340,8 @@ The installer needs it to build the update files, and I cannot distribute Panaso
 [Panasonic's support page](http://panasonic.jp/support/global/cs/dsc/): `GX80_V12.bin` for 1.2, `GX80_V13.bin` for 1.3
 (the 1.3 download is a `.zip` the installer reads as it is). Put it in your Downloads folder and the installer finds
 it; it checks that the file is exactly Panasonic's. If you cannot find 1.2, update the camera to 1.3 first.
+
+For the G80 family you need version 1.6: `G80__V16.bin`, `G85__V16.bin` or `G81__V16.bin`. Any of the three works.
 </details>
 
 <details>
@@ -331,7 +390,8 @@ site/        the project website (GitHub Pages)
 ## A gift to the community
 
 NOVA was designed and tested for the **Lumix DMC-GX80** and its regional twins, the **GX85** and the **GX7 Mark II**.
-It is not meant for other models as it is. If you would like to bring NOVA to another Panasonic camera, please do:
+It has since been ported to the **G80 / G85 / G81 / G8**. Both families build from the same source code. It is not
+meant for other models as it is. If you would like to bring NOVA to another Panasonic camera, please do:
 I would be more than happy to see someone take that on, and everything you need to start is in this repository.
 
 NOVA is my gift to the community: it is open and free, and it must stay that way. Use it however you like – for
