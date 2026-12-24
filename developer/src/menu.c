@@ -1481,7 +1481,8 @@ static void draw_peek(void)
     if (!touch_mode) { g_textb(&F_XS, x0 + 120, y + 28, s == SC_SHELF ? "LOADS LIVE" : "", C_TEXT3, 24); g_textb_r(&F_XS, x0 + w - 120, y + 28, "DISP", C_TEXT3, 24);
 #ifdef NOVA_G80
         if (s == SC_LUT && (va_lut || va_last)) { char hv[40]; upper(hv, "View Assist", 28); s_cat(hv, va_lut ? " ON" : " OFF");   /* up / down (key_peek) */
-            g_textb(&F_XS, x0 + 120, y + 28, hv, va_lut ? C_ACCENT : C_TEXT3, 24); g_textb(&F_XS, x0 + 120, y + 48, "^v", C_TEXT3, 24); }
+            int hx = x0 + 120; hx += ui_keycap(hx, y + 30, "^v") + 6;          /* the key as the hint bar draws it */
+            g_textb_fit(&F_XS, hx, y + 28, hv, va_lut ? C_ACCENT : C_TEXT3, 24, 300 - hx); }   /* stops short of the centred label */
 #endif
     }
 }
