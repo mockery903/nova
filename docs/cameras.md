@@ -111,7 +111,7 @@ What the words mean:
 | Feature | GX80 / GX85 / GX7 II | G80 / G85 / G81 / G8 |
 |---|---|---|
 | Update NOVA by copying the release zip to the card | Yes | Yes |
-| Keep NOVA through a card swap or format, copy NOVA to another card | Not on this model | Yes |
+| Keep NOVA through a card swap or format, copy NOVA to another card | Not on this model | Yes. From the next release the View Assist LUT also goes along when you copy NOVA without Keep NOVA (camera-tested). |
 
 ### Connectivity
 

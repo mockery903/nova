@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). Each release lists the archive's SHA-256 and the
 loader API level it requires.
 
+## [Unreleased]
+
+### Fixed
+
+- G80 family: the View Assist LUT stays the same after a card swap or format. NOVA finds it by name. When NOVA
+  copies itself to a new card without Keep NOVA, it also copies the View Assist LUT. Before, View Assist could
+  show another LUT or turn off.
+
 ## [1.0.16-g80-beta] - 2026-12-24
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
