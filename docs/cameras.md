@@ -55,7 +55,7 @@ What the words mean:
 | Tone tuner and colour mixer | Yes | Yes |
 | Texture (video and live view) | Experimental | Yes |
 | Ultraviolet look | Yes | Not on this model |
-| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT |
+| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT; see the [View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html) |
 
 ### Video
 
