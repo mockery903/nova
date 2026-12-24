@@ -89,22 +89,22 @@ svg.defs{position:absolute;width:0;height:0}
 </svg>
 <main>
 <h1>Live LUT or View Assist?</h1>
-<p class="mute">NOVA for the Lumix G80 / G81 / G85 / G8. Both put a LUT on what you see. Only one of them changes what you record.</p>
+<p class="mute">This page explains two NOVA features for the Lumix G80 / G81 / G85 / G8. A Live LUT changes the video that the camera records. View Assist only changes the picture on the monitor and in the viewfinder.</p>
 
 <div class="intro">
  <div class="card">
-  <h2>Live LUT: the look goes into the file</h2>
+  <h2>Live LUT</h2>
   <ul>
-   <li>The camera applies the LUT before it records. What you see is what you get.</li>
-   <li>Good when you want a finished look straight out of the camera, with no editing.</li>
-   <li>The look cannot be taken out later. Colour that the LUT clipped or crushed is gone.</li>
+   <li>The camera applies the LUT before it records. The screen shows the same picture as the file.</li>
+   <li>Use it when you want the final look straight from the camera and do not plan to edit.</li>
+   <li>The look cannot be removed later. Detail that the LUT clipped in the highlights or shadows is lost.</li>
   </ul>
  </div>
  <div class="card">
-  <h2>View Assist: the look is only on the screen</h2>
+  <h2>View Assist</h2>
   <ul>
-   <li>A second LUT on the monitor and viewfinder only. <b>The recording is not changed.</b></li>
-   <li>Good for V-Log L: you record the flat, gradable file and still judge exposure and colour on a normal picture.</li>
+   <li>View Assist puts a second LUT on the monitor and the viewfinder. <b>It does not change the recording.</b></li>
+   <li>Use it with V-Log L. The camera records the flat V-Log L file for grading. The screen shows a normal picture so you can judge exposure and colour.</li>
    <li>A VIEW tag in the top left tells you it is on.</li>
   </ul>
  </div>
@@ -112,21 +112,32 @@ svg.defs{position:absolute;width:0;height:0}
 
 <div class="app">
  <form class="menu" id="m" autocomplete="off">
-  <fieldset><legend>Recorded (look or Live LUT)</legend>
+  <fieldset><legend>Native Photo Style</legend>
+   <div class="seg">
+    <label><input type="radio" name="p" value="std" checked><span>Standard</span></label>
+    <label><input type="radio" name="p" value="viv"><span>Vivid</span></label>
+    <label><input type="radio" name="p" value="nat"><span>Natural</span></label>
+    <label><input type="radio" name="p" value="mono"><span>Monochrome</span></label>
+    <label><input type="radio" name="p" value="cd"><span>Cinelike D</span></label>
+    <label><input type="radio" name="p" value="cv"><span>Cinelike V</span></label>
+   </div>
+   <p class="hint">The camera's own Photo Style also changes the colours of what you record.</p>
+  </fieldset>
+  <fieldset><legend>NOVA LUT (recorded)</legend>
    <div class="seg">
     <label><input type="radio" name="l" value="none"><span>None</span></label>
     <label><input type="radio" name="l" value="vlog" checked><span>V-Log L</span></label>
     <label><input type="radio" name="l" value="teal"><span>Teal &amp; orange</span></label>
    </div>
-   <p class="hint">V-Log L is in NOVA's look list (Lumix looks). It records the flat V-Log L picture.</p>
+   <p class="hint">Teal &amp; orange stands for any Live LUT. V-Log L is in NOVA's look list (Lumix looks) and records the flat V-Log L picture.</p>
   </fieldset>
-  <fieldset><legend>View Assist (screen only)</legend>
+  <fieldset><legend>NOVA View Assist (screen only)</legend>
    <div class="seg">
     <label><input type="radio" name="v" value="none"><span>Off</span></label>
     <label><input type="radio" name="v" value="709" checked><span>V-Log to 709</span></label>
     <label><input type="radio" name="v" value="teal"><span>Teal &amp; orange</span></label>
    </div>
-   <p class="hint">Quick: press PLAY on a LUT in the Live LUT list to make it the View Assist LUT.</p>
+   <p class="hint">Shortcut: press PLAY on a LUT in the Live LUT list to make it the View Assist LUT.</p>
   </fieldset>
   <fieldset><legend>Screen</legend>
    <div class="seg">
@@ -159,7 +170,7 @@ svg.defs{position:absolute;width:0;height:0}
   <figure id="gr" hidden style="margin-top:14px;max-width:calc(50% - 7px)">
    <h3>After grading with the full LUT</h3>
    <div class="frame"><img src="assets/g80-open-gate/full.jpg" style="filter:url(#teal)" alt="The flat file with the full Teal and orange LUT applied in the edit"></div>
-   <p class="cap">The flat file with the complete Teal &amp; orange LUT in your editor: now with its colour shift.</p>
+   <p class="cap">The flat file after you apply the complete Teal &amp; orange LUT in your editor. The colour shift is now visible.</p>
   </figure>
   <p class="verdict" id="vd"></p>
   <p class="explain" id="ex"></p>
@@ -173,12 +184,12 @@ svg.defs{position:absolute;width:0;height:0}
   <tr><th></th><th>Live LUT</th><th>View Assist</th></tr>
   <tr><td>Changes the recording</td><td>Yes</td><td>No</td></tr>
   <tr><td>Shown on monitor and viewfinder</td><td>Yes</td><td>Yes</td></tr>
-  <tr><td>Grading later</td><td>Starts from the look</td><td>Starts from the flat file, full range kept</td></tr>
-  <tr><td>Colour accuracy on screen</td><td>Exact: it is the real recording</td><td>Simplified: the LUT's brightness curve and saturation. Colour twists of creative looks are left out</td></tr>
-  <tr><td>Playback</td><td>Clips show with the look, because it is in them</td><td>Clips show as recorded. Turn on View Assist in playback to see them through the LUT</td></tr>
+  <tr><td>Grading later</td><td>Starts from the look</td><td>Starts from the flat file with its full range</td></tr>
+  <tr><td>Colour accuracy on screen</td><td>Exact. It shows the recording itself</td><td>Simplified. It uses only the LUT's brightness curve and saturation. Colour shifts of creative looks are left out</td></tr>
+  <tr><td>Playback</td><td>Clips show with the look because it is recorded</td><td>Clips show as recorded. Turn on View Assist in playback to see them through the LUT</td></tr>
   <tr><td>Tag on screen</td><td>LUT (LOOK for V-Log L)</td><td>VIEW (hollow while night mode takes over)</td></tr>
-  <tr><td>Photo Style</td><td>Can change the colours of the file (most of all on base Camera style)</td><td>Follows the file: it changes along with it</td></tr>
-  <tr><td>Use both at once</td><td colspan="2">Possible. View Assist then sits on top of the Live LUT, so pick one that is made for that picture</td></tr>
+  <tr><td>Photo Style</td><td>Can change the colours of the file. The effect is largest on base Camera style</td><td>Changes along with the file</td></tr>
+  <tr><td>Use both at once</td><td colspan="2">Possible. View Assist then sits on top of the Live LUT. Choose a View Assist LUT that is made for that picture</td></tr>
  </table>
 </section>
 
@@ -186,7 +197,7 @@ svg.defs{position:absolute;width:0;height:0}
  <h2>Set up View Assist</h2>
  <ol class="steps">
   <li>Pick V-Log L in NOVA's look list. You now record the flat V-Log L picture.</li>
-  <li>Open NOVA's Live LUT screen and choose View Assist, then pick V-Log to 709 with SET. Or press PLAY on that LUT in the list.</li>
+  <li>Open NOVA's Live LUT screen and choose View Assist. Pick V-Log to 709 with SET. Or press PLAY on that LUT in the list.</li>
   <li>A VIEW tag shows in the top left. Press PLAY on the same LUT again to turn it off.</li>
   <li>Optional: turn on View Assist in playback to check your clips with the same LUT.</li>
  </ol>
@@ -196,9 +207,9 @@ svg.defs{position:absolute;width:0;height:0}
  <h2>Good to know</h2>
  <ul>
   <li>View Assist also colours the camera's own icons and the red recording frame on screen. Your recording is not affected.</li>
-  <li>Your Photo Style can change the colours of what you record, most of all with a Live LUT on base Camera style: that LUT sits on top of the style. View Assist follows the recording, so the screen changes with it. The simulation above does not show this.</li>
-  <li>Night mode takes over while it is on. The VIEW tag then turns hollow.</li>
-  <li>View Assist is made for a flat picture such as V-Log L. Without V-Log L a "V-Log to 709" LUT makes the screen far too contrasty, while the file stays fine.</li>
+  <li>Your Photo Style can change the colours of what you record. This matters most with a Live LUT on base Camera style. That LUT sits on top of the style. View Assist follows the recording and changes with it. Try the Photo Style buttons above.</li>
+  <li>While night mode is on it replaces View Assist and the VIEW tag turns hollow.</li>
+  <li>View Assist is made for a flat picture such as V-Log L. Without V-Log L a "V-Log to 709" LUT makes the screen far too contrasty. The file stays fine.</li>
  </ul>
 </section>
 </main>
@@ -210,7 +221,8 @@ const $=id=>document.getElementById(id);
 const NAME={'709':'V-Log to 709',teal:'Teal & orange'};
 function render(){
  const g=n=>f.elements[n].value;
- const l=g('l'),v=g('v'),s=g('s'),b=g('b');
+ const p=g('p'),l=g('l'),v=g('v'),s=g('s'),b=g('b');
+ const ps={std:'',viv:' saturate(1.35) contrast(1.08)',nat:' saturate(0.8) contrast(0.95)',mono:' grayscale(1)',cd:' contrast(0.85) saturate(0.9) brightness(1.04)',cv:' contrast(1.14) saturate(1.05) brightness(0.96)'}[p];
  $('pbf').style.display=s==='pb'?'':'none';
  // the file: what the look or Live LUT stage records
  let file=l==='vlog'?'flat':l==='teal'?'teal':'';
@@ -222,8 +234,9 @@ function render(){
   if(v==='709') scr=fileFlat?'':'harsh';
   else scr=fileFlat?'tealva':'tealvaflat';
  }
- $('ifile').style.filter=file?'url(#'+file+')':'none';
- $('iscr').style.filter=scr?'url(#'+scr+')':'none';
+ const fx=(u)=>((u?'url(#'+u+')':'')+ps).trim()||'none';   /* Photo Style changes the recording, so both pictures */
+ $('ifile').style.filter=fx(file);
+ $('iscr').style.filter=fx(scr);
  // tags as the camera shows them
  const t=[];
  if(l==='vlog') t.push('<b>LOOK</b>'); else if(l==='teal') t.push('<b>LUT</b>');
@@ -232,34 +245,34 @@ function render(){
  $('rb').hidden=s!=='rec';
  $('gr').hidden=!(vaOn&&v==='teal'&&fileFlat);
  // captions
- const fileTxt=l==='teal'?'Recorded with the Teal & orange look baked in.':fileFlat?'Flat V-Log L: low contrast and muted colour, made for grading.':'The camera\'s own picture, no LUT.';
+ const fileTxt=l==='teal'?'Recorded with the Teal & orange look baked in.':fileFlat?'Flat V-Log L with low contrast and muted colour. It is made for grading.':'The camera\'s own picture without a LUT.';
  $('cf').textContent=fileTxt;
  let scrTxt;
- if(s==='pb'&&v!=='none'&&b!=='1') scrTxt='Playback shows the clip as recorded. View Assist is off here.';
+ if(s==='pb'&&v!=='none'&&b!=='1') scrTxt='Playback shows the clip as recorded because View Assist in playback is off.';
  else if(!vaOn) scrTxt='The screen shows exactly what is recorded.';
- else scrTxt='The file with View Assist "'+NAME[v]+'" on top. Only the screen sees this.';
+ else scrTxt='The file with View Assist "'+NAME[v]+'" on top. This picture is only on the screen.';
  $('cs').textContent=scrTxt;
  // verdict
  const vd=$('vd'),ex=$('ex');vd.className='verdict';
  if(vaOn&&!fileFlat){
   vd.className='verdict warn';
-  vd.textContent='Screen and file do not match well.';
-  ex.textContent=l==='teal'?'View Assist sits on top of a Live LUT that already gives a finished picture. The screen gets a look on top of a look. Use View Assist with V-Log L, or turn it off.':'View Assist is made for a flat picture like V-Log L. On the camera\'s normal picture the screen turns too contrasty. Your file is fine, but you cannot judge it on screen.';
+  vd.textContent='The screen does not match the file well.';
+  ex.textContent=l==='teal'?'View Assist sits on top of a Live LUT that already gives a finished picture. The screen then shows two looks stacked. Use View Assist with V-Log L or turn it off.':'View Assist is made for a flat picture like V-Log L. On the camera\'s normal picture the screen becomes too contrasty. The file is fine but you cannot judge it on screen.';
  } else if(vaOn&&v==='709'){
-  vd.textContent='Normal picture on screen, flat file for grading.';
-  ex.textContent='This is what View Assist is for. You judge exposure and colour on a normal-looking picture while the camera records the full V-Log L range.';
+  vd.textContent='The screen shows a normal picture while the file stays flat for grading.';
+  ex.textContent='This is the setup View Assist is made for. You judge exposure and colour on a normal picture while the camera records the full V-Log L range.';
  } else if(vaOn&&v==='teal'){
-  vd.textContent='A creative look on screen, flat file for grading.';
-  ex.textContent='You preview the mood while filming. The screen version uses the LUT\'s brightness and saturation only, so the teal and orange colour shift is not shown. In the edit you apply the full LUT.';
+  vd.textContent='The screen shows a creative look while the file stays flat for grading.';
+  ex.textContent='You preview the mood while filming. The screen version uses only the LUT\'s brightness and saturation. The teal and orange colour shift does not show on screen. You apply the full LUT in the edit.';
  } else if(l==='teal'){
-  vd.textContent='What you see is what you record.';
-  ex.textContent='The Live LUT is in the file. Nothing to do in the edit, but the look cannot be undone later.';
+  vd.textContent='The screen shows the recorded look.';
+  ex.textContent='The Live LUT is part of the file. The edit needs no LUT. The look also cannot be removed later.';
  } else if(fileFlat){
-  vd.textContent='Flat on screen and in the file.';
-  ex.textContent=s==='pb'&&v!=='none'?'Turn on View Assist in playback to check this clip through your LUT. A VIEW tag then shows that the LUT is on.':'Correct for grading, but hard to judge exposure and colour on screen. Turn on View Assist with V-Log to 709.';
+  vd.textContent='The screen and the file are both flat.';
+  ex.textContent=s==='pb'&&v!=='none'?'Turn on View Assist in playback to check this clip through your LUT. A VIEW tag then shows that the LUT is on.':'This file is right for grading. Exposure and colour are hard to judge on a flat screen. Turn on View Assist with V-Log to 709.';
  } else {
-  vd.textContent='The camera\'s own picture, no LUT.';
-  ex.textContent='The camera records what it shows.';
+  vd.textContent='The camera\'s own picture without a LUT.';
+  ex.textContent='The camera records the picture it shows.';
  }
 }
 f.reset();   /* always open on V-Log L + View Assist V-Log to 709 + Live view (browsers restore old clicks on reload) */
