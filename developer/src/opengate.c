@@ -345,7 +345,11 @@ u32 og_mark(u32 k)
     if (!(og_mk_mask & (1u << k)) && og_mk_n < sizeof og_mk_ord) og_mk_ord[og_mk_n++] = (u8)k;
     og_mk_mask |= 1u << k; return mk_t[k];
 }
+#ifdef CUBE_HOST
+#define MK(k) static void og_mk##k(void) { }                       /* PC simulator: never installed */
+#else
 #define MK(k) __attribute__((naked)) static void og_mk##k(void) { __asm__ volatile("push {r0-r4, lr}\n movs r0, #" #k "\n bl og_mark\n mov r12, r0\n pop {r0-r4, lr}\n bx r12\n"); }
+#endif
 MK(0) MK(1) MK(2) MK(3) MK(4) MK(5) MK(6) MK(7) MK(8) MK(9) MK(10) MK(11) MK(12) MK(13)
 static void (*const og_mk[14])(void) = { og_mk0, og_mk1, og_mk2, og_mk3, og_mk4, og_mk5, og_mk6, og_mk7, og_mk8, og_mk9,
                                           og_mk10, og_mk11, og_mk12, og_mk13 };

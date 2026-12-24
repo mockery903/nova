@@ -297,7 +297,9 @@ static int ql_install(void)                                             /* 0 ok,
     }
     u8 *t = &ql_list[8 * n]; for (int b = 0; b < 8; b++) t[b] = 0; t[0] = 0xff; t[1] = 0xff;
     vq_dbg[1] = added;
+#ifndef CUBE_HOST
     __asm volatile("dmb ish" ::: "memory");
+#endif
     ql_point((u32)ql_list); vq_dbg[2]++; ql_on = 1;
     return 0;
 }
@@ -424,7 +426,9 @@ static int qv_install(void)
     if (p_peek32(QV_CMP) != 0xd03e2802u) { vq_dbg[6] |= 0x100; return -1; }
     for (int i = 0; i < QV_NLIT; i++) if (p_peek32(QV_LIT[i]) != (QV_LTAB[i] ? QV_TAB1 : QV_TAB0)) { vq_dbg[6] |= 0x200; return -1; }
     if (qv_copy(QV_TAB0, qv_tab[0]) < 0 || qv_copy(QV_TAB1, qv_tab[1]) < 0) { vq_dbg[6] |= 0x400; return -1; }
+#ifndef CUBE_HOST
     __asm volatile("dmb ish" ::: "memory");
+#endif
     u32 w = 0xbf002802u;
     for (int i = 0; i < QV_NLIT; i++) { u32 a = (u32)qv_tab[QV_LTAB[i]]; p_code_patch(QV_LIT[i], (const u8 *)&a, 4); }
     p_code_patch(QV_CMP, (const u8 *)&w, 4);                           /* cmp r0,#2 ; nop */
@@ -2088,7 +2092,9 @@ static void rk_probe(void)
     rack_out.calls++; rack_out.sent = rk_sent;
     if ((rk_on || rk_tail > 0) && rack_trn < 640) { rack_tr[0][rack_trn] = (u16)(p_ticks() - rk_t0); rack_tr[1][rack_trn] = R16(RK_POS); rack_trn++; }
     if (!rk_on && rk_tail > 0) rk_tail--;
+#ifndef CUBE_HOST
     __asm__ volatile("mcr p15, 0, %0, c7, c14, 1\n dsb" :: "r"((u32)&rack_in) : "memory");  /* DCCIMVAC */
+#endif
     u16 seq = rack_in.seq;
     if (seq == rack_out.done) return;
     rack_out.done = seq;
@@ -2112,10 +2118,14 @@ void rack_lens_tick(void)                                          /* lens task,
     rk_probe();
 #endif
 }
+#ifndef CUBE_HOST
 __attribute__((naked)) void rack_tramp(void)
 {
     __asm__ volatile("push {r0-r3, r12, lr}\n bl rack_lens_tick\n pop {r0-r3, r12, lr}\n ldr r12, =rack_next\n ldr r12, [r12]\n bx r12\n .ltorg\n");
 }
+#else
+void rack_tramp(void) { }                                          /* PC simulator: never installed */
+#endif
 static int rack_hook(int on)                                       /* 1 = installed */
 {
     if (on && !rk_hooked) {

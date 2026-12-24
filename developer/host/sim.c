@@ -33,7 +33,7 @@ void *p_memset(void *d, int c, u32 n) { return memset(d, c, n); }
 u32 p_ticks(void) { return now_ms + 754000; }
 int p_file_read(const char *p, void *d, u32 m) { (void)p; (void)d; (void)m; return -1; }
 static FILE *strm;
-int p_fopen(const char *p) { if (strstr(p, "NOVALUTS")) { strm = fopen("out/NOVALUTS.BIN", "rb"); return strm ? 0 : -1; } if (strstr(p, "NOVALANG")) { strm = fopen(getenv("NOVALANG") ? getenv("NOVALANG") : "out/NOVALANG.BIN", "rb"); return strm ? 0 : -1; } return -1; }
+int p_fopen(const char *p) { if (strstr(p, "NOVALUTS")) { strm = fopen(getenv("NOVALUTS") ? getenv("NOVALUTS") : "out/NOVALUTS.BIN", "rb"); return strm ? 0 : -1; } if (strstr(p, "NOVALANG")) { strm = fopen(getenv("NOVALANG") ? getenv("NOVALANG") : "out/NOVALANG.BIN", "rb"); return strm ? 0 : -1; } return -1; }
 int p_fread(void *d, u32 n) { return strm ? (int)fread(d, 1, n, strm) : -1; }
 void p_fclose(void) { if (strm) fclose(strm); strm = 0; }
 int p_fseek(u32 off) { return strm && !fseek(strm, (long)off, SEEK_SET) ? 0 : -1; }

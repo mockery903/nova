@@ -162,6 +162,13 @@ u32 nf_append_c(u32 *r)
 
 /* entered by the B.W at 0x93bd90 (the wrapper's first word); not ours -> the displaced push.w, then the wrapper's rest.
  * Taken calls return 0, as the wrapper does (it returns vgGetError()). */
+#ifdef CUBE_HOST
+#include "../host/natfont_host.c"                                /* PC simulator: outlines from a table */
+#define NF_T2P(h, codes, n, path) host_t2p((const u16 *)(codes), n)
+#else
+#define NF_T2P(h, codes, n, path) ((nf_f5)(NF_TXT2PATH | 1))(h, (u32)(codes), n, (u32)(path), 0)
+#endif
+#ifndef CUBE_HOST
 __asm__(
     "  .text\n  .align 2\n  .global nf_hook\n  .type nf_hook, %function\n  .thumb_func\n"
     "nf_hook:\n"
@@ -179,6 +186,9 @@ __asm__(
     "  bx lr\n"
     "  .ltorg\n");
 void nf_hook(void);
+#else
+void nf_hook(void) { }                                            /* PC simulator: outlines come from host/natfont_host.c */
+#endif
 
 static u32 nf_bw(u32 from, u32 to)
 {
@@ -208,6 +218,11 @@ static int nf_in(u32 font, int n, u32 cp)
     return 0;
 }
 static int nf_nmain = -1, nf_nl = -1, nf_nl_for;
+#ifdef CUBE_HOST
+static int nf_has_main(u32 cp) { return host_has(cp); }
+int natfont_lfont(void) { return 0; }
+static int nf_has_l(u32 cp) { (void)cp; return 0; }
+#else
 static int nf_has_main(u32 cp) { if (nf_nmain < 0) nf_nmain = nf_count(NF_FONT); return nf_in(NF_FONT, nf_nmain, cp); }
 /* the language font in the camera's buffer: 1 Japanese, 2 / 3 Chinese, 4 Korean, 0 none (Thai, Arabic, Hindi: not drawn) */
 int natfont_lfont(void)
@@ -221,6 +236,7 @@ static int nf_has_l(u32 cp)
     if (nf_nl_for != i) { nf_nl = nf_count(NF_LF); nf_nl_for = i; }
     return nf_in(NF_LF, nf_nl, cp);
 }
+#endif
 static int nf_has(u32 cp) { return nf_has_main(cp) || nf_has_l(cp); }
 
 typedef u32 (*nf_f3)(u32, u32, u32);
@@ -283,6 +299,9 @@ static int nf_raster(glyph *g, int bold256)
 
 static void nf_styles(u32 h)
 {
+#ifdef CUBE_HOST
+    (void)h; return;
+#endif
     ((nf_f3)(NF_STYLE | 1))(h, 1, 256); ((nf_f3)(NF_STYLE | 1))(h, 2, 256);      /* outlines are in font units whatever the size; advances in 1/256 em */
     ((nf_f3)(NF_STYLE | 1))(h, 0x2f, 0); ((nf_f3)(NF_STYLE | 1))(h, 0x2a, 0x200e); ((nf_f3)(NF_STYLE | 1))(h, 0x14, 0);
 }
@@ -292,7 +311,7 @@ static int nf_outline(u32 h, u16 cp, int size)
 {
     u16 two[2] = { cp, 'H' }; u32 path = 0;
     c_ne = 0; c_nap = 0; c_lastap = 0; c_sub = 0; c_cx = c_cy = c_sx = c_sy = 0; c_size = size; c_ox = 0; c_oy = -(nf_base16 * size / 1000);
-    ((nf_f5)(NF_TXT2PATH | 1))(h, (u32)two, 2, (u32)&path, 0);
+    NF_T2P(h, two, 2, &path);
     nf_close();
     if (c_nap < 1 || c_lastap >= c_ne) { c_ne = 0; return -1; }
     int mx = 1 << 30;
@@ -307,6 +326,9 @@ static u32 nf_lflist[4];
 static volatile u32 nf_own;             /* jobs that needed their own handle (diagnostics) */
 static u32 nf_own_handle(u32 *hl)
 {
+#ifdef CUBE_HOST
+    *hl = 1; return 0;
+#endif
     if (*hl) return *hl == 1 ? 0 : *hl;
     u32 eng = p_peek32(NF_HANDLE_PTR - 8); int i = natfont_lfont(); *hl = 1;
     if (!eng || !i || p_peek32(NF_CREATE) != NF_CREATE_W || p_peek32(NF_DESTROY) != NF_DESTROY_W) return 0;
@@ -320,6 +342,10 @@ static u32 nf_own_handle(u32 *hl)
 static u32 nf_job(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     (void)a0; (void)a1; (void)a2; (void)a3;
+#ifdef CUBE_HOST
+    u32 h = 1, t0 = p_ticks();
+    nf_cap = 1;
+#else
     u32 h = p_peek32(NF_HANDLE_PTR), sem = p_peek32(NF_SEM_PTR), t0 = p_ticks();
     if (!h || !sem) { nf_err = -2; nf_busy = 0; return 0; }
     if (p_peek32(NF_APPEND) != NF_APPEND_W || p_peek32(NF_TXT2PATH) != NF_TXT2PATH_W || p_peek32(NF_STYLE) != NF_STYLE_W ||
@@ -328,10 +354,11 @@ static u32 nf_job(u32 a0, u32 a1, u32 a2, u32 a3)
     u32 w = nf_bw(NF_APPEND, (u32)nf_hook), stock = NF_APPEND_W;
     p_code_patch(NF_APPEND, (const u8 *)&w, 4);
     nf_cap = 1;
+#endif
     nf_styles(h);
     if (!nf_base16) {                                          /* baseline / cap height from 'H', in font units * 16 */
         c_ne = 0; c_nap = 0; c_lastap = 0; c_sub = 0; c_size = 1000; c_ox = c_oy = 0; u16 H = 'H'; u32 path = 0;
-        ((nf_f5)(NF_TXT2PATH | 1))(h, (u32)&H, 1, (u32)&path, 0); nf_close();
+        NF_T2P(h, &H, 1, &path); nf_close();
         int lo = 1 << 30, hi = -(1 << 30), lx = 1 << 30;
         for (int k = 0; k < c_ne; k++) { nf_edge *q = &NF_EDGES[k]; int a = q->y0, b = q->y1;
             if (a < lo) lo = a; if (b < lo) lo = b; if (a > hi) hi = a; if (b > hi) hi = b; if (q->x0 < lx) lx = q->x0; if (q->x1 < lx) lx = q->x1; }
@@ -361,8 +388,10 @@ static u32 nf_job(u32 a0, u32 a1, u32 a2, u32 a3)
     }
     if (hl > 1) ((nf_f3)(NF_DESTROY | 1))(hl, 0, 0);
     nf_cap = 0;
+#ifndef CUBE_HOST
     p_code_patch(NF_APPEND, (const u8 *)&stock, 4);
     p_call(NF_SEM_GIVE | 1, sem, 0, 0, 0);
+#endif
     nf_ms_job = p_ticks() - t0; nf_jobs++; if (nf_err != -5) nf_err = 0;
     nf_busy = 0;
     return 0;
@@ -388,6 +417,10 @@ static int nf_slot(const font *f)                          /* -1 = not a text fo
 }
 static void nf_kick(void)
 {
+#ifdef CUBE_HOST
+    if (nf_busy || (nf_base16 && nf_qt == nf_qh)) return;
+    nf_busy = 1; nf_job(0, 0, 0, 0); return;                  /* PC simulator: at once */
+#endif
     if (nf_busy || p_recording()) return;                      /* 22 Dec: live view too (HUD), never while recording */
     if (nf_base16 && nf_qt == nf_qh) return;
     nf_busy = 1;

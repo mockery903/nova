@@ -14,6 +14,8 @@ static u8 state_over[NM_ITEM_COUNT][2];    /* 0 = as in the dump, else state + 1
 static void init(void) { if (inited) return; inited = 1; for (int i = 0; i < NM_ITEM_COUNT; i++) cur[i] = mock_item[i].cur; }
 int nm_init(void) { init(); return 0; }
 int nm_item_count(void) { return NM_ITEM_COUNT; }
+int nm_value_count(int i) { return i < 0 || i >= NM_ITEM_COUNT ? 0 : nm_items[i].val_count; }
+int nm_value_dynamic(int i) { (void)i; return 0; }   /* no camera tables in the simulator */
 int nm_s9_tab_count(void) { return NM_S9_TABS; }
 u16 nm_key(int i) { return (u16)(nm_items[i].id | (nm_items[i].play ? 0x8000u : 0)); }
 int nm_find(u16 key) { for (int i = 0; i < NM_ITEM_COUNT; i++) if (nm_key(i) == key) return i; return -1; }
