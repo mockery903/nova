@@ -674,6 +674,11 @@ static void key_peek(u32 k)
     int s = stk[sp].scr;
     if (k & (K_DISP | K_FN2 | K_MENU)) { compact = 0; return; }
     if (s == SC_SHELF) { if (k & K_LEFT) peek_film_step(-1); if (k & (K_RIGHT | K_DIAL)) peek_film_step(1); return; }
+#ifdef NOVA_G80
+    if (s == SC_LUT && L.n && lr_kind[L.sel] == LR_VA) {        /* 24 Dec (owner): on the View Assist row the strip turns it on / off */
+        if (k & (K_LEFT | K_RIGHT | K_DIAL)) { if (va_lut) { va_last = va_lut; va_lut = 0; } else va_lut = va_last; va_pick = 0; va_changed(); }
+        return; }
+#endif
     if (s == SC_LUT) { int d = k & K_LEFT ? -1 : k & (K_RIGHT | K_DIAL) ? 1 : 0; if (d) { list_move(d, 0); if (lr_kind[L.sel] == LR_LUT) lut_set(lr_val[L.sel]); } return; }
     if (s == SC_PAGE) { item *it = vr[L.sel].it; if (k & K_UP) list_move(-1, 1); if (k & K_DOWN) list_move(1, 1); if (k & K_LEFT) change(it, -1); if (k & (K_RIGHT | K_DIAL)) change(it, 1); }
 }
@@ -1455,6 +1460,9 @@ static void draw_peek(void)
 {
     int y = SCR_H - 92, x0 = 16, w = SCR_W - 32, h = 80, s = stk[sp].scr, pid = pressed_id(); char lab[64], val[64]; lab[0] = val[0] = 0;
     if (s == SC_SHELF) { int f = sh_n ? sh_list[sh_target] : 0; s_cat(lab, film_brand(f)); s_cat(val, film_name(f)); }
+#ifdef NOVA_G80
+    else if (s == SC_LUT && L.n && lr_kind[L.sel] == LR_VA) { upper(lab, "View Assist", sizeof lab); s_cat(val, va_lut > 0 && va_lut <= n_luts ? lut_name[va_lut - 1] : "Off"); }
+#endif
     else if (s == SC_LUT) { int k = L.n && lr_kind[L.sel] == LR_LUT ? lr_val[L.sel] : -1; s_cat(lab, "LIVE LUT"); s_cat(val, k >= 0 ? lut_name[k] : "Off"); }
     else if (s == SC_PAGE && L.n) { upper(lab, vr[L.sel].it->label, sizeof lab); value_text(vr[L.sel].it, val); }
     else { s_cat(lab, "NOVA"); s_cat(val, cfg.look ? film_name(cfg.look) : "Camera style"); }
