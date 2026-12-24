@@ -1288,6 +1288,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + pliki skopiowane
 
+NOVA updated, 
+=? NOVA zaktualizowana, 
+
+NOVA + files updated
+=? NOVA + pliki zaktualizowane
+
 NOVA copied
 =? NOVA skopiowana
 

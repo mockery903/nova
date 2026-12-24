@@ -1949,6 +1949,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + файли скопійовано
 
+NOVA updated, 
+=? NOVA оновлено, 
+
+NOVA + files updated
+=? NOVA + файли оновлено
+
 NOVA copied
 =? NOVA скопійовано
 

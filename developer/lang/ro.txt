@@ -2123,6 +2123,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + fişiere copiate
 
+NOVA updated, 
+=? NOVA actualizat, 
+
+NOVA + files updated
+=? NOVA + fişiere actualizate
+
 NOVA copied
 =? NOVA copiat
 

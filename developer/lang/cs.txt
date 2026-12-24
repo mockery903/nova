@@ -2120,6 +2120,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + soubory zkopírovány
 
+NOVA updated, 
+=? NOVA aktualizována, 
+
+NOVA + files updated
+=? NOVA + soubory aktualizovány
+
 NOVA copied
 =? NOVA zkopírována
 

@@ -2112,6 +2112,12 @@ NOVA copy failed
 NOVA + files copied
 = NOVAとファイルをコピーしました
 
+NOVA updated, 
+=? NOVAを更新しました、
+
+NOVA + files updated
+=? NOVAとファイルを更新しました
+
 NOVA copied
 = NOVAをコピーしました
 

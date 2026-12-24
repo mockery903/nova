@@ -2138,6 +2138,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + fájlok másolva
 
+NOVA updated, 
+=? NOVA frissítve, 
+
+NOVA + files updated
+=? NOVA + fájlok frissítve
+
 NOVA copied
 =? NOVA másolva
 

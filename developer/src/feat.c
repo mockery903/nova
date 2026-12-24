@@ -1051,7 +1051,7 @@ static void fc_poll(void)
  * the chosen LUT reduced to three 1D curves (its neutral axis, R / G / B) + one saturation number, written to the
  * display-only curve stage night mode uses (g9_night.c g9_va_apply; camera-tested 23 Dec: clips stay untouched).
  * It acts on what the screen shows, so a V-Log -> 709 LUT goes on top of a V-Log recording look. Hue twists of a 3D
- * look do not survive the reduction. Off while a NOVA menu is open (the stage also colours the menu), while night
+ * look do not survive the reduction. Off while a NOVA menu is open (the stage also colours the menu; on in its Peek, DISP), while night
  * mode is on, and on HDMI. va_lut: 0 off, else 1-based LUT index (as cfg.lut). Curve format (16 segments, inc = rise,
  * 8-bit input) camera-checked 24 Dec: Identity (test) leaves the picture unchanged */
 #include "g9_night.h"
@@ -1903,9 +1903,19 @@ static void keeper_tick(int open)
         kk_req = 0;
         if (kk_card == KC_MISSING) kk_go = 1;
         else if (kk_card == KC_OLDER) {
+            int prep = p_keeper_prepared() && p_keeper_prepared_ok(), lost = 0, rp = -1;
             int r = p_keeper_update(); if (r == -3) return;   /* p_keeper_cleanup, then copied as a card without NOVA */
+            if (!r && prep) {                    /* 24 Dec (owner): Keep NOVA ready -> the kept files come along, as on a copy (NOVA's
+                                                    own files replaced: the full pack back over a mini pack; the card's own LUTs stay) */
+                rp = p_keeper_write_prepared(&lost);
+                if (rp == -3) { kk_req = 1; return; }   /* stopped by a recording / shutter press: the update again, then the files */
+                kk_rescan = 1;                   /* the list follows the pack just written */
+                if (rp || lost) kk_lost = 1; }
             if (!r) kk_card = KC_CURRENT;
-            set_status(r ? "NOVA update failed" : "NOVA updated"); menu_toast(feat_status(), 3000); return; }
+            { char *q = kk_msg; kk_msg[0] = 0;
+              if (!r && prep && lost > 0) { q = s_cat(q, "NOVA updated, "); q += fmt_int(q, lost); s_cat(q, " lost"); }
+              set_status(r ? "NOVA update failed" : prep && lost > 0 ? kk_msg : prep && rp == 0 ? "NOVA + files updated" : "NOVA updated"); }
+            menu_toast(feat_status(), 3000); return; }
         else { set_status(kk_card == KC_CURRENT ? "NOVA is up to date" : kk_card == KC_NEWER ? "Newer NOVA: kept" : "No NOVA card"); menu_toast(feat_status(), 3000); return; }
     }
     if ((!kk_due && !kk_go) || !nova_fs_ok() || !cfg_write_safe_now(open)) return;
@@ -2436,7 +2446,7 @@ void feat_tick(u32 now, int open)
         { extern int og_fh_poll(void); if (og_fh_poll()) { cfg.open_gate = 0; set_status("Open gate off: 4K Photo selected (shares the sensor window)"); menu_toast(feat_status(), 2500); } }
         sscan_poll(); ecm_poll();
 #ifdef NOVA_G80
-        fc_poll(); va_tick(open); { extern void fr_poll(void); fr_poll(); }
+        fc_poll(); va_tick(open && !menu_compact()); { extern void fr_poll(void); fr_poll(); }   /* 24 Dec (owner): View Assist shows in Peek (DISP) */
         sscan_warn_poll(); { extern void sg_poll(void); extern void sg_set_max(i32 g); int i = cfg.g9_isohiv;
             sg_set_max(i > 0 && i <= 22 ? -256 + ((i - 1) * 256 + 1) / 3 : 768);
             { extern void sg_set_glide(i32 ms); static const short GL[] = {250, 500, 1000, 2000, 4000, 8000};

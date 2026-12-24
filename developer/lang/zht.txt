@@ -2112,6 +2112,12 @@ NOVA copy failed
 NOVA + files copied
 = NOVA + 檔案已複製
 
+NOVA updated, 
+=? NOVA 已更新，
+
+NOVA + files updated
+=? NOVA + 檔案已更新
+
 NOVA copied
 = NOVA 已複製
 

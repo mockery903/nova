@@ -2462,6 +2462,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + file copiati
 
+NOVA updated, 
+=? NOVA aggiornato, 
+
+NOVA + files updated
+=? NOVA + file aggiornati
+
 NOVA copied
 =? NOVA copiato
 

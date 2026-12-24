@@ -2112,6 +2112,12 @@ NOVA copy failed
 NOVA + files copied
 = Đã chép NOVA + tệp
 
+NOVA updated, 
+=? Đã cập nhật NOVA, 
+
+NOVA + files updated
+=? Đã cập nhật NOVA + tệp
+
 NOVA copied
 = Đã chép NOVA
 

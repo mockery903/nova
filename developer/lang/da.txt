@@ -2093,6 +2093,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + filer kopieret
 
+NOVA updated, 
+=? NOVA opdateret, 
+
+NOVA + files updated
+=? NOVA + filer opdateret
+
 NOVA copied
 =? NOVA kopieret
 

@@ -2144,6 +2144,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + dosyalar kopyalandı
 
+NOVA updated, 
+=? NOVA güncellendi, 
+
+NOVA + files updated
+=? NOVA + dosyalar güncellendi
+
 NOVA copied
 =? NOVA kopyalandı
 

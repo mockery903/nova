@@ -1874,6 +1874,12 @@ NOVA copy failed
 NOVA + files copied
 =? NOVA + filer kopiert
 
+NOVA updated, 
+=? NOVA oppdatert, 
+
+NOVA + files updated
+=? NOVA + filer oppdatert
+
 NOVA copied
 =? NOVA kopiert
 

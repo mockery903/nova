@@ -2112,6 +2112,12 @@ NOVA copy failed
 NOVA + files copied
 = NOVA + 파일 복사됨
 
+NOVA updated, 
+=? NOVA 갱신됨, 
+
+NOVA + files updated
+=? NOVA + 파일 갱신됨
+
 NOVA copied
 = NOVA 복사됨
 
