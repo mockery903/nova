@@ -169,8 +169,8 @@ svg.defs{position:absolute;width:0;height:0}
   </div>
   <figure id="gr" hidden style="margin-top:14px;max-width:calc(50% - 7px)">
    <h3>After grading with the full LUT</h3>
-   <div class="frame"><img src="assets/g80-open-gate/full.jpg" style="filter:url(#teal)" alt="The flat file with the full Teal and orange LUT applied in the edit"></div>
-   <p class="cap">The flat file after you apply the complete Teal &amp; orange LUT in your editor. The colour shift is now visible.</p>
+   <div class="frame"><img id="igr" src="assets/g80-open-gate/full.jpg" alt="The flat file with the full Teal and orange LUT applied in the edit"></div>
+   <p class="cap" id="cg"></p>
   </figure>
   <p class="verdict" id="vd"></p>
   <p class="explain" id="ex"></p>
@@ -244,8 +244,10 @@ function render(){
  $('tg').innerHTML=t.join('');
  $('rb').hidden=s!=='rec';
  $('gr').hidden=!(vaOn&&v==='teal'&&fileFlat);
+ $('igr').style.filter=((p==='std'?'':ps.trim()+' ')+'url(#teal)').trim();   /* the graded file keeps its Photo Style */
+ $('cg').textContent=p==='mono'?'The flat file after you apply the complete Teal & orange LUT in your editor. The file is monochrome. The LUT can only tint its grey tones and cannot bring colour back.':'The flat file after you apply the complete Teal & orange LUT in your editor. The colour shift is now visible.';
  // captions
- const fileTxt=l==='teal'?'Recorded with the Teal & orange look baked in.':fileFlat?'Flat V-Log L with low contrast and muted colour. It is made for grading.':'The camera\'s own picture without a LUT.';
+ const fileTxt=l==='teal'?'Recorded with the Teal & orange look baked in.':fileFlat?(p==='mono'?'Flat V-Log L in monochrome with low contrast. It is made for grading.':'Flat V-Log L with low contrast and muted colour. It is made for grading.'):'The camera\'s own picture without a LUT.';
  $('cf').textContent=fileTxt;
  let scrTxt;
  if(s==='pb'&&v!=='none'&&b!=='1') scrTxt='Playback shows the clip as recorded because View Assist in playback is off.';
