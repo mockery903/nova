@@ -5,13 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/). Each release lists the archive's SHA-256 and the
 loader API level it requires.
 
-## [Unreleased]
+## [1.0.17-g80-beta] - 2026-12-24
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
+
+Archive: `NOVA-1.0.17-g80-beta.zip`, SHA-256 `942fafaacfd21eb007ddbaa6ca94ef7f1921cb25f041548be791190e8032e307`, loader API level `1`
+
+### Changed
+
+- Peek (DISP) in the Live LUT menu shows View Assist. Up and down turn View Assist on and off. Left and right step
+  through the LUTs as before.
 
 ### Fixed
 
-- G80 family: the View Assist LUT stays the same after a card swap or format. NOVA finds it by name. When NOVA
-  copies itself to a new card without Keep NOVA, it also copies the View Assist LUT. Before, View Assist could
-  show another LUT or turn off.
+- The View Assist LUT stays the same after a card swap or format. NOVA finds it by name. When NOVA copies itself to
+  a new card without Keep NOVA, it also copies the View Assist LUT. Before, View Assist could show another LUT or
+  turn off.
+- Keep NOVA for swap/format now also works when the new card has an older NOVA. The update writes the kept files
+  too, so the full LUT pack comes back. Before, the update replaced only NOVA and the card kept its own LUT pack.
 
 ## [1.0.16-g80-beta] - 2026-12-24
 

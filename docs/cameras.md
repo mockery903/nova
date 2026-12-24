@@ -28,7 +28,7 @@ RIGHT**; G80 family **DISP. + AF/AE LOCK + RIGHT** with the mode dial on **P** a
 
 ## Features per model
 
-The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.16-g80-beta; rows marked *next
+The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.17-g80-beta; rows marked *next
 release* are built and camera-tested on the G80 but not in a published release yet.
 
 What the words mean:
@@ -55,7 +55,7 @@ What the words mean:
 | Tone tuner and colour mixer | Yes | Yes |
 | Texture (video and live view) | Experimental | Yes |
 | Ultraviolet look | Yes | Not on this model |
-| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT; see the [View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html) |
+| View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT; in Peek (DISP) up / down turn it on / off; see the [View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html) |
 
 ### Video
 
@@ -111,7 +111,7 @@ What the words mean:
 | Feature | GX80 / GX85 / GX7 II | G80 / G85 / G81 / G8 |
 |---|---|---|
 | Update NOVA by copying the release zip to the card | Yes | Yes |
-| Keep NOVA through a card swap or format, copy NOVA to another card | Not on this model | Yes. From the next release the View Assist LUT also goes along when you copy NOVA without Keep NOVA (camera-tested). |
+| Keep NOVA through a card swap or format, copy NOVA to another card | Not on this model | Yes. The View Assist LUT goes along too. Keep NOVA also works when the new card has an older NOVA (from 1.0.17, camera-tested). |
 
 ### Connectivity
 
