@@ -2775,9 +2775,6 @@ Not set
 Capture current settings
 =? Tallenna nykyiset asetukset
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Tallentaa LUTin, filmin, voimakkuuden, View Assistin, valotuksen siirron ja sulkimen sellaisina kuin ne nyt ovat. Alla olevat kytkimet kertovat, mitä niistä esiasetus käyttää
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Päällä: esiasetus asettaa tässä näkyvän Live LUTin. Pois: LUT pysyy ennallaan
 
@@ -2894,3 +2891,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Tallennetut lookit: tallenna LUT, filmi, View Assist, valotuksen siirto ja suljin ja palauta ne NOVA Fn -painikkeella (Esiasetus 1..6, Kierto A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Piilo 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : kamera hylkäsi asetuksen tässä tilassa
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Tallentaa alla olevat look-, kamera- ja tallennusasetukset sellaisina kuin ne nyt ovat. Kytkimet kertovat, mitä niistä esiasetus käyttää. Ensimmäinen tallennus kytkee päälle vain Look-rivit
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Päällä: esiasetus asettaa tässä näkyvän kameran kuvatyylin (hylätään tiloissa, joissa tyyli on kiinteä)
+
+White balance
+=? Valkotasapaino
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Päällä: esiasetus asettaa tässä näkyvän kameran valkotasapainotilan (vain P, A, S ja M). Värilämpötilan arvoa ja kameran omaa hienosäätöä ei tallenneta
+
+NOVA WB shift
+=? NOVAn VT-siirto
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Päällä: esiasetus asettaa tässä näkyvän Filmin VT:n ja NOVAn A/B- ja G/M-siirron
+
+Recording
+=? Tallennus
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Päällä: esiasetus asettaa tässä näkyvän kameran kuvan laadun. Hylätään, jos tallennusformaatissa tai kuvataajuusjärjestelmässä sitä ei ole
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Päällä: esiasetus asettaa tässä näkyvän NOVAn piilotetun laadun
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Päällä: esiasetus asettaa Open Gaten ja kuva-alan tässä näkyvällä tavalla. Käytetään kuvan laadun jälkeen
+
+On: the preset sets the video AF speed shown here
+=? Päällä: esiasetus asettaa tässä näkyvän videon AF-nopeuden

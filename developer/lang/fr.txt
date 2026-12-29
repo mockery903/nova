@@ -2785,9 +2785,6 @@ Not set
 Capture current settings
 =? Capturer les réglages actuels
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Enregistre la LUT, le film, l'intensité, View Assist, la correction d'exposition et l'obturateur tels qu'ils sont réglés maintenant. Les interrupteurs ci-dessous indiquent lesquels le préréglage applique
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Oui : le préréglage applique la Live LUT affichée ici. Non : il laisse la LUT telle quelle
 
@@ -2904,3 +2901,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Looks enregistrés : capturez la LUT, le film, View Assist, la correction d'exposition et l'obturateur, puis rappelez-les avec une touche NOVA Fn (Préréglage 1..6, Cycle A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Cachée 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : l'appareil a refusé un réglage dans ce mode
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Enregistre les réglages de look, d'appareil et d'enregistrement ci-dessous tels qu'ils sont réglés maintenant. Les interrupteurs indiquent lesquels le préréglage applique. Une première capture n'active que les lignes Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Oui : le préréglage applique le Style photo de l'appareil affiché ici (refusé dans les modes à style fixe)
+
+White balance
+=? Balance des blancs
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Oui : le préréglage applique le mode de balance des blancs de l'appareil affiché ici (P, A, S et M uniquement). La valeur de température de couleur et le réglage fin propre à l'appareil ne sont pas enregistrés
+
+NOVA WB shift
+=? Décalage BdB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Oui : le préréglage applique la BdB film et le décalage A/B et G/M de NOVA affichés ici
+
+Recording
+=? Enregistrement
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Oui : le préréglage applique la qualité d'enregistrement de l'appareil affichée ici. Refusé si le Format enregistrement ou le système de fréquence d'images ne la propose pas
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Oui : le préréglage applique la Qualité cachée de NOVA affichée ici
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Oui : le préréglage applique Open Gate et Zone d'image comme affiché ici. Appliqué après la qualité d'enregistrement
+
+On: the preset sets the video AF speed shown here
+=? Oui : le préréglage applique la vitesse AF vidéo affichée ici

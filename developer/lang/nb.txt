@@ -2746,9 +2746,6 @@ Not set
 Capture current settings
 =? Lagre gjeldende innstillinger
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Lagrer LUT, film, styrke, View Assist, eksponeringsforskyvning og lukker slik de er satt nå. Bryterne under bestemmer hvilke av dem forvalget bruker
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? På: forvalget setter Live LUT-en som vises her. Av: LUT-en forblir som den er
 
@@ -2865,3 +2862,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Lagrede looker: lagre LUT, film, View Assist, eksponeringsforskyvning og lukker, og hent dem fram med en NOVA Fn-knapp (Forvalg 1..6, Syklus A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Skjult 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : kameraet avviste en innstilling i denne modusen
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Lagrer look-, kamera- og opptaksinnstillingene nedenfor slik de er satt nå. Bryterne bestemmer hvilke av dem forvalget bruker. Første lagring slår bare på Look-radene
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? På: forvalget setter kameraets Fotostil som vises her (avvises i moduser med fast stil)
+
+White balance
+=? Hvitbalanse
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? På: forvalget setter kameraets hvitbalansemodus som vises her (bare P, A, S og M). Fargetemperaturverdien og kameraets egen finjustering lagres ikke
+
+NOVA WB shift
+=? NOVA WB-forskyvning
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? På: forvalget setter Film-WB og NOVAs A/B- og G/M-forskyvning som vises her
+
+Recording
+=? Opptak
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? På: forvalget setter kameraets opptakskvalitet som vises her. Avvises hvis opptaksformatet eller bildefrekvenssystemet ikke har den
+
+On: the preset sets NOVA's Hidden quality shown here
+=? På: forvalget setter NOVAs Skjult kvalitet som vises her
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? På: forvalget setter Open Gate og Bildeområde slik det vises her. Brukes etter opptakskvaliteten
+
+On: the preset sets the video AF speed shown here
+=? På: forvalget setter AF-hastigheten for video som vises her

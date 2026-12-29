@@ -2782,9 +2782,6 @@ Not set
 Capture current settings
 =? Capturar ajustes actuales
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Guarda la LUT, la película, la intensidad, View Assist, la compensación de exposición y el obturador tal como están ahora. Los interruptores de abajo indican cuáles aplica el preajuste
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? On: el preajuste aplica la Live LUT mostrada aquí. Off: deja la LUT como está
 
@@ -2901,3 +2898,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Looks guardados: captura la LUT, la película, View Assist, la compensación de exposición y el obturador, y recupéralos con un botón NOVA Fn (Preajuste 1..6, Ciclo A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Oculta 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : la cámara rechazó un ajuste en este modo
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Guarda los ajustes de look, cámara y grabación de abajo tal como están ahora. Los interruptores indican cuáles aplica el preajuste. La primera captura solo activa las filas de Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? On: el preajuste aplica el Fotoestilo de la cámara mostrado aquí (rechazado en modos con estilo fijo)
+
+White balance
+=? Balance de blancos
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? On: el preajuste aplica el modo de balance de blancos de la cámara mostrado aquí (solo P, A, S y M). No se guardan el valor de temperatura de color ni el ajuste fino propio de la cámara
+
+NOVA WB shift
+=? Desplazamiento WB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? On: el preajuste aplica el WB de película y el desplazamiento A/B y G/M de NOVA mostrados aquí
+
+Recording
+=? Grabación
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? On: el preajuste aplica la calidad de grabación de la cámara mostrada aquí. Se rechaza si el Formato de grabación o el sistema de frecuencia de fotogramas no la tiene
+
+On: the preset sets NOVA's Hidden quality shown here
+=? On: el preajuste aplica la Calidad oculta de NOVA mostrada aquí
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? On: el preajuste aplica Open Gate y Área de imagen como se muestra aquí. Se aplica después de la calidad de grabación
+
+On: the preset sets the video AF speed shown here
+=? On: el preajuste aplica la velocidad AF de vídeo mostrada aquí

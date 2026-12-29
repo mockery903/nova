@@ -2953,9 +2953,6 @@ Not set
 Capture current settings
 =? 捕获当前设置
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? 按当前设置保存LUT、胶片、强度、显示辅助、曝光偏移和快门。下方的开关决定预设应用其中哪些
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? 开：预设设置此处显示的实时LUT。关：LUT保持不变
 
@@ -3072,3 +3069,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? 已保存的风格：捕获LUT、胶片、显示辅助、曝光偏移和快门，然后用NOVA Fn按钮调用（预设 1..6、循环 A / B）
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? 隐藏 
+
+Gate 
+=? 开闸 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : 此模式下相机拒绝了一项设置
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? 按当前设置保存下方的风格、相机和录制设置。开关决定预设应用其中哪些。首次捕获只开启风格各行
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? 开：预设设置此处显示的相机照片格调（格调固定的模式下会被拒绝）
+
+White balance
+=? 白平衡
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? 开：预设设置此处显示的相机白平衡模式（仅P、A、S、M）。色温数值和相机自身的微调不会保存
+
+NOVA WB shift
+=? NOVA白平衡偏移
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? 开：预设设置此处显示的胶片白平衡和NOVA的A/B、G/M偏移
+
+Recording
+=? 录制
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? 开：预设设置此处显示的相机录制质量。录像格式或帧率系统不支持时会被拒绝
+
+On: the preset sets NOVA's Hidden quality shown here
+=? 开：预设设置此处显示的NOVA隐藏画质
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? 开：预设按此处显示设置开闸和成像区域。在录制质量之后应用
+
+On: the preset sets the video AF speed shown here
+=? 开：预设设置此处显示的视频AF速度

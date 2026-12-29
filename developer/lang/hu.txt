@@ -2752,9 +2752,6 @@ Not set
 Capture current settings
 =? Jelenlegi beállítások rögzítése
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Eltárolja a LUT-ot, a filmet, az erősséget, a View Assistot, az expozíció-eltolást és a zárat úgy, ahogy most be vannak állítva. Az alábbi kapcsolók mutatják, ezek közül mit alkalmaz az előbeállítás
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Be: az előbeállítás az itt látható Élő LUT-ot állítja be. Ki: a LUT marad, ahogy van
 
@@ -2871,3 +2868,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Mentett lookok: rögzítsd a LUT-ot, a filmet, a View Assistot, az expozíció-eltolást és a zárat, majd hívd elő őket egy NOVA Fn gombbal (Előbeállítás 1..6, Ciklus A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Rejtett 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : a kamera ebben a módban elutasított egy beállítást
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Eltárolja az alábbi look-, kamera- és felvételi beállításokat úgy, ahogy most be vannak állítva. A kapcsolók mutatják, ezek közül mit alkalmaz az előbeállítás. Az első rögzítés csak a Look sorokat kapcsolja be
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Be: az előbeállítás az itt látható Fotóstílust állítja be a kamerán (rögzített stílusú módokban elutasítva)
+
+White balance
+=? Fehéregyensúly
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Be: az előbeállítás az itt látható fehéregyensúly-módot állítja be a kamerán (csak P, A, S és M). A színhőmérséklet értéke és a kamera saját finomhangolása nincs eltárolva
+
+NOVA WB shift
+=? NOVA FE-eltolás
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Be: az előbeállítás az itt látható Film FE-t és a NOVA A/B és G/M eltolását állítja be
+
+Recording
+=? Felvétel
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Be: az előbeállítás az itt látható felvételi minőséget állítja be a kamerán. Elutasítva, ha a felvételi formátumban vagy a képkockasebesség-rendszerben nincs meg
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Be: az előbeállítás az itt látható NOVA Rejtett minőséget állítja be
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Be: az előbeállítás az Open Gate-et és a Képterületet állítja be az itt látható módon. A felvételi minőség után alkalmazva
+
+On: the preset sets the video AF speed shown here
+=? Be: az előbeállítás az itt látható videó AF-sebességet állítja be

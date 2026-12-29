@@ -2757,9 +2757,6 @@ Not set
 Capture current settings
 =? Αποθήκευση τρεχουσών ρυθμίσεων
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Αποθηκεύει το LUT, το φιλμ, την ένταση, τη Βοήθεια προβολής, τη διόρθωση έκθεσης και το κλείστρο όπως είναι ρυθμισμένα τώρα. Οι διακόπτες από κάτω ορίζουν ποια από αυτά εφαρμόζει η προρύθμιση
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? On: η προρύθμιση ορίζει το Live LUT που φαίνεται εδώ. Off: αφήνει το LUT ως έχει
 
@@ -2876,3 +2873,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Αποθηκευμένα look: αποθηκεύστε LUT, φιλμ, Βοήθεια προβολής, διόρθωση έκθεσης και κλείστρο και ανακαλέστε τα με ένα πλήκτρο NOVA Fn (Προρύθμιση 1..6, Κύκλος A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Κρυφή 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : η κάμερα απέρριψε μια ρύθμιση σε αυτή τη λειτουργία
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Αποθηκεύει τις ρυθμίσεις look, κάμερας και εγγραφής παρακάτω όπως είναι ρυθμισμένες τώρα. Οι διακόπτες ορίζουν ποιες από αυτές εφαρμόζει η προρύθμιση. Η πρώτη αποθήκευση ενεργοποιεί μόνο τις γραμμές Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? On: η προρύθμιση ορίζει το Στιλ φωτογραφίας της κάμερας που φαίνεται εδώ (απορρίπτεται σε λειτουργίες με σταθερό στιλ)
+
+White balance
+=? Ισορροπία λευκού
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? On: η προρύθμιση ορίζει τη λειτουργία ισορροπίας λευκού της κάμερας που φαίνεται εδώ (μόνο P, A, S και M). Η τιμή θερμοκρασίας χρώματος και η λεπτή μετατόπιση της ίδιας της κάμερας δεν αποθηκεύονται
+
+NOVA WB shift
+=? Μετατόπιση WB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? On: η προρύθμιση ορίζει το WB φιλμ και τη μετατόπιση A/B και G/M του NOVA που φαίνονται εδώ
+
+Recording
+=? Εγγραφή
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? On: η προρύθμιση ορίζει την ποιότητα λήψης της κάμερας που φαίνεται εδώ. Απορρίπτεται αν η Μορφή λήψης ή το σύστημα ρυθμού καρέ δεν την έχει
+
+On: the preset sets NOVA's Hidden quality shown here
+=? On: η προρύθμιση ορίζει την Κρυφή ποιότητα του NOVA που φαίνεται εδώ
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? On: η προρύθμιση ορίζει το Open Gate και την Περιοχή εικόνας όπως φαίνονται εδώ. Εφαρμόζεται μετά την ποιότητα λήψης
+
+On: the preset sets the video AF speed shown here
+=? On: η προρύθμιση ορίζει την ταχύτητα AF βίντεο που φαίνεται εδώ

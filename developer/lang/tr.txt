@@ -2754,9 +2754,6 @@ Not set
 Capture current settings
 =? Geçerli ayarları kaydet
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? LUT, film, yoğunluk, Görüntü Yardımı, pozlama ofseti ve deklanşörü şu anki halleriyle kaydeder. Aşağıdaki anahtarlar ön ayarın bunlardan hangilerini uygulayacağını belirler
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Açık: ön ayar burada gösterilen Canlı LUT'u ayarlar. Kapalı: LUT olduğu gibi kalır
 
@@ -2873,3 +2870,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Kayıtlı görünümler: LUT, film, Görüntü Yardımı, pozlama ofseti ve deklanşörü kaydedin, sonra bir NOVA Fn tuşuyla çağırın (Ön ayar 1..6, Döngü A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Gizli 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : kamera bu modda bir ayarı reddetti
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Aşağıdaki görünüm, kamera ve kayıt ayarlarını şu anki halleriyle kaydeder. Anahtarlar ön ayarın bunlardan hangilerini uygulayacağını belirler. İlk kayıtta yalnızca Görünüm satırları açılır
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Açık: ön ayar burada gösterilen kamera Fotoğraf stilini ayarlar (sabit stilli modlarda reddedilir)
+
+White balance
+=? Beyaz dengesi
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Açık: ön ayar burada gösterilen kamera beyaz dengesi modunu ayarlar (yalnızca P, A, S ve M). Renk sıcaklığı değeri ve kameranın kendi ince ayarı kaydedilmez
+
+NOVA WB shift
+=? NOVA BD kayması
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Açık: ön ayar burada gösterilen Film BD'yi ve NOVA'nın A/B ve G/M kaymasını ayarlar
+
+Recording
+=? Kayıt
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Açık: ön ayar burada gösterilen kamera kayıt kalitesini ayarlar. Kayıt Formatında veya kare hızı sisteminde yoksa reddedilir
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Açık: ön ayar burada gösterilen NOVA Gizli kalitesini ayarlar
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Açık: ön ayar Open Gate ve Görüntü alanını burada gösterildiği gibi ayarlar. Kayıt kalitesinden sonra uygulanır
+
+On: the preset sets the video AF speed shown here
+=? Açık: ön ayar burada gösterilen video AF hızını ayarlar

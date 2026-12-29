@@ -2772,9 +2772,6 @@ Not set
 Capture current settings
 =? Huidige instellingen vastleggen
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Slaat de LUT, film, sterkte, View Assist, belichtingscorrectie en sluiter op zoals ze nu staan. De schakelaars hieronder bepalen welke daarvan de voorinstelling toepast
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Aan: de voorinstelling zet de hier getoonde Live LUT. Uit: de LUT blijft zoals hij is
 
@@ -2891,3 +2888,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Opgeslagen looks: leg de LUT, film, View Assist, belichtingscorrectie en sluiter vast en roep ze op met een NOVA Fn-knop (Voorinstelling 1..6, Cyclus A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Verborgen 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : de camera weigerde een instelling in deze stand
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Slaat de look-, camera- en opname-instellingen hieronder op zoals ze nu staan. De schakelaars bepalen welke daarvan de voorinstelling toepast. Een eerste vastlegging zet alleen de Look-regels aan
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Aan: de voorinstelling zet de hier getoonde Fotostijl van de camera (geweigerd in standen met een vaste stijl)
+
+White balance
+=? Witbalans
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Aan: de voorinstelling zet de hier getoonde witbalansstand van de camera (alleen P, A, S en M). De kleurtemperatuurwaarde en de eigen fijnafstelling van de camera worden niet opgeslagen
+
+NOVA WB shift
+=? NOVA WB-verschuiving
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Aan: de voorinstelling zet de hier getoonde Film-WB en de A/B- en G/M-verschuiving van NOVA
+
+Recording
+=? Opnemen
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Aan: de voorinstelling zet de hier getoonde opnamekwaliteit van de camera. Geweigerd als de Opname-indeling of het beeldfrequentiesysteem die niet heeft
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Aan: de voorinstelling zet de hier getoonde Verborgen kwaliteit van NOVA
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Aan: de voorinstelling zet Open Gate en Beeldgebied zoals hier getoond. Toegepast na de opnamekwaliteit
+
+On: the preset sets the video AF speed shown here
+=? Aan: de voorinstelling zet de hier getoonde AF-snelheid voor video

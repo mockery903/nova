@@ -2754,9 +2754,6 @@ Not set
 Capture current settings
 =? Зберегти поточні налаштування
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Зберігає LUT, плівку, інтенсивність, Допомогу перегляду, корекцію експозиції і затвор у поточному стані. Перемикачі нижче визначають, що з цього застосовує пресет
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Увімк: пресет ставить показаний тут Live LUT. Вимк: LUT лишається як є
 
@@ -2873,3 +2870,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Збережені образи: збережіть LUT, плівку, Допомогу перегляду, корекцію експозиції і затвор та викликайте їх кнопкою NOVA Fn (Пресет 1..6, Цикл A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Прихов. 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : камера відхилила налаштування в цьому режимі
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Зберігає налаштування образу, камери і запису нижче в поточному стані. Перемикачі визначають, що з цього застосовує пресет. Перше збереження вмикає лише рядки Образ
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Увімк: пресет ставить показаний тут Фотостиль камери (відхиляється в режимах із фіксованим стилем)
+
+White balance
+=? Баланс білого
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Увімк: пресет ставить показаний тут режим балансу білого камери (лише P, A, S і M). Значення колірної температури і власне точне підстроювання камери не зберігаються
+
+NOVA WB shift
+=? Зсув ББ NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Увімк: пресет ставить показані тут ББ плівки і зсув A/B і G/M від NOVA
+
+Recording
+=? Запис
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Увімк: пресет ставить показану тут Якість запису камери. Відхиляється, якщо у Форматі запису або системі частоти кадрів її немає
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Увімк: пресет ставить показану тут Приховану якість NOVA
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Увімк: пресет ставить Open Gate і Область кадру, як показано тут. Застосовується після Якості запису
+
+On: the preset sets the video AF speed shown here
+=? Увімк: пресет ставить показану тут швидкість AF для відео

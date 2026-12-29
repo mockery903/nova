@@ -2774,9 +2774,6 @@ Not set
 Capture current settings
 =? Acquisisci impostazioni attuali
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Memorizza la LUT, la pellicola, l'intensità, View Assist, l'offset di esposizione e l'otturatore come sono impostati ora. Gli interruttori sotto indicano quali di questi applica la preimpostazione
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? On: la preimpostazione imposta la Live LUT mostrata qui. Off: lascia la LUT com'è
 
@@ -2893,3 +2890,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Look salvati: acquisisci LUT, pellicola, View Assist, offset di esposizione e otturatore, poi richiamali con un tasto NOVA Fn (Preimpostazione 1..6, Ciclo A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Nascosta 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : la fotocamera ha rifiutato un'impostazione in questa modalità
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Memorizza le impostazioni di look, fotocamera e registrazione qui sotto come sono impostate ora. Gli interruttori indicano quali di queste applica la preimpostazione. La prima acquisizione attiva solo le righe Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? On: la preimpostazione imposta lo Stile foto della fotocamera mostrato qui (rifiutato nelle modalità con stile fisso)
+
+White balance
+=? Bilanciamento del bianco
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? On: la preimpostazione imposta la modalità di bilanciamento del bianco della fotocamera mostrata qui (solo P, A, S e M). Il valore di temperatura colore e la regolazione fine propria della fotocamera non vengono memorizzati
+
+NOVA WB shift
+=? Spostamento WB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? On: la preimpostazione imposta il WB pellicola e lo spostamento A/B e G/M di NOVA mostrati qui
+
+Recording
+=? Registrazione
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? On: la preimpostazione imposta la qualità di registrazione della fotocamera mostrata qui. Rifiutata se il Formato Rec o il sistema di frequenza fotogrammi non la prevede
+
+On: the preset sets NOVA's Hidden quality shown here
+=? On: la preimpostazione imposta la Qualità nascosta di NOVA mostrata qui
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? On: la preimpostazione imposta Open Gate e Area immagine come mostrato qui. Applicata dopo la qualità di registrazione
+
+On: the preset sets the video AF speed shown here
+=? On: la preimpostazione imposta la velocità AF video mostrata qui

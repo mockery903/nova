@@ -2751,9 +2751,6 @@ Not set
 Capture current settings
 =? Capturare setări curente
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Salvează LUT-ul, filmul, intensitatea, Asistenţă vizualizare, decalajul de expunere şi obturatorul aşa cum sunt setate acum. Comutatoarele de mai jos arată pe care le aplică presetarea
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Pornit: presetarea setează LUT-ul live afişat aici. Oprit: lasă LUT-ul cum este
 
@@ -2870,3 +2867,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Look-uri salvate: capturaţi LUT-ul, filmul, Asistenţă vizualizare, decalajul de expunere şi obturatorul, apoi aplicaţi-le cu un buton NOVA Fn (Presetare 1..6, Ciclul A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Ascunsă 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : camera a refuzat o setare în acest mod
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Salvează setările de look, cameră şi înregistrare de mai jos aşa cum sunt setate acum. Comutatoarele arată pe care le aplică presetarea. O primă capturare porneşte doar rândurile Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Pornit: presetarea setează Stil Foto al camerei afişat aici (refuzat în modurile cu stil fix)
+
+White balance
+=? Balans de alb
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Pornit: presetarea setează modul de balans de alb al camerei afişat aici (doar P, A, S şi M). Valoarea temperaturii de culoare şi reglajul fin propriu al camerei nu se salvează
+
+NOVA WB shift
+=? Deplasare WB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Pornit: presetarea setează WB film şi deplasarea A/B şi G/M a NOVA afişate aici
+
+Recording
+=? Înregistrare
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Pornit: presetarea setează Calitate Înreg a camerei afişată aici. Refuzat dacă Format Înreg sau sistemul de frecvenţă a cadrelor nu o are
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Pornit: presetarea setează Calitate ascunsă NOVA afişată aici
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Pornit: presetarea setează Open Gate şi Zonă imagine aşa cum sunt afişate aici. Aplicat după Calitate Înreg
+
+On: the preset sets the video AF speed shown here
+=? Pornit: presetarea setează viteza AF video afişată aici

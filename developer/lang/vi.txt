@@ -2785,9 +2785,6 @@ Not set
 Capture current settings
 =? Lưu cài đặt hiện tại
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Lưu LUT, film, cường độ, View Assist, độ lệch phơi sáng và màn trập như đang đặt. Các công tắc bên dưới cho biết cài sẵn áp dụng mục nào
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Bật: cài sẵn đặt Live LUT hiển thị ở đây. Tắt: giữ nguyên LUT
 
@@ -2904,3 +2901,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Look đã lưu: lưu LUT, film, View Assist, độ lệch phơi sáng và màn trập, rồi gọi lại bằng nút NOVA Fn (Cài sẵn 1..6, Chu kỳ A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Ẩn 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : máy ảnh đã từ chối một cài đặt ở chế độ này
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Lưu các cài đặt look, máy ảnh và quay bên dưới như đang đặt. Các công tắc cho biết cài sẵn áp dụng mục nào. Lần lưu đầu tiên chỉ bật các dòng Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Bật: cài sẵn đặt Phong cách ảnh của máy ảnh hiển thị ở đây (bị từ chối ở chế độ có phong cách cố định)
+
+White balance
+=? Cân bằng trắng
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Bật: cài sẵn đặt chế độ cân bằng trắng của máy ảnh hiển thị ở đây (chỉ P, A, S và M). Giá trị nhiệt độ màu và tinh chỉnh riêng của máy ảnh không được lưu
+
+NOVA WB shift
+=? Lệch WB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Bật: cài sẵn đặt WB film và độ lệch A/B và G/M của NOVA hiển thị ở đây
+
+Recording
+=? Quay phim
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Bật: cài sẵn đặt Chất lượng Ghi của máy ảnh hiển thị ở đây. Bị từ chối nếu Định Dạng Ghi hoặc hệ tốc độ khung hình không có
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Bật: cài sẵn đặt Chất lượng ẩn của NOVA hiển thị ở đây
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Bật: cài sẵn đặt Open Gate và Vùng ảnh như hiển thị ở đây. Áp dụng sau Chất lượng Ghi
+
+On: the preset sets the video AF speed shown here
+=? Bật: cài sẵn đặt tốc độ AF video hiển thị ở đây

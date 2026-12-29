@@ -2752,9 +2752,6 @@ Not set
 Capture current settings
 =? Uložit aktuální nastavení
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Uloží LUT, film, sílu, View Assist, posun expozice a závěrku tak, jak jsou nyní nastaveny. Přepínače níže určují, co z toho předvolba použije
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Zap.: předvolba nastaví zde zobrazený Live LUT. Vyp.: LUT ponechá beze změny
 
@@ -2871,3 +2868,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Uložené vzhledy: uložte LUT, film, View Assist, posun expozice a závěrku a vyvolejte je tlačítkem NOVA Fn (Předvolba 1..6, Cyklus A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Skrytá 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : fotoaparát v tomto režimu odmítl nastavení
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Uloží níže uvedená nastavení vzhledu, fotoaparátu a záznamu tak, jak jsou nyní nastavena. Přepínače určují, co z toho předvolba použije. První uložení zapne jen řádky Vzhled
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Zap.: předvolba nastaví zde zobrazený Styl snímků fotoaparátu (odmítnuto v režimech s pevným stylem)
+
+White balance
+=? Vyvážení bílé
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Zap.: předvolba nastaví zde zobrazený režim vyvážení bílé fotoaparátu (jen P, A, S a M). Hodnota barevné teploty a jemný posun fotoaparátu se neukládají
+
+NOVA WB shift
+=? Posun WB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Zap.: předvolba nastaví zde zobrazené WB filmu a posun A/B a G/M od NOVA
+
+Recording
+=? Záznam
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Zap.: předvolba nastaví zde zobrazenou kvalitu záznamu fotoaparátu. Odmítnuto, pokud ji Formát záznamu nebo systém snímkové frekvence nemá
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Zap.: předvolba nastaví zde zobrazenou Skrytou kvalitu NOVA
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Zap.: předvolba nastaví Open Gate a Oblast obrazu podle zobrazení. Použije se po kvalitě záznamu
+
+On: the preset sets the video AF speed shown here
+=? Zap.: předvolba nastaví zde zobrazenou rychlost AF pro video

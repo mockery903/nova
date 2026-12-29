@@ -2785,9 +2785,6 @@ Not set
 Capture current settings
 =? 현재 설정 저장
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? LUT, 필름, 강도, 뷰 어시스트, 노출 오프셋, 셔터를 지금 설정된 대로 저장합니다. 아래 스위치로 프리셋이 그중 무엇을 적용할지 정합니다
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? 켜짐: 프리셋이 여기 표시된 라이브 LUT를 설정합니다. 꺼짐: LUT를 그대로 둡니다
 
@@ -2904,3 +2901,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? 저장된 룩: LUT, 필름, 뷰 어시스트, 노출 오프셋, 셔터를 저장하고 NOVA Fn 버튼으로 불러옵니다(프리셋 1..6, 사이클 A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? 숨김 
+
+Gate 
+=? 게이트 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : 이 모드에서 카메라가 설정을 거부했습니다
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? 아래 룩, 카메라, 녹화 설정을 지금 설정된 대로 저장합니다. 스위치로 프리셋이 그중 무엇을 적용할지 정합니다. 처음 저장하면 룩 행만 켜집니다
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? 켜짐: 프리셋이 여기 표시된 카메라의 사진 스타일을 설정합니다(스타일이 고정된 모드에서는 거부)
+
+White balance
+=? 화이트 밸런스
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? 켜짐: 프리셋이 여기 표시된 카메라의 화이트 밸런스 모드를 설정합니다(P, A, S, M만). 색온도 값과 카메라 자체의 미세 조정은 저장되지 않습니다
+
+NOVA WB shift
+=? NOVA WB 시프트
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? 켜짐: 프리셋이 여기 표시된 필름 WB와 NOVA의 A/B 및 G/M 시프트를 설정합니다
+
+Recording
+=? 녹화
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? 켜짐: 프리셋이 여기 표시된 카메라의 화질을 설정합니다. 촬영포맷이나 프레임 레이트 시스템에 없으면 거부됩니다
+
+On: the preset sets NOVA's Hidden quality shown here
+=? 켜짐: 프리셋이 여기 표시된 NOVA의 숨겨진 화질을 설정합니다
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? 켜짐: 프리셋이 여기 표시된 대로 오픈 게이트와 이미지 영역을 설정합니다. 화질 다음에 적용됩니다
+
+On: the preset sets the video AF speed shown here
+=? 켜짐: 프리셋이 여기 표시된 동영상 AF 속도를 설정합니다

@@ -2953,9 +2953,6 @@ Not set
 Capture current settings
 =? 擷取目前設定
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? 依目前設定儲存 LUT、底片、強度、檢視輔助、曝光偏移與快門。下方開關決定預設值套用其中哪些
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? 開啟：預設值設定此處顯示的即時 LUT。關閉：LUT 保持不變
 
@@ -3072,3 +3069,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? 已儲存的風格：擷取 LUT、底片、檢視輔助、曝光偏移與快門，然後用 NOVA Fn 按鈕叫出（預設值 1..6、循環 A / B）
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? 隱藏 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : 此模式下相機拒絕了一項設定
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? 依目前設定儲存下方的風格、相機與錄影設定。開關決定預設值套用其中哪些。首次擷取只開啟風格各列
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? 開啟：預設值設定此處顯示的相機照片樣式（樣式固定的模式下會被拒絕）
+
+White balance
+=? 白平衡
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? 開啟：預設值設定此處顯示的相機白平衡模式（僅 P、A、S、M）。色溫數值與相機本身的微調不會儲存
+
+NOVA WB shift
+=? NOVA 白平衡偏移
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? 開啟：預設值設定此處顯示的底片白平衡與 NOVA 的 A/B、G/M 偏移
+
+Recording
+=? 錄影
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? 開啟：預設值設定此處顯示的相機錄影畫質。拍攝格式或影格速率系統不支援時會被拒絕
+
+On: the preset sets NOVA's Hidden quality shown here
+=? 開啟：預設值設定此處顯示的 NOVA 隱藏畫質
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? 開啟：預設值依此處顯示設定 Open Gate 與影像區域。在錄影畫質之後套用
+
+On: the preset sets the video AF speed shown here
+=? 開啟：預設值設定此處顯示的影片 AF 速度

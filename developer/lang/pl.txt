@@ -2775,9 +2775,6 @@ Not set
 Capture current settings
 =? Zapisz bieżące ustawienia
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Zapisuje LUT, film, intensywność, View Assist, korektę ekspozycji i migawkę tak, jak są teraz ustawione. Przełączniki poniżej określają, które z nich preset stosuje
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Wł.: preset ustawia pokazany tu Live LUT. Wył.: LUT pozostaje bez zmian
 
@@ -2894,3 +2891,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Zapisane looki: zapisz LUT, film, View Assist, korektę ekspozycji i migawkę, a potem przywołuj je przyciskiem NOVA Fn (Preset 1..6, Cykl A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Ukryta 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : aparat odrzucił ustawienie w tym trybie
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Zapisuje poniższe ustawienia looku, aparatu i nagrywania tak, jak są teraz ustawione. Przełączniki określają, które z nich preset stosuje. Pierwszy zapis włącza tylko wiersze Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Wł.: preset ustawia pokazany tu styl zdjęć aparatu (odrzucane w trybach ze stałym stylem)
+
+White balance
+=? Balans bieli
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Wł.: preset ustawia pokazany tu tryb balansu bieli aparatu (tylko P, A, S i M). Wartość temperatury barwowej i własne dostrojenie aparatu nie są zapisywane
+
+NOVA WB shift
+=? Przesunięcie BB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Wł.: preset ustawia pokazany tu BB filmu i przesunięcie A/B i G/M od NOVA
+
+Recording
+=? Nagrywanie
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Wł.: preset ustawia pokazaną tu jakość nagrywania aparatu. Odrzucane, jeśli Format zapisu lub system częstotliwości klatek jej nie ma
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Wł.: preset ustawia pokazaną tu Ukrytą jakość NOVA
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Wł.: preset ustawia Open Gate i Obszar obrazu jak pokazano tu. Stosowane po jakości nagrywania
+
+On: the preset sets the video AF speed shown here
+=? Wł.: preset ustawia pokazaną tu szybkość AF wideo

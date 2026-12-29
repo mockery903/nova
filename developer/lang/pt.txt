@@ -2772,9 +2772,6 @@ Not set
 Capture current settings
 =? Capturar definições atuais
 
-Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
-=? Guarda a LUT, o filme, a intensidade, o View Assist, a correção da exposição e o obturador tal como estão agora. Os interruptores abaixo indicam quais a predefinição aplica
-
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 =? Lig.: a predefinição aplica a Live LUT mostrada aqui. Desl.: deixa a LUT como está
 
@@ -2891,3 +2888,54 @@ Saved looks for the NOVA Fn buttons. Not while recording
 
 Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
 =? Looks guardados: capture a LUT, o filme, o View Assist, a correção da exposição e o obturador e chame-os com um botão NOVA Fn (Predefinição 1..6, Ciclo A / B)
+
+ A/B 
+=?  A/B 
+
+ G/M 
+=?  G/M 
+
+Hidden 
+=? Oculta 
+
+Gate 
+=? Gate 
+
+AF 
+=? AF 
+
+: the camera refused a setting in this mode
+=? : a câmara recusou uma definição neste modo
+
+Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
+=? Guarda as definições de look, câmara e gravação abaixo tal como estão agora. Os interruptores indicam quais a predefinição aplica. Uma primeira captura liga só as linhas Look
+
+On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
+=? Lig.: a predefinição aplica o Estilo foto da câmara mostrado aqui (recusado em modos com estilo fixo)
+
+White balance
+=? Equilíbrio de brancos
+
+On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
+=? Lig.: a predefinição aplica o modo de equilíbrio de brancos da câmara mostrado aqui (só P, A, S e M). O valor da temperatura de cor e o ajuste fino próprio da câmara não são guardados
+
+NOVA WB shift
+=? Desvio EB NOVA
+
+On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
+=? Lig.: a predefinição aplica o EB do filme e o desvio A/B e G/M do NOVA mostrados aqui
+
+Recording
+=? Gravação
+
+On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
+=? Lig.: a predefinição aplica a qualidade de gravação da câmara mostrada aqui. Recusado se o Formato de gravação ou o sistema de frequência de imagens não a tiver
+
+On: the preset sets NOVA's Hidden quality shown here
+=? Lig.: a predefinição aplica a Qualidade oculta do NOVA mostrada aqui
+
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+=? Lig.: a predefinição aplica Open Gate e Área de imagem como mostrado aqui. Aplicado depois da qualidade de gravação
+
+On: the preset sets the video AF speed shown here
+=? Lig.: a predefinição aplica a velocidade AF de vídeo mostrada aqui
