@@ -2917,9 +2917,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : このモードではカメラが設定を受け付けませんでした
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? 下のルック、カメラ、記録の設定を現在のまま保存します。スイッチで、プリセットがどれを適用するかを決めます。最初の取り込みではルックの行だけがONになります
 
@@ -2952,3 +2949,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? ON: ここに表示の動画AFスピードを設定します
+
+ not in this mode
+=?  はこのモードでは不可

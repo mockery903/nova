@@ -3085,9 +3085,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : 此模式下相機拒絕了一項設定
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? 依目前設定儲存下方的風格、相機與錄影設定。開關決定預設值套用其中哪些。首次擷取只開啟風格各列
 
@@ -3120,3 +3117,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? 開啟：預設值設定此處顯示的影片 AF 速度
+
+ not in this mode
+=?  此模式下不可用

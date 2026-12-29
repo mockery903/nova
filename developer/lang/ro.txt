@@ -2883,9 +2883,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : camera a refuzat o setare în acest mod
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? Salvează setările de look, cameră şi înregistrare de mai jos aşa cum sunt setate acum. Comutatoarele arată pe care le aplică presetarea. O primă capturare porneşte doar rândurile Look
 
@@ -2918,3 +2915,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? Pornit: presetarea setează viteza AF video afişată aici
+
+ not in this mode
+=?  nu în acest mod

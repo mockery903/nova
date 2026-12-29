@@ -2907,9 +2907,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : камера отклонила настройку в этом режиме
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? Сохраняет настройки образа, камеры и записи ниже в текущем состоянии. Переключатели задают, что из этого применяет пресет. Первое сохранение включает только строки Образ
 
@@ -2942,3 +2939,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? Вкл: пресет ставит показанную здесь скорость AF для видео
+
+ not in this mode
+=?  не в этом режиме

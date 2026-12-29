@@ -89,8 +89,17 @@ static void apply_late(const pset *s, int m)                   /* after Rec Qual
     if (v) { feat_apply_video(); if (v == 2) k4_poll(); }
     settle_t = p_ticks() | 1;
 }
-static int cam_miss, want[3] = { -1, -1, -1 }, want_k;          /* camera rows of the last recall: checked once they settle */
-static int cam_miss;                                           /* a camera row the camera refused now (mode, Rec Format) */
+static int want[3] = { -1, -1, -1 }, want_k;          /* camera rows of the last recall: checked once they settle */
+static int cam_miss;                                           /* bits 1 Photo Style, 2 WB, 4 Rec Quality: refused now (mode, Rec Format) */
+static int pre_part;                                           /* the active preset is only partly applied: hollow PRE tag */
+static char *name_of(char *p, int k); static void note(const char *m, u32 ms);
+static void part_note(int k, int bits)                         /* "Preset 3: Photo Style, WB not in this mode" */
+{
+    static const char *const NM[3] = { "Photo Style", "WB", "Rec Quality" };
+    char m[160], *q = m; m[0] = 0; q = name_of(q, k); q = s_cat(q, ": "); int n = 0;
+    for (int i = 0; i < 3; i++) if (bits & (1 << i)) { if (n++) q = s_cat(q, ", "); q = s_cat(q, tr(NM[i])); }
+    s_cat(q, tr(" not in this mode")); note(m, 3500); pre_part = 1;
+}
 static const char *apply(const pset *s, int m)                 /* the rows m of s; returns a LUT / film name not on this card */
 {
     const char *miss = 0; int lk = 0; cam_miss = 0;
@@ -106,12 +115,12 @@ static const char *apply(const pset *s, int m)                 /* the rows m of 
         cfg.g9_eo_multi = s->eo[0]; cfg.g9_eo_centre = s->eo[1]; cfg.g9_eo_spot = s->eo[2]; g9p_ae_changed(&eo_it); }
     if ((m & P_SH) && (cfg.sscan != s->sscan || cfg.sscan_hz != s->hz || sh_ang != s->shang || sh_ai != s->shai)) {
         cfg.sscan = s->sscan; cfg.sscan_hz = s->hz; sh_ang = s->shang; sh_ai = s->shai; feat_apply_sscan(); }
-    if ((m & P_PS) && g9_cam_get(0) != s->ps && g9_cam_set(0, (u32)s->ps) < 0) cam_miss = 1;   /* the camera's Photo Style / WB: UI task, as the Fn functions */
-    if ((m & P_CWB) && g9_cam_get(1) != s->cwb && g9_cam_set(1, (u32)s->cwb) < 0) cam_miss = 1;
+    if ((m & P_PS) && g9_cam_get(0) != s->ps && g9_cam_set(0, (u32)s->ps) < 0) cam_miss |= 1;   /* the camera's Photo Style / WB: UI task, as the Fn functions */
+    if ((m & P_CWB) && g9_cam_get(1) != s->cwb && g9_cam_set(1, (u32)s->cwb) < 0) cam_miss |= 2;
     if ((m & P_AF) && af_vs != s->afvs) { af_vs = s->afvs < 0 || s->afvs > 5 ? 2 : s->afvs; af_vs_apply(); }
     late_rq = -1;
     if ((m & P_RQ) && s->rq >= 0 && rq_item() >= 0 && nm_get(rq_item()) != s->rq) {
-        if (nm_set(rq_item(), (u16)s->rq) < 0) cam_miss = 1; else late_rq = s->rq; }
+        if (nm_set(rq_item(), (u16)s->rq) < 0) cam_miss |= 4; else late_rq = s->rq; }
     if (m & (P_VQ | P_GATE)) { if (late_rq >= 0) { late_s = s; late_m = m; late_t = p_ticks(); } else apply_late(s, m); }
     settle_t = p_ticks() | 1;
     return miss;
@@ -190,7 +199,8 @@ static void pre_go(int k, int toggle)                         /* k 0: back to th
     pre_act = k; cap(&papplied); papplied_ok = 1;
     p = name_of(p, k);
     if (miss) { p = s_cat(p, ": "); p = s_cat(p, miss); s_cat(p, tr(" not on this card")); note(b, 3500); return; }
-    if (cam_miss) { s_cat(p, tr(": the camera refused a setting in this mode")); note(b, 3500); return; }
+    pre_part = 0;
+    if (cam_miss) { part_note(k, cam_miss); return; }
     want_k = k; want[0] = s->on & P_PS ? s->ps : -1; want[1] = s->on & P_CWB ? s->cwb : -1; want[2] = s->on & P_RQ ? s->rq : -1;
     p = s_cat(p, tr(" on: ")); parts(p, s, s->on, b + 100); note(b, 2500);
 }
@@ -212,23 +222,23 @@ void pre_tick(void)                                           /* NOVA's task, sl
     if (late_s || (settle_t && p_ticks() - settle_t < 2500u)) return;   /* camera rows land on the UI task: compare after they settle */
     if (settle_t) { settle_t = 0; papplied_ok = 0;
         if (want_k && want_k == pre_act) {                                  /* the camera took its rows? (it refuses some in iA, fixed-style modes ...) */
-            extern volatile int g9_cam_r[2]; char b[120], *p = b; b[0] = 0; int bad = 0;
-            if (want[0] >= 0 && g9_cam_get(0) != want[0]) { bad = 1; p = s_cat(p, " PS"); p += fmt_int(p, g9_cam_r[0]); { extern volatile int g9_cam_t[2]; p = s_cat(p, "t"); p += fmt_int(p, g9_cam_t[0] > 0 ? 1 : g9_cam_t[0]); } { int g9_cam_style_raw(void); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_get(0)); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_style_raw()); } }
-            if (want[1] >= 0 && g9_cam_get(1) != want[1]) { bad = 1; p = s_cat(p, " WB"); p += fmt_int(p, g9_cam_r[1]); }
-            if (want[2] >= 0 && rq_item() >= 0 && nm_get(rq_item()) != want[2]) { bad = 1; p = s_cat(p, " RQ"); }
-            if (bad) { char m[160]; m[0] = 0; char *q = name_of(m, want_k); q = s_cat(q, b); s_cat(q, tr(": the camera refused a setting in this mode")); note(m, 6000); }   /* test build: codes first (the note clips) */   /* test build: codes */
+            int bad = 0;
+            if (want[0] >= 0 && g9_cam_get(0) != want[0]) bad |= 1;
+            if (want[1] >= 0 && g9_cam_get(1) != want[1]) bad |= 2;
+            if (want[2] >= 0 && rq_item() >= 0 && nm_get(rq_item()) != want[2]) bad |= 4;
+            if (bad) part_note(want_k, bad);
         }
         want_k = 0; }
     if (!pre_act) return;
     if (pre_act > NPRE || !pre[pre_act - 1].has) { pre_act = 0; return; }
     pset cur; cap(&cur);
     if (!papplied_ok) { papplied = cur; papplied_ok = 1; return; }           /* after power-on: the state as restored */
-    if (!same(&cur, &papplied, pre[pre_act - 1].on)) { pre_act = 0; papplied_ok = 0; }   /* changed by hand: the preset ends */
+    if (!same(&cur, &papplied, pre[pre_act - 1].on)) { pre_act = 0; papplied_ok = 0; pre_part = 0; }   /* changed by hand: the preset ends */
 }
 int pre_tag(char *b)                                          /* the PRE row of the tag column */
 {
     b[0] = 0; if (!cfg.hud || !pre_act) return 0;
-    name_of(b, pre_act); return 1;
+    name_of(b, pre_act); return pre_part ? 2 : 1;                 /* 2: partly applied (hollow tag, as EXPO / VIEW) */
 }
 
 /* ---- NOVA.CFG: preN=has,on,str,eo0,eo1,eo2,sscan,hz,shang,shai / preN.lut= / preN.va= / preN.film= / presetN_name= ;

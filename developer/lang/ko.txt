@@ -2917,9 +2917,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : 이 모드에서 카메라가 설정을 거부했습니다
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? 아래 룩, 카메라, 녹화 설정을 지금 설정된 대로 저장합니다. 스위치로 프리셋이 그중 무엇을 적용할지 정합니다. 처음 저장하면 룩 행만 켜집니다
 
@@ -2952,3 +2949,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? 켜짐: 프리셋이 여기 표시된 동영상 AF 속도를 설정합니다
+
+ not in this mode
+=?  이 모드에서는 불가

@@ -2884,9 +2884,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : fotoaparát v tomto režimu odmítl nastavení
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? Uloží níže uvedená nastavení vzhledu, fotoaparátu a záznamu tak, jak jsou nyní nastavena. Přepínače určují, co z toho předvolba použije. První uložení zapne jen řádky Vzhled
 
@@ -2919,3 +2916,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? Zap.: předvolba nastaví zde zobrazenou rychlost AF pro video
+
+ not in this mode
+=?  v tomto režimu ne

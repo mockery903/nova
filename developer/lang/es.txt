@@ -2914,9 +2914,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : la cámara rechazó un ajuste en este modo
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? Guarda los ajustes de look, cámara y grabación de abajo tal como están ahora. Los interruptores indican cuáles aplica el preajuste. La primera captura solo activa las filas de Look
 
@@ -2949,3 +2946,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? On: el preajuste aplica la velocidad AF de vídeo mostrada aquí
+
+ not in this mode
+=?  no en este modo

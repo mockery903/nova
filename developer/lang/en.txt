@@ -983,298 +983,298 @@ Tools
 # pages.c:556
 About
 
-# presets.c:120
-End
-
-# presets.c:120
-Preset 1
-
-# presets.c:120
-Preset 2
-
-# presets.c:120
-Preset 3
-
-# presets.c:120
-Preset 4
-
-# presets.c:120
-Preset 5
-
-# presets.c:120
-Preset 6
-
-# presets.c:126
-/6 EV
-
-# presets.c:129
-Shutter: camera
-
-# presets.c:133
-Style: Standard
-
-# presets.c:133
-Style: Vivid
-
-# presets.c:133
-Style: Natural
-
-# presets.c:133
-Style: Monochrome
-
-# presets.c:133
-Style: L.Monochrome
-
-# presets.c:133
-Style: Scenery
-
-# presets.c:134
-Style: Portrait
-
-# presets.c:134
-Style: Custom
-
-# presets.c:134
-Style: Cinelike D
-
-# presets.c:134
-Style: Cinelike V
-
-# presets.c:135
-WB: AWB
-
-# presets.c:135
-WB: Daylight
-
-# presets.c:135
-WB: Cloudy
-
-# presets.c:135
-WB: Shade
-
-# presets.c:135
-WB: Incandescent
-
-# presets.c:135
-WB: Flash
-
-# presets.c:135
-WB: White set 1
-
-# presets.c:136
-WB: White set 2
-
-# presets.c:136
-WB: White set 3
-
-# presets.c:136
-WB: White set 4
-
-# presets.c:136
-WB: Colour temp.
-
-# presets.c:143
+# presets.c:97
 Photo Style
 
-# presets.c:146
- A/B 
-
-# presets.c:146
- G/M 
-
-# presets.c:148
+# presets.c:97
 Rec Quality
 
-# presets.c:153
+# presets.c:100
+ not in this mode
+
+# presets.c:129
+End
+
+# presets.c:129
+Preset 1
+
+# presets.c:129
+Preset 2
+
+# presets.c:129
+Preset 3
+
+# presets.c:129
+Preset 4
+
+# presets.c:129
+Preset 5
+
+# presets.c:129
+Preset 6
+
+# presets.c:135
+/6 EV
+
+# presets.c:138
+Shutter: camera
+
+# presets.c:142
+Style: Standard
+
+# presets.c:142
+Style: Vivid
+
+# presets.c:142
+Style: Natural
+
+# presets.c:142
+Style: Monochrome
+
+# presets.c:142
+Style: L.Monochrome
+
+# presets.c:142
+Style: Scenery
+
+# presets.c:143
+Style: Portrait
+
+# presets.c:143
+Style: Custom
+
+# presets.c:143
+Style: Cinelike D
+
+# presets.c:143
+Style: Cinelike V
+
+# presets.c:144
+WB: AWB
+
+# presets.c:144
+WB: Daylight
+
+# presets.c:144
+WB: Cloudy
+
+# presets.c:144
+WB: Shade
+
+# presets.c:144
+WB: Incandescent
+
+# presets.c:144
+WB: Flash
+
+# presets.c:144
+WB: White set 1
+
+# presets.c:145
+WB: White set 2
+
+# presets.c:145
+WB: White set 3
+
+# presets.c:145
+WB: White set 4
+
+# presets.c:145
+WB: Colour temp.
+
+# presets.c:155
+ A/B 
+
+# presets.c:155
+ G/M 
+
+# presets.c:162
 No film
 
-# presets.c:166
+# presets.c:175
 Strength 
 
-# presets.c:166
+# presets.c:175
 View 
 
-# presets.c:166
+# presets.c:175
 Offset 
 
-# presets.c:167
+# presets.c:176
 Hidden 
 
-# presets.c:167
+# presets.c:176
 Gate 
 
-# presets.c:167
+# presets.c:176
 AF 
 
-# presets.c:178
+# presets.c:187
 Presets: not while recording
 
-# presets.c:180
+# presets.c:189
 Presets off
 
-# presets.c:182
+# presets.c:191
  off
 
-# presets.c:185
+# presets.c:194
  is empty
 
-# presets.c:191
+# presets.c:200
  not on this card
 
-# presets.c:192
-: the camera refused a setting in this mode
-
-# presets.c:193
+# presets.c:204
  on: 
 
-# presets.c:199
+# presets.c:210
 Cycle B is empty
 
-# presets.c:199
+# presets.c:210
 Cycle A is empty
 
-# presets.c:313
+# presets.c:332
 Captured. Switch off what this preset should leave alone
 
-# presets.c:313
+# presets.c:332
 Captured: the switches stay as they were
 
-# presets.c:318
+# presets.c:337
 Preset cleared
 
-# presets.c:320
+# presets.c:339
 Not set
 
-# presets.c:322
+# presets.c:341
 Capture current settings
 
-# presets.c:322
+# presets.c:341
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 
-# presets.c:324
+# presets.c:343
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 
-# presets.c:325
+# presets.c:344
 Film
 
-# presets.c:325
+# presets.c:344
 On: the preset loads the film shown here. Off: it leaves the film as it is
 
-# presets.c:326
+# presets.c:345
 On: the preset sets the film strength shown here
 
-# presets.c:327
+# presets.c:346
 On: the preset sets the View Assist LUT shown here (Off = View Assist off)
 
-# presets.c:328
+# presets.c:347
 Exposure offset
 
-# presets.c:328
+# presets.c:347
 On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
 
-# presets.c:329
+# presets.c:348
 On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
 
-# presets.c:331
+# presets.c:350
 On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
 
-# presets.c:332
+# presets.c:351
 White balance
 
-# presets.c:332
+# presets.c:351
 On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
 
-# presets.c:333
+# presets.c:352
 NOVA WB shift
 
-# presets.c:333
+# presets.c:352
 On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 
-# presets.c:334
+# presets.c:353
 Recording
 
-# presets.c:335
+# presets.c:354
 On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
 
-# presets.c:336
+# presets.c:355
 On: the preset sets NOVA's Hidden quality shown here
 
-# presets.c:337
+# presets.c:356
 On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
 
-# presets.c:338
+# presets.c:357
 On: the preset sets the video AF speed shown here
 
-# presets.c:339
+# presets.c:358
 Name
 
-# presets.c:339
+# presets.c:358
 Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
 
-# presets.c:340
+# presets.c:359
 Clear preset
 
-# presets.c:340
+# presets.c:359
 Empties this preset. Its Fn buttons then do nothing
 
-# presets.c:345
+# presets.c:364
 Empty
 
-# presets.c:362
+# presets.c:381
 One press on its NOVA Fn button recalls it, a second press brings back what you had before
 
-# presets.c:364
+# presets.c:383
 Cycles
 
-# presets.c:365
+# presets.c:384
 Cycle A
 
-# presets.c:365
+# presets.c:384
 Each press of its NOVA Fn button goes to the next step
 
-# presets.c:366
+# presets.c:385
 Cycle B
 
-# presets.c:366
+# presets.c:385
 A second cycle on its own button
 
-# presets.c:377
+# presets.c:396
 A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
 
-# presets.c:378
+# presets.c:397
 Step 1
 
-# presets.c:378
+# presets.c:397
 Step 2
 
-# presets.c:378
+# presets.c:397
 Step 3
 
-# presets.c:378
+# presets.c:397
 Step 4
 
-# presets.c:378
+# presets.c:397
 Step 5
 
-# presets.c:378
+# presets.c:397
 Step 6
 
-# presets.c:380
+# presets.c:399
 Capture, then choose with the switches what this preset applies
 
-# presets.c:382
+# presets.c:401
 Steps of the Cycle A button
 
-# presets.c:382
+# presets.c:401
 Steps of the Cycle B button
 
-# presets.c:383
+# presets.c:402
 Presets
 
-# presets.c:383
+# presets.c:402
 Saved looks for the NOVA Fn buttons. Not while recording
 
-# presets.c:384
+# presets.c:403
  of 6 set
 
 # g9menu.c:34

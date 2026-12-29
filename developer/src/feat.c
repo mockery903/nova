@@ -1465,7 +1465,7 @@ void feat_draw_tags(int w, const char *b, int hol)
     for (int r = 0; r < 9 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
-        feat_draw_tag(0, y, tw, 20, tg[r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 7 ? 0 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        feat_draw_tag(0, y, tw, 20, tg[r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
         g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
     }

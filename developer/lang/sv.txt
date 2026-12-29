@@ -2881,9 +2881,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : kameran nekade en inställning i detta läge
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? Sparar look-, kamera- och inspelningsinställningarna nedan som de är inställda nu. Brytarna anger vilka av dem förinställningen tillämpar. En första sparning slår bara på Look-raderna
 
@@ -2916,3 +2913,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? På: förinställningen ställer in AF-hastigheten för video som visas här
+
+ not in this mode
+=?  inte i detta läge

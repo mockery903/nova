@@ -2881,9 +2881,6 @@ Gate
 AF 
 =? AF 
 
-: the camera refused a setting in this mode
-=? : kameraet afviste en indstilling i denne tilstand
-
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 =? Gemmer look-, kamera- og optageindstillingerne nedenfor, som de er indstillet nu. Kontakterne angiver, hvilke af dem forindstillingen anvender. Første gang slås kun Look-rækkerne til
 
@@ -2916,3 +2913,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 On: the preset sets the video AF speed shown here
 =? On: forindstillingen sætter den viste AF-hastighed for video
+
+ not in this mode
+=?  ikke i denne tilstand
