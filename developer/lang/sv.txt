@@ -1781,6 +1781,9 @@ This item cannot be registered
 Registered in My Menu
 =? Registrerad i Min meny
 
+Registered. Saved when you leave the menu
+=? Registrerad. Sparas när du lämnar menyn
+
 My Menu is full (23 items)
 =? Min meny är full (23 alternativ)
 

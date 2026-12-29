@@ -1701,6 +1701,9 @@ This item cannot be registered
 Registered in My Menu
 = 已登錄至我的選單
 
+Registered. Saved when you leave the menu
+=? 已登錄。離開選單後儲存
+
 Already registered
 = 已登錄
 

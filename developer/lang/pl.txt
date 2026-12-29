@@ -849,6 +849,9 @@ This function is not available
 Registered in My Menu
 = Dodano do Mojego menu
 
+Registered. Saved when you leave the menu
+=? Dodano. Zapisane po wyjściu z menu
+
 Already registered
 = Już dodano
 

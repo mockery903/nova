@@ -1438,6 +1438,9 @@ This item cannot be registered
 Registered in My Menu
 = Registrado en Mi menú
 
+Registered. Saved when you leave the menu
+=? Registrado. Se guarda al salir del menú
+
 Already registered
 = Ya registrado
 

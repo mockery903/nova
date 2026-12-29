@@ -1781,6 +1781,9 @@ This item cannot be registered
 Registered in My Menu
 =? Înregistrat în Meniul Meu
 
+Registered. Saved when you leave the menu
+=? Înregistrat. Se salvează la ieșirea din meniu
+
 My Menu is full (23 items)
 =? Meniul Meu e plin (23 elemente)
 

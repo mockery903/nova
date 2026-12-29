@@ -1526,6 +1526,9 @@ This item cannot be registered
 Registered in My Menu
 =? Registrert i Min meny
 
+Registered. Saved when you leave the menu
+=? Registrert. Lagres når du går ut av menyen
+
 Already registered
 =? Allerede registrert
 

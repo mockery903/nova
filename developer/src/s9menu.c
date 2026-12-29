@@ -668,6 +668,10 @@ static void activate_row(const row_t *r, int screen_row)
         u16 key = r->kind == RK_NAT ? nm_key(r->ref) : r->kind == RK_NOVA ? nova_key(nv[r->ref]) : 0;
         if (!key) { msg(L2("This item cannot be registered")); return; }
         int e = nm_my_add(&my, key); my_changed();   /* build 3: my_changed marks NOVA.CFG for the s9.* re-write on close */
+#ifdef NOVA_G80
+        /* 29 Dec (#5): My Menu is written to the card only after the menu closes (no card writes while a NOVA menu is open, b26) */
+        if (e == 0) s9_toast(L2("Registered. Saved when you leave the menu"), 2500); else
+#endif
         s9_toast(e == 0 ? L2("Registered in My Menu") : e == -2 ? L2("Already registered") : L2("My Menu is full (23 items)"), 1300);
         return; }
     switch (r->kind) {

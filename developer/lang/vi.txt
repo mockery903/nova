@@ -1701,6 +1701,9 @@ This item cannot be registered
 Registered in My Menu
 =? Đã đăng ký vào Menu của tôi
 
+Registered. Saved when you leave the menu
+=? Đã đăng ký. Được lưu khi bạn thoát menu
+
 Already registered
 = Đã đăng ký
 

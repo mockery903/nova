@@ -1802,6 +1802,9 @@ This item cannot be registered
 Registered in My Menu
 =? Menüm'e kaydedildi
 
+Registered. Saved when you leave the menu
+=? Kaydedildi. Menüden çıkınca saklanır
+
 My Menu is full (23 items)
 =? Menüm dolu (23 öğe)
 

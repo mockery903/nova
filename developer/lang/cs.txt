@@ -1778,6 +1778,9 @@ This item cannot be registered
 Registered in My Menu
 =? Registrováno v Mé nabídce
 
+Registered. Saved when you leave the menu
+=? Registrováno. Uloží se po opuštění nabídky
+
 My Menu is full (23 items)
 =? Moje nabídka je plná (23 položek)
 

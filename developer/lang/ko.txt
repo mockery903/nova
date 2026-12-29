@@ -1701,6 +1701,9 @@ This item cannot be registered
 Registered in My Menu
 = 마이 메뉴에 등록됨
 
+Registered. Saved when you leave the menu
+=? 등록됨. 메뉴를 나가면 저장됩니다
+
 Already registered
 = 이미 등록됨
 

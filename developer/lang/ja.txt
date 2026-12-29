@@ -1701,6 +1701,9 @@ This item cannot be registered
 Registered in My Menu
 = マイメニューに登録しました
 
+Registered. Saved when you leave the menu
+=? 登録しました。メニューを閉じると保存されます
+
 Already registered
 = 既に登録されています
 

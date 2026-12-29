@@ -1796,6 +1796,9 @@ This item cannot be registered
 Registered in My Menu
 =? Regisztrálva a Saját menüben
 
+Registered. Saved when you leave the menu
+=? Regisztrálva. A menüből kilépéskor mentődik
+
 My Menu is full (23 items)
 =? A Saját menü megtelt (23 elem)
 

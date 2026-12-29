@@ -1799,6 +1799,9 @@ This item cannot be registered
 Registered in My Menu
 =? Καταχωρίστηκε στο μενού μου
 
+Registered. Saved when you leave the menu
+=? Καταχωρίστηκε. Αποθηκεύεται όταν βγείτε από το μενού
+
 My Menu is full (23 items)
 =? Το μενού μου είναι πλήρες (23 στοιχεία)
 

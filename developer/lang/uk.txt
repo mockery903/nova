@@ -1592,6 +1592,9 @@ This item cannot be registered
 Registered in My Menu
 =? Додано в Моє меню
 
+Registered. Saved when you leave the menu
+=? Додано. Збережеться після виходу з меню
+
 Already registered
 =? Уже додано
 

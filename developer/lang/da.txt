@@ -1757,6 +1757,9 @@ This item cannot be registered
 Registered in My Menu
 =? Registreret i Min menu
 
+Registered. Saved when you leave the menu
+=? Registreret. Gemmes, når du forlader menuen
+
 My Menu is full (23 items)
 =? Min menu er fuld (23 punkter)
 
