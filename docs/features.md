@@ -103,7 +103,7 @@ NOVA never changes or deletes files in this folder.
 | **Open gate 4:3 24p** | 3328×2496 at 24p from almost the whole sensor height (crop 1.11). Set *Rec Quality* to 4K 24p and *Aspect Ratio* to 4:3 first. Not with 4K Photo. |
 | **4K 24p** | *24.00p (crop)*, *23.98p full width*, *24.00p full width* (16:9). Set *Rec Quality* 4K 24p first. Includes a fix so the camera plays 24.00p files back. |
 | **4K bitrate** | 125 / 150 / 200 Mbps for all 4K modes, including 4K 24p and open gate. Needs a V60+ card. |
-| **Hidden quality** | FHD 60p / 30p / 24p 200 Mbps ALL-Intra, FHD 100 Mbps and 50 Mbps, HD 720 60p (MP4). Set back to *Camera menu* before switching off. |
+| **Hidden quality** | FHD ALL-Intra (G80 measured: 60p ~200 Mbps, 30p ~100 Mbps, 24p ~75 Mbps), FHD 100 Mbps and 50 Mbps long-GOP (MP4). Set back to *Camera menu* before switching off. |
 | **Remove 29:59 limit** | Record longer than 29 minutes 59 seconds. |
 | **Synchro Scan** | Shutter = 1 / frequency in 0.1 Hz steps (Creative Video mode) against banding from screens and lights. Peek with DISP. and turn the dial to tune it. |
 | **Auto level control off** | Fixed microphone gain: no pumping (watch for clipping). |

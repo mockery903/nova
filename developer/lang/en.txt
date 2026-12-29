@@ -378,13 +378,13 @@ When low
 Camera menu
 
 # pages.c:263
-FHD 60p ALL-I ~100M
+FHD 60p ALL-I ~200M
 
 # pages.c:263
-FHD 30p ALL-I ~50M
+FHD 30p ALL-I ~100M
 
 # pages.c:263
-FHD 24p ALL-I ~40M
+FHD 24p ALL-I ~75M
 
 # pages.c:263
 FHD 60p ~100M
