@@ -90,7 +90,7 @@ static char *sh_txt(char *p, const pset *s)
 {
     if (!s->sscan) return s_cat(p, tr("Shutter: camera"));
     if (s->shang) return sh_fmt_angle(p, sh_a10_of(s->shai));
-    p = s_cat(p, "Synchro "); p += fmt_int(p, s->hz / 100); if (s->hz % 100) { *p++ = '.'; *p++ = (char)('0' + (s->hz / 10) % 10); } return s_cat(p, " Hz");
+    p = s_cat(p, "Synchro "); p += fmt_int(p, s->hz / 100); if (s->hz % 100) { *p++ = '.'; *p++ = (char)('0' + (s->hz / 10) % 10); *p = 0; } return s_cat(p, " Hz");
 }
 static char *row_txt(char *p, const pset *s, int r)            /* the captured value of row r (0 LUT .. 5 shutter) */
 {
@@ -170,7 +170,7 @@ static char *put_ints(char *p, const char *k, const int *v, int n)
     for (int i = 0; i < n; i++) { if (i) *p++ = ','; p += fmt_int(p, v[i]); }
     *p++ = '\n'; *p = 0; return p;
 }
-static char *put_str(char *p, const char *k, const char *v) { if (!v[0]) return p; p = s_cat(p, k); *p++ = '='; p = s_cat(p, v); *p++ = '\n'; *p = 0; return p; }
+static char *put_str(char *p, const char *k, const char *v) { if (!v[0]) return p; p = s_cat(p, k); *p++ = '='; *p = 0; p = s_cat(p, v);   /* s_cat appends at the 0: terminate first */ *p++ = '\n'; *p = 0; return p; }
 static char *put_set(char *p, char slot, const pset *s, char *lim)
 {
     char k[12] = "pre?"; k[3] = slot; int v[10] = { s->has, s->on, s->str, s->eo[0], s->eo[1], s->eo[2], s->sscan, s->hz, s->shang, s->shai };
