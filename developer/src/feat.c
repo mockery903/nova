@@ -100,7 +100,7 @@ static int lutfilm_active(void); int feat_film_curve_y(const u8 *tab, int s, int
 /* Strength of a look. V-Log L looks are an encoding, not a grade: always the full curve (a blend with the Photo Style's own
  * curve is neither V-Log nor the style, and a V-Log LUT in post then gives wrong tones) */
 #ifdef NOVA_G80                                  /* GX80: no room left below the journal (gx80-release-drift); feat.h maps it to Strength */
-int feat_look_strength(int lk) { return feat_vlog_companion(lk) >= 0 ? 100 : cfg.look_strength; }
+static int look_flat8(int lk) { const char *n; if (lk <= 0 || lk > n_looks) return 0; n = look_get(lk)->name; return n[0] == 'F' && n[4] == '-' && n[5] == '8' && !n[6]; }   /* 30 Dec: Flat-8 (gen/mkflat8.py) is an encoding too: its decode LUTs on the PC need the exact record */ int feat_look_strength(int lk) { return feat_vlog_companion(lk) >= 0 || look_flat8(lk) ? 100 : cfg.look_strength; }
 #endif
 int look_curve_y(int look, int x)
 {
