@@ -7,6 +7,34 @@ loader API level it requires.
 
 ## [Unreleased]
 
+## [1.0.20-g80-beta] - 2026-12-29
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
+
+Archive: `NOVA-1.0.20-g80-beta.zip`, SHA-256 `ecb9eb3a803518286726a4bc03b96577adad3a86aea643c22da93aae15905240`, loader API level `1`
+
+### Added
+
+- G80: **Battery tag.** A BATT row in the tag column shows the battery in %, an estimate from the battery voltage the
+  camera measures (0.01 V steps, smoothed, shown in 5 % steps). Settings: Off / Always / When low (default; shows at
+  30 % and below). The value dips while recording and recovers after. Needs HUD style Native-like.
+
+### Changed
+
+- G80: adding an item to My Menu now says "Registered. Saved when you leave the menu". My Menu is written to the card
+  once the menu is closed.
+
+### Fixed
+
+- G80: the S9-style help box (DISP.) wraps Chinese and Japanese text, grows with long texts instead of running out of
+  the box, and long help texts (View Assist) are shown translated. Reported in mockery903/nova#5.
+- Installer, factory firmware 1.61: the last step ("clean up the card") refused to copy NOVA because it still treated
+  the camera as 1.61. It now copies the NOVA for G80 1.6, the firmware the camera was moved to.
+
+### Translations
+
+- The new texts in all 23 languages (machine-assisted).
+
 ## [1.0.19-g80-beta] - 2026-12-29
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta. Installer-only release.

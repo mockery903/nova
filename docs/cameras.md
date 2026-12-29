@@ -28,7 +28,7 @@ RIGHT**; G80 family **DISP. + AF/AE LOCK + RIGHT** with the mode dial on **P** a
 
 ## Features per model
 
-The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.18-g80-beta; rows marked *next
+The GX80 column describes the NOVA 1.0.0 release. The G80 column describes NOVA 1.0.20-g80-beta; rows marked *next
 release* are built and camera-tested on the G80 but not in a published release yet.
 
 What the words mean:
@@ -103,6 +103,7 @@ What the words mean:
 | Camera menu theme | Yes | Not on this model (no free memory for its images) |
 | HUD style (NOVA pills or camera-like tags) | Not on this model | Yes |
 | Clean view: exposure readout while you change a value | Not on this model | Yes |
+| Battery % in the tag column (estimate from the battery voltage) | Not on this model | Yes |
 | Start-up indicator | Yes | Yes |
 | Languages: English, Italian, German, French, Spanish and partial translations | Yes | Yes |
 | Languages: Japanese, Chinese, Korean, Vietnamese (camera's own font) | Not on this model | Yes |
