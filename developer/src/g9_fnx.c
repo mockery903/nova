@@ -83,10 +83,24 @@ static int set_wb(u32 wb)                         /* UI task; the Q.MENU WB hand
     fw(FW_REDRAW, 0, 0, 0);
     return 1;
 }
+#ifdef NOVA_G80
+/* 30 Dec 2026: the ported FW_PS_OK (0x36c0f2) is the middle of another function (a mode check: r0 in 3/4/0x13..0x15),
+ * so it refused every style. The G80's own complete style set (setter 0x36bef6 + mode memory 0x21553c + 0x3d6a60 +
+ * dirty) is 0x3d6d96, called by its menu at 0x3d70d6 / 0x3d710e. Shift form: the port rewriter leaves it alone. */
+#define G80_PS_FULL    ((0x3d6d9u << 4) | 0x6u)
+#endif
 static int set_style(u32 st)                      /* UI task; the Q.MENU style handler sequence (0x3a1134..0x3a1148, 0x3a1300) */
 {
     if (!cfg.rec_in_wb && fw(FW_RECORDING, 0, 0, 0) != 0) return G9P_ERR_STATE;
-    if (fw(FW_PS_OK, st, 0, 0) == 0) return G9P_ERR_STATE;      /* mode with a fixed style, or 8/9 not unlocked */
+#ifdef NOVA_G80
+    if (!pasm() || st > 9) return G9P_ERR_STATE;          /* no availability check found yet: P / A / S / M (and Creative Video) only */
+    if (((u32)p_peek16(G80_PS_FULL) | ((u32)p_peek16(G80_PS_FULL + 2) << 16)) != 0x2100b510u) return G9P_ERR_VERSION;
+    { int pstyle_current(void); if (pstyle_current() == (int)st) return 1; }
+    fw(G80_PS_FULL, st, 0, 0);
+    fw(FW_REDRAW, 0, 0, 0);
+    return 1;
+#endif
+    if (fw(FW_PS_OK, st, 0, 0) == 0) return G9P_ERR_STATE;      /* mode with a fixed style, or 8/9 not unlocked */   /* G80: not reached */
 #ifdef NOVA_G80
     { int pstyle_current(void); if (pstyle_current() == (int)st) return 1; }   /* 30 Dec: the live style (pstyle.c, G80-verified); S_STYLE can lag */
 #else
@@ -135,7 +149,8 @@ int g9_fn_queue(int id, int pressed) { return p_ui_call((u32)&fn_job, (u32)id, (
 /* 30 Dec: presets.c sets the camera's Photo Style (what 0) / WB mode (what 1, raw code) the way the Fn functions do, on the UI task */
 volatile int g9_cam_r[2] = { 99, 99 };          /* last result per what: 1 set, <0 refused (diagnostic for presets) */
 static u32 cam_job(u32 what, u32 v, u32 a2, u32 a3) { (void)a2; (void)a3; int r = ok_fw ? (what ? set_wb(v) : set_style(v)) : -99; g9_cam_r[what & 1] = r; return (u32)r; }
-int g9_cam_set(int what, u32 v) { g9_cam_r[what & 1] = 98; if (!ok_fw && g9_fnx_init() < 0) return -1; return p_ui_call((u32)&cam_job, (u32)what, v, 0, 0); }
+volatile int g9_cam_t[2];                       /* last ticket (diagnostic) */
+int g9_cam_set(int what, u32 v) { g9_cam_r[what & 1] = 98; if (!ok_fw && g9_fnx_init() < 0) return g9_cam_t[what & 1] = -9; return g9_cam_t[what & 1] = p_ui_call((u32)&cam_job, (u32)what, v, 0, 0); }
 int g9_cam_get(int what) { int pstyle_current(void); return what ? p_peek8(S2_WB) : pstyle_current(); }
 int g9_cam_style_raw(void) { return p_peek8(S_STYLE); }
 #endif

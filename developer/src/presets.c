@@ -213,7 +213,7 @@ void pre_tick(void)                                           /* NOVA's task, sl
     if (settle_t) { settle_t = 0; papplied_ok = 0;
         if (want_k && want_k == pre_act) {                                  /* the camera took its rows? (it refuses some in iA, fixed-style modes ...) */
             extern volatile int g9_cam_r[2]; char b[120], *p = b; b[0] = 0; int bad = 0;
-            if (want[0] >= 0 && g9_cam_get(0) != want[0]) { bad = 1; p = s_cat(p, " PS"); p += fmt_int(p, g9_cam_r[0]); { int g9_cam_style_raw(void); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_get(0)); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_style_raw()); } }
+            if (want[0] >= 0 && g9_cam_get(0) != want[0]) { bad = 1; p = s_cat(p, " PS"); p += fmt_int(p, g9_cam_r[0]); { extern volatile int g9_cam_t[2]; p = s_cat(p, "t"); p += fmt_int(p, g9_cam_t[0] > 0 ? 1 : g9_cam_t[0]); } { int g9_cam_style_raw(void); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_get(0)); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_style_raw()); } }
             if (want[1] >= 0 && g9_cam_get(1) != want[1]) { bad = 1; p = s_cat(p, " WB"); p += fmt_int(p, g9_cam_r[1]); }
             if (want[2] >= 0 && rq_item() >= 0 && nm_get(rq_item()) != want[2]) { bad = 1; p = s_cat(p, " RQ"); }
             if (bad) { char m[160]; m[0] = 0; char *q = name_of(m, want_k); q = s_cat(q, b); s_cat(q, tr(": the camera refused a setting in this mode")); note(m, 6000); }   /* test build: codes first (the note clips) */   /* test build: codes */
