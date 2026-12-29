@@ -7,7 +7,15 @@ loader API level it requires.
 
 ## [Unreleased]
 
+### Changed
+
+- G80 False colour button: False colour is recorded into the clip. A note now says so when a recording starts with
+  it on, and with HUD style Native-like the LUT tag blinks while recording.
+
 ### Fixed
+
+- G80 False colour button during a recording: the camera keeps its colour table until the recording ends, so the
+  button now refuses with "False colour: not while recording". Before, it said "on" while nothing changed.
 
 - Installer, factory firmware 1.61: the last step now uses the firmware the camera reports after the cold start
   (G80 1.6), and the final message names it, instead of "G80 1.61 (experimental)". Contributed by jeffreygaoo
