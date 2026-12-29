@@ -562,10 +562,54 @@ static int br_stock_restore(void)            /* every location the bitrate code 
     }
     br_restore_count += n; return n;
 }
+#ifdef NOVA_G80
+/* G80 4K / open gate bitrate 120 Mbps (camera-tested 30 Dec 2026, docs/G80-4K-BITRATE.md). The long-GOP clamp 0x1f4bcc is
+ * min(K x w17, w15), K = the literal at 0x1f4ee8 (48 M per stripe), w17 = the entry's stripe count (2), NEVER written: w17 = 3
+ * broke the GX80. 120M: K 60 M (cap 120 M), w5 / w15 125 / 120 M, rc +0x1a0 / +0x1f8 and r12 w0 / w1 scaled x1.25 (as in
+ * Panasonic's own 192 M entries). Open gate measured 96 -> 118 Mbps, average QP 28.1 -> 24.4. 132 M and 144 M (also with a
+ * x1.5 stream buffer) hung the camera at record start (0-byte file, battery pull): 120 M is the ceiling. Every word is
+ * compared with its stock value before it is written; Camera writes the stock values back; nothing changes while recording. */
+#define BRG_K       G80A(0x1f4, 0xee8)
+#define BRG_KSTOCK  0x02dc6c00u                                     /* 48,000,000 */
+#define BRG_KNEW    0x03938700u                                     /* 60,000,000: cap 120 M with w17 = 2 */
+#define BRG_ENC     G80A(0x1d89, 0xcfc)                             /* encoder entries, 0x68 bytes */
+static const u8  BRG_I[6]  = { 9, 10, 13, 14, 21, 26 };             /* 4K 29.97 / 25p, open gate 4:3 29.97 / 25 / 24.00 / 23.976 */
+static const u32 BRG_RC[6] = { G80A(0x1d4e, 0x53c), G80A(0x1d4e, 0x8b4), G80A(0x1d4f, 0x31c), G80A(0x1d4f, 0x694), G80A(0x1d50, 0xedc), G80A(0x1d52, 0x034) };
+static const u32 BRG_RB[6] = { G80A(0x1d80, 0xaa0), G80A(0x1d80, 0xaac), G80A(0x1d80, 0xad0), G80A(0x1d80, 0xadc), G80A(0x1d80, 0xb30), G80A(0x1d80, 0xb6c) };
+static const u32 BRG_V[2][6] = {                                    /* w5, w15, rc +0x1a0, rc +0x1f8, r12 w0, r12 w1 */
+    { 100000000u,  96000000u, 1500000u, 23760u, 103124u,  92812u },
+    { 125000000u, 120000000u, 1875000u, 29700u, 128905u, 116015u } };
+static u8 brg_lvl[6]; static int brg_k_on;
+static int brg_set(int i, int lvl)                                  /* entry i to lvl; 0 if a word is not as expected */
+{
+    u32 e = BRG_ENC + 0x68u * BRG_I[i], a[6] = { e + 0x14, e + 0x3c, BRG_RC[i] + 0x1a0, BRG_RC[i] + 0x1f8, BRG_RB[i], BRG_RB[i] + 4 };
+    if (p_peek32(e + 0x44) != 2) return 0;                          /* w17: two stripes, read only */
+    int cur = brg_lvl[i], j;
+    for (j = 0; j < 6 && p_peek32(a[j]) == BRG_V[cur][j]; j++) ;
+    if (j < 6) { cur ^= 1; for (j = 0; j < 6 && p_peek32(a[j]) == BRG_V[cur][j]; j++) ; }   /* left by an earlier run (RAM kept) */
+    if (j < 6) return 0;
+    for (j = 0; j < 6; j++) if (BRG_V[lvl][j] != BRG_V[cur][j]) p_poke32(a[j], BRG_V[lvl][j]);
+    brg_lvl[i] = (u8)lvl; return 1;
+}
+static void br_apply_g80(void)
+{
+    int lvl = cfg.br4k == 1;
+    if (p_recording()) return;                                      /* never under a running encoder */
+    u32 k = p_peek32(BRG_K);
+    if (k == BRG_KNEW) brg_k_on = 1;                                /* raised by an earlier run */
+    else if (k != BRG_KSTOCK) { cfg.br4k = 0; set_status("Bitrate: camera tables not as expected, not changed"); return; }
+    int ok = 0;
+    for (int i = 0; i < 6; i++) ok += brg_set(i, lvl);
+    if (lvl && !brg_k_on) { p_poke32(BRG_K, BRG_KNEW); brg_k_on = 1; }
+    if (!lvl && brg_k_on) { p_poke32(BRG_K, BRG_KSTOCK); brg_k_on = 0; }
+    if (lvl) set_status(ok == 6 ? "Bitrate 120 Mbps: 4K 30p / 25p and open gate" : "Bitrate 120 Mbps: some modes not as expected, kept at camera");
+    br_dbg[0] = ok; br_dbg[1] = lvl;
+}
+#endif
 static void br_apply(void)
 {
 #ifdef NOVA_G80
-    cfg.br4k = 0; return;                       /* port13 G80: see br_experimental */
+    br_apply_g80(); return;
 #endif
     if (!br_experimental) cfg.br4k = 0;
     if (cfg.br4k == 0) { if (!p_recording()) br_dbg[0] = -br_stock_restore(); return; }
@@ -2504,7 +2548,7 @@ void feat_tick(u32 now, int open)
         { static int br_rec_was; static u32 br_rec_t0;          /* b20: a bitrate override whose recording dies within 3 s is undone */
           int rec = p_recording();
           if (rec && !br_rec_was) br_rec_t0 = now;
-          if (!rec && br_rec_was && cfg.br4k && now - br_rec_t0 < 3000u) { cfg.br4k = 0; br_apply(); feat_note(tr("4K bitrate: the recording failed, back to Camera"), 6000); }
+          if (!rec && br_rec_was && cfg.br4k && now - br_rec_t0 < 3000u) { cfg.br4k = 0; br_apply(); feat_note(tr("4K bitrate: the recording failed, back to Camera"), 6000); }   /* G80: also undoes 120 Mbps */
           br_rec_was = rec; }
 #ifdef NOVA_G80
 #define PB_OK "Open gate clip playable in camera: "

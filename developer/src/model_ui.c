@@ -6,7 +6,7 @@
 #ifdef NOVA_G80
 static const char *const HIDE[] = {                                        /* confirmed incompatible only (owner rule) */
     "Cinelike D / V in Photo Style",
-    "4K bitrate (experimental)",                                              /* owner 19 Dec: hidden; encoder tables risky (a GX80 stayed broken), little gain */
+    /* "4K bitrate (experimental)": shown since 30 Dec (G80: Camera / 120 Mbps, camera-tested on open gate) */
     "4K 24p full width",                                                      /* 19 Dec: not needed; native G80 4K 24p already has the 30p field of view (measured, G80-STATUS) */
     "Min. shutter speed",                                                     /* owner 22 Dec: the G80 has its own Min. Shtr Speed (Rec menu); NOVA's table patch was ignored */
     "Auto level control off",                                                 /* owner 22 Dec: the G80 has its own Mic Level Adj. / Limiter (F3 tone test: NOVA's byte changed nothing) */
@@ -16,6 +16,7 @@ static const char *const HIDE[] = {                                        /* co
     "Ultraviolet",                                                            /* owner 18 Dec: novelty look, hidden on the G80 */                                          /* the G80 has Cinelike D / V built in; NOVA's pointer rewrite range covers G80 firmware data */
 };
 static const char *const KEEP_EXP[] = {                                    /* owner 24 Dec: EXPERIMENTAL stays only on rows that patch recording; NEW badges and other EXPERIMENTAL tags dropped on the G80 */
+    "4K bitrate (experimental)",                                              /* patches recording */
     "Hidden quality",                                                         /* owner 24 Dec: Remove 29:59 limit, Open Gate, Image Area verified, label dropped */
 };
 /* 24 Dec: SOON rows hidden; UNTESTED list empty. Verified earlier and removed: Tone tuner, Colour mixer, WB warmth, WB tint, Red frame while recording, NOVA Fn,

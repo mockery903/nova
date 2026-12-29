@@ -66,7 +66,7 @@ What the words mean:
 | 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered |
 | Open gate clips play back in the camera | Not tested | Yes |
 | True 4K 24.00p | Yes | Camera has its own 4K 24p |
-| Higher 4K bitrates (125 / 150 / 200 Mbps) | Experimental | Not on this model |
+| Higher 4K bitrates (GX80: 125 / 150 / 200 Mbps; G80: 120 Mbps for 4K 30p / 25p and open gate 4:3) | Experimental | 120 Mbps built (open gate camera-tested 30 Dec: 96 -> 118 Mbps); 132 Mbps and more hang the camera |
 | Hidden Full HD qualities (ALL-Intra 200 Mbps and more) | Yes | Yes (clips play on a computer, not in the camera) |
 | No 29:59 recording limit | Yes | Yes |
 | Synchro Scan in 0.1 Hz steps | Yes | Yes, plus presets for 50 / 60 Hz mains |
