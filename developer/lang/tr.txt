@@ -2696,3 +2696,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? Soldaki etiket sütununda pili % olarak gösteren BATT satırı. Pil geriliminden tahmin: kayıtta düşer, sonra toparlanır. Düşükken: yalnızca %30 ve altında
+
+False colour is recorded
+=? Sahte renk kaydediliyor
+
+False colour on: it is recorded
+=? Sahte renk açık: kaydediliyor

@@ -2895,3 +2895,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? 左侧标签列中的BATT行，以%显示电池电量。根据电池电压估算：录制时会下降，之后恢复。电量低时：仅在30%及以下显示
+
+False colour is recorded
+=? 伪色会被录入视频
+
+False colour on: it is recorded
+=? 伪色开：会被录入视频

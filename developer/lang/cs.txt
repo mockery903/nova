@@ -2694,3 +2694,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? Řádek BATT ve sloupci štítků vlevo s baterií v %. Odhad podle napětí baterie: při nahrávání klesne a poté se vrátí. Při vybití: jen od 30 % níže
+
+False colour is recorded
+=? Falešné barvy se nahrávají
+
+False colour on: it is recorded
+=? Falešné barvy zap.: nahrávají se

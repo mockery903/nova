@@ -2714,3 +2714,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? Uma linha BATT na coluna de etiquetas à esquerda com a bateria em %. Uma estimativa pela tensão: desce ao gravar e recupera depois. Quando baixa: só a 30 % ou menos
+
+False colour is recorded
+=? A falsa cor é gravada
+
+False colour on: it is recorded
+=? Falsa cor lig.: é gravada

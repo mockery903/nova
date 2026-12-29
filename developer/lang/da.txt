@@ -2691,3 +2691,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? En BATT-række i mærkekolonnen til venstre med batteriet i %. Et skøn ud fra batterispændingen: det falder under optagelse og retter sig bagefter. Når lavt: kun ved 30 % og derunder
+
+False colour is recorded
+=? Falske farver optages
+
+False colour on: it is recorded
+=? Falske farver til: de optages

@@ -2714,3 +2714,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? Een BATT-rij in de labelkolom links met de batterij in %. Een schatting op basis van de batterijspanning: daalt tijdens opnemen en herstelt daarna. Als bijna leeg: alleen bij 30 % en lager
+
+False colour is recorded
+=? Valse kleuren worden opgenomen
+
+False colour on: it is recorded
+=? Valse kleuren aan: worden opgenomen

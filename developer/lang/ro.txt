@@ -2693,3 +2693,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? Un rând BATT în coloana de etichete din stânga cu bateria în %. O estimare după tensiune: scade la înregistrare și revine după. Când e slabă: doar la 30 % și sub
+
+False colour is recorded
+=? Culorile false sunt înregistrate
+
+False colour on: it is recorded
+=? Culori false pornite: sunt înregistrate

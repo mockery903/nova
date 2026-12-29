@@ -758,6 +758,7 @@ void ovl_tick(u32 now)
           extern int va_pb_tag(char *b); char pbn[24]; int pbm = va_pb_tag(pbn);   /* 24 Dec (owner): playback with View Assist: the VIEW row only */
           if (pbm) { nat = 0; gate = 0; ss_s = 0; }
           { if (nat) feat_tag_rows(p); else { p[0] = '\x01'; p[1] = 0; } while (*p) p++;
+              { extern int fc_on(void); if (nat && !pbm && fc_on() && p_recording() && (now / 500) % 2) hol |= 2; }   /* 29 Dec (owner): False colour is recorded: the LUT row blinks */
               *p++ = '\x01'; *p = 0;
               if (gate) { og_ctext(&oi, p); while (*p) p++; if (amb) hol |= 4; }
 #if COL_DIAG && COL_CNT                              /* counters in the GATE row: the sprite changes each yield (leaves copies) */

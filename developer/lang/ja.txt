@@ -2727,3 +2727,9 @@ When low
 
 A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
 =? 左のタグ列にバッテリー残量を%で表示するBATT行。電圧からの推定値で、記録中は下がり、記録後に戻ります。残量少のみ：30%以下のときだけ
+
+False colour is recorded
+=? フォルスカラーが記録されます
+
+False colour on: it is recorded
+=? フォルスカラーON：記録されます

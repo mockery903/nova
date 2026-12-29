@@ -1041,14 +1041,23 @@ int feat_lut_preview(int idx, u8 *dst)
  * It is in the picture the camera records (the Live LUT sits in the colour stage that feeds LCD and file alike). */
 volatile int fc_request;
 static int fc_prev;
+static int fc_is(int lut1)                               /* 1-based LUT index is the pack LUT "False colour" */
+{
+    if (lut1 <= 0 || lut1 > n_luts) return 0;
+    const char *a = lut_name[lut1 - 1], *b = "False colour"; while (*a && *a == *b) { a++; b++; } return !*a && !*b;
+}
+int fc_on(void) { return fc_is(cfg.lut); }               /* 29 Dec (owner): the tag column blinks the LUT row while it is recorded */
 static void fc_poll(void)
 {
+    static int rec_was; int rec = p_recording();         /* 29 Dec (owner): False colour is recorded into the clip: say so at the start */
+    if (rec && !rec_was && fc_on()) feat_note(tr("False colour is recorded"), 4000);
+    rec_was = rec;
     if (!fc_request) return;
     fc_request = 0;
-    int fc = 0; for (int i = 0; i < n_luts && !fc; i++) { const char *a = lut_name[i], *b = "False colour"; while (*a && *a == *b) { a++; b++; } if (!*a && !*b) fc = i + 1; }
+    int fc = 0; for (int i = 1; i <= n_luts && !fc; i++) if (fc_is(i)) fc = i;
     if (!fc) { feat_note(tr("No False colour LUT"), 2000); return; }
     if (cfg.lut == fc) { feat_lut_select(fc_prev); feat_note(tr("False colour off"), 1200); }
-    else { fc_prev = cfg.lut; feat_lut_select(fc); feat_note(tr("False colour on"), 1600); }
+    else { fc_prev = cfg.lut; feat_lut_select(fc); if (rec) feat_note(tr("False colour on: it is recorded"), 3000); else feat_note(tr("False colour on"), 1600); }
 }
 #endif
 #ifdef NOVA_G80
