@@ -88,7 +88,11 @@ static u32 now, last, native_t0, fade_t0, toast_t0, toast_ms, values_t;
 static const char *toast_msg;
 static int ov, ov_sel, ov_scroll, ov_n, ov_row, ov_t0;
 static int num_val, num_orig; static item *num_it;
+#ifdef NOVA_G80
+static const char *msg_text; static char msg_buf[400];   /* 29 Dec (#5): help texts run to ~300 B; a 160 B copy cut the English key, so tr() missed it */
+#else
 static const char *msg_text; static char msg_buf[160];
+#endif
 #ifdef NOVA_G80
 static const int *help_val;   /* the item the help is for (open gate diagram) */
 #define HELP_VAL(v) (help_val = (v))
@@ -1057,6 +1061,39 @@ static void draw_popup(void)
     }
     scrollbar(x0 + w - 16, top + 10, h - 20, ov_scroll, 8, ov_n);
 }
+#ifdef NOVA_G80
+/* 29 Dec (#5): Chinese / Japanese have no spaces. Step whole UTF-8 characters (never split one), allow a break before
+   any CJK character except punctuation that must not start a line, and break hard at the last character that fits. */
+static int u8_len(unsigned char c) { return c < 0xc0 ? 1 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4; }
+static int cjk_break_before(const unsigned char *c)
+{
+    if (c[0] < 0xe3) return 0;                                   /* below U+3000: Latin, Cyrillic, Vietnamese ... */
+    if (c[0] == 0xe3 && c[1] == 0x80) return 0;                  /* U+3000..303F: 、。」』 and friends */
+    if (c[0] == 0xef && (c[1] == 0xbc || c[1] == 0xbd)) return 0;   /* U+FF00..FF7F: fullwidth ，：；！？） */
+    return 1;
+}
+static int wrap_lines(const char *s, int maxw, int sx, const char **starts, int *lens, int maxl)
+{
+    int n = 0; const char *p = s;
+    while (*p && n < maxl) {
+        const char *line = p, *brk = 0; char t[160]; int k = 0;
+        while (*p && *p != '\n') {
+            int cl = u8_len((unsigned char)*p), j;
+            for (j = 1; j < cl && p[j]; j++) ;
+            cl = j;
+            if (k + cl > 150) break;
+            if (*p == ' ') brk = p; else if (k > 0 && cjk_break_before((const unsigned char *)p)) brk = p;
+            for (j = 0; j < cl; j++) t[k + j] = p[j]; t[k + cl] = 0;
+            if (k > 0 && txt_raw(&F_S9L, 0, 0, t, 0, sx, sx, 0) > maxw) { if (brk && brk > line) p = brk; break; }
+            k += cl; p += cl;
+        }
+        if (p == line && *p && *p != '\n') p += u8_len((unsigned char)*p);   /* never loop on one character */
+        starts[n] = line; lens[n] = (int)(p - line); n++;
+        if (*p == ' ' || *p == '\n') p++;
+    }
+    return n;
+}
+#else
 static int wrap_lines(const char *s, int maxw, int sx, const char **starts, int *lens, int maxl)
 {
     int n = 0; const char *p = s;
@@ -1068,6 +1105,7 @@ static int wrap_lines(const char *s, int maxw, int sx, const char **starts, int 
     }
     return n;
 }
+#endif
 static void draw_lines(const char *s, int x, int y, int maxw, int lh, u32 c, int centre, int sx)
 {
     const char *st[8]; int ln[8]; s = tr(s); int n = wrap_lines(s, maxw, sx, st, ln, 8);
@@ -1077,6 +1115,12 @@ static void draw_lines(const char *s, int x, int y, int maxw, int lh, u32 c, int
 static void draw_help(void)
 {
     int x0 = 258, x1 = 704, h = 208, rt = ov_row >= 0 ? row_top(ov_row) : 100, y0 = rt + pitch2() / 2 + 2;
+#ifdef NOVA_G80
+    if (!(help_val && (help_val == &cfg.open_gate || help_val == &og_menu || help_val == &og_area))) {   /* 29 Dec (#5): box grows with the text */
+        const char *st[8]; int ln[8], n = wrap_lines(tr(msg_buf), x1 - x0 - 24, 256, st, ln, 8), need = n * 42 + 50;
+        if (need > h) h = need;
+    }
+#endif
     if (help_from_screen) y0 = 260;
     if (y0 + h > 478) y0 = rt - 2 - h;
     if (y0 < 46) y0 = 46;
