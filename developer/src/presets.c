@@ -271,7 +271,10 @@ static const char *inf_ps(item *it)
 {
     int k = (int)(it->sub - pg_pre) + 1; const pset *s = &pre[k - 1]; static char b[96];   /* parts stops past b + 30; one part adds < 40 */
     if (!s->has || !s->on) return tr("Empty");
-    b[0] = 0; if (pname[k - 1][0]) s_cat(b, pname[k - 1]); else parts(b, s, s->on, b + 30);
+    b[0] = 0; if (pname[k - 1][0]) { s_cat(b, pname[k - 1]); return b; }   /* owner 29 Dec: short, so the row keeps its "Preset n" label */
+    int r = 0, n = 0; while (r < P_NROW && !(s->on & (1 << r))) r++;
+    for (int t = r + 1; t < P_NROW; t++) n += (s->on >> t) & 1;
+    char *p = row_txt(b, s, r); if (n) { p = s_cat(p, " +"); fmt_int(p, n); }       /* "V-Log +3" */
     return b;
 }
 static char *cyc_txt(char *p, int c)
