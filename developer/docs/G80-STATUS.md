@@ -162,6 +162,54 @@ settings flash; not worth the risk), **Camera menu theme** (hidden: its ~120 KiB
 Done 23 Dec: no NEW badge on "NOVA on this card" (da005c4); item 3 (own LUT01.GX3 on the target card) camera-tested; frame guides kept in the camera's idle standby view (6566079, payload e411bdf5, camera-tested).
 Open edge (code reading, untested): a Live LUT that is itself LUT01.GX3 and a target card with a different LUT01.GX3: the copy sees the name and writes nothing, so the target's LUT shows under the Live LUT slot (own file still kept).
 
+## Parked: video quality ideas (29 Dec 2026, desk research only, nothing tested on the camera)
+
+Parked by the owner on 29 Dec 2026 for a later stage. Raw video and 10-bit are ruled out (no Bayer buffer found, card ~12.5 MB/s, no High10 / HEVC path; output stays
+H.264 High 8-bit 4:2:0). Plan when picked up: film group A first (no build), then decide which build
+items are worth their hours, then one test build and one batched camera session.
+
+**A. Camera settings, no build (about 1 h filming, tripod, 10 s clips)**
+
+| # | Test | Expected gain |
+|---|---|---|
+| A1 | Texture Off vs High, 4K 25p, sky, ISO 200 and 1600 | sensor grain dithers away sky banding (offline sim: noise 0.6 code cuts banding 2.20 -> 0.07) |
+| A2 | Luminance Level 0-255 vs 16-255, V-Log L film, high-contrast scene | ~16 % more codes |
+| A3 | Ex. Tele Conv in FHD 25p / 50p, Off vs On, detailed scene | sharper FHD, less moire, tighter framing |
+| A4 | Stock Hidden ALL-I 30p and FHD 24p 100M, detailed scene | baseline for B1 / B2 (QP, frame sizes) |
+| A5 | HDMI recorder, if available | 4:2:2, no 100 Mbps codec limit (Live LUT likely in the HDMI picture, View Assist not) |
+
+**B. Encoder tables (RAM only, revert at power-off; one setting at a time: a GX80 multi-setting bitrate hack once broke something a power cycle did not reset)**
+
+| # | Change | Address | Gain | Effort |
+|---|---|---|---|---|
+| B1 | Double Hidden ALL-I 30p per-frame cap 206249 / 185624 -> 412498 / 371248 | 0x1d80bf0 / 0x1d80bf4 | ~49 -> ~99 Mbps (60p ALL-I already writes ~99 Mbps) | 2-3 h |
+| B2 | ALL-I QP floor 20 -> 10, only if A4 shows QP pinned at 20 | 0x1d4c230 | more detail in ALL-I | 1 h |
+| B3 | 4K B frames get the I/P quant matrix | matrices 0x1d66d34, 4K 25p 0x1d69034 | small gain on detailed scenes | 3-4 h |
+| B4 | Flat-area QP (record t760, 4K 25p 0x1d811f4, meaning low confidence) and deblocking offsets; step 1 = `ffmpeg -debug qp` QP maps of existing clips, no camera | 0x1d811f4 | less sky blocking at the same bitrate | 2 h PC, then 4-8 h |
+
+4K is at its ~96 Mbps ceiling on detailed scenes: table changes there only move bits around.
+
+**C. Image processing (test build)**
+
+| # | Item | Evidence | Gain | Effort |
+|---|---|---|---|---|
+| C1 | Flat-8 curve: noise-matched full-range 8-bit curve plus a PC decode LUT | tone_install path (V-Log L / Linear looks are formula-built) | ~1.6x the codes of V-Log L, less banding when grading; same range | 6-10 h |
+| C2 | Engine off: NR index 0 and sharpness gain 0 (below menu -5) | feat_ip_edit register image: NR +0x85c, sharpness +0x99a; MG_NR_BEYOND_MENU untested | finer grain, no halos, more real detail | 8-12 h with C3 |
+| C3 | Register-image dump to the card after single setting changes | NR post block +0x834..+0x89a (builder 0x1d2c52) fields unknown | maps NR stages, maybe pedestal / i.Dynamic / i.Resolution fields | in C2 |
+
+**D. Bigger projects**
+
+| # | Item | Evidence | Gain | Effort |
+|---|---|---|---|---|
+| D1 | HDR video: alternate exposure per frame at Hidden ALL-I 50/60p, merge pairs on the PC (Magic Lantern HDR video) | per-frame gain + lines through 0x29e480 (NOVA sg_apply), camera-proven | +2-3 stops at 25/30p on slow scenes; ghosting on motion | 6-10 h |
+| D2 | Oversampled FHD from 4K 1:1 readout, 24/25/30p | open gate chain | ~+35-40 % FHD detail, much less moire | 10-16 h, open-gate-class risk |
+| D3 | Auto ETTR on Smooth Auto ISO | no histogram / clipping address found yet | ~0.5-1 stop cleaner shadows | 8-12 h |
+
+**Ruled out:** raw video, 10-bit, dual ISO (one sensor gain code per frame), 4K 50/60p (~300 Mpx/s pipeline),
+higher 4K bitrate, 4K ALL-I, native V-Log L unlock (only a remote-menu id), temporal curve dither, in-camera
+frame stacking (~12 MiB free RAM), RAW burst as video (9 fps, ~45 frames), IBIS as anti-alias filter, UniWB
+(WB gains are digital).
+
 ## Roadmap (history: 20 Dec 2026, after 1.0.10-g80-beta; updated 22 Dec)
 
 Agreed with the owner; order is a proposal. Estimates are coding time plus one camera test.
