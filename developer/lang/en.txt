@@ -504,7 +504,7 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 4K bitrate (experimental)
 
 # pages.c:360
-Raises 4K 30p / 25p and open gate 4:3 from 96 to 120 Mbps for finer detail. Needs a U3 / V30 card. Back to Camera at every start
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 
 # pages.c:362
 4K modes incl. 4K 24p and open gate: encoder target raised; needs a V60+ card. Experimental: may stop or block recording (then set Camera, or pull the battery). Camera at every start
@@ -2513,406 +2513,406 @@ Open gate 4:3 23.98p on: re-enter movie mode
 # feat.c:525
 4K 24p: set Rec Quality to 4K 24p in the camera menu first
 
-# feat.c:600
+# feat.c:603
 Bitrate: camera tables not as expected, not changed
 
-# feat.c:605
-Bitrate 120 Mbps: 4K 30p / 25p and open gate
+# feat.c:608
+Bitrate 120 Mbps: 4K 30p and open gate 30p
 
-# feat.c:605
+# feat.c:608
 Bitrate 120 Mbps: some modes not as expected, kept at camera
 
-# feat.c:652
+# feat.c:655
 Hidden quality: switch 4K 24p off first
 
-# feat.c:654
+# feat.c:657
 Quality override needs Rec Format = MP4
 
-# feat.c:655
+# feat.c:658
 Hidden quality: camera quality checks not as expected, not applied
 
-# feat.c:659
+# feat.c:662
 Hidden quality selected (camera setter)
 
-# feat.c:659
+# feat.c:662
 Hidden quality: camera UI task not reachable
 
-# feat.c:662
+# feat.c:665
 Camera quality restored
 
-# feat.c:669
+# feat.c:672
 Exposure compensation in M: on (dial click as in P/A/S)
 
-# feat.c:669
+# feat.c:672
 Exposure compensation in M: off
 
-# feat.c:672
+# feat.c:675
 Synchro Scan off
 
-# feat.c:676
+# feat.c:679
 Shutter angle: MP4 only
 
-# feat.c:679
+# feat.c:682
 Synchro Scan works in Creative Video mode (M or S): switch the mode dial first
 
-# feat.c:680
+# feat.c:683
 Synchro Scan: set the Creative Video exposure mode to S or M
 
-# feat.c:681
+# feat.c:684
 Synchro Scan: frequency out of range
 
-# feat.c:682
+# feat.c:685
 Synchro Scan on (Creative Video)
 
-# feat.c:695
+# feat.c:698
 Synchro Scan: too low for this mode, use 
 
-# feat.c:696
+# feat.c:699
  Hz or more
 
-# feat.c:717
+# feat.c:720
 SS 
 
-# feat.c:725
+# feat.c:728
 USB webcam stopping
 
-# feat.c:726
+# feat.c:729
 USB webcam is stopping
 
-# feat.c:729
+# feat.c:732
 USB webcam: busy state
 
-# feat.c:729
+# feat.c:732
 USB webcam: Wi-Fi live view is running
 
-# feat.c:729
+# feat.c:732
 USB webcam: firmware callbacks differ, not started
 
-# feat.c:729
+# feat.c:732
 USB webcam: no live-view capture (recording mode needed)
 
-# feat.c:729
+# feat.c:732
 USB webcam: only in plain live view, not recording
 
-# feat.c:729
+# feat.c:732
 USB webcam: configuration refused
 
-# feat.c:730
+# feat.c:733
 USB webcam on
 
-# feat.c:735
+# feat.c:738
 Running  
 
-# feat.c:735
+# feat.c:738
  frames
 
-# feat.c:736
+# feat.c:739
 Stopping
 
-# feat.c:737
+# feat.c:740
 Off  (error 
 
-# feat.c:746
+# feat.c:749
 Auto level control on
 
-# feat.c:1097
+# feat.c:1100
 False colour is recorded
 
-# feat.c:1101
+# feat.c:1104
 False colour: not while recording
 
-# feat.c:1104
+# feat.c:1107
 No False colour LUT
 
-# feat.c:1105
+# feat.c:1108
 False colour off
 
-# feat.c:1106
+# feat.c:1109
 False colour on
 
-# feat.c:1255
+# feat.c:1258
 V-Log L (709
 
-# feat.c:1256
+# feat.c:1259
 VLogL
 
-# feat.c:1291
+# feat.c:1294
 Could not read that LUT (file missing or not a 3D .cube)
 
-# feat.c:1315
+# feat.c:1318
 Image-engine hook site not as expected: live features off
 
-# feat.c:1330
+# feat.c:1333
 Theme not applied (THEME2UI.BIN / THEMEDCW.BIN missing or firmware differs)
 
-# feat.c:1331
+# feat.c:1334
 Camera theme on: open a camera menu to see it
 
-# feat.c:1331
+# feat.c:1334
 Camera theme off
 
-# feat.c:1337
+# feat.c:1340
 Could not add Cinelike to the camera menu (code -0)
 
-# feat.c:1339
+# feat.c:1342
 Cinelike D / V added to Photo Style (names not available)
 
-# feat.c:1339
+# feat.c:1342
 Cinelike D / V added to Photo Style
 
-# feat.c:1339
+# feat.c:1342
 Photo Style menu back to stock
 
-# feat.c:1340
+# feat.c:1343
 Touch hook site not as expected
 
-# feat.c:1440
+# feat.c:1443
 Tone
 
-# feat.c:1440
+# feat.c:1443
  +tone
 
-# feat.c:1450
+# feat.c:1453
 NOVA ready
 
-# feat.c:1459
+# feat.c:1462
 Synchro Scan: 
 
-# feat.c:1461
+# feat.c:1464
 Synchro Scan: CV S / M only
 
-# feat.c:1487
+# feat.c:1490
 LUT 
 
-# feat.c:1598
+# feat.c:1601
 starting
 
-# feat.c:1672
+# feat.c:1675
 Saved NOVA
 
-# feat.c:1672
+# feat.c:1675
 Screenshot failed
 
-# feat.c:1735
+# feat.c:1738
 # NOVA settings v2: written by NOVA automatically. One key per line; unknown keys are ignored; delete the file for defaults.\n
 
-# feat.c:1748
+# feat.c:1751
 lutname=
 
-# feat.c:1750
+# feat.c:1753
 valutname=
 
-# feat.c:1757
+# feat.c:1760
 end\n
 
-# feat.c:1845
+# feat.c:1848
 Ready
 
-# feat.c:1845
+# feat.c:1848
 Lost
 
-# feat.c:1845
+# feat.c:1848
 Start
 
-# feat.c:1988
+# feat.c:1991
 Missing
 
-# feat.c:1988
+# feat.c:1991
 Older
 
-# feat.c:1988
+# feat.c:1991
 Current
 
-# feat.c:1988
+# feat.c:1991
 Newer
 
-# feat.c:1988
+# feat.c:1991
 Other
 
-# feat.c:2009
+# feat.c:2012
 Ready, 
 
-# feat.c:2009
+# feat.c:2012
  file left
 
-# feat.c:2009
+# feat.c:2012
  files left
 
-# feat.c:2010
+# feat.c:2013
 Ready: swap/format
 
-# feat.c:2010
+# feat.c:2013
 No files to keep
 
-# feat.c:2010
+# feat.c:2013
 Live view needed
 
-# feat.c:2026
+# feat.c:2029
 NOVA updated, 
 
-# feat.c:2026
+# feat.c:2029
  lost
 
-# feat.c:2027
+# feat.c:2030
 NOVA update failed
 
-# feat.c:2027
+# feat.c:2030
 NOVA + files updated
 
-# feat.c:2027
+# feat.c:2030
 NOVA updated
 
-# feat.c:2029
+# feat.c:2032
 NOVA is up to date
 
-# feat.c:2029
+# feat.c:2032
 Newer NOVA: kept
 
-# feat.c:2029
+# feat.c:2032
 No NOVA card
 
-# feat.c:2059
+# feat.c:2062
 NOVA copied, 
 
-# feat.c:2060
+# feat.c:2063
 NOVA copy failed
 
-# feat.c:2060
+# feat.c:2063
 NOVA + files copied
 
-# feat.c:2060
+# feat.c:2063
 NOVA copied
 
-# feat.c:2082
+# feat.c:2085
 TITLE "NOVA mkdir probe"\nLUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n
 
-# feat.c:2084
+# feat.c:2087
 run=
 
-# feat.c:2084
+# feat.c:2087
 ev=
 
-# feat.c:2085
+# feat.c:2088
 d1a=
 
-# feat.c:2085
+# feat.c:2088
 \\NOVAMK1
 
-# feat.c:2086
+# feat.c:2089
 mk1=
 
-# feat.c:2086
+# feat.c:2089
 A:\\NOVAMK1
 
-# feat.c:2087
+# feat.c:2090
 d1b=
 
-# feat.c:2088
+# feat.c:2091
 mk1again=
 
-# feat.c:2090
+# feat.c:2093
 \\NOVAMK2
 
-# feat.c:2093
+# feat.c:2096
 \\LUTS
 
-# feat.c:2093
+# feat.c:2096
 luts=
 
-# feat.c:2094
+# feat.c:2097
 mkluts=
 
-# feat.c:2094
+# feat.c:2097
 A:\\LUTS
 
-# feat.c:2094
+# feat.c:2097
 luts2=
 
-# feat.c:2099
+# feat.c:2102
 mkdir probe logged
 
-# feat.c:2135
+# feat.c:2138
 Settings will be saved when the menu closes
 
-# feat.c:2139
+# feat.c:2142
 Not loaded yet
 
-# feat.c:2140
+# feat.c:2143
 Saving after the menu closes
 
-# feat.c:2141
+# feat.c:2144
 Saved
 
-# feat.c:2141
+# feat.c:2144
 Up to date
 
-# feat.c:2353
+# feat.c:2356
 Rack focus: B set
 
-# feat.c:2353
+# feat.c:2356
 Rack focus: A set
 
-# feat.c:2357
+# feat.c:2360
 Rack focus: set the lens to MF
 
-# feat.c:2358
+# feat.c:2361
 Rack focus: hold the button to set A and B
 
-# feat.c:2382
+# feat.c:2385
 Rack focus: lens hook site differs
 
-# feat.c:2440
+# feat.c:2443
 NOVA settings reset; NOVA.CFG removed
 
-# feat.c:2484
+# feat.c:2487
 : not restored (camera not set for it)
 
-# feat.c:2485
+# feat.c:2488
 NOVA.CFG damaged: defaults used
 
-# feat.c:2499
+# feat.c:2502
 Screen grab 
 
-# feat.c:2499
+# feat.c:2502
 Screen grab failed 
 
-# feat.c:2515
+# feat.c:2518
 4K 24p off: Rec Quality was changed
 
-# feat.c:2515
+# feat.c:2518
 4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
 
-# feat.c:2516
+# feat.c:2519
 4K 24p off: the camera UI did not run the quality change (close the menu and retry)
 
-# feat.c:2516
+# feat.c:2519
 4K 24p off
 
-# feat.c:2530
+# feat.c:2533
 Open gate off: Rec Quality was changed
 
-# feat.c:2551
+# feat.c:2554
 4K bitrate: the recording failed, back to Camera
 
-# feat.c:2554
+# feat.c:2557
 Open gate clip playable in camera: 
 
-# feat.c:2555
+# feat.c:2558
 Open gate playback mark FAILED: 
 
-# feat.c:2557
+# feat.c:2560
 24.00p file marked playable: 
 
-# feat.c:2558
+# feat.c:2561
 24.00p playback mark FAILED: 
 
-# feat.c:2564
+# feat.c:2567
 Clip audio repaired: 
 
-# feat.c:2564
+# feat.c:2567
 Clip audio repair FAILED: 
 
-# feat.c:2567
+# feat.c:2570
 Open gate off: 4K Photo selected (shares the sensor window)
 
 # fw.c:382

@@ -573,13 +573,16 @@ static int br_stock_restore(void)            /* every location the bitrate code 
 #define BRG_KSTOCK  0x02dc6c00u                                     /* 48,000,000 */
 #define BRG_KNEW    0x03938700u                                     /* 60,000,000: cap 120 M with w17 = 2 */
 #define BRG_ENC     G80A(0x1d89, 0xcfc)                             /* encoder entries, 0x68 bytes */
-static const u8  BRG_I[6]  = { 9, 10, 13, 14, 21, 26 };             /* 4K 29.97 / 25p, open gate 4:3 29.97 / 25 / 24.00 / 23.976 */
-static const u32 BRG_RC[6] = { G80A(0x1d4e, 0x53c), G80A(0x1d4e, 0x8b4), G80A(0x1d4f, 0x31c), G80A(0x1d4f, 0x694), G80A(0x1d50, 0xedc), G80A(0x1d52, 0x034) };
-static const u32 BRG_RB[6] = { G80A(0x1d80, 0xaa0), G80A(0x1d80, 0xaac), G80A(0x1d80, 0xad0), G80A(0x1d80, 0xadc), G80A(0x1d80, 0xb30), G80A(0x1d80, 0xb6c) };
+/* 30p only: the limit is per frame. 30p 120 M (500 KB a frame) works, 30p 132 M (550 KB) and open gate 24p 120 M (625 KB)
+ * hung at record start (30 Dec), so 25p / 24p at 120 M (600 / 625 KB) stay at Camera. */
+#define BRG_N 2
+static const u8  BRG_I[BRG_N]  = { 9, 13 };                         /* 4K 29.97p, open gate 4:3 29.97p */
+static const u32 BRG_RC[BRG_N] = { G80A(0x1d4e, 0x53c), G80A(0x1d4f, 0x31c) };
+static const u32 BRG_RB[BRG_N] = { G80A(0x1d80, 0xaa0), G80A(0x1d80, 0xad0) };
 static const u32 BRG_V[2][6] = {                                    /* w5, w15, rc +0x1a0, rc +0x1f8, r12 w0, r12 w1 */
     { 100000000u,  96000000u, 1500000u, 23760u, 103124u,  92812u },
     { 125000000u, 120000000u, 1875000u, 29700u, 128905u, 116015u } };
-static u8 brg_lvl[6]; static int brg_k_on;
+static u8 brg_lvl[BRG_N]; static int brg_k_on;
 static int brg_set(int i, int lvl)                                  /* entry i to lvl; 0 if a word is not as expected */
 {
     u32 e = BRG_ENC + 0x68u * BRG_I[i], a[6] = { e + 0x14, e + 0x3c, BRG_RC[i] + 0x1a0, BRG_RC[i] + 0x1f8, BRG_RB[i], BRG_RB[i] + 4 };
@@ -599,10 +602,10 @@ static void br_apply_g80(void)
     if (k == BRG_KNEW) brg_k_on = 1;                                /* raised by an earlier run */
     else if (k != BRG_KSTOCK) { cfg.br4k = 0; set_status("Bitrate: camera tables not as expected, not changed"); return; }
     int ok = 0;
-    for (int i = 0; i < 6; i++) ok += brg_set(i, lvl);
+    for (int i = 0; i < BRG_N; i++) ok += brg_set(i, lvl);
     if (lvl && !brg_k_on) { p_poke32(BRG_K, BRG_KNEW); brg_k_on = 1; }
     if (!lvl && brg_k_on) { p_poke32(BRG_K, BRG_KSTOCK); brg_k_on = 0; }
-    if (lvl) set_status(ok == 6 ? "Bitrate 120 Mbps: 4K 30p / 25p and open gate" : "Bitrate 120 Mbps: some modes not as expected, kept at camera");
+    if (lvl) set_status(ok == BRG_N ? "Bitrate 120 Mbps: 4K 30p and open gate 30p" : "Bitrate 120 Mbps: some modes not as expected, kept at camera");
     br_dbg[0] = ok; br_dbg[1] = lvl;
 }
 #endif
