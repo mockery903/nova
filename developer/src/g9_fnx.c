@@ -87,7 +87,11 @@ static int set_style(u32 st)                      /* UI task; the Q.MENU style h
 {
     if (!cfg.rec_in_wb && fw(FW_RECORDING, 0, 0, 0) != 0) return G9P_ERR_STATE;
     if (fw(FW_PS_OK, st, 0, 0) == 0) return G9P_ERR_STATE;      /* mode with a fixed style, or 8/9 not unlocked */
+#ifdef NOVA_G80
+    { int pstyle_current(void); if (pstyle_current() == (int)st) return 1; }   /* 30 Dec: the live style (pstyle.c, G80-verified); S_STYLE can lag */
+#else
     if (p_peek8(S_STYLE) == st) return 1;
+#endif
     fw(FW_PS_SET, st, 0, 0);
     fw(FW_DIRTY, 0, 0, 0);
     fw(FW_REDRAW, 0, 0, 0);
@@ -129,9 +133,11 @@ static u32 fn_job(u32 id, u32 pressed, u32 a2, u32 a3) { (void)a2; (void)a3; ret
 int g9_fn_queue(int id, int pressed) { return p_ui_call((u32)&fn_job, (u32)id, (u32)pressed, 0, 0); }
 #ifdef NOVA_G80
 /* 30 Dec: presets.c sets the camera's Photo Style (what 0) / WB mode (what 1, raw code) the way the Fn functions do, on the UI task */
-static u32 cam_job(u32 what, u32 v, u32 a2, u32 a3) { (void)a2; (void)a3; return ok_fw ? (u32)(what ? set_wb(v) : set_style(v)) : 0; }
-int g9_cam_set(int what, u32 v) { if (!ok_fw && g9_fnx_init() < 0) return -1; return p_ui_call((u32)&cam_job, (u32)what, v, 0, 0); }
-int g9_cam_get(int what) { return what ? p_peek8(S2_WB) : p_peek8(S_STYLE); }
+volatile int g9_cam_r[2] = { 99, 99 };          /* last result per what: 1 set, <0 refused (diagnostic for presets) */
+static u32 cam_job(u32 what, u32 v, u32 a2, u32 a3) { (void)a2; (void)a3; int r = ok_fw ? (what ? set_wb(v) : set_style(v)) : -99; g9_cam_r[what & 1] = r; return (u32)r; }
+int g9_cam_set(int what, u32 v) { g9_cam_r[what & 1] = 98; if (!ok_fw && g9_fnx_init() < 0) return -1; return p_ui_call((u32)&cam_job, (u32)what, v, 0, 0); }
+int g9_cam_get(int what) { int pstyle_current(void); return what ? p_peek8(S2_WB) : pstyle_current(); }
+int g9_cam_style_raw(void) { return p_peek8(S_STYLE); }
 #endif
 void g9_fn_set_hold_id(int id) { hold_id = id; }
 
