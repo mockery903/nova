@@ -7,6 +7,22 @@ loader API level it requires.
 
 ## [Unreleased]
 
+## [1.0.19-g80-beta] - 2026-12-29
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta. Installer-only release.
+
+Archive: `NOVA-1.0.18-g80-beta.zip` (card files unchanged; About still shows 1.0.18), SHA-256 `f975d4d12c21527ea5631cc99c0397261b6feafe902bb8bc44b282a9ab4b8974`, loader API level `1`
+
+### Fixed
+
+- **macOS: firmware update not offered.** On a Mac, macOS writes hidden `._` files next to the files the installer
+  puts on the card. One of them could sit ahead of the update file, and pressing PLAYBACK then opened photo playback
+  instead of the update. The installer now removes these `._` files from the top level of the card before ejecting
+  it (never in `DCIM` or other folders). Contributed by FFEI6221 (mockery903/nova#6).
+- **Firmware 1.61: check after Update 1.** If the camera refused Update 1 and stayed on 1.61, the installer still
+  reported "Update 1 checked: OK" and went on to Update 2. It now checks that the camera really moved to firmware 1.6
+  and stops with a clear message if it did not. Contributed by FFEI6221 (mockery903/nova#7).
+
 ## [1.0.18-g80-beta] - 2026-12-29
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
