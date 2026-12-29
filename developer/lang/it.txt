@@ -2704,3 +2704,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? V-Log L caricato: curva e colore
+
+Battery tag
+=? Tag batteria
+
+Always
+=? Sempre
+
+When low
+=? Se scarica
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? Una riga BATT nella colonna dei tag a sinistra con la batteria in %. Una stima dalla tensione: scende durante la registrazione e risale dopo. Se scarica: solo al 30 % e sotto

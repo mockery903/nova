@@ -235,6 +235,7 @@ extern int og_area;
 extern int og_tag_off;
 static const char *const OGTAG[] = { "On", "Off" };
 static const char *const LTAG[] = { "Nova", "Native-like" }; extern int look_tag_style;   /* 21 Dec: live-view film / LUT tag (feat.c) */
+static const char *const BTAG[] = { "Off", "Always", "When low" }; extern int batt_mode;   /* 29 Dec (owner): BATT tag (feat.c batt_tag) */
 #endif
 #else
 static const char *const GATE[] = {"Off", "4:3 24p"};
@@ -492,6 +493,7 @@ static item it_disp[] = {
  {"Status chip in live view", IT_TOGGLE, 0, IC_VISIBILITY, &cfg.hud, 0,0, 0,0,0,0, 0, 0, "Shows the active look while shooting", 0},
 #ifdef NOVA_G80
  {"HUD style", IT_CHOICE, 0, IC_VISIBILITY, &look_tag_style, LTAG, 2, 0,0,0,0, 0, 0, "Nova: NOVA's pills and tags. Native-like: one column of white LOOK / LUT / GATE / SYNC tags at the left, like the camera's ISO tag", 0},
+ {"Battery tag", IT_CHOICE, 0, IC_BATTERY_FULL, &batt_mode, BTAG, 3, 0,0,0,0, 0, 0, "A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below", 0},
 #endif
  {"Start-up indicator", IT_CHOICE, 0, IC_AUTO_AWESOME, &cfg.splash, SPLASH, N(SPLASH), 0,0,0,0, 0, 0, "Shows that NOVA is starting and when it is ready, then disappears by itself: a chip on the screen and / or the camera's lamp", 0},
  {"Touch control", IT_TOGGLE, 0, IC_TOUCH_APP, &menu_touch_on, 0,0, 0,0,0,0, 0, 0, "On by default: tap any row, drag to scroll, swipe from the left edge to go back. Off: NOVA's menus ignore taps (the panel still never reaches the camera while a menu is open)", 0},

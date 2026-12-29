@@ -2715,3 +2715,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? V-Log L 불러옴: 커브와 색상
+
+Battery tag
+=? 배터리 태그
+
+Always
+=? 항상
+
+When low
+=? 부족할 때
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? 왼쪽 태그 열에 배터리를 %로 보여 주는 BATT 행. 배터리 전압으로 추정한 값으로 녹화 중에는 내려가고 이후 회복됩니다. 부족할 때: 30% 이하에서만

@@ -2681,3 +2681,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? V-Log L încărcat: curbă şi culoare
+
+Battery tag
+=? Etichetă baterie
+
+Always
+=? Mereu
+
+When low
+=? Când e slabă
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? Un rând BATT în coloana de etichete din stânga cu bateria în %. O estimare după tensiune: scade la înregistrare și revine după. Când e slabă: doar la 30 % și sub

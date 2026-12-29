@@ -2702,3 +2702,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? V-Log L geladen: curve en kleur
+
+Battery tag
+=? Batterijlabel
+
+Always
+=? Altijd
+
+When low
+=? Als bijna leeg
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? Een BATT-rij in de labelkolom links met de batterij in %. Een schatting op basis van de batterijspanning: daalt tijdens opnemen en herstelt daarna. Als bijna leeg: alleen bij 30 % en lager

@@ -2715,3 +2715,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? Đã tải V-Log L: đường cong và màu
+
+Battery tag
+=? Thẻ pin
+
+Always
+=? Luôn luôn
+
+When low
+=? Khi yếu
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? Hàng BATT ở cột thẻ bên trái hiển thị pin theo %. Ước tính từ điện áp pin: giảm khi quay và hồi lại sau đó. Khi yếu: chỉ khi từ 30 % trở xuống

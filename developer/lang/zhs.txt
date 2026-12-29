@@ -2883,3 +2883,15 @@ SET
 
 FULL
 =? 全部
+
+Battery tag
+=? 电池标签
+
+Always
+=? 始终
+
+When low
+=? 电量低时
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? 左侧标签列中的BATT行，以%显示电池电量。根据电池电压估算：录制时会下降，之后恢复。电量低时：仅在30%及以下显示

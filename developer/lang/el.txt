@@ -2687,3 +2687,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? Φορτώθηκε V-Log L: καμπύλη και χρώμα
+
+Battery tag
+=? Ετικέτα μπαταρίας
+
+Always
+=? Πάντα
+
+When low
+=? Όταν είναι χαμηλή
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? Μια γραμμή BATT στη στήλη ετικετών αριστερά με την μπαταρία σε %. Εκτίμηση από την τάση της μπαταρίας: πέφτει στην εγγραφή και επανέρχεται μετά. Όταν είναι χαμηλή: μόνο στο 30 % και κάτω

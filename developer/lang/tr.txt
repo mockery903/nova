@@ -2684,3 +2684,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? V-Log L yüklendi: eğri ve renk
+
+Battery tag
+=? Pil etiketi
+
+Always
+=? Her zaman
+
+When low
+=? Düşükken
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? Soldaki etiket sütununda pili % olarak gösteren BATT satırı. Pil geriliminden tahmin: kayıtta düşer, sonra toparlanır. Düşükken: yalnızca %30 ve altında

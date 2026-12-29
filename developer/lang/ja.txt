@@ -2715,3 +2715,15 @@ V-Log L needs its own curve. This replaces the film that is loaded now.
 
 V-Log L loaded: curve and colour
 =? V-Log L を読み込みました：カーブとカラー
+
+Battery tag
+=? バッテリータグ
+
+Always
+=? 常に
+
+When low
+=? 残量少のみ
+
+A BATT row in the tag column at the left with the battery in %. An estimate from the battery voltage: it dips while recording and recovers after. When low: only at 30 % and below
+=? 左のタグ列にバッテリー残量を%で表示するBATT行。電圧からの推定値で、記録中は下がり、記録後に戻ります。残量少のみ：30%以下のときだけ

@@ -227,3 +227,5 @@ gx80_v13	g80	source
 0x33c91a	0x30277e	mode_rc switch twin, same proof; portmap had 0x360642
 0x33dd88	0x303bec	mode_r12 switch twin, same proof; portmap had 0x361ab0
 0x1d69b38	0x1d89cfc	ENC_TABLE: G80 .data init 4K entries 100000000 / 96000000 / 2 as on GX80
+0x40a00	0x40a00	battery voltage 10 mV (body ADC ch 0): G80 battery task 0x2f5034 strh.w r0,[r1,#0xa00] at 0x2f5088 / 0x2f5182; live dump 719 at 2 bars
+0x40a28	0x40a28	battery cold correction 0..25 (G80 0xbe0f0..0xbe16c), subtracted from the bar thresholds 0x52500

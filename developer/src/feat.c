@@ -1131,6 +1131,36 @@ int va_pb_tag(char *b)                                    /* playback with View 
     if (!va_pb || va_lut <= 0 || va_lut > n_luts || !g9_va_active() || !p_playback()) return 0;
     s_cat(b, lut_name[va_lut - 1]); return 1;
 }
+/* 29 Dec (owner): BATT row of the tag column, an estimated battery %. The camera's battery task copies the body battery
+ * voltage (ADC channel 0, already in 10 mV) to U 0x40a00 (G80 0x2f5088 / 0x2f5182, same address as GX80; live dump 719
+ * = 7.19 V at 2 bars). Bars from the firmware table 0x52500: 3 bars >= 7.50 V, 2 >= 7.07 V, 1 >= 6.56 V, minus the cold
+ * correction 0x40a28 (0..25 = 0..0.25 V). The % is our own scale over those points (6.56 V = 0 %, 7.07 V = 33 %,
+ * 7.50 V = 67 %, 8.10 V = 100 %): an estimate. Smoothed (the voltage sags while recording), moves in steps of 5 %.
+ * batt_mode: 0 off, 1 always, 2 only when low (<= 30 %). */
+int batt_mode = 2;
+int batt_tag(char *b)
+{
+    static u32 t0; static int avg = -1, shown = -1;
+    b[0] = 0;
+    if (!cfg.hud || !batt_mode) return 0;
+    u32 t = p_ticks();
+    if (avg < 0 || t - t0 >= 500u) {
+        t0 = t; int v = (int)p_peek16(0x00040a00u), c = (int)p_peek16(0x00040a28u);
+        if (v < 500 || v > 900) { avg = -1; shown = -1; return 0; }    /* not a battery reading (mains adapter, not yet measured) */
+        if (c < 0 || c > 25) c = 0;
+        v = (v + c) * 16;                                               /* fixed point x16 */
+        avg = avg < 0 ? v : avg + (v - avg) / 8;                        /* ~4 s time constant */
+        int mv = avg / 16, pct;
+        if (mv <= 656) pct = 0; else if (mv < 707) pct = (mv - 656) * 33 / 51;
+        else if (mv < 750) pct = 33 + (mv - 707) * 34 / 43; else if (mv < 810) pct = 67 + (mv - 750) * 33 / 60; else pct = 100;
+        pct = (pct + 2) / 5 * 5;
+        if (shown < 0 || pct >= shown + 5 || pct <= shown - 5) shown = pct;   /* one step of hysteresis */
+    }
+    if (shown < 0) return 0;
+    { static int low; low = shown <= 30 ? 1 : shown >= 40 ? 0 : low;     /* "when low": on at 30 %, off again at 40 % */
+      if (batt_mode == 2 && !low) return 0; }
+    b += fmt_int(b, shown); *b++ = '%'; *b = 0; return 1;
+}
 int va_tag(char *b)
 {
     b[0] = 0; if (!cfg.hud || va_lut <= 0 || va_lut > n_luts) return 0;
@@ -1418,13 +1448,13 @@ static void chip_alpha(int w, int h, int a)               /* fade: scale the alp
 void feat_draw_tag(int x, int y, int w, int h, const char *t, int hollow);
 void feat_draw_tags(int w, const char *b, int hol)
 {
-    static const char *const tg[8] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW" };   /* hol bit 4: the SYNC row shows a shutter angle;
+    static const char *const tg[9] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT" };   /* 29 Dec: row 7 BATT; hol bit 4: the SYNC row shows a shutter angle;
                                                                                         row 4 EXPO, hollow = bit 5 (22 Dec) */
-    int tw = 0, y = 2; for (int r = 0; r < 8; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
-    for (int r = 0; r < 7 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
+    int tw = 0, y = 2; for (int r = 0; r < 9; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
+    for (int r = 0; r < 8 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
-        feat_draw_tag(0, y, tw, 20, tg[r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        feat_draw_tag(0, y, tw, 20, tg[r == 7 ? 8 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 7 ? 0 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
         g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
     }
@@ -1620,7 +1650,7 @@ extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, 
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
