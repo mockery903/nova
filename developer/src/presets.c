@@ -15,15 +15,20 @@
 #include "menu.h"
 #include "g9menu.h"
 #include "i18n.h"
+#include "natmenu.h"
 #ifdef NOVA_G80
 #include "presets.h"
 #define N(a) (sizeof(a) / sizeof((a)[0]))
 extern int va_lut, sh_ang, sh_ai; void va_changed(void); int p_recording(void);
 extern u32 sh_a10_of(int i); extern char *sh_fmt_angle(char *p, u32 a10);
 const page *menu_top_page(void);
+extern int film_wb_on, wb_shift_ab, wb_shift_gm, og_menu, og_area, k4_full, af_vs; void af_vs_apply(void); int k4_poll(void);
+int g9_cam_set(int what, u32 v); int g9_cam_get(int what); const char *pg_label(int w, int v);
 
-enum { P_LUT = 1, P_FILM = 2, P_STR = 4, P_VA = 8, P_EO = 16, P_SH = 32, P_ALL = 63, P_NROW = 6 };
-typedef struct { int has, on, str, eo[3], sscan, hz, shang, shai; char lut[20], va[20], film[24]; } pset;
+enum { P_LUT = 1, P_FILM = 2, P_STR = 4, P_VA = 8, P_EO = 16, P_SH = 32, P_LOOK = 63,
+       P_PS = 64, P_CWB = 128, P_NWB = 256, P_RQ = 512, P_VQ = 1024, P_GATE = 2048, P_AF = 4096, P_ALL = 8191, P_NROW = 13 };   /* 30 Dec: phase 2 (camera) + 3 (recording) */
+#define P_NINT 20
+typedef struct { int has, on, str, eo[3], sscan, hz, shang, shai, ps, cwb, nwb[3], rq, vq, og, oga, afvs; char lut[20], va[20], film[24]; } pset;   /* ints in NOVA.CFG order */
 static pset pre[NPRE], pbase, papplied;
 static char pname[NPRE][25];
 int pre_act;                                  /* 0 none, else the active preset 1..NPRE */
@@ -31,6 +36,8 @@ static int papplied_ok;                       /* papplied holds the state right 
 int pre_cyc[2][6];                            /* per step: 0 End, 1..NPRE a preset, 7 Off */
 static int cyc_pos[2];                        /* last step + 1, 0 = not started */
 static volatile int pre_req;                  /* from the key / UI task: 1..NPRE preset, NPRE+1 / +2 cycle A / B */
+static const pset *late_s; static int late_m, late_rq; static u32 late_t, settle_t;   /* Rec Quality first (UI task), then Hidden quality / gate */
+static int rq_item(void) { static int i = -2; if (i == -2) i = nm_find(0x008); return i; }
 
 static void cpyn(char *d, const char *s, int n)
 {
@@ -51,6 +58,8 @@ static void cap(pset *d)
     if (cfg.look > 0 && cfg.look <= look_count()) cpyn(d->film, look_get(cfg.look)->name, 24);
     d->str = cfg.look_strength; d->eo[0] = cfg.g9_eo_multi; d->eo[1] = cfg.g9_eo_centre; d->eo[2] = cfg.g9_eo_spot;
     d->sscan = cfg.sscan; d->hz = cfg.sscan_hz; d->shang = sh_ang; d->shai = sh_ai;
+    d->ps = g9_cam_get(0); d->cwb = g9_cam_get(1); d->nwb[0] = film_wb_on; d->nwb[1] = wb_shift_ab; d->nwb[2] = wb_shift_gm;
+    d->rq = rq_item() >= 0 ? nm_get(rq_item()) : -1; d->vq = cfg.vq; d->og = og_menu; d->oga = og_area; d->afvs = af_vs;
 }
 static int same(const pset *a, const pset *b, int m)
 {
@@ -60,21 +69,50 @@ static int same(const pset *a, const pset *b, int m)
     if ((m & P_VA) && !eqn(a->va, b->va, 20)) return 0;
     if ((m & P_EO) && (a->eo[0] != b->eo[0] || a->eo[1] != b->eo[1] || a->eo[2] != b->eo[2])) return 0;
     if ((m & P_SH) && (a->sscan != b->sscan || (a->sscan && (a->shang != b->shang || (a->shang ? a->shai != b->shai : a->hz != b->hz))))) return 0;
+    if ((m & P_PS) && a->ps != b->ps) return 0;
+    if ((m & P_CWB) && a->cwb != b->cwb) return 0;
+    if ((m & P_NWB) && (a->nwb[0] != b->nwb[0] || a->nwb[1] != b->nwb[1] || a->nwb[2] != b->nwb[2])) return 0;
+    if ((m & P_RQ) && a->rq != b->rq) return 0;
+    if ((m & P_VQ) && a->vq != b->vq) return 0;
+    if ((m & P_GATE) && (a->og != b->og || a->oga != b->oga)) return 0;
+    if ((m & P_AF) && a->afvs != b->afvs) return 0;
     return 1;
 }
 __attribute__((section(".rodata.g80_presets"))) static item eo_it = { "", IT_INT, 0, 0, &cfg.g9_eo_multi, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* g9p_ae_changed: an offset row, no toast */
+static void apply_late(const pset *s, int m)                   /* after Rec Quality: Hidden quality, then the gate (it follows the quality) */
+{
+    int v = 0;
+    if ((m & P_VQ) && cfg.vq != s->vq) { cfg.vq = s->vq; v = 1; }
+    if ((m & P_GATE) && (og_menu != s->og || og_area != s->oga)) {
+        int g = s->og < 0 || s->og > 3 ? 0 : s->og; og_menu = g; og_area = s->oga < 0 || s->oga > 2 ? 0 : s->oga;
+        k4_full = g == 3; cfg.open_gate = g == 3 ? 0 : g; k4_poll(); v = 2; }               /* as the Open Gate row (pages.c) */
+    if (v) { feat_apply_video(); if (v == 2) k4_poll(); }
+    settle_t = p_ticks() | 1;
+}
+static int cam_miss;                                           /* a camera row the camera refused now (mode, Rec Format) */
 static const char *apply(const pset *s, int m)                 /* the rows m of s; returns a LUT / film name not on this card */
 {
-    const char *miss = 0; int lk = 0;
+    const char *miss = 0; int lk = 0; cam_miss = 0;
+    if (late_s) { apply_late(late_s, late_m); late_s = 0; }   /* a waiting gate of the call before */
     if (m & P_FILM) { int f = film_find(s->film); if (f < 0) miss = s->film; else if (f != cfg.look) { feat_film_loading(); cfg.look = f; lk = 1; } }
     if ((m & P_STR) && cfg.look_strength != s->str) { cfg.look_strength = s->str; lk = 1; }
     if (m & P_LUT) { int f = lut_find(s->lut); if (f < 0) miss = s->lut; else if (f != cfg.lut) { feat_lut_select(f); lk = 0; } }   /* applies the look too */
+    if ((m & P_NWB) && (film_wb_on != s->nwb[0] || wb_shift_ab != s->nwb[1] || wb_shift_gm != s->nwb[2])) {
+        film_wb_on = s->nwb[0] ? 1 : 0; wb_shift_ab = s->nwb[1]; wb_shift_gm = s->nwb[2]; lk = 1; }
     if (lk) feat_apply_look();
     if (m & P_VA) { int f = lut_find(s->va); if (f < 0) miss = s->va; else if (f != va_lut) { va_lut = f; va_changed(); } }
     if ((m & P_EO) && (cfg.g9_eo_multi != s->eo[0] || cfg.g9_eo_centre != s->eo[1] || cfg.g9_eo_spot != s->eo[2])) {
         cfg.g9_eo_multi = s->eo[0]; cfg.g9_eo_centre = s->eo[1]; cfg.g9_eo_spot = s->eo[2]; g9p_ae_changed(&eo_it); }
     if ((m & P_SH) && (cfg.sscan != s->sscan || cfg.sscan_hz != s->hz || sh_ang != s->shang || sh_ai != s->shai)) {
         cfg.sscan = s->sscan; cfg.sscan_hz = s->hz; sh_ang = s->shang; sh_ai = s->shai; feat_apply_sscan(); }
+    if ((m & P_PS) && g9_cam_get(0) != s->ps && g9_cam_set(0, (u32)s->ps) < 0) cam_miss = 1;   /* the camera's Photo Style / WB: UI task, as the Fn functions */
+    if ((m & P_CWB) && g9_cam_get(1) != s->cwb && g9_cam_set(1, (u32)s->cwb) < 0) cam_miss = 1;
+    if ((m & P_AF) && af_vs != s->afvs) { af_vs = s->afvs < 0 || s->afvs > 5 ? 2 : s->afvs; af_vs_apply(); }
+    late_rq = -1;
+    if ((m & P_RQ) && s->rq >= 0 && rq_item() >= 0 && nm_get(rq_item()) != s->rq) {
+        if (nm_set(rq_item(), (u16)s->rq) < 0) cam_miss = 1; else late_rq = s->rq; }
+    if (m & (P_VQ | P_GATE)) { if (late_rq >= 0) { late_s = s; late_m = m; late_t = p_ticks(); } else apply_late(s, m); }
+    settle_t = p_ticks() | 1;
     return miss;
 }
 
@@ -92,9 +130,25 @@ static char *sh_txt(char *p, const pset *s)
     if (s->shang) return sh_fmt_angle(p, sh_a10_of(s->shai));
     p = s_cat(p, "Synchro "); p += fmt_int(p, s->hz / 100); if (s->hz % 100) { *p++ = '.'; *p++ = (char)('0' + (s->hz / 10) % 10); *p = 0; } return s_cat(p, " Hz");
 }
-static char *row_txt(char *p, const pset *s, int r)            /* the captured value of row r (0 LUT .. 5 shutter) */
+static const char *const PSN[10] = { "Style: Standard", "Style: Vivid", "Style: Natural", "Style: Monochrome", "Style: L.Monochrome", "Style: Scenery",
+    "Style: Portrait", "Style: Custom", "Style: Cinelike D", "Style: Cinelike V" };
+static const char *const WBN[11] = { "WB: AWB", "WB: Daylight", "WB: Cloudy", "WB: Shade", "WB: Incandescent", "WB: Flash", "WB: White set 1",
+    "WB: White set 2", "WB: White set 3", "WB: White set 4", "WB: Colour temp." };
+static const u8 WBC[11] = { 0x00, 0x01, 0x02, 0x0c, 0x03, 0x05, 0x08, 0x09, 0x0a, 0x0b, 0x0d };   /* g9_fnx.c WB_CODE */
+static char *num_txt(char *p, const char *k, int v) { p = s_cat(p, k); *p++ = ' '; *p = 0; p += fmt_int(p, v); return p; }
+static char *sh2_txt(char *p, const char *k, int v) { if (!v) return p; p = s_cat(p, k); if (v > 0) { *p++ = '+'; *p = 0; } p += fmt_int(p, v); return p; }
+static char *row_txt(char *p, const pset *s, int r)            /* the captured value of row r (0 LUT .. 12 AF speed) */
 {
     switch (r) {
+    case 6: return s->ps >= 0 && s->ps < 10 ? s_cat(p, tr(PSN[s->ps])) : num_txt(p, tr("Photo Style"), s->ps);
+    case 7: for (int i = 0; i < 11; i++) if (WBC[i] == s->cwb) return s_cat(p, tr(WBN[i])); return num_txt(p, "WB", s->cwb);
+    case 8: p = s_cat(p, tr("Film WB")); *p++ = ' '; *p = 0; p = s_cat(p, tr(s->nwb[0] ? "On" : "Off"));
+            p = sh2_txt(p, " A/B ", s->nwb[1]); return sh2_txt(p, " G/M ", s->nwb[2]);
+    case 9: { const nm_value *v = rq_item() >= 0 && s->rq >= 0 ? nm_value_info(rq_item(), (u16)s->rq) : 0;
+              if (v && v->text) return s_cat(p, v->text); return num_txt(p, tr("Rec Quality"), s->rq); }
+    case 10: return s_cat(p, tr(pg_label(0, s->vq)));
+    case 11: p = s_cat(p, tr(pg_label(1, s->og))); if (s->og == 1 || s->og == 2) { extern const char *og_area_name[3]; p = s_cat(p, " \xc2\xb7 "); p = s_cat(p, tr(og_area_name[s->oga < 0 || s->oga > 2 ? 0 : s->oga])); } return p;
+    case 12: return s_cat(p, tr(pg_label(2, s->afvs)));
     case 0: return s_cat(p, s->lut[0] ? s->lut : tr("No LUT"));
     case 1: return s_cat(p, s->film[0] ? s->film : tr("No film"));
     case 2: p += fmt_int(p, s->str); return s_cat(p, "%");
@@ -110,6 +164,7 @@ static char *parts(char *p, const pset *s, int m, char *end)   /* "V-Log · View
         if (!(m & (1 << r)) || p > end) continue;
         if (n++) p = s_cat(p, " \xc2\xb7 ");
         if (r == 2) p = s_cat(p, tr("Strength ")); else if (r == 3) p = s_cat(p, tr("View ")); else if (r == 4) p = s_cat(p, tr("Offset "));
+        else if (r == 10) p = s_cat(p, tr("Hidden ")); else if (r == 11) p = s_cat(p, tr("Gate ")); else if (r == 12) p = s_cat(p, tr("AF "));
         p = row_txt(p, s, r);
     }
     return p;
@@ -134,6 +189,7 @@ static void pre_go(int k, int toggle)                         /* k 0: back to th
     pre_act = k; cap(&papplied); papplied_ok = 1;
     p = name_of(p, k);
     if (miss) { p = s_cat(p, ": "); p = s_cat(p, miss); s_cat(p, tr(" not on this card")); note(b, 3500); return; }
+    if (cam_miss) { s_cat(p, tr(": the camera refused a setting in this mode")); note(b, 3500); return; }
     p = s_cat(p, tr(" on: ")); parts(p, s, s->on, b + 100); note(b, 2500);
 }
 static void cyc_go(int c)
@@ -150,6 +206,9 @@ void pre_fn(int i) { if (i >= 0 && i < NPRE + 2) pre_req = i + 1; }   /* key / U
 void pre_tick(void)                                           /* NOVA's task, slow loop */
 {
     int r = pre_req; if (r) { pre_req = 0; if (r <= NPRE) pre_go(r, 1); else cyc_go(r - NPRE - 1); }
+    if (late_s && (nm_get(rq_item()) == late_rq || p_ticks() - late_t > 2000u)) { const pset *q = late_s; late_s = 0; apply_late(q, late_m); }
+    if (late_s || (settle_t && p_ticks() - settle_t < 2500u)) return;   /* camera rows land on the UI task: compare after they settle */
+    if (settle_t) { settle_t = 0; papplied_ok = 0; }
     if (!pre_act) return;
     if (pre_act > NPRE || !pre[pre_act - 1].has) { pre_act = 0; return; }
     pset cur; cap(&cur);
@@ -173,9 +232,10 @@ static char *put_ints(char *p, const char *k, const int *v, int n)
 static char *put_str(char *p, const char *k, const char *v) { if (!v[0]) return p; p = s_cat(p, k); *p++ = '='; *p = 0; p = s_cat(p, v);   /* s_cat appends at the 0: terminate first */ *p++ = '\n'; *p = 0; return p; }
 static char *put_set(char *p, char slot, const pset *s, char *lim)
 {
-    char k[12] = "pre?"; k[3] = slot; int v[10] = { s->has, s->on, s->str, s->eo[0], s->eo[1], s->eo[2], s->sscan, s->hz, s->shang, s->shai };
+    char k[12] = "pre?"; k[3] = slot; int v[P_NINT] = { s->has, s->on, s->str, s->eo[0], s->eo[1], s->eo[2], s->sscan, s->hz, s->shang, s->shai,
+        s->ps, s->cwb, s->nwb[0], s->nwb[1], s->nwb[2], s->rq, s->vq, s->og, s->oga, s->afvs };
     if (p > lim) return p;
-    p = put_ints(p, k, v, 10);
+    p = put_ints(p, k, v, P_NINT);
     s_cat(k + 4, ".lut"); p = put_str(p, k, s->lut);
     k[4] = 0; s_cat(k + 4, ".va"); p = put_str(p, k, s->va);
     k[4] = 0; s_cat(k + 4, ".film"); return put_str(p, k, s->film);
@@ -210,10 +270,13 @@ void pre_cfg_line(const char *l, int kl, const char *v)
     pset *s = l[3] == 'b' ? &pbase : l[3] >= '1' && l[3] < '1' + NPRE ? &pre[l[3] - '1'] : 0;
     if (!s) return;
     const char *sf = l + 4; int sl = kl - 4;
-    if (!sl) { int t[10] = {0}; get_ints(v, t, 10);
+    if (!sl) { int t[P_NINT] = {0}; t[15] = -1; t[16] = 0; t[19] = 2; int n = get_ints(v, t, P_NINT);
         s->has = t[0] ? 1 : 0; s->on = t[1] & P_ALL; s->str = clampi_(t[2], 0, 100);
         for (int i = 0; i < 3; i++) s->eo[i] = clampi_(t[3 + i], -6, 6);
-        s->sscan = t[6] ? 1 : 0; s->hz = t[7]; s->shang = t[8] ? 1 : 0; s->shai = clampi_(t[9], 0, 5); }
+        s->sscan = t[6] ? 1 : 0; s->hz = t[7]; s->shang = t[8] ? 1 : 0; s->shai = clampi_(t[9], 0, 5);
+        if (n <= 10) s->on &= P_LOOK;                                           /* a phase 1 line: the new rows off */
+        s->ps = t[10]; s->cwb = t[11]; s->nwb[0] = t[12] ? 1 : 0; s->nwb[1] = clampi_(t[13], -12, 12); s->nwb[2] = clampi_(t[14], -12, 12);
+        s->rq = t[15]; s->vq = clampi_(t[16], 0, 8); s->og = clampi_(t[17], 0, 3); s->oga = clampi_(t[18], 0, 2); s->afvs = clampi_(t[19], 0, 5); }
     else if (keq(sf, sl, ".lut")) get_str(s->lut, v, 20);
     else if (keq(sf, sl, ".va")) get_str(s->va, v, 20);
     else if (keq(sf, sl, ".film")) get_str(s->film, v, 24);
@@ -245,7 +308,7 @@ static void sw_changed(item *it)
 static void act_cap(item *it)
 {
     (void)it; int k = pe_k(); pset *s = &pre[k - 1]; int first = !s->has;
-    cap(s); s->has = 1; if (first) s->on = P_ALL;
+    cap(s); s->has = 1; if (first) s->on = P_LOOK;   /* first capture: Look rows on, Camera / Recording off (agreed spec) */
     if (pre_act == k) { papplied = *s; cap(&papplied); }
     menu_toast(first ? tr("Captured. Switch off what this preset should leave alone") : tr("Captured: the switches stay as they were"), 2500);
 }
@@ -256,7 +319,7 @@ static void act_clr(item *it)
 }
 static const char *inf_name(item *it) { (void)it; int k = pe_k(); return pname[k - 1][0] ? pname[k - 1] : tr("Not set"); }
 __attribute__((section(".rodata.g80_presets"))) static item it_pe[] = {
- {"Capture current settings", IT_ACTION, 0, IC_SAVE, 0, 0,0, 0,0,0,0, act_cap, 0, "Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies", 0},
+ {"Capture current settings", IT_ACTION, 0, IC_SAVE, 0, 0,0, 0,0,0,0, act_cap, 0, "Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only", 0},
  {"Look", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
  {"LUT", IT_TOGGLE, 0, IC_LAYERS, &pe_sw[0], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is", inf_sw},
  {"Film", IT_TOGGLE, 0, IC_LAYERS, &pe_sw[1], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset loads the film shown here. Off: it leaves the film as it is", inf_sw},
@@ -264,6 +327,15 @@ __attribute__((section(".rodata.g80_presets"))) static item it_pe[] = {
  {"View Assist", IT_TOGGLE, 0, IC_MONITOR, &pe_sw[3], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the View Assist LUT shown here (Off = View Assist off)", inf_sw},
  {"Exposure offset", IT_TOGGLE, 0, IC_EXPOSURE, &pe_sw[4], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the exposure offset of all three metering modes (shown: multi metering)", inf_sw},
  {"Shutter", IT_TOGGLE, 0, IC_SHUTTER_SPEED, &pe_sw[5], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)", inf_sw},
+ {"Camera", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
+ {"Photo Style", IT_TOGGLE, 0, IC_STYLE, &pe_sw[6], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)", inf_sw},
+ {"White balance", IT_TOGGLE, 0, IC_WB_SUNNY, &pe_sw[7], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored", inf_sw},
+ {"NOVA WB shift", IT_TOGGLE, 0, IC_TUNE, &pe_sw[8], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Film WB and NOVA's A/B and G/M shift shown here", inf_sw},
+ {"Recording", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
+ {"Rec Quality", IT_TOGGLE, 0, IC_MOVIE, &pe_sw[9], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it", inf_sw},
+ {"Hidden quality", IT_TOGGLE, 0, IC_MOVIE_FILTER, &pe_sw[10], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets NOVA's Hidden quality shown here", inf_sw},
+ {"Open Gate", IT_TOGGLE, 0, IC_ASPECT_RATIO, &pe_sw[11], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality", inf_sw},
+ {"AF speed (video)", IT_TOGGLE, 0, IC_CENTER_FOCUS_STRONG, &pe_sw[12], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the video AF speed shown here", inf_sw},
  {"Name", IT_INFO, 0, IC_INFO, 0, 0,0, 0,0,0,0, 0, 0, "Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number", inf_name},
  {"Clear preset", IT_ACTION, FL_DANGER, IC_CLOSE, 0, 0,0, 0,0,0,0, act_clr, 0, "Empties this preset. Its Fn buttons then do nothing", 0},
 };

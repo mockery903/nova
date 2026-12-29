@@ -127,6 +127,12 @@ int g9_fn_run(int id, int pressed)
 }
 static u32 fn_job(u32 id, u32 pressed, u32 a2, u32 a3) { (void)a2; (void)a3; return (u32)g9_fn_run((int)id, (int)pressed); }
 int g9_fn_queue(int id, int pressed) { return p_ui_call((u32)&fn_job, (u32)id, (u32)pressed, 0, 0); }
+#ifdef NOVA_G80
+/* 30 Dec: presets.c sets the camera's Photo Style (what 0) / WB mode (what 1, raw code) the way the Fn functions do, on the UI task */
+static u32 cam_job(u32 what, u32 v, u32 a2, u32 a3) { (void)a2; (void)a3; return ok_fw ? (u32)(what ? set_wb(v) : set_style(v)) : 0; }
+int g9_cam_set(int what, u32 v) { if (!ok_fw && g9_fnx_init() < 0) return -1; return p_ui_call((u32)&cam_job, (u32)what, v, 0, 0); }
+int g9_cam_get(int what) { return what ? p_peek8(S2_WB) : p_peek8(S_STYLE); }
+#endif
 void g9_fn_set_hold_id(int id) { hold_id = id; }
 
 void g9_fnx_key_filter(u32 *ks, u32 hold_mask)    /* key task, right after the firmware's scan (fw.c key_after) */

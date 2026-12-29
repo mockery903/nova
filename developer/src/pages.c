@@ -572,3 +572,11 @@ void pages_init(void)
     menu_init(TABS, N(TABS));
     s9_init();                                                              /* S9: */
 }
+#ifdef NOVA_G80
+const char *pg_label(int w, int v)                     /* 30 Dec: presets.c: 0 Hidden quality, 1 Open Gate, 2 AF speed (video) */
+{
+    if (w == 0) return v >= 0 && v < (int)N(VQN) ? VQN[v] : "?";
+    if (w == 1) return v >= 0 && v < (int)N(GATE4) ? GATE4[v] : "?";
+    return v >= 0 && v < (int)N(AFVS) ? AFVS[v] : "?";
+}
+#endif
