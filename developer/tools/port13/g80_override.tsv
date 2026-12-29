@@ -223,3 +223,7 @@ gx80_v13	g80	source
 0x285bca	0x29c8aa	smooth gain: SG_SITE, BL to sensor-apply right after the exposure-apply call (v12 0x285b0a/G80 0x29c896 -> 0x284ad4/0x29b804, sole callers); v12 0x285b1e
 0x2877a8	0x29e480	smooth gain: SG_FN sensor-apply, the BL target at SG_SITE (sole caller on G80); v12 0x2876fc
 0x2da97a	0x1eb15a	fs_mkdir (v12 0x2da8ce): wrapper after fs_remove 0x1eb132, identical body (path resolver 0x1eb04c, inner 0x2cc4cc vol,path,0); sole firmware caller 0x1f77fc makes A:\\LCD_PIC1..TV_PIC2 then writes A:\\TV_PIC2\\%08d.DYC
+0x3413e2	0x307246	mode_entry switch twin (4K bitrate, hidden on G80): unicorn over 200 modes = GX80 result + 0x201c4; portmap had 0x36510a (mid-function)
+0x33c91a	0x30277e	mode_rc switch twin, same proof; portmap had 0x360642
+0x33dd88	0x303bec	mode_r12 switch twin, same proof; portmap had 0x361ab0
+0x1d69b38	0x1d89cfc	ENC_TABLE: G80 .data init 4K entries 100000000 / 96000000 / 2 as on GX80
