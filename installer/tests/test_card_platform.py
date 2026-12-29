@@ -328,6 +328,15 @@ class TestNovaReleaseVersion(unittest.TestCase):
         with self.assertRaises(InstallerError):
             cardmod.nova_release_matches(P12, z)
 
+    def test_cross_version_profile_uses_nova_firmware(self):
+        p161 = {"label": "G80 1.61 (experimental)", "nova_firmware": "G80 1.6"}
+        z16 = self.make_zip({"version": "1.0.18-g80-beta", "firmware": ["G80 1.6"]})
+        cardmod.nova_release_matches(p161, z16)
+        z_other = self.make_zip({"version": "1.0.0", "firmware": ["1.3"]})
+        with self.assertRaises(InstallerError) as cm:
+            cardmod.nova_release_matches(p161, z_other)
+        self.assertIn("firmware G80 1.6", str(cm.exception))
+
 
 class TestMountRemovables(unittest.TestCase):
     """Linux: an unmounted camera card is found in `lsblk -J` output and mounted by the installer."""

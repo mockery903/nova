@@ -756,3 +756,50 @@ class TestCrossVersionPostUpdateCheck(FlowBase):
         state, ui = self._flash_v161_update1(cam)
         self.assertEqual(state, "keyed")
         self.assertIn("Update 1 checked: OK.", ui.out.getvalue())
+
+    def test_v161_install_passes_post_flash_profile_to_final_card(self):
+        """After a cross-version 1.61 -> 1.60 install, Step 8 (final_card) must use the post-cold-start
+        G80 1.6 profile so bundled/explicit G80 1.6 NOVA releases are accepted."""
+        cam = FakeCamera(T, "stock,fw=g80-v1.61")
+        ui = quiet_ui(["y", "", "RISK", "", "y", "UPDATE", "ok", "", "", "y", "UPDATE", "ok", "", ""])
+        runner = RecordingRunner(ui, dry_run=False, rc=0)
+        work = fresh("v161-final-card")
+        z = work / "NOVA-1.0.18-g80-beta.zip"
+        import zipfile, json
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("NOVA-MANIFEST.json", json.dumps({"version": "1.0.18-g80-beta", "firmware": ["G80 1.6"]}))
+        seen_final_profs = []
+
+        flow = Flow(T, ui, cam, runner, dry_run=False, allow_experimental=True,
+                    ram_key_fn=lambda prof: 0)
+        orig_facts = cam.facts
+        calls = [0]
+
+        def facts_seq():
+            calls[0] += 1
+            if calls[0] == 3:       # post-Update-1 check (1: initial, 2: pre-Update-1, 3: post-Update-1)
+                cam.simulate_flash("keyed")
+            elif calls[0] == 5:     # post-Update-2 check (4: pre-Update-2, 5: post-Update-2)
+                cam.simulate_flash("installed")
+            return orig_facts()
+
+        cam.facts = facts_seq
+
+        def fake_prepare_card(prof, purpose):
+            if purpose == "final":
+                seen_final_profs.append(prof)
+                from gx80inst import card as cardmod
+                cardmod.nova_release_matches(prof, flow.nova_zip)
+
+        with mock.patch.object(flow, "backup", lambda prof: None), \
+             mock.patch.object(flow, "prepare_card", fake_prepare_card), \
+             mock.patch.object(flow, "region_step", lambda restricted: None), \
+             mock.patch.object(flow, "build_missing", lambda prof, name: None), \
+             mock.patch("gx80inst.paths.bundled_nova", lambda fw: z if fw == "G80 1.6" else None):
+            rc = flow.install()
+
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(seen_final_profs), 1)
+        self.assertEqual(seen_final_profs[0]["label"], "G80 1.6")
+        self.assertIn("G80 1.6", flow.result_line)
+        self.assertNotIn("1.61", flow.result_line)

@@ -543,10 +543,11 @@ def nova_release_matches(prof: dict, nova_zip: Path) -> None:
     fw = m.get("firmware", "1.2")
     fws = [str(x) for x in fw] if isinstance(fw, list) else [str(fw)]     # a list: card-dispatcher release (1.2 + 1.3)
     fw = " / ".join(fws)
-    if prof["label"] not in fws:
+    expected = prof.get("nova_firmware", prof["label"])
+    if expected not in fws:
         raise InstallerError(f"This NOVA release ({m.get('version', '?')}) is built for camera firmware {fw}, but "
-                             f"the camera has firmware {prof['label']}. Fix: download the NOVA release for firmware "
-                             f"{prof['label']}. The card was left without NOVA.", EXIT_START)
+                             f"the camera has firmware {expected}. Fix: download the NOVA release for firmware "
+                             f"{expected}. The card was left without NOVA.", EXIT_START)
 
 
 def check_card(t: Targets, prof: dict, card: Path, purpose: str, ui) -> int:
