@@ -7,6 +7,12 @@ loader API level it requires.
 
 ## [Unreleased]
 
+### Fixed
+
+- Installer, factory firmware 1.61: the last step now uses the firmware the camera reports after the cold start
+  (G80 1.6), and the final message names it, instead of "G80 1.61 (experimental)". Contributed by jeffreygaoo
+  (mockery903/nova#8).
+
 ## [1.0.20-g80-beta] - 2026-12-29
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
