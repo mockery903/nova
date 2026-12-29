@@ -93,7 +93,7 @@ What the words mean:
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested) |
 | False colour (NOVA Fn; G80: it is recorded into the clip, so a note at the start of a recording; with HUD style Native-like also a blinking LUT tag while recording; the button does not switch during a recording) | Not on this model | Yes, camera-tested |
-| Presets (NOVA Fn Preset 1 to 6, Cycle A / B: recall a saved LUT, film, strength, View Assist, exposure offset and shutter; a switch per part; second press brings back the settings from before; names in NOVA.CFG; PRE tag; not during a recording) | Not on this model | Built, not yet camera-tested |
+| Presets (NOVA Fn Preset 1 to 6, Cycle A / B: recall a saved LUT, film, strength, View Assist, exposure offset and shutter; a switch per part; second press brings back the settings from before; names in NOVA.CFG; PRE tag; not during a recording) | Not on this model | Yes, camera-tested (survive power-off) |
 | Save / restore camera settings | Yes | Not yet (row hidden) |
 
 ### Menus and display
