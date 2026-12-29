@@ -1082,9 +1082,6 @@ static void va_rgb(const u8 *t, int y, int cb, int cr, int rgb[3])
 static int va_build(int lut1)
 {
     if (lut1 <= 0 || lut1 > n_luts || !feat_lut_table(lut1 - 1, va_tab)) return 0;
-    int fcv = fc_is(lut1);                                /* 29 Dec TEST (owner): view-only False colour. Its channels rise AND fall
-                                                             with brightness: try falling steps (16-bit two's complement) and chroma 0,
-                                                             so the curves see grey (only right if the chroma gain acts before them) */
     for (int ch = 0; ch < 3; ch++) {
         u32 *w = &va_w[ch * 11]; int x = 0, prev = 0;
         for (int i = 0; i < 11; i++) w[i] = 0;                 /* 24 Dec fix: a LUT switch OR-ed onto the old words */
@@ -1093,7 +1090,7 @@ static int va_build(int lut1)
             int lg = VA_LOG2[k], rgb[3]; x += 1 << lg;
             va_rgb(va_tab, x > 255 ? 255 : x, 128, 128, rgb);
             int out = x >= 256 ? rgb[ch] * 256 / 255 : rgb[ch];          /* end point 256 = full scale */
-            int inc = out - prev; if (inc < 0 && !fcv) inc = 0; prev += inc;
+            int inc = out - prev; if (inc < 0) inc = 0; prev += inc;
             w[1 + k / 8] |= (u32)lg << (4 * (k & 7));
             w[3 + k / 2] |= (u32)(inc & 0xffff) << (16 * (k & 1));
         }
@@ -1109,7 +1106,6 @@ static int va_build(int lut1)
             acc += m * 64 * 64 / (40 * slope); n++; }
     }
     va_sat = n ? acc / n : 0x40; if (va_sat < 0) va_sat = 0;   /* 0 = a black-and-white view LUT */ if (va_sat > 160) va_sat = 160;
-    if (fcv) va_sat = 0;
     return 1;
 }
 void va_changed(void) { va_built = -1; }
