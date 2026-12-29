@@ -216,7 +216,7 @@ void pre_tick(void)                                           /* NOVA's task, sl
             if (want[0] >= 0 && g9_cam_get(0) != want[0]) { bad = 1; p = s_cat(p, " PS"); p += fmt_int(p, g9_cam_r[0]); { int g9_cam_style_raw(void); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_get(0)); p = s_cat(p, "/"); p += fmt_int(p, g9_cam_style_raw()); } }
             if (want[1] >= 0 && g9_cam_get(1) != want[1]) { bad = 1; p = s_cat(p, " WB"); p += fmt_int(p, g9_cam_r[1]); }
             if (want[2] >= 0 && rq_item() >= 0 && nm_get(rq_item()) != want[2]) { bad = 1; p = s_cat(p, " RQ"); }
-            if (bad) { char m[160]; char *q = name_of(m, want_k); q = s_cat(q, tr(": the camera refused a setting in this mode")); s_cat(q, b); note(m, 4000); }   /* test build: codes */
+            if (bad) { char m[160]; m[0] = 0; char *q = name_of(m, want_k); q = s_cat(q, tr(": the camera refused a setting in this mode")); s_cat(q, b); note(m, 4000); }   /* test build: codes */
         }
         want_k = 0; }
     if (!pre_act) return;
