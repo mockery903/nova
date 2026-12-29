@@ -422,6 +422,9 @@ static void push(int scr, int sect, const page *pg)
     stk[sp].scr = scr; stk[sp].sect = sect; stk[sp].pg = pg; stk[sp].sel = 0; stk[sp].scroll = 0;
     enter(1); go_transition();
 }
+#ifdef NOVA_G80
+const page *menu_top_page(void) { return stk[sp].scr == SC_PAGE ? stk[sp].pg : 0; }   /* 29 Dec: presets.c (one row set, six pages) */
+#endif
 static void pop(void) { if (stk[sp].scr == SC_APP) app_draw = 0; if (s9_ret && sp <= 1) { s9_return(0); return; } if (sp == 0) { menu_close(); return; } sp--; enter(0); go_transition(); }   /* S9: */
 static void home(void) { if (s9_ret) { s9_return(0); return; } app_draw = 0; sp = 0; enter(0); go_transition(); }   /* S9: */
 static void open_section(int i)
@@ -1043,7 +1046,11 @@ static void prow(int i, int y, int sel)
     value_text(it, b);
     if (research) { right = 0; }
     else switch (it->type) {
-    case IT_TOGGLE: ui_switch(rx, cy, knob[i].x >> 4); right = 76; break;
+    case IT_TOGGLE: ui_switch(rx, cy, knob[i].x >> 4); right = 76;
+#ifdef NOVA_G80
+        if (it->info && b[0]) right += 10 + g_textb_r(&F_MD, rx - 76, base, b, it->val && *it->val ? C_TEXT2 : C_TEXT3, 0);   /* 29 Dec: presets show the captured value */
+#endif
+        break;
     case IT_INT: {
         int w = value_pill(rx, cy, b, sel); right = w + 14;
         if (!is_wide_int(it) && it->val) { int zero = it->min < 0 && it->max > 0 ? (-it->min << 12) / (it->max - it->min) : 0, st = it->step ? it->step : 1, ticks = (it->max - it->min) / st;

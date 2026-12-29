@@ -2723,3 +2723,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Väärät värit: ei tallennuksen aikana
+
+Shutter: camera
+=? Suljin: kamera
+
+Strength 
+=? Voimakkuus 
+
+View 
+=? View 
+
+Offset 
+=? Siirto 
+
+Presets: not while recording
+=? Esiasetukset: ei tallennuksen aikana
+
+Presets off
+=? Esiasetukset pois
+
+ off
+=?  pois
+
+ is empty
+=?  on tyhjä
+
+ not on this card
+=?  ei ole tällä kortilla
+
+ on: 
+=?  päällä: 
+
+Cycle B is empty
+=? Kierto B on tyhjä
+
+Cycle A is empty
+=? Kierto A on tyhjä
+
+Captured. Switch off what this preset should leave alone
+=? Tallennettu. Kytke pois se, mitä tämän esiasetuksen ei pidä muuttaa
+
+Captured: the switches stay as they were
+=? Tallennettu: kytkimet pysyvät ennallaan
+
+Preset cleared
+=? Esiasetus tyhjennetty
+
+Not set
+=? Ei asetettu
+
+Capture current settings
+=? Tallenna nykyiset asetukset
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Tallentaa LUTin, filmin, voimakkuuden, View Assistin, valotuksen siirron ja sulkimen sellaisina kuin ne nyt ovat. Alla olevat kytkimet kertovat, mitä niistä esiasetus käyttää
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Päällä: esiasetus asettaa tässä näkyvän Live LUTin. Pois: LUT pysyy ennallaan
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Päällä: esiasetus lataa tässä näkyvän filmin. Pois: filmi pysyy ennallaan
+
+On: the preset sets the film strength shown here
+=? Päällä: esiasetus asettaa tässä näkyvän filmin voimakkuuden
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Päällä: esiasetus asettaa tässä näkyvän View Assist -LUTin (Pois = View Assist pois)
+
+Exposure offset
+=? Valotuksen siirto
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Päällä: esiasetus asettaa kaikkien kolmen mittaustavan valotuksen siirron (näkyvissä: monialuemittaus)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Päällä: esiasetus asettaa tässä näkyvän suljintilan (kamera, kulma tai Synchro Scan)
+
+Name
+=? Nimi
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Asetetaan tietokoneella: rivi preset1_name=Interview tiedostoon NOVA.CFG (preset2_name= ... muille). Ilman nimeä esiasetusta kutsutaan sen numerolla
+
+Clear preset
+=? Tyhjennä esiasetus
+
+Empties this preset. Its Fn buttons then do nothing
+=? Tyhjentää tämän esiasetuksen. Sen Fn-painikkeet eivät sitten tee mitään
+
+Empty
+=? Tyhjä
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Yksi painallus sen NOVA Fn -painikkeella ottaa sen käyttöön, toinen palauttaa aiemman tilan
+
+Preset 1
+=? Esiasetus 1
+
+Preset 2
+=? Esiasetus 2
+
+Preset 3
+=? Esiasetus 3
+
+Preset 4
+=? Esiasetus 4
+
+Preset 5
+=? Esiasetus 5
+
+Preset 6
+=? Esiasetus 6
+
+Cycles
+=? Kierrot
+
+Cycle A
+=? Kierto A
+
+Each press of its NOVA Fn button goes to the next step
+=? Jokainen painallus sen NOVA Fn -painikkeella siirtyy seuraavaan vaiheeseen
+
+Cycle B
+=? Kierto B
+
+A second cycle on its own button
+=? Toinen kierto omalla painikkeellaan
+
+End
+=? Loppu
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Esiasetus, Pois (takaisin siihen, mitä oli ennen esiasetuksia) tai Loppu (kierto alkaa taas vaiheesta 1)
+
+Step 1
+=? Vaihe 1
+
+Step 2
+=? Vaihe 2
+
+Step 3
+=? Vaihe 3
+
+Step 4
+=? Vaihe 4
+
+Step 5
+=? Vaihe 5
+
+Step 6
+=? Vaihe 6
+
+Capture, then choose with the switches what this preset applies
+=? Tallenna ja valitse sitten kytkimillä, mitä tämä esiasetus käyttää
+
+Steps of the Cycle A button
+=? Kierto A -painikkeen vaiheet
+
+Steps of the Cycle B button
+=? Kierto B -painikkeen vaiheet
+
+Presets
+=? Esiasetukset
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Tallennetut lookit NOVA Fn -painikkeille. Ei tallennuksen aikana
+
+ of 6 set
+=?  / 6 asetettu
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Tallennetut lookit: tallenna LUT, filmi, View Assist, valotuksen siirto ja suljin ja palauta ne NOVA Fn -painikkeella (Esiasetus 1..6, Kierto A / B)

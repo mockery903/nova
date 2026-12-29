@@ -8,7 +8,7 @@ needs no string-id constants and a changed English text simply falls back to Eng
 usage: python3 gen/mkstrings.py            (writes lang/en.txt and prints counts; fails on an id collision)"""
 import os, re, sys, collections
 MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..')
-SRC = ['pages.c', 'g9menu.c', 'g9menu.h', 'menu.c', 'ui.c', 's9menu.c', 'feat.c', 'fw.c', 'natmenu.c', 'lutgroups.h', 'grain.c', 'natmenu_table.inc']   # can.c: film brand art (trademarks), disp.c: asm
+SRC = ['pages.c', 'presets.c', 'g9menu.c', 'g9menu.h', 'menu.c', 'ui.c', 's9menu.c', 'feat.c', 'fw.c', 'natmenu.c', 'lutgroups.h', 'grain.c', 'natmenu_table.inc']   # can.c: film brand art (trademarks), disp.c: asm
 SKIP_LINE = re.compile(r'#include|__attribute__|\.section|\.global|\.type|\.size|"\s*(bl|b|ldr|str|push|pop|mov|movs|cmp|beq|bne|adds|subs|bx|it|ite|dmb)\b|a:\\\\|0x[0-9a-f]{5,}.*"[A-Z]{4}"')
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 def cunescape(s):
@@ -31,6 +31,7 @@ def looks_like_text(s):
     if re.fullmatch(r'[a-z0-9_]+', s): return False                                # identifiers, cfg keys
     if ' ' not in s and re.search(r'\.(BIN|CFG|CUB|GX3|GXL|JPG|MP4|BMP|RUN|NEW)\b', s): return False   # file names
     if s.startswith(('s9.', 'lutbase', '%', '  ')): return False
+    if re.fullmatch(r'pre[a-zA-Z?_]*|\.(lut|va|film)|Synchro ', s): return False   # presets.c: NOVA.CFG keys, units
     if re.search(r'\.word|\b(ldr|movs|bx|dsb)\b|b\.w|^\w+:\n|^\d+: ', s): return False   # inline assembly
     if s in ('starting\n', 'ready\n', 'skipped\n', '0123456789ABCDEF'): return False      # NOVA.RUN markers, hex digits
     return True

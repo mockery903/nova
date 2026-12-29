@@ -2720,3 +2720,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Valse kleuren: niet tijdens opnemen
+
+Shutter: camera
+=? Sluiter: camera
+
+Strength 
+=? Sterkte 
+
+View 
+=? View 
+
+Offset 
+=? Correctie 
+
+Presets: not while recording
+=? Voorinstellingen: niet tijdens opnemen
+
+Presets off
+=? Voorinstellingen uit
+
+ off
+=?  uit
+
+ is empty
+=?  is leeg
+
+ not on this card
+=?  staat niet op deze kaart
+
+ on: 
+=?  aan: 
+
+Cycle B is empty
+=? Cyclus B is leeg
+
+Cycle A is empty
+=? Cyclus A is leeg
+
+Captured. Switch off what this preset should leave alone
+=? Vastgelegd. Zet uit wat deze voorinstelling met rust moet laten
+
+Captured: the switches stay as they were
+=? Vastgelegd: de schakelaars blijven zoals ze waren
+
+Preset cleared
+=? Voorinstelling gewist
+
+Not set
+=? Niet ingesteld
+
+Capture current settings
+=? Huidige instellingen vastleggen
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Slaat de LUT, film, sterkte, View Assist, belichtingscorrectie en sluiter op zoals ze nu staan. De schakelaars hieronder bepalen welke daarvan de voorinstelling toepast
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Aan: de voorinstelling zet de hier getoonde Live LUT. Uit: de LUT blijft zoals hij is
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Aan: de voorinstelling laadt de hier getoonde film. Uit: de film blijft zoals hij is
+
+On: the preset sets the film strength shown here
+=? Aan: de voorinstelling zet de hier getoonde filmsterkte
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Aan: de voorinstelling zet de hier getoonde View Assist-LUT (Uit = View Assist uit)
+
+Exposure offset
+=? Belichtingscorrectie
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Aan: de voorinstelling zet de belichtingscorrectie van alle drie meetmethoden (getoond: multimeting)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Aan: de voorinstelling zet de hier getoonde sluitermodus (camera, hoek of Synchro Scan)
+
+Name
+=? Naam
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? In te stellen op de pc: een regel preset1_name=Interview in NOVA.CFG (preset2_name= ... voor de andere). Zonder naam heet de voorinstelling naar haar nummer
+
+Clear preset
+=? Voorinstelling wissen
+
+Empties this preset. Its Fn buttons then do nothing
+=? Maakt deze voorinstelling leeg. Haar Fn-knoppen doen dan niets
+
+Empty
+=? Leeg
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Eén druk op haar NOVA Fn-knop roept haar op, een tweede druk zet terug wat je eerst had
+
+Preset 1
+=? Voorinstelling 1
+
+Preset 2
+=? Voorinstelling 2
+
+Preset 3
+=? Voorinstelling 3
+
+Preset 4
+=? Voorinstelling 4
+
+Preset 5
+=? Voorinstelling 5
+
+Preset 6
+=? Voorinstelling 6
+
+Cycles
+=? Cycli
+
+Cycle A
+=? Cyclus A
+
+Each press of its NOVA Fn button goes to the next step
+=? Elke druk op zijn NOVA Fn-knop gaat naar de volgende stap
+
+Cycle B
+=? Cyclus B
+
+A second cycle on its own button
+=? Een tweede cyclus op een eigen knop
+
+End
+=? Einde
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Een voorinstelling, Uit (terug naar wat je had vóór de voorinstellingen) of Einde (de cyclus begint weer bij stap 1)
+
+Step 1
+=? Stap 1
+
+Step 2
+=? Stap 2
+
+Step 3
+=? Stap 3
+
+Step 4
+=? Stap 4
+
+Step 5
+=? Stap 5
+
+Step 6
+=? Stap 6
+
+Capture, then choose with the switches what this preset applies
+=? Leg vast en kies dan met de schakelaars wat deze voorinstelling toepast
+
+Steps of the Cycle A button
+=? Stappen van de knop Cyclus A
+
+Steps of the Cycle B button
+=? Stappen van de knop Cyclus B
+
+Presets
+=? Voorinstellingen
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Opgeslagen looks voor de NOVA Fn-knoppen. Niet tijdens opnemen
+
+ of 6 set
+=?  van 6 ingesteld
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Opgeslagen looks: leg de LUT, film, View Assist, belichtingscorrectie en sluiter vast en roep ze op met een NOVA Fn-knop (Voorinstelling 1..6, Cyclus A / B)

@@ -2699,3 +2699,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Culori false: nu în timpul înregistrării
+
+Shutter: camera
+=? Obturator: cameră
+
+Strength 
+=? Intensitate 
+
+View 
+=? Vedere 
+
+Offset 
+=? Decalaj 
+
+Presets: not while recording
+=? Presetări: nu în timpul înregistrării
+
+Presets off
+=? Presetări oprite
+
+ off
+=?  oprită
+
+ is empty
+=?  este goală
+
+ not on this card
+=?  nu e pe acest card
+
+ on: 
+=?  pornită: 
+
+Cycle B is empty
+=? Ciclul B este gol
+
+Cycle A is empty
+=? Ciclul A este gol
+
+Captured. Switch off what this preset should leave alone
+=? Capturat. Opriţi ce trebuie să lase neschimbat această presetare
+
+Captured: the switches stay as they were
+=? Capturat: comutatoarele rămân cum erau
+
+Preset cleared
+=? Presetare ştearsă
+
+Not set
+=? Nesetat
+
+Capture current settings
+=? Capturare setări curente
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Salvează LUT-ul, filmul, intensitatea, Asistenţă vizualizare, decalajul de expunere şi obturatorul aşa cum sunt setate acum. Comutatoarele de mai jos arată pe care le aplică presetarea
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Pornit: presetarea setează LUT-ul live afişat aici. Oprit: lasă LUT-ul cum este
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Pornit: presetarea încarcă filmul afişat aici. Oprit: lasă filmul cum este
+
+On: the preset sets the film strength shown here
+=? Pornit: presetarea setează intensitatea filmului afişată aici
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Pornit: presetarea setează LUT-ul pentru Asistenţă vizualizare afişat aici (Oprit = Asistenţă vizualizare oprită)
+
+Exposure offset
+=? Decalaj expunere
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Pornit: presetarea setează decalajul de expunere pentru toate cele trei moduri de măsurare (afişat: măsurare Multiplă)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Pornit: presetarea setează modul obturator afişat aici (cameră, unghi sau Synchro Scan)
+
+Name
+=? Nume
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Se setează pe PC: o linie preset1_name=Interview în NOVA.CFG (preset2_name= ... pentru celelalte). Fără nume, presetarea poartă numărul ei
+
+Clear preset
+=? Ştergere presetare
+
+Empties this preset. Its Fn buttons then do nothing
+=? Goleşte această presetare. Butoanele ei Fn nu mai fac nimic
+
+Empty
+=? Gol
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? O apăsare pe butonul ei NOVA Fn o aplică, a doua apăsare readuce ce aveaţi înainte
+
+Preset 1
+=? Presetare 1
+
+Preset 2
+=? Presetare 2
+
+Preset 3
+=? Presetare 3
+
+Preset 4
+=? Presetare 4
+
+Preset 5
+=? Presetare 5
+
+Preset 6
+=? Presetare 6
+
+Cycles
+=? Cicluri
+
+Cycle A
+=? Ciclul A
+
+Each press of its NOVA Fn button goes to the next step
+=? Fiecare apăsare pe butonul său NOVA Fn trece la pasul următor
+
+Cycle B
+=? Ciclul B
+
+A second cycle on its own button
+=? Un al doilea ciclu pe propriul buton
+
+End
+=? Sfârşit
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? O presetare, Oprit (înapoi la ce aveaţi înainte de presetări) sau Sfârşit (ciclul reîncepe de la pasul 1)
+
+Step 1
+=? Pasul 1
+
+Step 2
+=? Pasul 2
+
+Step 3
+=? Pasul 3
+
+Step 4
+=? Pasul 4
+
+Step 5
+=? Pasul 5
+
+Step 6
+=? Pasul 6
+
+Capture, then choose with the switches what this preset applies
+=? Capturaţi, apoi alegeţi cu comutatoarele ce aplică această presetare
+
+Steps of the Cycle A button
+=? Paşii butonului Ciclul A
+
+Steps of the Cycle B button
+=? Paşii butonului Ciclul B
+
+Presets
+=? Presetări
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Look-uri salvate pentru butoanele NOVA Fn. Nu în timpul înregistrării
+
+ of 6 set
+=?  din 6 setate
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Look-uri salvate: capturaţi LUT-ul, filmul, Asistenţă vizualizare, decalajul de expunere şi obturatorul, apoi aplicaţi-le cu un buton NOVA Fn (Presetare 1..6, Ciclul A / B)

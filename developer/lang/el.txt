@@ -2705,3 +2705,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Ψευδοχρώματα: όχι κατά την εγγραφή
+
+Shutter: camera
+=? Κλείστρο: κάμερα
+
+Strength 
+=? Ένταση 
+
+View 
+=? Προβολή 
+
+Offset 
+=? Έκθεση 
+
+Presets: not while recording
+=? Προρυθμίσεις: όχι κατά την εγγραφή
+
+Presets off
+=? Προρυθμίσεις off
+
+ off
+=?  off
+
+ is empty
+=?  είναι κενή
+
+ not on this card
+=?  δεν υπάρχει σε αυτή την κάρτα
+
+ on: 
+=?  on: 
+
+Cycle B is empty
+=? Ο κύκλος B είναι κενός
+
+Cycle A is empty
+=? Ο κύκλος A είναι κενός
+
+Captured. Switch off what this preset should leave alone
+=? Αποθηκεύτηκε. Απενεργοποιήστε ό,τι δεν πρέπει να αλλάζει αυτή η προρύθμιση
+
+Captured: the switches stay as they were
+=? Αποθηκεύτηκε: οι διακόπτες μένουν ως είχαν
+
+Preset cleared
+=? Η προρύθμιση διαγράφηκε
+
+Not set
+=? Δεν έχει οριστεί
+
+Capture current settings
+=? Αποθήκευση τρεχουσών ρυθμίσεων
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Αποθηκεύει το LUT, το φιλμ, την ένταση, τη Βοήθεια προβολής, τη διόρθωση έκθεσης και το κλείστρο όπως είναι ρυθμισμένα τώρα. Οι διακόπτες από κάτω ορίζουν ποια από αυτά εφαρμόζει η προρύθμιση
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? On: η προρύθμιση ορίζει το Live LUT που φαίνεται εδώ. Off: αφήνει το LUT ως έχει
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? On: η προρύθμιση φορτώνει το φιλμ που φαίνεται εδώ. Off: αφήνει το φιλμ ως έχει
+
+On: the preset sets the film strength shown here
+=? On: η προρύθμιση ορίζει την ένταση φιλμ που φαίνεται εδώ
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? On: η προρύθμιση ορίζει το LUT της Βοήθειας προβολής που φαίνεται εδώ (Off = Βοήθεια προβολής ανενεργή)
+
+Exposure offset
+=? Διόρθωση έκθεσης
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? On: η προρύθμιση ορίζει τη διόρθωση έκθεσης και των τριών τρόπων φωτομέτρησης (εμφανίζεται: πολλαπλή φωτομέτρηση)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? On: η προρύθμιση ορίζει τη λειτουργία κλείστρου που φαίνεται εδώ (κάμερα, γωνία ή Synchro Scan)
+
+Name
+=? Όνομα
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Ορίζεται στον υπολογιστή: μια γραμμή preset1_name=Interview στο NOVA.CFG (preset2_name= ... για τις άλλες). Χωρίς όνομα η προρύθμιση λέγεται με τον αριθμό της
+
+Clear preset
+=? Διαγραφή προρύθμισης
+
+Empties this preset. Its Fn buttons then do nothing
+=? Αδειάζει αυτή την προρύθμιση. Τα πλήκτρα Fn της τότε δεν κάνουν τίποτα
+
+Empty
+=? Κενή
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Ένα πάτημα στο πλήκτρο NOVA Fn της την ανακαλεί, ένα δεύτερο επαναφέρει ό,τι είχατε πριν
+
+Preset 1
+=? Προρύθμιση 1
+
+Preset 2
+=? Προρύθμιση 2
+
+Preset 3
+=? Προρύθμιση 3
+
+Preset 4
+=? Προρύθμιση 4
+
+Preset 5
+=? Προρύθμιση 5
+
+Preset 6
+=? Προρύθμιση 6
+
+Cycles
+=? Κύκλοι
+
+Cycle A
+=? Κύκλος A
+
+Each press of its NOVA Fn button goes to the next step
+=? Κάθε πάτημα στο πλήκτρο NOVA Fn του πηγαίνει στο επόμενο βήμα
+
+Cycle B
+=? Κύκλος B
+
+A second cycle on its own button
+=? Ένας δεύτερος κύκλος σε δικό του πλήκτρο
+
+End
+=? Τέλος
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Μια προρύθμιση, Off (επιστροφή σε ό,τι είχατε πριν από τις προρυθμίσεις) ή Τέλος (ο κύκλος ξεκινά πάλι από το βήμα 1)
+
+Step 1
+=? Βήμα 1
+
+Step 2
+=? Βήμα 2
+
+Step 3
+=? Βήμα 3
+
+Step 4
+=? Βήμα 4
+
+Step 5
+=? Βήμα 5
+
+Step 6
+=? Βήμα 6
+
+Capture, then choose with the switches what this preset applies
+=? Αποθηκεύστε και μετά επιλέξτε με τους διακόπτες τι εφαρμόζει αυτή η προρύθμιση
+
+Steps of the Cycle A button
+=? Βήματα του πλήκτρου Κύκλος A
+
+Steps of the Cycle B button
+=? Βήματα του πλήκτρου Κύκλος B
+
+Presets
+=? Προρυθμίσεις
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Αποθηκευμένα look για τα πλήκτρα NOVA Fn. Όχι κατά την εγγραφή
+
+ of 6 set
+=?  /6 έτοιμες
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Αποθηκευμένα look: αποθηκεύστε LUT, φιλμ, Βοήθεια προβολής, διόρθωση έκθεσης και κλείστρο και ανακαλέστε τα με ένα πλήκτρο NOVA Fn (Προρύθμιση 1..6, Κύκλος A / B)

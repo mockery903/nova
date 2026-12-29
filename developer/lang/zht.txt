@@ -2901,3 +2901,174 @@ False colour is recorded
 
 False colour: not while recording
 =? 偽色：錄製時不可切換
+
+Shutter: camera
+=? 快門：相機
+
+Strength 
+=? 強度 
+
+View 
+=? 檢視 
+
+Offset 
+=? 曝光 
+
+Presets: not while recording
+=? 預設值：錄製時不可用
+
+Presets off
+=? 預設值關閉
+
+ off
+=?  已關閉
+
+ is empty
+=?  是空的
+
+ not on this card
+=?  不在此卡上
+
+ on: 
+=?  已開啟: 
+
+Cycle B is empty
+=? 循環 B 是空的
+
+Cycle A is empty
+=? 循環 A 是空的
+
+Captured. Switch off what this preset should leave alone
+=? 已擷取。請關閉此預設值不應變更的項目
+
+Captured: the switches stay as they were
+=? 已擷取：開關保持原樣
+
+Preset cleared
+=? 預設值已清除
+
+Not set
+=? 未設定
+
+Capture current settings
+=? 擷取目前設定
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? 依目前設定儲存 LUT、底片、強度、檢視輔助、曝光偏移與快門。下方開關決定預設值套用其中哪些
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? 開啟：預設值設定此處顯示的即時 LUT。關閉：LUT 保持不變
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? 開啟：預設值載入此處顯示的底片。關閉：底片保持不變
+
+On: the preset sets the film strength shown here
+=? 開啟：預設值設定此處顯示的底片強度
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? 開啟：預設值設定此處顯示的檢視輔助 LUT（關閉 = 檢視輔助關閉）
+
+Exposure offset
+=? 曝光偏移
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? 開啟：預設值設定全部三種測光模式的曝光偏移（顯示：多區測光）
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? 開啟：預設值設定此處顯示的快門模式（相機、角度或 Synchro Scan）
+
+Name
+=? 名稱
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? 在電腦上設定：在 NOVA.CFG 中寫一行 preset1_name=Interview（其他用 preset2_name= ...）。沒有名稱時預設值以編號命名
+
+Clear preset
+=? 清除預設值
+
+Empties this preset. Its Fn buttons then do nothing
+=? 清空此預設值。其 Fn 按鈕將不再有作用
+
+Empty
+=? 空
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? 按一次其 NOVA Fn 按鈕叫出預設值，再按一次恢復先前狀態
+
+Preset 1
+=? 預設值 1
+
+Preset 2
+=? 預設值 2
+
+Preset 3
+=? 預設值 3
+
+Preset 4
+=? 預設值 4
+
+Preset 5
+=? 預設值 5
+
+Preset 6
+=? 預設值 6
+
+Cycles
+=? 循環
+
+Cycle A
+=? 循環 A
+
+Each press of its NOVA Fn button goes to the next step
+=? 每按一次其 NOVA Fn 按鈕進入下一步
+
+Cycle B
+=? 循環 B
+
+A second cycle on its own button
+=? 使用獨立按鈕的第二個循環
+
+End
+=? 結束
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? 預設值、關閉（回到使用預設值前的狀態）或結束（循環從步驟 1 重新開始）
+
+Step 1
+=? 步驟 1
+
+Step 2
+=? 步驟 2
+
+Step 3
+=? 步驟 3
+
+Step 4
+=? 步驟 4
+
+Step 5
+=? 步驟 5
+
+Step 6
+=? 步驟 6
+
+Capture, then choose with the switches what this preset applies
+=? 先擷取，再用開關選擇此預設值套用的項目
+
+Steps of the Cycle A button
+=? 循環 A 按鈕的步驟
+
+Steps of the Cycle B button
+=? 循環 B 按鈕的步驟
+
+Presets
+=? 預設值
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? 為 NOVA Fn 按鈕儲存的風格。錄製時不可用
+
+ of 6 set
+=?  / 6 已設定
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? 已儲存的風格：擷取 LUT、底片、檢視輔助、曝光偏移與快門，然後用 NOVA Fn 按鈕叫出（預設值 1..6、循環 A / B）

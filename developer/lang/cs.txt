@@ -2700,3 +2700,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Falešné barvy: ne během nahrávání
+
+Shutter: camera
+=? Závěrka: fotoaparát
+
+Strength 
+=? Síla 
+
+View 
+=? Náhled 
+
+Offset 
+=? Posun 
+
+Presets: not while recording
+=? Předvolby: ne během nahrávání
+
+Presets off
+=? Předvolby vyp.
+
+ off
+=?  vyp.
+
+ is empty
+=?  je prázdná
+
+ not on this card
+=?  není na této kartě
+
+ on: 
+=?  zap.: 
+
+Cycle B is empty
+=? Cyklus B je prázdný
+
+Cycle A is empty
+=? Cyklus A je prázdný
+
+Captured. Switch off what this preset should leave alone
+=? Uloženo. Vypněte, co má tato předvolba nechat beze změny
+
+Captured: the switches stay as they were
+=? Uloženo: přepínače zůstávají, jak byly
+
+Preset cleared
+=? Předvolba vymazána
+
+Not set
+=? Nenastaveno
+
+Capture current settings
+=? Uložit aktuální nastavení
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Uloží LUT, film, sílu, View Assist, posun expozice a závěrku tak, jak jsou nyní nastaveny. Přepínače níže určují, co z toho předvolba použije
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Zap.: předvolba nastaví zde zobrazený Live LUT. Vyp.: LUT ponechá beze změny
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Zap.: předvolba načte zde zobrazený film. Vyp.: film ponechá beze změny
+
+On: the preset sets the film strength shown here
+=? Zap.: předvolba nastaví zde zobrazenou sílu filmu
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Zap.: předvolba nastaví zde zobrazený LUT pro View Assist (Vyp. = View Assist vyp.)
+
+Exposure offset
+=? Posun expozice
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Zap.: předvolba nastaví posun expozice všech tří režimů měření (zobrazeno: multiměření)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Zap.: předvolba nastaví zde zobrazený režim závěrky (fotoaparát, úhel nebo Synchro Scan)
+
+Name
+=? Název
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Nastavuje se na PC: řádek preset1_name=Interview v NOVA.CFG (preset2_name= ... pro ostatní). Bez názvu se předvolba jmenuje podle čísla
+
+Clear preset
+=? Vymazat předvolbu
+
+Empties this preset. Its Fn buttons then do nothing
+=? Vyprázdní tuto předvolbu. Její tlačítka Fn pak nic nedělají
+
+Empty
+=? Prázdné
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Jedno stisknutí jejího tlačítka NOVA Fn ji vyvolá, druhé vrátí to, co jste měli předtím
+
+Preset 1
+=? Předvolba 1
+
+Preset 2
+=? Předvolba 2
+
+Preset 3
+=? Předvolba 3
+
+Preset 4
+=? Předvolba 4
+
+Preset 5
+=? Předvolba 5
+
+Preset 6
+=? Předvolba 6
+
+Cycles
+=? Cykly
+
+Cycle A
+=? Cyklus A
+
+Each press of its NOVA Fn button goes to the next step
+=? Každé stisknutí jeho tlačítka NOVA Fn přejde na další krok
+
+Cycle B
+=? Cyklus B
+
+A second cycle on its own button
+=? Druhý cyklus na vlastním tlačítku
+
+End
+=? Konec
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Předvolba, Vyp. (zpět k tomu, co jste měli před předvolbami) nebo Konec (cyklus začne znovu krokem 1)
+
+Step 1
+=? Krok 1
+
+Step 2
+=? Krok 2
+
+Step 3
+=? Krok 3
+
+Step 4
+=? Krok 4
+
+Step 5
+=? Krok 5
+
+Step 6
+=? Krok 6
+
+Capture, then choose with the switches what this preset applies
+=? Uložte, pak přepínači zvolte, co tato předvolba použije
+
+Steps of the Cycle A button
+=? Kroky tlačítka Cyklus A
+
+Steps of the Cycle B button
+=? Kroky tlačítka Cyklus B
+
+Presets
+=? Předvolby
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Uložené vzhledy pro tlačítka NOVA Fn. Ne během nahrávání
+
+ of 6 set
+=?  z 6 nastaveno
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Uložené vzhledy: uložte LUT, film, View Assist, posun expozice a závěrku a vyvolejte je tlačítkem NOVA Fn (Předvolba 1..6, Cyklus A / B)

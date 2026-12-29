@@ -2702,3 +2702,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Хибні кольори: не під час запису
+
+Shutter: camera
+=? Затвор: камера
+
+Strength 
+=? Інт. 
+
+View 
+=? Перегл. 
+
+Offset 
+=? Експ. 
+
+Presets: not while recording
+=? Пресети: не під час запису
+
+Presets off
+=? Пресети вимк.
+
+ off
+=?  вимк.
+
+ is empty
+=?  порожній
+
+ not on this card
+=?  немає на цій карті
+
+ on: 
+=?  увімк.: 
+
+Cycle B is empty
+=? Цикл B порожній
+
+Cycle A is empty
+=? Цикл A порожній
+
+Captured. Switch off what this preset should leave alone
+=? Збережено. Вимкніть те, що цей пресет має залишити як є
+
+Captured: the switches stay as they were
+=? Збережено: перемикачі залишилися як були
+
+Preset cleared
+=? Пресет очищено
+
+Not set
+=? Не задано
+
+Capture current settings
+=? Зберегти поточні налаштування
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Зберігає LUT, плівку, інтенсивність, Допомогу перегляду, корекцію експозиції і затвор у поточному стані. Перемикачі нижче визначають, що з цього застосовує пресет
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Увімк: пресет ставить показаний тут Live LUT. Вимк: LUT лишається як є
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Увімк: пресет завантажує показану тут плівку. Вимк: плівка лишається як є
+
+On: the preset sets the film strength shown here
+=? Увімк: пресет ставить показану тут інтенсивність плівки
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Увімк: пресет ставить показаний тут LUT для Допомоги перегляду (Вимк = Допомога перегляду вимк.)
+
+Exposure offset
+=? Корекція експозиції
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Увімк: пресет ставить корекцію експозиції для всіх трьох режимів заміру (показано: багатозон. замір)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Увімк: пресет ставить показаний тут режим затвора (камера, кут або Synchro Scan)
+
+Name
+=? Назва
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Задається на ПК: рядок preset1_name=Interview у NOVA.CFG (preset2_name= ... для інших). Без назви пресет називається за номером
+
+Clear preset
+=? Очистити пресет
+
+Empties this preset. Its Fn buttons then do nothing
+=? Очищує цей пресет. Його кнопки Fn тоді нічого не роблять
+
+Empty
+=? Порожньо
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Одне натискання його кнопки NOVA Fn викликає пресет, друге повертає те, що було раніше
+
+Preset 1
+=? Пресет 1
+
+Preset 2
+=? Пресет 2
+
+Preset 3
+=? Пресет 3
+
+Preset 4
+=? Пресет 4
+
+Preset 5
+=? Пресет 5
+
+Preset 6
+=? Пресет 6
+
+Cycles
+=? Цикли
+
+Cycle A
+=? Цикл A
+
+Each press of its NOVA Fn button goes to the next step
+=? Кожне натискання його кнопки NOVA Fn переходить до наступного кроку
+
+Cycle B
+=? Цикл B
+
+A second cycle on its own button
+=? Другий цикл на власній кнопці
+
+End
+=? Кінець
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Пресет, Вимк (повернення до того, що було до пресетів) або Кінець (цикл знову починається з кроку 1)
+
+Step 1
+=? Крок 1
+
+Step 2
+=? Крок 2
+
+Step 3
+=? Крок 3
+
+Step 4
+=? Крок 4
+
+Step 5
+=? Крок 5
+
+Step 6
+=? Крок 6
+
+Capture, then choose with the switches what this preset applies
+=? Збережіть, потім виберіть перемикачами, що застосовує цей пресет
+
+Steps of the Cycle A button
+=? Кроки кнопки Цикл A
+
+Steps of the Cycle B button
+=? Кроки кнопки Цикл B
+
+Presets
+=? Пресети
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Збережені образи для кнопок NOVA Fn. Не під час запису
+
+ of 6 set
+=?  з 6 задано
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Збережені образи: збережіть LUT, плівку, Допомогу перегляду, корекцію експозиції і затвор та викликайте їх кнопкою NOVA Fn (Пресет 1..6, Цикл A / B)

@@ -2723,3 +2723,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Fałszywe kolory: nie podczas nagrywania
+
+Shutter: camera
+=? Migawka: aparat
+
+Strength 
+=? Intensywność 
+
+View 
+=? View 
+
+Offset 
+=? Korekta 
+
+Presets: not while recording
+=? Presety: nie podczas nagrywania
+
+Presets off
+=? Presety wył.
+
+ off
+=?  wył.
+
+ is empty
+=?  jest pusty
+
+ not on this card
+=?  nie ma na tej karcie
+
+ on: 
+=?  wł.: 
+
+Cycle B is empty
+=? Cykl B jest pusty
+
+Cycle A is empty
+=? Cykl A jest pusty
+
+Captured. Switch off what this preset should leave alone
+=? Zapisano. Wyłącz to, czego ten preset ma nie zmieniać
+
+Captured: the switches stay as they were
+=? Zapisano: przełączniki zostają bez zmian
+
+Preset cleared
+=? Preset wyczyszczony
+
+Not set
+=? Nie ustawiono
+
+Capture current settings
+=? Zapisz bieżące ustawienia
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Zapisuje LUT, film, intensywność, View Assist, korektę ekspozycji i migawkę tak, jak są teraz ustawione. Przełączniki poniżej określają, które z nich preset stosuje
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Wł.: preset ustawia pokazany tu Live LUT. Wył.: LUT pozostaje bez zmian
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Wł.: preset wczytuje pokazany tu film. Wył.: film pozostaje bez zmian
+
+On: the preset sets the film strength shown here
+=? Wł.: preset ustawia pokazaną tu intensywność filmu
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Wł.: preset ustawia pokazany tu LUT View Assist (Wył. = View Assist wył.)
+
+Exposure offset
+=? Korekta ekspozycji
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Wł.: preset ustawia korektę ekspozycji wszystkich trzech trybów pomiaru (pokazano: pomiar wielopunktowy)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Wł.: preset ustawia pokazany tu tryb migawki (aparat, kąt lub Synchro Scan)
+
+Name
+=? Nazwa
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Ustawiane na PC: wiersz preset1_name=Interview w NOVA.CFG (preset2_name= ... dla pozostałych). Bez nazwy preset nazywa się swoim numerem
+
+Clear preset
+=? Wyczyść preset
+
+Empties this preset. Its Fn buttons then do nothing
+=? Opróżnia ten preset. Jego przyciski Fn nic wtedy nie robią
+
+Empty
+=? Pusty
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Jedno naciśnięcie jego przycisku NOVA Fn go przywołuje, drugie przywraca to, co było wcześniej
+
+Preset 1
+=? Preset 1
+
+Preset 2
+=? Preset 2
+
+Preset 3
+=? Preset 3
+
+Preset 4
+=? Preset 4
+
+Preset 5
+=? Preset 5
+
+Preset 6
+=? Preset 6
+
+Cycles
+=? Cykle
+
+Cycle A
+=? Cykl A
+
+Each press of its NOVA Fn button goes to the next step
+=? Każde naciśnięcie jego przycisku NOVA Fn przechodzi do następnego kroku
+
+Cycle B
+=? Cykl B
+
+A second cycle on its own button
+=? Drugi cykl na własnym przycisku
+
+End
+=? Koniec
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Preset, Wył. (powrót do tego, co było przed presetami) lub Koniec (cykl zaczyna się znów od kroku 1)
+
+Step 1
+=? Krok 1
+
+Step 2
+=? Krok 2
+
+Step 3
+=? Krok 3
+
+Step 4
+=? Krok 4
+
+Step 5
+=? Krok 5
+
+Step 6
+=? Krok 6
+
+Capture, then choose with the switches what this preset applies
+=? Zapisz, potem wybierz przełącznikami, co ten preset stosuje
+
+Steps of the Cycle A button
+=? Kroki przycisku Cykl A
+
+Steps of the Cycle B button
+=? Kroki przycisku Cykl B
+
+Presets
+=? Presety
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Zapisane looki dla przycisków NOVA Fn. Nie podczas nagrywania
+
+ of 6 set
+=?  z 6 ustawione
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Zapisane looki: zapisz LUT, film, View Assist, korektę ekspozycji i migawkę, a potem przywołuj je przyciskiem NOVA Fn (Preset 1..6, Cykl A / B)

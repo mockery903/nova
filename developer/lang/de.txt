@@ -2730,3 +2730,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Falschfarben: nicht während der Aufnahme
+
+Shutter: camera
+=? Verschluss: Kamera
+
+Strength 
+=? Stärke 
+
+View 
+=? Ansicht 
+
+Offset 
+=? Korrektur 
+
+Presets: not while recording
+=? Vorgaben: nicht während der Aufnahme
+
+Presets off
+=? Vorgaben aus
+
+ off
+=?  aus
+
+ is empty
+=?  ist leer
+
+ not on this card
+=?  nicht auf dieser Karte
+
+ on: 
+=?  an: 
+
+Cycle B is empty
+=? Zyklus B ist leer
+
+Cycle A is empty
+=? Zyklus A ist leer
+
+Captured. Switch off what this preset should leave alone
+=? Übernommen. Ausschalten, was diese Vorgabe nicht ändern soll
+
+Captured: the switches stay as they were
+=? Übernommen: die Schalter bleiben wie zuvor
+
+Preset cleared
+=? Vorgabe gelöscht
+
+Not set
+=? Nicht festgelegt
+
+Capture current settings
+=? Aktuelle Einstellungen übernehmen
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Speichert LUT, Film, Stärke, View Assist, Belichtungskorrektur und Verschluss, wie sie jetzt eingestellt sind. Die Schalter darunter legen fest, welche davon die Vorgabe anwendet
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Ein: die Vorgabe setzt die hier gezeigte Live-LUT. Aus: die LUT bleibt, wie sie ist
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Ein: die Vorgabe lädt den hier gezeigten Film. Aus: der Film bleibt, wie er ist
+
+On: the preset sets the film strength shown here
+=? Ein: die Vorgabe setzt die hier gezeigte Filmstärke
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Ein: die Vorgabe setzt die hier gezeigte View-Assist-LUT (Aus = View Assist aus)
+
+Exposure offset
+=? Belichtungskorrektur
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Ein: die Vorgabe setzt die Belichtungskorrektur aller drei Messmethoden (gezeigt: Mehrfeld-Messung)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Ein: die Vorgabe setzt den hier gezeigten Verschlussmodus (Kamera, Winkel oder Synchro Scan)
+
+Name
+=? Name
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Am PC festlegen: eine Zeile preset1_name=Interview in NOVA.CFG (preset2_name= ... für die anderen). Ohne Namen heißt die Vorgabe nach ihrer Nummer
+
+Clear preset
+=? Vorgabe löschen
+
+Empties this preset. Its Fn buttons then do nothing
+=? Leert diese Vorgabe. Ihre Fn-Tasten tun dann nichts
+
+Empty
+=? Leer
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Ein Druck auf ihre NOVA Fn-Taste ruft sie ab, ein zweiter Druck stellt den vorherigen Zustand wieder her
+
+Preset 1
+=? Vorgabe 1
+
+Preset 2
+=? Vorgabe 2
+
+Preset 3
+=? Vorgabe 3
+
+Preset 4
+=? Vorgabe 4
+
+Preset 5
+=? Vorgabe 5
+
+Preset 6
+=? Vorgabe 6
+
+Cycles
+=? Zyklen
+
+Cycle A
+=? Zyklus A
+
+Each press of its NOVA Fn button goes to the next step
+=? Jeder Druck auf seine NOVA Fn-Taste geht zum nächsten Schritt
+
+Cycle B
+=? Zyklus B
+
+A second cycle on its own button
+=? Ein zweiter Zyklus auf einer eigenen Taste
+
+End
+=? Ende
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Eine Vorgabe, Aus (zurück zum Zustand vor den Vorgaben) oder Ende (der Zyklus beginnt wieder bei Schritt 1)
+
+Step 1
+=? Schritt 1
+
+Step 2
+=? Schritt 2
+
+Step 3
+=? Schritt 3
+
+Step 4
+=? Schritt 4
+
+Step 5
+=? Schritt 5
+
+Step 6
+=? Schritt 6
+
+Capture, then choose with the switches what this preset applies
+=? Übernehmen, dann mit den Schaltern wählen, was diese Vorgabe anwendet
+
+Steps of the Cycle A button
+=? Schritte der Taste Zyklus A
+
+Steps of the Cycle B button
+=? Schritte der Taste Zyklus B
+
+Presets
+=? Vorgaben
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Gespeicherte Looks für die NOVA Fn-Tasten. Nicht während der Aufnahme
+
+ of 6 set
+=?  von 6 belegt
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Gespeicherte Looks: LUT, Film, View Assist, Belichtungskorrektur und Verschluss übernehmen und mit einer NOVA Fn-Taste abrufen (Vorgabe 1..6, Zyklus A / B)

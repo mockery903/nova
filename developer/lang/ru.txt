@@ -2723,3 +2723,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Ложные цвета: не во время записи
+
+Shutter: camera
+=? Затвор: камера
+
+Strength 
+=? Инт. 
+
+View 
+=? View 
+
+Offset 
+=? Эксп. 
+
+Presets: not while recording
+=? Пресеты: не во время записи
+
+Presets off
+=? Пресеты выкл.
+
+ off
+=?  выкл.
+
+ is empty
+=?  пуст
+
+ not on this card
+=?  нет на этой карте
+
+ on: 
+=?  вкл.: 
+
+Cycle B is empty
+=? Цикл B пуст
+
+Cycle A is empty
+=? Цикл A пуст
+
+Captured. Switch off what this preset should leave alone
+=? Сохранено. Выключите то, что этот пресет должен оставить как есть
+
+Captured: the switches stay as they were
+=? Сохранено: переключатели остались как были
+
+Preset cleared
+=? Пресет очищен
+
+Not set
+=? Не задано
+
+Capture current settings
+=? Сохранить текущие настройки
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Сохраняет LUT, плёнку, интенсивность, View Assist, коррекцию экспозиции и затвор в текущем состоянии. Переключатели ниже задают, что из этого применяет пресет
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Вкл: пресет ставит показанный здесь Live LUT. Выкл: LUT остаётся как есть
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Вкл: пресет загружает показанную здесь плёнку. Выкл: плёнка остаётся как есть
+
+On: the preset sets the film strength shown here
+=? Вкл: пресет ставит показанную здесь интенсивность плёнки
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Вкл: пресет ставит показанный здесь LUT для View Assist (Выкл = View Assist выкл.)
+
+Exposure offset
+=? Коррекция экспозиции
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Вкл: пресет ставит коррекцию экспозиции для всех трёх режимов замера (показано: многозон. замер)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Вкл: пресет ставит показанный здесь режим затвора (камера, угол или Synchro Scan)
+
+Name
+=? Имя
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Задаётся на ПК: строка preset1_name=Interview в NOVA.CFG (preset2_name= ... для остальных). Без имени пресет называется по номеру
+
+Clear preset
+=? Очистить пресет
+
+Empties this preset. Its Fn buttons then do nothing
+=? Очищает этот пресет. Его кнопки Fn тогда ничего не делают
+
+Empty
+=? Пусто
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Одно нажатие его кнопки NOVA Fn вызывает пресет, второе возвращает то, что было раньше
+
+Preset 1
+=? Пресет 1
+
+Preset 2
+=? Пресет 2
+
+Preset 3
+=? Пресет 3
+
+Preset 4
+=? Пресет 4
+
+Preset 5
+=? Пресет 5
+
+Preset 6
+=? Пресет 6
+
+Cycles
+=? Циклы
+
+Cycle A
+=? Цикл A
+
+Each press of its NOVA Fn button goes to the next step
+=? Каждое нажатие его кнопки NOVA Fn переходит к следующему шагу
+
+Cycle B
+=? Цикл B
+
+A second cycle on its own button
+=? Второй цикл на своей кнопке
+
+End
+=? Конец
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Пресет, Выкл (возврат к тому, что было до пресетов) или Конец (цикл снова начинается с шага 1)
+
+Step 1
+=? Шаг 1
+
+Step 2
+=? Шаг 2
+
+Step 3
+=? Шаг 3
+
+Step 4
+=? Шаг 4
+
+Step 5
+=? Шаг 5
+
+Step 6
+=? Шаг 6
+
+Capture, then choose with the switches what this preset applies
+=? Сохраните, затем выберите переключателями, что применяет этот пресет
+
+Steps of the Cycle A button
+=? Шаги кнопки Цикл A
+
+Steps of the Cycle B button
+=? Шаги кнопки Цикл B
+
+Presets
+=? Пресеты
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Сохранённые образы для кнопок NOVA Fn. Не во время записи
+
+ of 6 set
+=?  из 6 заданы
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Сохранённые образы: сохраните LUT, плёнку, View Assist, коррекцию экспозиции и затвор и вызывайте их кнопкой NOVA Fn (Пресет 1..6, Цикл A / B)

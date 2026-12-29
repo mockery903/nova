@@ -1459,13 +1459,13 @@ static void chip_alpha(int w, int h, int a)               /* fade: scale the alp
 void feat_draw_tag(int x, int y, int w, int h, const char *t, int hollow);
 void feat_draw_tags(int w, const char *b, int hol)
 {
-    static const char *const tg[9] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT" };   /* 29 Dec: row 7 BATT; hol bit 4: the SYNC row shows a shutter angle;
+    static const char *const tg[10] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE" };   /* 29 Dec: row 7 PRE (presets), row 8 BATT; hol bit 4: the SYNC row shows a shutter angle;
                                                                                         row 4 EXPO, hollow = bit 5 (22 Dec) */
-    int tw = 0, y = 2; for (int r = 0; r < 9; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
-    for (int r = 0; r < 8 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
+    int tw = 0, y = 2; for (int r = 0; r < 10; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
+    for (int r = 0; r < 9 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
-        feat_draw_tag(0, y, tw, 20, tg[r == 7 ? 8 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 7 ? 0 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        feat_draw_tag(0, y, tw, 20, tg[r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 7 ? 0 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
         g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
     }
@@ -1706,6 +1706,9 @@ static int cfg_serialize(char *buf)
     if (va_lut > 0 && va_lut <= n_luts) { p = s_cat(p, "valutname="); p = s_cat(p, lut_name[va_lut - 1]); *p++ = '\n'; *p = 0; }   /* View Assist: the same */
 #endif
     for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600; i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
+#ifdef NOVA_G80
+    { extern char *pre_cfg_save(char *p, char *lim); p = pre_cfg_save(p, buf + NOVA_SCRATCH - 700); }   /* 29 Dec: presets */
+#endif
     p = s9_cfg_save(p);                                                  /* S9: options + My Menu (< 256 bytes) */
     p = s_cat(p, "end\n");
     return (int)(p - buf);
@@ -2108,6 +2111,9 @@ static void cfg_parse(char *buf)
         if (*e == '=' && *l != '#') { int v = 0, neg = 0, digits = 0; char *q = e + 1; if (*q == '-') { neg = 1; q++; } while (*q >= '0' && *q <= '9') { v = v * 10 + (*q++ - '0'); digits++; } if (neg) v = -v;
             int kl = (int)(e - l), bad = !digits || (*q && *q != '\n' && *q != '\r');
             s9_cfg_line(l, kl, e + 1);                                   /* S9: */
+#ifdef NOVA_G80
+            { extern void pre_cfg_line(const char *k, int kl, const char *v); pre_cfg_line(l, kl, e + 1); }   /* 29 Dec: presets */
+#endif
 #define X(nm, lo, hi) if (keyeq(l, #nm, kl)) cfg.nm = (bad || v < (lo) || v > (hi)) ? cfg_def.nm : v;
             CFG_ITEMS(X)
             G9P_CFG_ITEMS(X)   /* G9P */
@@ -2378,6 +2384,9 @@ void feat_reset_all(void)
 {
     p_file_remove(CFG_PATH); p_file_remove(NEW_PATH);
     feat_defaults(); s9_cfg_defaults();
+#ifdef NOVA_G80
+    { extern void pre_reset(void); pre_reset(); }
+#endif
     feat_apply_look(); feat_apply_rec_limit(); feat_apply_video(); feat_apply_sscan(); feat_apply_ecm(); feat_apply_assist(); feat_apply_native(); feat_apply_camui();
     feat_grain_changed(); og_uv_changed();
 #ifdef NOVA_G80
@@ -2514,7 +2523,7 @@ void feat_tick(u32 now, int open)
         { extern int og_fh_poll(void); if (og_fh_poll()) { cfg.open_gate = 0; set_status("Open gate off: 4K Photo selected (shares the sensor window)"); menu_toast(feat_status(), 2500); } }
         sscan_poll(); ecm_poll();
 #ifdef NOVA_G80
-        fc_poll(); va_tick(open && !menu_compact()); { extern void fr_poll(void); fr_poll(); }   /* 24 Dec (owner): View Assist shows in Peek (DISP) */
+        fc_poll(); { extern void pre_tick(void); pre_tick(); } va_tick(open && !menu_compact()); { extern void fr_poll(void); fr_poll(); }   /* 24 Dec (owner): View Assist shows in Peek (DISP) */
         sscan_warn_poll(); { extern void sg_poll(void); extern void sg_set_max(i32 g); int i = cfg.g9_isohiv;
             sg_set_max(i > 0 && i <= 22 ? -256 + ((i - 1) * 256 + 1) / 3 : 768);
             { extern void sg_set_glide(i32 ms); static const short GL[] = {250, 500, 1000, 2000, 4000, 8000};

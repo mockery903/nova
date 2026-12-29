@@ -2733,3 +2733,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Màu giả: không khi đang quay
+
+Shutter: camera
+=? Màn trập: máy ảnh
+
+Strength 
+=? Cường độ 
+
+View 
+=? Xem 
+
+Offset 
+=? Lệch 
+
+Presets: not while recording
+=? Cài sẵn: không khi đang quay
+
+Presets off
+=? Tắt cài sẵn
+
+ off
+=?  đã tắt
+
+ is empty
+=?  trống
+
+ not on this card
+=?  không có trên thẻ này
+
+ on: 
+=?  bật: 
+
+Cycle B is empty
+=? Chu kỳ B trống
+
+Cycle A is empty
+=? Chu kỳ A trống
+
+Captured. Switch off what this preset should leave alone
+=? Đã lưu. Tắt những gì cài sẵn này nên giữ nguyên
+
+Captured: the switches stay as they were
+=? Đã lưu: các công tắc giữ như cũ
+
+Preset cleared
+=? Đã xóa cài sẵn
+
+Not set
+=? Chưa đặt
+
+Capture current settings
+=? Lưu cài đặt hiện tại
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Lưu LUT, film, cường độ, View Assist, độ lệch phơi sáng và màn trập như đang đặt. Các công tắc bên dưới cho biết cài sẵn áp dụng mục nào
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Bật: cài sẵn đặt Live LUT hiển thị ở đây. Tắt: giữ nguyên LUT
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Bật: cài sẵn tải film hiển thị ở đây. Tắt: giữ nguyên film
+
+On: the preset sets the film strength shown here
+=? Bật: cài sẵn đặt cường độ film hiển thị ở đây
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Bật: cài sẵn đặt LUT View Assist hiển thị ở đây (Tắt = tắt View Assist)
+
+Exposure offset
+=? Độ lệch phơi sáng
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Bật: cài sẵn đặt độ lệch phơi sáng của cả ba chế độ đo sáng (hiển thị: đo sáng đa mức)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Bật: cài sẵn đặt chế độ màn trập hiển thị ở đây (máy ảnh, góc hoặc Synchro Scan)
+
+Name
+=? Tên
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Đặt trên PC: một dòng preset1_name=Interview trong NOVA.CFG (preset2_name= ... cho các mục khác). Không có tên thì cài sẵn được gọi theo số
+
+Clear preset
+=? Xóa cài sẵn
+
+Empties this preset. Its Fn buttons then do nothing
+=? Làm trống cài sẵn này. Các nút Fn của nó khi đó không làm gì
+
+Empty
+=? Trống
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Nhấn nút NOVA Fn của nó một lần để gọi lại, nhấn lần nữa để trở về như trước
+
+Preset 1
+=? Cài sẵn 1
+
+Preset 2
+=? Cài sẵn 2
+
+Preset 3
+=? Cài sẵn 3
+
+Preset 4
+=? Cài sẵn 4
+
+Preset 5
+=? Cài sẵn 5
+
+Preset 6
+=? Cài sẵn 6
+
+Cycles
+=? Các chu kỳ
+
+Cycle A
+=? Chu kỳ A
+
+Each press of its NOVA Fn button goes to the next step
+=? Mỗi lần nhấn nút NOVA Fn của nó sẽ sang bước tiếp theo
+
+Cycle B
+=? Chu kỳ B
+
+A second cycle on its own button
+=? Chu kỳ thứ hai trên nút riêng
+
+End
+=? Kết thúc
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Một cài sẵn, Tắt (về như trước khi dùng cài sẵn) hoặc Kết thúc (chu kỳ bắt đầu lại từ bước 1)
+
+Step 1
+=? Bước 1
+
+Step 2
+=? Bước 2
+
+Step 3
+=? Bước 3
+
+Step 4
+=? Bước 4
+
+Step 5
+=? Bước 5
+
+Step 6
+=? Bước 6
+
+Capture, then choose with the switches what this preset applies
+=? Lưu, rồi chọn bằng công tắc những gì cài sẵn này áp dụng
+
+Steps of the Cycle A button
+=? Các bước của nút Chu kỳ A
+
+Steps of the Cycle B button
+=? Các bước của nút Chu kỳ B
+
+Presets
+=? Cài sẵn
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Look đã lưu cho các nút NOVA Fn. Không khi đang quay
+
+ of 6 set
+=?  / 6 đã đặt
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Look đã lưu: lưu LUT, film, View Assist, độ lệch phơi sáng và màn trập, rồi gọi lại bằng nút NOVA Fn (Cài sẵn 1..6, Chu kỳ A / B)

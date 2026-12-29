@@ -2700,3 +2700,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Hamis színek: felvétel közben nem
+
+Shutter: camera
+=? Zár: kamera
+
+Strength 
+=? Erősség 
+
+View 
+=? Nézet 
+
+Offset 
+=? Eltolás 
+
+Presets: not while recording
+=? Előbeállítások: felvétel közben nem
+
+Presets off
+=? Előbeállítások ki
+
+ off
+=?  ki
+
+ is empty
+=?  üres
+
+ not on this card
+=?  nincs ezen a kártyán
+
+ on: 
+=?  be: 
+
+Cycle B is empty
+=? Ciklus B üres
+
+Cycle A is empty
+=? Ciklus A üres
+
+Captured. Switch off what this preset should leave alone
+=? Rögzítve. Kapcsold ki, amit ez az előbeállítás ne változtasson
+
+Captured: the switches stay as they were
+=? Rögzítve: a kapcsolók maradnak, ahogy voltak
+
+Preset cleared
+=? Előbeállítás törölve
+
+Not set
+=? Nincs megadva
+
+Capture current settings
+=? Jelenlegi beállítások rögzítése
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Eltárolja a LUT-ot, a filmet, az erősséget, a View Assistot, az expozíció-eltolást és a zárat úgy, ahogy most be vannak állítva. Az alábbi kapcsolók mutatják, ezek közül mit alkalmaz az előbeállítás
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Be: az előbeállítás az itt látható Élő LUT-ot állítja be. Ki: a LUT marad, ahogy van
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Be: az előbeállítás az itt látható filmet tölti be. Ki: a film marad, ahogy van
+
+On: the preset sets the film strength shown here
+=? Be: az előbeállítás az itt látható filmerősséget állítja be
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Be: az előbeállítás az itt látható View Assist LUT-ot állítja be (Ki = View Assist ki)
+
+Exposure offset
+=? Expozíció-eltolás
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Be: az előbeállítás mindhárom fénymérési mód expozíció-eltolását beállítja (látható: multi fénymérés)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Be: az előbeállítás az itt látható zármódot állítja be (kamera, szög vagy Synchro Scan)
+
+Name
+=? Név
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? A PC-n állítható: egy preset1_name=Interview sor a NOVA.CFG-ben (preset2_name= ... a többihez). Név nélkül az előbeállítás a számát viseli
+
+Clear preset
+=? Előbeállítás törlése
+
+Empties this preset. Its Fn buttons then do nothing
+=? Kiüríti ezt az előbeállítást. Fn gombjai ezután nem csinálnak semmit
+
+Empty
+=? Üres
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? A NOVA Fn gombjának egy megnyomása előhívja, a második visszaállítja, ami előtte volt
+
+Preset 1
+=? Előbeállítás 1
+
+Preset 2
+=? Előbeállítás 2
+
+Preset 3
+=? Előbeállítás 3
+
+Preset 4
+=? Előbeállítás 4
+
+Preset 5
+=? Előbeállítás 5
+
+Preset 6
+=? Előbeállítás 6
+
+Cycles
+=? Ciklusok
+
+Cycle A
+=? Ciklus A
+
+Each press of its NOVA Fn button goes to the next step
+=? A NOVA Fn gombjának minden megnyomása a következő lépésre lép
+
+Cycle B
+=? Ciklus B
+
+A second cycle on its own button
+=? Egy második ciklus saját gombon
+
+End
+=? Vége
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Egy előbeállítás, Ki (vissza ahhoz, ami az előbeállítások előtt volt) vagy Vége (a ciklus újra az 1. lépéssel kezdődik)
+
+Step 1
+=? 1. lépés
+
+Step 2
+=? 2. lépés
+
+Step 3
+=? 3. lépés
+
+Step 4
+=? 4. lépés
+
+Step 5
+=? 5. lépés
+
+Step 6
+=? 6. lépés
+
+Capture, then choose with the switches what this preset applies
+=? Rögzítsd, majd a kapcsolókkal válaszd ki, mit alkalmaz ez az előbeállítás
+
+Steps of the Cycle A button
+=? A Ciklus A gomb lépései
+
+Steps of the Cycle B button
+=? A Ciklus B gomb lépései
+
+Presets
+=? Előbeállítások
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Mentett lookok a NOVA Fn gombokhoz. Felvétel közben nem
+
+ of 6 set
+=?  / 6 beállítva
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Mentett lookok: rögzítsd a LUT-ot, a filmet, a View Assistot, az expozíció-eltolást és a zárat, majd hívd elő őket egy NOVA Fn gombbal (Előbeállítás 1..6, Ciklus A / B)

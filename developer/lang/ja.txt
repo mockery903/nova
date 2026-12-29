@@ -2733,3 +2733,174 @@ False colour is recorded
 
 False colour: not while recording
 =? フォルスカラー：記録中は切替不可
+
+Shutter: camera
+=? シャッター: カメラ
+
+Strength 
+=? 強さ 
+
+View 
+=? ビュー 
+
+Offset 
+=? 露出 
+
+Presets: not while recording
+=? プリセット：記録中は使用不可
+
+Presets off
+=? プリセットOFF
+
+ off
+=?  OFF
+
+ is empty
+=?  は空です
+
+ not on this card
+=?  はこのカードにありません
+
+ on: 
+=?  ON: 
+
+Cycle B is empty
+=? サイクルBは空です
+
+Cycle A is empty
+=? サイクルAは空です
+
+Captured. Switch off what this preset should leave alone
+=? 取り込みました。このプリセットで変えない項目をOFFにしてください
+
+Captured: the switches stay as they were
+=? 取り込みました。スイッチは元のままです
+
+Preset cleared
+=? プリセットを消去しました
+
+Not set
+=? 未設定
+
+Capture current settings
+=? 現在の設定を取り込む
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? LUT、フィルム、強さ、ビューアシスト、露出オフセット、シャッターを現在の設定のまま保存します。下のスイッチで、プリセットがどれを適用するかを決めます
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? ON: ここに表示のライブLUTを設定します。OFF: LUTはそのままです
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? ON: ここに表示のフィルムを読み込みます。OFF: フィルムはそのままです
+
+On: the preset sets the film strength shown here
+=? ON: ここに表示のフィルムの強さを設定します
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? ON: ここに表示のビューアシストLUTを設定します(OFF = ビューアシストOFF)
+
+Exposure offset
+=? 露出オフセット
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? ON: 3つの測光モードすべての露出オフセットを設定します(表示: マルチ測光)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? ON: ここに表示のシャッターモードを設定します(カメラ、角度、またはSynchro Scan)
+
+Name
+=? 名前
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? PCで設定: NOVA.CFGに preset1_name=Interview の行を書きます(他は preset2_name= ...)。名前がなければ番号で呼ばれます
+
+Clear preset
+=? プリセットを消去
+
+Empties this preset. Its Fn buttons then do nothing
+=? このプリセットを空にします。そのFnボタンは何もしなくなります
+
+Empty
+=? 空
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? NOVA Fnボタンを1回押すと呼び出し、もう1回押すと元の状態に戻ります
+
+Preset 1
+=? プリセット 1
+
+Preset 2
+=? プリセット 2
+
+Preset 3
+=? プリセット 3
+
+Preset 4
+=? プリセット 4
+
+Preset 5
+=? プリセット 5
+
+Preset 6
+=? プリセット 6
+
+Cycles
+=? サイクル
+
+Cycle A
+=? サイクルA
+
+Each press of its NOVA Fn button goes to the next step
+=? NOVA Fnボタンを押すたびに次のステップへ進みます
+
+Cycle B
+=? サイクルB
+
+A second cycle on its own button
+=? 専用ボタンで使う2つ目のサイクル
+
+End
+=? 終了
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? プリセット、OFF(プリセット前の状態に戻す)、または終了(サイクルはステップ1から再開)
+
+Step 1
+=? ステップ1
+
+Step 2
+=? ステップ2
+
+Step 3
+=? ステップ3
+
+Step 4
+=? ステップ4
+
+Step 5
+=? ステップ5
+
+Step 6
+=? ステップ6
+
+Capture, then choose with the switches what this preset applies
+=? 取り込んでから、スイッチでこのプリセットが適用する項目を選びます
+
+Steps of the Cycle A button
+=? サイクルAボタンのステップ
+
+Steps of the Cycle B button
+=? サイクルBボタンのステップ
+
+Presets
+=? プリセット
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? NOVA Fnボタン用に保存したルック。記録中は使用不可
+
+ of 6 set
+=?  / 6 設定済み
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? 保存したルック: LUT、フィルム、ビューアシスト、露出オフセット、シャッターを取り込み、NOVA Fnボタンで呼び出します(プリセット1..6、サイクルA / B)

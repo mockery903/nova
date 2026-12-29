@@ -2697,3 +2697,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Falsk färg: inte under inspelning
+
+Shutter: camera
+=? Slutare: kamera
+
+Strength 
+=? Styrka 
+
+View 
+=? Vy 
+
+Offset 
+=? Förskjutn. 
+
+Presets: not while recording
+=? Förinställningar: inte under inspelning
+
+Presets off
+=? Förinställningar av
+
+ off
+=?  av
+
+ is empty
+=?  är tom
+
+ not on this card
+=?  finns inte på detta kort
+
+ on: 
+=?  på: 
+
+Cycle B is empty
+=? Cykel B är tom
+
+Cycle A is empty
+=? Cykel A är tom
+
+Captured. Switch off what this preset should leave alone
+=? Sparat. Stäng av det som förinställningen ska lämna orört
+
+Captured: the switches stay as they were
+=? Sparat: brytarna är som förut
+
+Preset cleared
+=? Förinställning rensad
+
+Not set
+=? Inte angivet
+
+Capture current settings
+=? Spara aktuella inställningar
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Sparar LUT, film, styrka, View Assist, exponeringsförskjutning och slutare som de är inställda nu. Brytarna nedan anger vilka av dem förinställningen tillämpar
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? På: förinställningen ställer in Live LUT som visas här. Av: LUT lämnas som den är
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? På: förinställningen laddar filmen som visas här. Av: filmen lämnas som den är
+
+On: the preset sets the film strength shown here
+=? På: förinställningen ställer in filmstyrkan som visas här
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? På: förinställningen ställer in View Assist-LUT som visas här (Av = View Assist av)
+
+Exposure offset
+=? Exponeringsförskjutning
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? På: förinställningen ställer in exponeringsförskjutningen för alla tre mätmetoder (visas: flermätning)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? På: förinställningen ställer in slutarläget som visas här (kamera, vinkel eller Synchro Scan)
+
+Name
+=? Namn
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Ställs in på datorn: en rad preset1_name=Interview i NOVA.CFG (preset2_name= ... för de andra). Utan namn heter förinställningen sitt nummer
+
+Clear preset
+=? Rensa förinställning
+
+Empties this preset. Its Fn buttons then do nothing
+=? Tömmer förinställningen. Dess Fn-knappar gör då ingenting
+
+Empty
+=? Tom
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Ett tryck på dess NOVA Fn-knapp hämtar den, ett andra tryck återställer det du hade innan
+
+Preset 1
+=? Förinställning 1
+
+Preset 2
+=? Förinställning 2
+
+Preset 3
+=? Förinställning 3
+
+Preset 4
+=? Förinställning 4
+
+Preset 5
+=? Förinställning 5
+
+Preset 6
+=? Förinställning 6
+
+Cycles
+=? Cykler
+
+Cycle A
+=? Cykel A
+
+Each press of its NOVA Fn button goes to the next step
+=? Varje tryck på dess NOVA Fn-knapp går till nästa steg
+
+Cycle B
+=? Cykel B
+
+A second cycle on its own button
+=? En andra cykel på en egen knapp
+
+End
+=? Slut
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? En förinställning, Av (tillbaka till det du hade före förinställningarna) eller Slut (cykeln börjar om vid steg 1)
+
+Step 1
+=? Steg 1
+
+Step 2
+=? Steg 2
+
+Step 3
+=? Steg 3
+
+Step 4
+=? Steg 4
+
+Step 5
+=? Steg 5
+
+Step 6
+=? Steg 6
+
+Capture, then choose with the switches what this preset applies
+=? Spara och välj sedan med brytarna vad förinställningen tillämpar
+
+Steps of the Cycle A button
+=? Steg för knappen Cykel A
+
+Steps of the Cycle B button
+=? Steg för knappen Cykel B
+
+Presets
+=? Förinställningar
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Sparade looks för NOVA Fn-knapparna. Inte under inspelning
+
+ of 6 set
+=?  av 6 satta
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Sparade looks: spara LUT, film, View Assist, exponeringsförskjutning och slutare och hämta dem med en NOVA Fn-knapp (Förinställning 1..6, Cykel A / B)

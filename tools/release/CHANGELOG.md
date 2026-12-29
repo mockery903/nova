@@ -7,6 +7,14 @@ loader API level it requires.
 
 ## [Unreleased]
 
+### Added
+
+- G80 presets (Interface > NOVA Fn > Presets): six presets that store the Live LUT, film, film strength, View
+  Assist LUT, exposure offset and shutter mode. A switch per part says what a preset applies. A NOVA Fn button
+  recalls a preset, and a second press brings back the settings from before. Cycle A and Cycle B step through up
+  to six presets on one button. Names are set in NOVA.CFG with lines such as `preset1_name=Interview`. The PRE tag
+  shows the active preset. Presets are refused during a recording (mockery903/nova#9).
+
 ### Changed
 
 - G80 False colour button: False colour is recorded into the clip. A note now says so when a recording starts with

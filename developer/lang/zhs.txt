@@ -2901,3 +2901,174 @@ False colour is recorded
 
 False colour: not while recording
 =? 伪色：录制时不可切换
+
+Shutter: camera
+=? 快门：相机
+
+Strength 
+=? 强度 
+
+View 
+=? 显示 
+
+Offset 
+=? 曝光 
+
+Presets: not while recording
+=? 预设：录制时不可用
+
+Presets off
+=? 预设关
+
+ off
+=?  已关闭
+
+ is empty
+=?  为空
+
+ not on this card
+=?  不在此卡上
+
+ on: 
+=?  已开启: 
+
+Cycle B is empty
+=? 循环 B 为空
+
+Cycle A is empty
+=? 循环 A 为空
+
+Captured. Switch off what this preset should leave alone
+=? 已捕获。请关闭此预设不应更改的项目
+
+Captured: the switches stay as they were
+=? 已捕获：开关保持原样
+
+Preset cleared
+=? 预设已清除
+
+Not set
+=? 未设置
+
+Capture current settings
+=? 捕获当前设置
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? 按当前设置保存LUT、胶片、强度、显示辅助、曝光偏移和快门。下方的开关决定预设应用其中哪些
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? 开：预设设置此处显示的实时LUT。关：LUT保持不变
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? 开：预设载入此处显示的胶片。关：胶片保持不变
+
+On: the preset sets the film strength shown here
+=? 开：预设设置此处显示的胶片强度
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? 开：预设设置此处显示的显示辅助LUT（关 = 显示辅助关）
+
+Exposure offset
+=? 曝光偏移
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? 开：预设设置全部三种测光模式的曝光偏移（显示：多点测光）
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? 开：预设设置此处显示的快门模式（相机、角度或Synchro Scan）
+
+Name
+=? 名称
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? 在电脑上设置：在NOVA.CFG中写一行 preset1_name=Interview（其他用 preset2_name= ...）。没有名称时预设以编号命名
+
+Clear preset
+=? 清除预设
+
+Empties this preset. Its Fn buttons then do nothing
+=? 清空此预设。其Fn按钮将不再起作用
+
+Empty
+=? 空
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? 按一次其NOVA Fn按钮调用预设，再按一次恢复之前的状态
+
+Preset 1
+=? 预设 1
+
+Preset 2
+=? 预设 2
+
+Preset 3
+=? 预设 3
+
+Preset 4
+=? 预设 4
+
+Preset 5
+=? 预设 5
+
+Preset 6
+=? 预设 6
+
+Cycles
+=? 循环
+
+Cycle A
+=? 循环 A
+
+Each press of its NOVA Fn button goes to the next step
+=? 每按一次其NOVA Fn按钮进入下一步
+
+Cycle B
+=? 循环 B
+
+A second cycle on its own button
+=? 使用独立按钮的第二个循环
+
+End
+=? 结束
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? 预设、关（恢复使用预设前的状态）或结束（循环从步骤 1 重新开始）
+
+Step 1
+=? 步骤 1
+
+Step 2
+=? 步骤 2
+
+Step 3
+=? 步骤 3
+
+Step 4
+=? 步骤 4
+
+Step 5
+=? 步骤 5
+
+Step 6
+=? 步骤 6
+
+Capture, then choose with the switches what this preset applies
+=? 先捕获，再用开关选择此预设应用的项目
+
+Steps of the Cycle A button
+=? 循环 A 按钮的步骤
+
+Steps of the Cycle B button
+=? 循环 B 按钮的步骤
+
+Presets
+=? 预设
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? 为NOVA Fn按钮保存的风格。录制时不可用
+
+ of 6 set
+=?  / 6 已设置
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? 已保存的风格：捕获LUT、胶片、显示辅助、曝光偏移和快门，然后用NOVA Fn按钮调用（预设 1..6、循环 A / B）

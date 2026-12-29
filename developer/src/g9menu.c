@@ -5,6 +5,9 @@
 #include "g9menu.h"
 #include "feat.h"
 #include "g9ports.h"
+#ifdef NOVA_G80
+#include "presets.h"
+#endif
 #define N(a) (int)(sizeof(a) / sizeof(a[0]))
 
 #ifdef __arm__
@@ -49,6 +52,7 @@ static const char *const FN_FUNC[] = {"None", "AF point scope", "Night mode",
 #ifdef NOVA_G80
     , "False colour"                                        /* toggles the Live LUT False colour, back to the LUT (or none) before */
     , "Rack focus"                                          /* 23 Dec: hold = set A / B, press = pull to the other point (MF) */
+    , "Preset 1", "Preset 2", "Preset 3", "Preset 4", "Preset 5", "Preset 6", "Cycle A", "Cycle B"   /* 29 Dec: presets.c */
 #endif
     };                                           /* slim: replaces the separate "Fn button for NOVA" (Interface); the Rating 1..5 entries (cut) are gone */
 #define FN_N N(FN_FUNC)
@@ -62,6 +66,7 @@ int g9p_fn_id(int i)
 #ifdef NOVA_G80
     if (i == 28) return G9P_FN_FALSE_COLOUR;
     if (i == 29) return G9P_FN_RACK;
+    if (i >= 30 && i <= 37) return G9P_FN_PRESET + (i - 30);
 #endif
     return G9P_FN_OPEN_NOVA;                                /* 27: handled here, not by g9_fn_run */
 }
@@ -166,6 +171,7 @@ static void fnk_fire(int s, int pressed)                      /* key task */
     if (!id) return;
     if (id == G9P_FN_OPEN_NOVA) { if (pressed) nova_request_open(); return; }
     if (id == G9P_FN_FALSE_COLOUR) { if (pressed) { extern volatile int fc_request; fc_request = 1; } return; }
+    if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { if (pressed) pre_fn(id - G9P_FN_PRESET); return; }   /* 29 Dec: presets */
     if (id == G9FN_AF_SCOPE) { if (pressed) g9_fn_queue(id, 1); else if (cfg.g9_af_hold) g9_fn_queue(id, 0); return; }
     if (pressed) g9_fn_queue(id, 1);
 }
@@ -230,6 +236,7 @@ static int fn_do(int f, int slot)                             /* UI task: run FN
 #ifdef NOVA_G80
     else if (id == G9P_FN_FALSE_COLOUR) { extern volatile int fc_request; fc_request = 1; r = 1; }   /* NOVA's task switches the LUT */
     else if (id == G9P_FN_RACK) { void rack_fn_press(int slot); rack_fn_press(slot); r = 1; }   /* NOVA's task sees hold / release */
+    else if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { pre_fn(id - G9P_FN_PRESET); r = 1; }   /* 29 Dec: presets */
 #endif
     else r = g9_fn_run(id, 1);
     fn_last_id = id; fn_last_r = r; fn_seq++;
@@ -460,6 +467,7 @@ static item it_fn[] = {
  FNK_ROW("Fn1", 0, FNK_PH) FNK_ROW("Fn2", 1, FNK_PH) FNK_ROW("Fn3", 2, FNK_PH) FNK_ROW("Fn4", 3, FNK_PH) FNK_ROW("Fn5", 4, FNK_PH)
  FNK_ROW("Touch Fn6", 5, FNK_TH) FNK_ROW("Touch Fn7", 6, FNK_TH) FNK_ROW("Touch Fn8", 7, FNK_TH) FNK_ROW("Touch Fn9", 8, FNK_TH) FNK_ROW("Touch Fn10", 9, FNK_TH)
  FNK_ROW("Fn11 (rear dial press)", 10, FNK_PH)
+ {"Presets", IT_SUB, 0, IC_LAYERS, 0, 0,0, 0,0,0,0, 0, &pg_presets, "Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)", pre_inf},
 #else
  {"NOVA Fn A: button", IT_CHOICE, FL_EXP, IC_TOUCH_APP, &cfg.g9_fna_btn, FN_BTN, N(FN_BTN), 0,0,0,0, fn_changed, 0, "Camera Fn button that runs function A (not the one that opens NOVA)", 0},
  {"NOVA Fn A: function", IT_CHOICE, FL_EXP, IC_APPS, &cfg.g9_fna_fn, FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, "What that button does. Open NOVA = the NOVA menu (S9 style: its NOVA tab)", 0},

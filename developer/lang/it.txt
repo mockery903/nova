@@ -2722,3 +2722,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Falsi colori: non durante la registrazione
+
+Shutter: camera
+=? Otturatore: fotocamera
+
+Strength 
+=? Intensità 
+
+View 
+=? Vista 
+
+Offset 
+=? Offset 
+
+Presets: not while recording
+=? Preimpostazioni: non durante la registrazione
+
+Presets off
+=? Preimpostazioni off
+
+ off
+=?  off
+
+ is empty
+=?  è vuota
+
+ not on this card
+=?  non è su questa scheda
+
+ on: 
+=?  attiva: 
+
+Cycle B is empty
+=? Il ciclo B è vuoto
+
+Cycle A is empty
+=? Il ciclo A è vuoto
+
+Captured. Switch off what this preset should leave alone
+=? Acquisito. Disattiva ciò che questa preimpostazione deve lasciare invariato
+
+Captured: the switches stay as they were
+=? Acquisito: gli interruttori restano com'erano
+
+Preset cleared
+=? Preimpostazione cancellata
+
+Not set
+=? Non impostato
+
+Capture current settings
+=? Acquisisci impostazioni attuali
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Memorizza la LUT, la pellicola, l'intensità, View Assist, l'offset di esposizione e l'otturatore come sono impostati ora. Gli interruttori sotto indicano quali di questi applica la preimpostazione
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? On: la preimpostazione imposta la Live LUT mostrata qui. Off: lascia la LUT com'è
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? On: la preimpostazione carica la pellicola mostrata qui. Off: lascia la pellicola com'è
+
+On: the preset sets the film strength shown here
+=? On: la preimpostazione imposta l'intensità della pellicola mostrata qui
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? On: la preimpostazione imposta la LUT di View Assist mostrata qui (Off = View Assist off)
+
+Exposure offset
+=? Offset esposizione
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? On: la preimpostazione imposta l'offset di esposizione di tutte e tre le modalità di misurazione (mostrato: esposimetro multiplo)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? On: la preimpostazione imposta la modalità otturatore mostrata qui (fotocamera, angolo o Synchro Scan)
+
+Name
+=? Nome
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Si imposta sul PC: una riga preset1_name=Interview in NOVA.CFG (preset2_name= ... per le altre). Senza nome la preimpostazione si chiama col suo numero
+
+Clear preset
+=? Cancella preimpostazione
+
+Empties this preset. Its Fn buttons then do nothing
+=? Svuota questa preimpostazione. I suoi tasti Fn poi non fanno nulla
+
+Empty
+=? Vuoto
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Una pressione del suo tasto NOVA Fn la richiama, una seconda ripristina ciò che avevi prima
+
+Preset 1
+=? Preimpostazione 1
+
+Preset 2
+=? Preimpostazione 2
+
+Preset 3
+=? Preimpostazione 3
+
+Preset 4
+=? Preimpostazione 4
+
+Preset 5
+=? Preimpostazione 5
+
+Preset 6
+=? Preimpostazione 6
+
+Cycles
+=? Cicli
+
+Cycle A
+=? Ciclo A
+
+Each press of its NOVA Fn button goes to the next step
+=? Ogni pressione del suo tasto NOVA Fn passa al passo successivo
+
+Cycle B
+=? Ciclo B
+
+A second cycle on its own button
+=? Un secondo ciclo su un tasto proprio
+
+End
+=? Fine
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Una preimpostazione, Off (torna a ciò che avevi prima delle preimpostazioni) o Fine (il ciclo ricomincia dal passo 1)
+
+Step 1
+=? Passo 1
+
+Step 2
+=? Passo 2
+
+Step 3
+=? Passo 3
+
+Step 4
+=? Passo 4
+
+Step 5
+=? Passo 5
+
+Step 6
+=? Passo 6
+
+Capture, then choose with the switches what this preset applies
+=? Acquisisci, poi scegli con gli interruttori cosa applica questa preimpostazione
+
+Steps of the Cycle A button
+=? Passi del tasto Ciclo A
+
+Steps of the Cycle B button
+=? Passi del tasto Ciclo B
+
+Presets
+=? Preimpostazioni
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Look salvati per i tasti NOVA Fn. Non durante la registrazione
+
+ of 6 set
+=?  di 6 impostate
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Look salvati: acquisisci LUT, pellicola, View Assist, offset di esposizione e otturatore, poi richiamali con un tasto NOVA Fn (Preimpostazione 1..6, Ciclo A / B)

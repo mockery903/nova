@@ -2702,3 +2702,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Sahte renk: kayıt sırasında olmaz
+
+Shutter: camera
+=? Deklanşör: kamera
+
+Strength 
+=? Yoğunluk 
+
+View 
+=? Görüntü 
+
+Offset 
+=? Ofset 
+
+Presets: not while recording
+=? Ön ayarlar: kayıt sırasında olmaz
+
+Presets off
+=? Ön ayarlar kapalı
+
+ off
+=?  kapalı
+
+ is empty
+=?  boş
+
+ not on this card
+=?  bu kartta yok
+
+ on: 
+=?  açık: 
+
+Cycle B is empty
+=? Döngü B boş
+
+Cycle A is empty
+=? Döngü A boş
+
+Captured. Switch off what this preset should leave alone
+=? Kaydedildi. Bu ön ayarın değiştirmemesi gerekenleri kapatın
+
+Captured: the switches stay as they were
+=? Kaydedildi: anahtarlar olduğu gibi kalır
+
+Preset cleared
+=? Ön ayar silindi
+
+Not set
+=? Ayarlanmadı
+
+Capture current settings
+=? Geçerli ayarları kaydet
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? LUT, film, yoğunluk, Görüntü Yardımı, pozlama ofseti ve deklanşörü şu anki halleriyle kaydeder. Aşağıdaki anahtarlar ön ayarın bunlardan hangilerini uygulayacağını belirler
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? Açık: ön ayar burada gösterilen Canlı LUT'u ayarlar. Kapalı: LUT olduğu gibi kalır
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? Açık: ön ayar burada gösterilen filmi yükler. Kapalı: film olduğu gibi kalır
+
+On: the preset sets the film strength shown here
+=? Açık: ön ayar burada gösterilen film yoğunluğunu ayarlar
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? Açık: ön ayar burada gösterilen Görüntü Yardımı LUT'unu ayarlar (Kapalı = Görüntü Yardımı kapalı)
+
+Exposure offset
+=? Pozlama ofseti
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? Açık: ön ayar üç ölçüm modunun tümünün pozlama ofsetini ayarlar (gösterilen: çoklu ölçüm)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? Açık: ön ayar burada gösterilen deklanşör modunu ayarlar (kamera, açı veya Synchro Scan)
+
+Name
+=? Ad
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? PC'de ayarlanır: NOVA.CFG içinde preset1_name=Interview satırı (diğerleri için preset2_name= ...). Adı yoksa ön ayar numarasıyla anılır
+
+Clear preset
+=? Ön ayarı sil
+
+Empties this preset. Its Fn buttons then do nothing
+=? Bu ön ayarı boşaltır. Fn tuşları artık hiçbir şey yapmaz
+
+Empty
+=? Boş
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? NOVA Fn tuşuna bir basış onu çağırır, ikinci basış önceki duruma döndürür
+
+Preset 1
+=? Ön ayar 1
+
+Preset 2
+=? Ön ayar 2
+
+Preset 3
+=? Ön ayar 3
+
+Preset 4
+=? Ön ayar 4
+
+Preset 5
+=? Ön ayar 5
+
+Preset 6
+=? Ön ayar 6
+
+Cycles
+=? Döngüler
+
+Cycle A
+=? Döngü A
+
+Each press of its NOVA Fn button goes to the next step
+=? NOVA Fn tuşuna her basış bir sonraki adıma geçer
+
+Cycle B
+=? Döngü B
+
+A second cycle on its own button
+=? Kendi tuşunda ikinci bir döngü
+
+End
+=? Son
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Bir ön ayar, Kapalı (ön ayarlardan önceki duruma dönüş) veya Son (döngü yeniden 1. adımdan başlar)
+
+Step 1
+=? Adım 1
+
+Step 2
+=? Adım 2
+
+Step 3
+=? Adım 3
+
+Step 4
+=? Adım 4
+
+Step 5
+=? Adım 5
+
+Step 6
+=? Adım 6
+
+Capture, then choose with the switches what this preset applies
+=? Kaydedin, sonra anahtarlarla bu ön ayarın neyi uygulayacağını seçin
+
+Steps of the Cycle A button
+=? Döngü A tuşunun adımları
+
+Steps of the Cycle B button
+=? Döngü B tuşunun adımları
+
+Presets
+=? Ön ayarlar
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? NOVA Fn tuşları için kayıtlı görünümler. Kayıt sırasında olmaz
+
+ of 6 set
+=?  / 6 ayarlı
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Kayıtlı görünümler: LUT, film, Görüntü Yardımı, pozlama ofseti ve deklanşörü kaydedin, sonra bir NOVA Fn tuşuyla çağırın (Ön ayar 1..6, Döngü A / B)

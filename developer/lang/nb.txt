@@ -2694,3 +2694,174 @@ False colour is recorded
 
 False colour: not while recording
 =? Falske farger: ikke under opptak
+
+Shutter: camera
+=? Lukker: kamera
+
+Strength 
+=? Styrke 
+
+View 
+=? Visning 
+
+Offset 
+=? Forskyvning 
+
+Presets: not while recording
+=? Forvalg: ikke under opptak
+
+Presets off
+=? Forvalg av
+
+ off
+=?  av
+
+ is empty
+=?  er tomt
+
+ not on this card
+=?  finnes ikke på dette kortet
+
+ on: 
+=?  på: 
+
+Cycle B is empty
+=? Syklus B er tom
+
+Cycle A is empty
+=? Syklus A er tom
+
+Captured. Switch off what this preset should leave alone
+=? Lagret. Slå av det dette forvalget skal la være
+
+Captured: the switches stay as they were
+=? Lagret: bryterne er som før
+
+Preset cleared
+=? Forvalg tømt
+
+Not set
+=? Ikke satt
+
+Capture current settings
+=? Lagre gjeldende innstillinger
+
+Stores the LUT, film, strength, View Assist, exposure offset and shutter as they are set now. The switches below say which of them the preset applies
+=? Lagrer LUT, film, styrke, View Assist, eksponeringsforskyvning og lukker slik de er satt nå. Bryterne under bestemmer hvilke av dem forvalget bruker
+
+On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
+=? På: forvalget setter Live LUT-en som vises her. Av: LUT-en forblir som den er
+
+On: the preset loads the film shown here. Off: it leaves the film as it is
+=? På: forvalget laster filmen som vises her. Av: filmen forblir som den er
+
+On: the preset sets the film strength shown here
+=? På: forvalget setter filmstyrken som vises her
+
+On: the preset sets the View Assist LUT shown here (Off = View Assist off)
+=? På: forvalget setter View Assist-LUT-en som vises her (Av = View Assist av)
+
+Exposure offset
+=? Eksponeringsforskyvning
+
+On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
+=? På: forvalget setter eksponeringsforskyvningen for alle tre målemodusene (vist: multi-måling)
+
+On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
+=? På: forvalget setter lukkermodusen som vises her (kamera, vinkel eller Synchro Scan)
+
+Name
+=? Navn
+
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+=? Settes på PC-en: en linje preset1_name=Interview i NOVA.CFG (preset2_name= ... for de andre). Uten navn heter forvalget nummeret sitt
+
+Clear preset
+=? Tøm forvalg
+
+Empties this preset. Its Fn buttons then do nothing
+=? Tømmer dette forvalget. Fn-knappene for det gjør da ingenting
+
+Empty
+=? Tomt
+
+One press on its NOVA Fn button recalls it, a second press brings back what you had before
+=? Ett trykk på NOVA Fn-knappen henter det fram, et nytt trykk gir tilbake det du hadde før
+
+Preset 1
+=? Forvalg 1
+
+Preset 2
+=? Forvalg 2
+
+Preset 3
+=? Forvalg 3
+
+Preset 4
+=? Forvalg 4
+
+Preset 5
+=? Forvalg 5
+
+Preset 6
+=? Forvalg 6
+
+Cycles
+=? Sykluser
+
+Cycle A
+=? Syklus A
+
+Each press of its NOVA Fn button goes to the next step
+=? Hvert trykk på NOVA Fn-knappen går til neste trinn
+
+Cycle B
+=? Syklus B
+
+A second cycle on its own button
+=? En andre syklus på en egen knapp
+
+End
+=? Slutt
+
+A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
+=? Et forvalg, Av (tilbake til det du hadde før forvalgene) eller Slutt (syklusen starter igjen på trinn 1)
+
+Step 1
+=? Trinn 1
+
+Step 2
+=? Trinn 2
+
+Step 3
+=? Trinn 3
+
+Step 4
+=? Trinn 4
+
+Step 5
+=? Trinn 5
+
+Step 6
+=? Trinn 6
+
+Capture, then choose with the switches what this preset applies
+=? Lagre, og velg så med bryterne hva dette forvalget bruker
+
+Steps of the Cycle A button
+=? Trinn for knappen Syklus A
+
+Steps of the Cycle B button
+=? Trinn for knappen Syklus B
+
+Presets
+=? Forvalg
+
+Saved looks for the NOVA Fn buttons. Not while recording
+=? Lagrede looker for NOVA Fn-knappene. Ikke under opptak
+
+ of 6 set
+=?  av 6 satt
+
+Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
+=? Lagrede looker: lagre LUT, film, View Assist, eksponeringsforskyvning og lukker, og hent dem fram med en NOVA Fn-knapp (Forvalg 1..6, Syklus A / B)
