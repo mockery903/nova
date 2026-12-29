@@ -543,10 +543,13 @@ def nova_release_matches(prof: dict, nova_zip: Path) -> None:
     fw = m.get("firmware", "1.2")
     fws = [str(x) for x in fw] if isinstance(fw, list) else [str(fw)]     # a list: card-dispatcher release (1.2 + 1.3)
     fw = " / ".join(fws)
-    if prof["label"] not in fws:
+    # A profile that installs another firmware (factory 1.61 -> G80 1.6) runs the NOVA built for that firmware: by the
+    # final card step the camera is on it (the post-update checks enforce that). Same choice as paths.bundled_nova.
+    want = prof.get("nova_firmware", prof["label"])
+    if want not in fws:
         raise InstallerError(f"This NOVA release ({m.get('version', '?')}) is built for camera firmware {fw}, but "
-                             f"the camera has firmware {prof['label']}. Fix: download the NOVA release for firmware "
-                             f"{prof['label']}. The card was left without NOVA.", EXIT_START)
+                             f"the camera has firmware {want}. Fix: download the NOVA release for firmware "
+                             f"{want}. The card was left without NOVA.", EXIT_START)
 
 
 def check_card(t: Targets, prof: dict, card: Path, purpose: str, ui) -> int:

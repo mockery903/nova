@@ -322,6 +322,13 @@ class TestNovaReleaseVersion(unittest.TestCase):
             if set(fws) == {"1.2", "1.3"}:                              # GX80 card dispatcher
                 self.assertTrue({"NOVA12.BIN", "NOVA13.BIN"} <= names)
 
+    def test_cross_version_profile_takes_the_release_for_its_target_firmware(self):
+        # factory 1.61 installs G80 1.6, then puts the G80 1.6 NOVA on the card (issue: final card step refused it)
+        z = self.make_zip({"version": "1.0.18-g80-beta", "firmware": ["G80 1.6"]})
+        cardmod.nova_release_matches({"label": "G80 1.61 (experimental)", "nova_firmware": "G80 1.6"}, z)
+        with self.assertRaises(InstallerError):
+            cardmod.nova_release_matches({"label": "G80 1.61 (experimental)"}, z)
+
     def test_tagged_v13_release(self):
         z = self.make_zip({"version": "1.0.0", "firmware": "1.3"})
         cardmod.nova_release_matches(P13, z)
