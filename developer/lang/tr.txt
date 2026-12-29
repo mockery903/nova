@@ -2700,5 +2700,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Sahte renk kaydediliyor
 
-False colour on: it is recorded
-=? Sahte renk açık: kaydediliyor
+False colour: not while recording
+=? Sahte renk: kayıt sırasında olmaz

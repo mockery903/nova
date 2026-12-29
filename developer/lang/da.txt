@@ -2695,5 +2695,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Falske farver optages
 
-False colour on: it is recorded
-=? Falske farver til: de optages
+False colour: not while recording
+=? Falske farver: ikke under optagelse

@@ -2378,301 +2378,301 @@ Auto level control on
 # feat.c:1053
 False colour is recorded
 
-# feat.c:1058
+# feat.c:1057
+False colour: not while recording
+
+# feat.c:1060
 No False colour LUT
 
-# feat.c:1059
+# feat.c:1061
 False colour off
 
-# feat.c:1060
-False colour on: it is recorded
-
-# feat.c:1060
+# feat.c:1062
 False colour on
 
-# feat.c:1209
+# feat.c:1211
 V-Log L (709
 
-# feat.c:1210
+# feat.c:1212
 VLogL
 
-# feat.c:1245
+# feat.c:1247
 Could not read that LUT (file missing or not a 3D .cube)
 
-# feat.c:1269
+# feat.c:1271
 Image-engine hook site not as expected: live features off
 
-# feat.c:1284
+# feat.c:1286
 Theme not applied (THEME2UI.BIN / THEMEDCW.BIN missing or firmware differs)
 
-# feat.c:1285
+# feat.c:1287
 Camera theme on: open a camera menu to see it
 
-# feat.c:1285
+# feat.c:1287
 Camera theme off
 
-# feat.c:1291
+# feat.c:1293
 Could not add Cinelike to the camera menu (code -0)
 
-# feat.c:1293
+# feat.c:1295
 Cinelike D / V added to Photo Style (names not available)
 
-# feat.c:1293
+# feat.c:1295
 Cinelike D / V added to Photo Style
 
-# feat.c:1293
+# feat.c:1295
 Photo Style menu back to stock
 
-# feat.c:1294
+# feat.c:1296
 Touch hook site not as expected
 
-# feat.c:1394
+# feat.c:1396
 Tone
 
-# feat.c:1394
+# feat.c:1396
  +tone
 
-# feat.c:1404
+# feat.c:1406
 NOVA ready
 
-# feat.c:1413
+# feat.c:1415
 Synchro Scan: 
 
-# feat.c:1415
+# feat.c:1417
 Synchro Scan: CV S / M only
 
-# feat.c:1441
+# feat.c:1443
 LUT 
 
-# feat.c:1552
+# feat.c:1554
 starting
 
-# feat.c:1626
+# feat.c:1628
 Saved NOVA
 
-# feat.c:1626
+# feat.c:1628
 Screenshot failed
 
-# feat.c:1689
+# feat.c:1691
 # NOVA settings v2: written by NOVA automatically. One key per line; unknown keys are ignored; delete the file for defaults.\n
 
-# feat.c:1702
+# feat.c:1704
 lutname=
 
-# feat.c:1704
+# feat.c:1706
 valutname=
 
-# feat.c:1708
+# feat.c:1710
 end\n
 
-# feat.c:1796
+# feat.c:1798
 Ready
 
-# feat.c:1796
+# feat.c:1798
 Lost
 
-# feat.c:1796
+# feat.c:1798
 Start
 
-# feat.c:1939
+# feat.c:1941
 Missing
 
-# feat.c:1939
+# feat.c:1941
 Older
 
-# feat.c:1939
+# feat.c:1941
 Current
 
-# feat.c:1939
+# feat.c:1941
 Newer
 
-# feat.c:1939
+# feat.c:1941
 Other
 
-# feat.c:1960
+# feat.c:1962
 Ready, 
 
-# feat.c:1960
+# feat.c:1962
  file left
 
-# feat.c:1960
+# feat.c:1962
  files left
 
-# feat.c:1961
+# feat.c:1963
 Ready: swap/format
 
-# feat.c:1961
+# feat.c:1963
 No files to keep
 
-# feat.c:1961
+# feat.c:1963
 Live view needed
 
-# feat.c:1977
+# feat.c:1979
 NOVA updated, 
 
-# feat.c:1977
+# feat.c:1979
  lost
 
-# feat.c:1978
+# feat.c:1980
 NOVA update failed
 
-# feat.c:1978
+# feat.c:1980
 NOVA + files updated
 
-# feat.c:1978
+# feat.c:1980
 NOVA updated
 
-# feat.c:1980
+# feat.c:1982
 NOVA is up to date
 
-# feat.c:1980
+# feat.c:1982
 Newer NOVA: kept
 
-# feat.c:1980
+# feat.c:1982
 No NOVA card
 
-# feat.c:2010
+# feat.c:2012
 NOVA copied, 
 
-# feat.c:2011
+# feat.c:2013
 NOVA copy failed
 
-# feat.c:2011
+# feat.c:2013
 NOVA + files copied
 
-# feat.c:2011
+# feat.c:2013
 NOVA copied
 
-# feat.c:2033
+# feat.c:2035
 TITLE "NOVA mkdir probe"\nLUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n
 
-# feat.c:2035
+# feat.c:2037
 run=
 
-# feat.c:2035
+# feat.c:2037
 ev=
 
-# feat.c:2036
+# feat.c:2038
 d1a=
 
-# feat.c:2036
+# feat.c:2038
 \\NOVAMK1
 
-# feat.c:2037
+# feat.c:2039
 mk1=
 
-# feat.c:2037
+# feat.c:2039
 A:\\NOVAMK1
 
-# feat.c:2038
+# feat.c:2040
 d1b=
 
-# feat.c:2039
+# feat.c:2041
 mk1again=
 
-# feat.c:2041
+# feat.c:2043
 \\NOVAMK2
 
-# feat.c:2044
+# feat.c:2046
 \\LUTS
 
-# feat.c:2044
+# feat.c:2046
 luts=
 
-# feat.c:2045
+# feat.c:2047
 mkluts=
 
-# feat.c:2045
+# feat.c:2047
 A:\\LUTS
 
-# feat.c:2045
+# feat.c:2047
 luts2=
 
-# feat.c:2050
+# feat.c:2052
 mkdir probe logged
 
-# feat.c:2086
+# feat.c:2088
 Settings will be saved when the menu closes
 
-# feat.c:2090
+# feat.c:2092
 Not loaded yet
 
-# feat.c:2091
+# feat.c:2093
 Saving after the menu closes
 
-# feat.c:2092
+# feat.c:2094
 Saved
 
-# feat.c:2092
+# feat.c:2094
 Up to date
 
-# feat.c:2301
+# feat.c:2303
 Rack focus: B set
 
-# feat.c:2301
+# feat.c:2303
 Rack focus: A set
 
-# feat.c:2305
+# feat.c:2307
 Rack focus: set the lens to MF
 
-# feat.c:2306
+# feat.c:2308
 Rack focus: hold the button to set A and B
 
-# feat.c:2330
+# feat.c:2332
 Rack focus: lens hook site differs
 
-# feat.c:2385
+# feat.c:2387
 NOVA settings reset; NOVA.CFG removed
 
-# feat.c:2429
+# feat.c:2431
 : not restored (camera not set for it)
 
-# feat.c:2430
+# feat.c:2432
 NOVA.CFG damaged: defaults used
 
-# feat.c:2444
+# feat.c:2446
 Screen grab 
 
-# feat.c:2444
+# feat.c:2446
 Screen grab failed 
 
-# feat.c:2460
+# feat.c:2462
 4K 24p off: Rec Quality was changed
 
-# feat.c:2460
+# feat.c:2462
 4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
 
-# feat.c:2461
+# feat.c:2463
 4K 24p off: the camera UI did not run the quality change (close the menu and retry)
 
-# feat.c:2461
+# feat.c:2463
 4K 24p off
 
-# feat.c:2475
+# feat.c:2477
 Open gate off: Rec Quality was changed
 
-# feat.c:2496
+# feat.c:2498
 4K bitrate: the recording failed, back to Camera
 
-# feat.c:2499
+# feat.c:2501
 Open gate clip playable in camera: 
 
-# feat.c:2500
+# feat.c:2502
 Open gate playback mark FAILED: 
 
-# feat.c:2502
+# feat.c:2504
 24.00p file marked playable: 
 
-# feat.c:2503
+# feat.c:2505
 24.00p playback mark FAILED: 
 
-# feat.c:2509
+# feat.c:2511
 Clip audio repaired: 
 
-# feat.c:2509
+# feat.c:2511
 Clip audio repair FAILED: 
 
-# feat.c:2512
+# feat.c:2514
 Open gate off: 4K Photo selected (shares the sensor window)
 
 # fw.c:382

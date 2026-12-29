@@ -2703,5 +2703,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Τα ψευδοχρώματα καταγράφονται
 
-False colour on: it is recorded
-=? Ψευδοχρώματα ενεργά: καταγράφονται
+False colour: not while recording
+=? Ψευδοχρώματα: όχι κατά την εγγραφή

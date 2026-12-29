@@ -2899,5 +2899,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? 伪色会被录入视频
 
-False colour on: it is recorded
-=? 伪色开：会被录入视频
+False colour: not while recording
+=? 伪色：录制时不可切换

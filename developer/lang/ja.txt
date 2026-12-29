@@ -2731,5 +2731,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? フォルスカラーが記録されます
 
-False colour on: it is recorded
-=? フォルスカラーON：記録されます
+False colour: not while recording
+=? フォルスカラー：記録中は切替不可

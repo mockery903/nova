@@ -2700,5 +2700,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Хибні кольори записуються
 
-False colour on: it is recorded
-=? Хибні кольори увімк.: записуються
+False colour: not while recording
+=? Хибні кольори: не під час запису

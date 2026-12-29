@@ -2721,5 +2721,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Väärät värit tallentuvat
 
-False colour on: it is recorded
-=? Väärät värit päällä: ne tallentuvat
+False colour: not while recording
+=? Väärät värit: ei tallennuksen aikana

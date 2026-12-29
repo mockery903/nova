@@ -2731,5 +2731,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? 폴스 컬러가 녹화됩니다
 
-False colour on: it is recorded
-=? 폴스 컬러 켜짐: 녹화됩니다
+False colour: not while recording
+=? 폴스 컬러: 녹화 중에는 불가

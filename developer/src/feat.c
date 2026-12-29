@@ -1054,10 +1054,12 @@ static void fc_poll(void)
     rec_was = rec;
     if (!fc_request) return;
     fc_request = 0;
+    if (rec) { feat_note(tr("False colour: not while recording"), 2000); return; }   /* 29 Dec (owner test): the camera keeps the
+                                                             colour table it started the recording with; a switch would only act after it */
     int fc = 0; for (int i = 1; i <= n_luts && !fc; i++) if (fc_is(i)) fc = i;
     if (!fc) { feat_note(tr("No False colour LUT"), 2000); return; }
     if (cfg.lut == fc) { feat_lut_select(fc_prev); feat_note(tr("False colour off"), 1200); }
-    else { fc_prev = cfg.lut; feat_lut_select(fc); if (rec) feat_note(tr("False colour on: it is recorded"), 3000); else feat_note(tr("False colour on"), 1600); }
+    else { fc_prev = cfg.lut; feat_lut_select(fc); feat_note(tr("False colour on"), 1600); }
 }
 #endif
 #ifdef NOVA_G80

@@ -2698,5 +2698,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? A hamis színek felvételre kerülnek
 
-False colour on: it is recorded
-=? Hamis színek be: felvételre kerülnek
+False colour: not while recording
+=? Hamis színek: felvétel közben nem

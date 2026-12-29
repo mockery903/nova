@@ -2698,5 +2698,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Falešné barvy se nahrávají
 
-False colour on: it is recorded
-=? Falešné barvy zap.: nahrávají se
+False colour: not while recording
+=? Falešné barvy: ne během nahrávání

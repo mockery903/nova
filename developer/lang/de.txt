@@ -2728,5 +2728,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Falschfarben werden aufgenommen
 
-False colour on: it is recorded
-=? Falschfarben an: werden aufgenommen
+False colour: not while recording
+=? Falschfarben: nicht während der Aufnahme

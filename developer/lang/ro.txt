@@ -2697,5 +2697,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Culorile false sunt înregistrate
 
-False colour on: it is recorded
-=? Culori false pornite: sunt înregistrate
+False colour: not while recording
+=? Culori false: nu în timpul înregistrării

@@ -2721,5 +2721,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Ложные цвета записываются
 
-False colour on: it is recorded
-=? Ложные цвета вкл.: записываются
+False colour: not while recording
+=? Ложные цвета: не во время записи

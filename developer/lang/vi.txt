@@ -2731,5 +2731,5 @@ A BATT row in the tag column at the left with the battery in %. An estimate from
 False colour is recorded
 =? Màu giả được ghi vào video
 
-False colour on: it is recorded
-=? Bật màu giả: được ghi vào video
+False colour: not while recording
+=? Màu giả: không khi đang quay

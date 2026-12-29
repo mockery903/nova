@@ -92,7 +92,7 @@ What the words mean:
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested) |
-| False colour (NOVA Fn; G80: it is recorded into the clip, so a note at the start of a recording; with HUD style Native-like also a blinking LUT tag while recording) | Not on this model | Yes (warning: not camera-tested yet) |
+| False colour (NOVA Fn; G80: it is recorded into the clip, so a note at the start of a recording; with HUD style Native-like also a blinking LUT tag while recording; the button does not switch during a recording) | Not on this model | Yes (note at the start: camera-tested) |
 | Save / restore camera settings | Yes | Not yet (row hidden) |
 
 ### Menus and display
