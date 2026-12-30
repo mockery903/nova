@@ -322,3 +322,21 @@ Consequence for section 3: AF Far can be a lever flip (0x0a00 while the
 Fn is held or for one AF run), not a new picker. AF Near = stock (0x0200).
 Open: whether the lever also changes AFC / tracking / video AF, and the
 safest moment to flip it (before half-press vs during).
+
+## 7. Live: small near subject (30 Dec 2026, read-only USB)
+
+Owner noticed stock AF (= "AF Near") skips a small near hand but focuses
+a hand that fills the frame. Snapshots, AFS 49-area, lever stock:
+
+- hand_big (hand ~40 cm, fills frame, hand sharp): lens 1205, S+0x4a
+  1209, 28 areas with peaks, all 1150-1250. No background peaks.
+- hand_small (same distance, hand small, background sharp): lens 918,
+  S+0x4a 920, peaks 650-935 only. No area has a peak near 1205.
+- hand1 (hand very close, small): lens 920, peaks 689-931, none near.
+
+So the AFS scan covers only part of the lens range: it climbs from where
+the lens is and stops at the first good peak. The skipped hand is not in
+the data at all, so no picker rule over R+6 peaks can choose it. A real
+"AF Near" has to change where the scan starts or how far it runs (for
+example start from the near end), not which area it picks. Not studied
+yet.
