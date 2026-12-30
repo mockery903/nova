@@ -607,6 +607,7 @@ void ovl_tick(u32 now)
 #endif
 #ifdef NOVA_G80
     { void rack_tick(void); rack_tick(); }                       /* 23 Dec: Rack focus button hold / release */
+    { void aff_tick(void); aff_tick(); }                         /* 30 Dec: AF Far (issue #10) */
 #ifdef NOVA_G80
     iso_tick(now);
 #endif

@@ -31,7 +31,7 @@ typedef struct {
 #ifdef NOVA_G80
 #define G9P_ISOHIV_MAX 16                /* ISO 6400 (g9menu.h G9P_N_ISOHIV) */
 #define G9_FNB_MAX 11                    /* NOVA Fn button: Off, Fn1..Fn5, Touch Fn6..Fn10, Fn11 (23 Dec) */
-#define G9_FNF_MAX 37                    /* NOVA Fn function: .. 28 False colour, 29 Rack focus (23 Dec), 30..35 Preset 1..6, 36 / 37 Cycle A / B (29 Dec) */
+#define G9_FNF_MAX 38                    /* NOVA Fn function: .. 28 False colour, 29 Rack focus (23 Dec), 30..35 Preset 1..6, 36 / 37 Cycle A / B (29 Dec), 38 AF Far (30 Dec) */
 #else
 #define G9P_ISOHIV_MAX 22
 #define G9_FNB_MAX 9

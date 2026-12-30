@@ -2507,6 +2507,26 @@ void rack_tick(void)                                               /* NOVA's tas
     if (e == 2) rk_store(); else rk_pull();
 }
 void rack_assigned(int on, int slot) { rack_own = on ? rack_slot_bit(slot) : 0; if (!on) rack_hook(0); else rack_hook(1); }
+/* 30 Dec 2026 (issue #10, docs/G80-AF-NEARFAR.md): AF FAR. The AF picker reads its near / far rule from the halfword at
+ * 0x50a60 (through S+0x730); stock 0x0200 = nearest scored area, bit 11 set (0x0a00) = farthest scored area. Live USB test
+ * 30 Dec: the write acts on the next half-press, no restart, and AFS then focused the background. A physical Fn button
+ * holds it (key task sets aff_hold), a touch Fn tap toggles it (aff_tap). NOVA's task writes the lever, only while it
+ * reads 0x0200 or 0x0a00. RAM only: a cold start reloads the stock value. */
+#define AFF_LEVER (0x50a6u << 4)
+volatile int aff_hold, aff_tap;
+static int aff_tog, aff_cur, aff_bad;
+void aff_tick(void)                                               /* NOVA's task */
+{
+    int t = aff_tap;
+    if (t) { aff_tap = 0; if (t & 1) aff_tog ^= 1; }
+    int want = aff_hold || aff_tog;
+    if (want == aff_cur) return;
+    u16 v = p_peek16(AFF_LEVER);
+    if (v != 0x0200 && v != 0x0a00) { if (!aff_bad) { aff_bad = 1; feat_note(tr("AF Far: AF data differs"), 2000); } aff_tog = 0; return; }
+    p_poke16(AFF_LEVER, want ? 0x0a00 : 0x0200); aff_cur = want;
+    feat_note(want ? tr("AF Far on") : tr("AF Far off"), 1000);
+}
+void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
 int rack_tag(char *p)
 {
