@@ -245,7 +245,7 @@ static int (* const fs_find_close)(int, int) = (int (*)(int, int))(0x2bac64u | 1
  * and stops at the first that yields names. Diagnostics (USB): cube_dbg[16] = {volume rc, rc1..rc4, hits1..hits4,
  * fs_is_dir("\LUTS"), root "\*.*" rc, root hits, names taken, attempt used, calls, skipped}; cube_ent0 = first raw entry.
  * The callback only copies names (no file call: the directory semaphore is held during the scan). */
-volatile int cube_dbg[16]; u8 cube_ent0[FS_ENT_SIZE];
+NOVA_DBG(volatile int cube_dbg[16];) u8 cube_ent0[FS_ENT_SIZE];
 static char (*cb_names)[CUBE_NAME_LEN]; static int cb_max, cb_n, cb_hits, cb_filter, cb_first;
 static int is_cub(const char *n)
 {
@@ -255,9 +255,9 @@ static int is_cub(const char *n)
 static int take(const u8 *e, char names[][CUBE_NAME_LEN], int *n, int max, int filter)
 {
     u32 attr = (u32)e[0x58] | (u32)e[0x59] << 8;
-    if (attr & 0x18) { cube_dbg[15]++; return 0; }        /* directory / volume label */
+    if (attr & 0x18) { NOVA_DBG(cube_dbg[15]++;) return 0; }        /* directory / volume label */
     char t[13]; int j = 0; while (j < 12 && e[j]) { t[j] = (char)e[j]; j++; } t[j] = 0;
-    if (!j || (filter && !is_cub(t)) || *n >= max) { cube_dbg[15]++; return 0; }
+    if (!j || (filter && !is_cub(t)) || *n >= max) { NOVA_DBG(cube_dbg[15]++;) return 0; }
     for (int k = 0; k <= j; k++) names[*n][k] = t[k];
     (*n)++; return 1;
 }
@@ -282,31 +282,31 @@ int cube_list(char names[][CUBE_NAME_LEN], int max, void *work, u32 work_len)
 {
     static const char *const PAT[4] = { "\\LUTS\\*.CUB", "\\LUTS\\*.*", "\\LUTS\\*.CUB", "\\LUTS\\*.*" };
     void *vol = 0; int n = 0;
-    cube_dbg[14]++; cube_dbg[13] = 0;
+    NOVA_DBG(cube_dbg[14]++; cube_dbg[13] = 0;)
     if ((u32)max > work_len / FS_ENT_SIZE) max = (int)(work_len / FS_ENT_SIZE);
     if (max > 0xffff) max = 0xffff;
     if (max <= 0) return 0;
-    int rv = fs_get_volume(0, &vol); cube_dbg[0] = rv;
+    int rv = fs_get_volume(0, &vol); NOVA_DBG(cube_dbg[0] = rv;)
     if (rv || !vol) return CUBE_E_FS;
 #ifndef CUBE_HOST
-    cube_dbg[9] = ((int (*)(const char *))(0x2da914u | 1))("\\LUTS");   /* fs_is_dir */
+    { int d = ((int (*)(const char *))(0x2da914u | 1))("\\LUTS"); NOVA_DBG(cube_dbg[9] = d;) (void)d; }   /* fs_is_dir */
 #endif
     for (int at = 0; at < 4 && n == 0; at++) {
         int cbm = at < 2, filt = (at & 1), hits = 0;
         cb_names = names; cb_max = max; cb_n = 0; cb_hits = 0; cb_filter = filt; cb_first = 0;
         int rc = one_find(vol, PAT[at], work, max, cbm, &hits);
-        cube_dbg[1 + at] = rc; cube_dbg[5 + at] = hits;
+        NOVA_DBG(cube_dbg[1 + at] = rc; cube_dbg[5 + at] = hits;)
         if (cbm) n = cb_n;
         else if (rc == 0) {
             if (hits > max) hits = max;
             if (hits > 0) for (u32 k = 0; k < FS_ENT_SIZE; k++) cube_ent0[k] = ((const u8 *)work)[k];
             for (int i = 0; i < hits; i++) take((const u8 *)work + (u32)i * FS_ENT_SIZE, names, &n, max, filt);
         }
-        if (n) cube_dbg[13] = at + 1;
+        NOVA_DBG(if (n) cube_dbg[13] = at + 1;)
     }
     if (!n) { int hits = 0; cb_names = names; cb_max = 0; cb_n = 0; cb_hits = 0; cb_filter = 1; cb_first = 1;   /* diagnostic only: does the root list at all? */
-        cube_dbg[10] = one_find(vol, "\\*.*", work, max, 1, &hits); cube_dbg[11] = hits; }
-    cube_dbg[12] = n;
+        { int r = one_find(vol, "\\*.*", work, max, 1, &hits); NOVA_DBG(cube_dbg[10] = r; cube_dbg[11] = hits;) (void)r; } }
+    NOVA_DBG(cube_dbg[12] = n;)
     return n;
 }
 

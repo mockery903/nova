@@ -67,3 +67,11 @@ enum { K_HALF = 0x01, K_UP = 0x08, K_DOWN = 0x10, K_RIGHT = 0x20, K_LEFT = 0x40,
 #else
 #define K_EXIT K_HALF
 #endif   /* not firmware bits: fw.c tags front-dial steps (G80) for the S9 menu */
+/* USB / emulator diagnostics (counters and rings only the PC tools read): built on the GX80 and in the G80 test flavour
+ * (emu.py, test/); the G80 release leaves them out (trim 30 Dec 2026: payload room). NOVA_DBG(x) is x where they are built. */
+#if !defined(NOVA_G80) || defined(NOVA_TEST)
+#define NOVA_DIAG 1
+#define NOVA_DBG(...) __VA_ARGS__
+#else
+#define NOVA_DBG(...)
+#endif

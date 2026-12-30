@@ -42,20 +42,27 @@ static u32 l2_handler(int pidx)
 }
 
 /* ---------------- diagnostics (natm): reason codes + ring, read over USB through the symbol nm_diag */
+/* G80 release: no ring and no counters (trim 30 Dec 2026: payload room); GX80 and the G80 test flavour (emulator tests) keep them */
+#ifdef NOVA_DIAG
 nm_diag_t nm_diag;
+#endif
 static volatile int last_reason;
 void nm_note(int op, int item, int value, int reason, u32 fwret, int extra)
 {
+#ifdef NOVA_DIAG
     nm_logent *e = &nm_diag.e[nm_diag.n % NM_LOG_N];
     e->t = p_ticks(); e->op = (u8)op; e->reason = (u8)reason; e->item = (u16)item; e->value = (u16)value;
     e->app = p_peek16(0x01d6dbd4u); e->fwret = fwret; e->extra = extra;
     nm_diag.n++; nm_diag.magic = 0x47444d4eu;
-    if (reason) { nm_diag.last_reason = (u32)reason; last_reason = reason; }
+#else
+    (void)op; (void)item; (void)value; (void)fwret; (void)extra;
+#endif
+    if (reason) { NOVA_DBG(nm_diag.last_reason = (u32)reason;) last_reason = reason; }
 }
 int nm_last_reason(void) { return last_reason; }
 static int refuse(int op, int item, int value, int reason, int err, u32 fwret, int extra)
 {
-    nm_diag.refusals++; nm_note(op, item, value, reason, fwret, extra); return err;
+    NOVA_DBG(nm_diag.refusals++;) nm_note(op, item, value, reason, fwret, extra); return err;
 }
 
 /* firmware identity check (v1.2): first word of every firmware function natmenu calls, plus the IMMUTABLE part of the first
@@ -88,7 +95,7 @@ int nm_init(void)
             bad = 0x100 + (int)k; got = p_peek16(a) | ((u32)p_peek8(a + 3) << 24); }
     }
     nm_ok = bad < 0;
-    if (!nm_ok) { nm_diag.sig_fail++; nm_note(NM_OP_INIT, 0, 0, NM_R_SIG, got, bad); }
+    if (!nm_ok) { NOVA_DBG(nm_diag.sig_fail++;) nm_note(NM_OP_INIT, 0, 0, NM_R_SIG, got, bad); }
     return nm_ok ? 0 : -1;
 }
 static int fw_ok(void) { if (nm_ok != 1) nm_init(); return nm_ok == 1; }   /* a failure is re-checked, never cached */
@@ -333,7 +340,7 @@ static u32 nm__job(u32 opx, u32 i, u32 v, u32 seq)
     int pidx = it->page_idx[0];
     u8 save[G_SAVE];
     u16 app0 = p_peek16(FW_APP_ID);
-    nm_diag.jobs_run++;
+    NOVA_DBG(nm_diag.jobs_run++;)
     for (u32 k = 0; k < G_SAVE; k++) save[k] = p_peek8(G_BLOCK + k);
     p_poke8(G_PAGE, (u8)pidx); p_poke16(G_ITEM, it->id); p_poke32(G_TBL, page_table(pidx));
     u32 r;
@@ -416,8 +423,8 @@ int nm_poll(int *item)
 #endif
     pend.state = PD_IDLE;
     if (pend.reason == NM_R_SCREEN) { last_reason = NM_R_SCREEN; return NM_E_SCREEN; }
-    if (pend.reason) { nm_diag.refusals++; last_reason = pend.reason; nm_diag.last_reason = pend.reason; return NM_E_UI; }
-    nm_diag.ok_commits++;
+    if (pend.reason) { NOVA_DBG(nm_diag.refusals++;) last_reason = pend.reason; NOVA_DBG(nm_diag.last_reason = pend.reason;) return NM_E_UI; }
+    NOVA_DBG(nm_diag.ok_commits++;)
     return 1;
 }
 int nm_open_native(int i)

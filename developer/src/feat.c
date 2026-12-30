@@ -274,7 +274,7 @@ static const u32 QL_REF_DATA[5] = { 0x1d24320, 0x1d24440, 0x1d24538, 0x1d245b0, 
 #define QL_MAX 48
 static u8 ql_list[8 * QL_MAX] __attribute__((aligned(4)));
 static int vq_saved = -1, ql_on;
-volatile int vq_dbg[8];                                                 /* list rows copied, hidden rows added, refs moved, setter tickets, refusals, restores */
+NOVA_DBG(volatile int vq_dbg[8];)                                                 /* list rows copied, hidden rows added, refs moved, setter tickets, refusals, restores */
 static int ql_refs_ok(u32 want)
 {
     for (int i = 0; i < QL_NC; i++) if (p_peek32(QL_REF_CODE[i]) != want) return 0;
@@ -291,11 +291,11 @@ static int ql_install(void)                                             /* 0 ok,
     if (ql_on) return 0;
     for (int i = 0; i < QL_NC; i++) { u32 v = p_peek32(QL_REF_CODE[i]); if (v >= NOVA_LO && v < NOVA_HI) { u32 o = QL_ORIG; p_code_patch(QL_REF_CODE[i], (const u8 *)&o, 4); } }   /* leftovers */
     for (int i = 0; i < 5; i++) { u32 v = p_peek32(QL_REF_DATA[i]); if (v >= NOVA_LO && v < NOVA_HI) p_poke32(QL_REF_DATA[i], QL_ORIG); }
-    if (!ql_refs_ok(QL_ORIG)) { vq_dbg[4]++; return -1; }
+    if (!ql_refs_ok(QL_ORIG)) { NOVA_DBG(vq_dbg[4]++;) return -1; }
     int n = 0;                                                          /* copy the stock rows */
     for (; n < QL_MAX - 1; n++) { u32 e = QL_ORIG + 8u * (u32)n; if (p_peek16(e) == 0xffff) break; for (int b = 0; b < 8; b++) ql_list[8 * n + b] = p_peek8(e + (u32)b); }
-    if (n == 0 || n >= QL_MAX - 1 || p_peek8(QL_ORIG + 3) != 1) { vq_dbg[4]++; return -2; }   /* not the list we expect */
-    vq_dbg[0] = n; int added = 0;
+    if (n == 0 || n >= QL_MAX - 1 || p_peek8(QL_ORIG + 3) != 1) { NOVA_DBG(vq_dbg[4]++;) return -2; }   /* not the list we expect */
+    NOVA_DBG(vq_dbg[0] = n;) int added = 0;
     for (u32 k = 1; k < sizeof VQ_ID; k++) for (int v = 0; v < 2; v++) {
         u16 id = (u16)(VQ_ID[k] | (v ? 0x80 : 0)); int have = 0;
         for (int i = 0; i < n; i++) if ((ql_list[8 * i] | ql_list[8 * i + 1] << 8) == id) have = 1;
@@ -304,11 +304,11 @@ static int ql_install(void)                                             /* 0 ok,
         d[0] = (u8)id; d[1] = (u8)(id >> 8); n++; added++;
     }
     u8 *t = &ql_list[8 * n]; for (int b = 0; b < 8; b++) t[b] = 0; t[0] = 0xff; t[1] = 0xff;
-    vq_dbg[1] = added;
+    NOVA_DBG(vq_dbg[1] = added;)
 #ifndef CUBE_HOST
     __asm volatile("dmb ish" ::: "memory");
 #endif
-    ql_point((u32)ql_list); vq_dbg[2]++; ql_on = 1;
+    ql_point((u32)ql_list); NOVA_DBG(vq_dbg[2]++;) ql_on = 1;
     return 0;
 }
 int vq_index_of(u32 id) { for (u32 k = 1; k < sizeof VQ_ID; k++) if ((id & 0x7f) == VQ_ID[k]) return (int)k; return 0; }   /* NOVA's Hidden quality choice of a camera id, 0 = none */
@@ -348,7 +348,7 @@ static u32 vq_addr(int i)
 #endif
 static u8 vq_orig8[8]; static int vq_orig_ok;
 /* vq_trace = {id asked, jobs run, restores, 8 bytes right after the job (packed), 8 bytes 2 s later (packed)} */
-volatile u32 vq_trace[8]; static u32 vq_job_t;
+NOVA_DBG(volatile u32 vq_trace[8]; static u32 vq_job_t;)
 static u32 vq_pack(int hi) { u32 v = 0; for (int i = 0; i < 4; i++) v |= (u32)p_peek8(vq_addr(i + 4 * hi)) << (8 * i); return v; }
 int vq_set_job(u32 id, u32 restore, u32 b, u32 c)
 {
@@ -356,12 +356,12 @@ int vq_set_job(u32 id, u32 restore, u32 b, u32 c)
     if (!restore && !vq_orig_ok) { for (int i = 0; i < 8; i++) vq_orig8[i] = p_peek8(vq_addr(i));
         if (vq_is_hidden(vq_orig8[0])) for (int i = 0; i < 8; i++) vq_orig8[i] = (u8)vq_stock_fallback();   /* a hidden id saved before the restart */
         vq_orig_ok = 1; }
-    if (restore) { if (!vq_orig_ok) return -1; for (int i = 0; i < 8; i++) p_poke8(vq_addr(i), vq_orig8[i]); id = vq_orig8[0]; vq_orig_ok = 0; vq_trace[2]++;
+    if (restore) { if (!vq_orig_ok) return -1; for (int i = 0; i < 8; i++) p_poke8(vq_addr(i), vq_orig8[i]); id = vq_orig8[0]; vq_orig_ok = 0; NOVA_DBG(vq_trace[2]++;)
                    ((void (*)(u32))(QL_SET | 1))(id); }                  /* a listed quality: the setter's apply chain re-syncs everything */
     else { for (int i = 0; i < 8; i++) p_poke8(vq_addr(i), (u8)id);    /* b30: no setter (its apply chain put 0x28 back on the camera) */
            ((void (*)(void))(0x002bd114u | 1))(); }                    /* UI redraw request: the badge repaints */
-    vq_trace[0] = id; vq_trace[1]++; vq_trace[3] = vq_pack(0); vq_trace[4] = vq_pack(1);
-    vq_job_t = p_ticks(); if (!vq_job_t) vq_job_t = 1;
+    NOVA_DBG(vq_trace[0] = id; vq_trace[1]++; vq_trace[3] = vq_pack(0); vq_trace[4] = vq_pack(1);)
+    NOVA_DBG(vq_job_t = p_ticks(); if (!vq_job_t) vq_job_t = 1;)
     return 0;
 }
 static int vq_want;                                                    /* hidden id while the option is set, 0 otherwise */
@@ -374,12 +374,12 @@ void vq_release(void)
     if (!cfg.vq && !vq_want) return;
     cfg.vq = 0; vq_want = 0; vq_saved = -1; vq_orig_ok = 0;
     { extern int c24_fix_extra; c24_fix_extra = 0; }
-    ql_remove(); qv_remove(); vq_dbg[5]++;
+    ql_remove(); qv_remove(); NOVA_DBG(vq_dbg[5]++;)
 }
 static void vq_trace_tick(u32 now)
 {
     static u32 last, pend, t_menu;
-    if (vq_job_t && now - vq_job_t >= 2000u) { vq_trace[5] = vq_pack(0); vq_trace[6] = vq_pack(1); vq_job_t = 0; }
+    NOVA_DBG(if (vq_job_t && now - vq_job_t >= 2000u) { vq_trace[5] = vq_pack(0); vq_trace[6] = vq_pack(1); vq_job_t = 0; })
     if (!vq_want) return;
     if (!p_plain_shooting()) t_menu = now ? now : 1;                          /* a camera menu / Q.MENU is (or was just) open */
     if (now - last < 500u) return;
@@ -389,14 +389,14 @@ static void vq_trace_tick(u32 now)
     if (t_menu && now - t_menu < 3000u && !vq_is_hidden(p_peek8(S_BASE + 0x1db))) { pend = 0; vq_release(); return; }   /* the user's choice */
     if (!pend) { pend = now ? now : 1; return; }                               /* drifted: re-apply after it stayed so 1 s */
     if (now - pend < 1000u) return;
-    pend = 0; if (p_ui_call((u32)&vq_set_job | 1, (u32)vq_want, 0, 0, 0) >= 0) vq_trace[7]++;
+    pend = 0; { int t = p_ui_call((u32)&vq_set_job | 1, (u32)vq_want, 0, 0, 0); NOVA_DBG(if (t >= 0) vq_trace[7]++;) (void)t; }
 }
 static int qv_on; static void qv_restore_stock(void);
 void feat_vq_boot_check(void)                    /* b27: a hidden id saved by the camera while NOVA's override is off -> a listed one */
 {
     if (!qv_on) qv_restore_stock();                                    /* b31: validator patches left by an earlier instance */
     u32 cur = p_peek8(S_BASE + 0x1db);
-    if (!cfg.vq && vq_is_hidden(cur) && p_peek8(S_BASE + 0x15c) == 5) { p_ui_call(QL_SET | 1, vq_stock_fallback(), 0, 0, 0); vq_dbg[5]++; }
+    if (!cfg.vq && vq_is_hidden(cur) && p_peek8(S_BASE + 0x15c) == 5) { p_ui_call(QL_SET | 1, vq_stock_fallback(), 0, 0, 0); NOVA_DBG(vq_dbg[5]++;) }
 }
 /* b31: the camera's quality validator 0x3677b0 (asked by the getter 0x211d04 at REC start and mode entry; a "no" makes
  * 0x3678be substitute a listed quality and the copies are rewritten -> 4K) rejects the hidden ids twice:
@@ -431,16 +431,16 @@ static int qv_copy(u32 src, u16 *d)
 static int qv_install(void)
 {
     if (qv_on) return 0;
-    if (p_peek32(QV_CMP) != 0xd03e2802u) { vq_dbg[6] |= 0x100; return -1; }
-    for (int i = 0; i < QV_NLIT; i++) if (p_peek32(QV_LIT[i]) != (QV_LTAB[i] ? QV_TAB1 : QV_TAB0)) { vq_dbg[6] |= 0x200; return -1; }
-    if (qv_copy(QV_TAB0, qv_tab[0]) < 0 || qv_copy(QV_TAB1, qv_tab[1]) < 0) { vq_dbg[6] |= 0x400; return -1; }
+    if (p_peek32(QV_CMP) != 0xd03e2802u) { NOVA_DBG(vq_dbg[6] |= 0x100;) return -1; }
+    for (int i = 0; i < QV_NLIT; i++) if (p_peek32(QV_LIT[i]) != (QV_LTAB[i] ? QV_TAB1 : QV_TAB0)) { NOVA_DBG(vq_dbg[6] |= 0x200;) return -1; }
+    if (qv_copy(QV_TAB0, qv_tab[0]) < 0 || qv_copy(QV_TAB1, qv_tab[1]) < 0) { NOVA_DBG(vq_dbg[6] |= 0x400;) return -1; }
 #ifndef CUBE_HOST
     __asm volatile("dmb ish" ::: "memory");
 #endif
     u32 w = 0xbf002802u;
     for (int i = 0; i < QV_NLIT; i++) { u32 a = (u32)qv_tab[QV_LTAB[i]]; p_code_patch(QV_LIT[i], (const u8 *)&a, 4); }
     p_code_patch(QV_CMP, (const u8 *)&w, 4);                           /* cmp r0,#2 ; nop */
-    qv_on = 1; vq_dbg[6] |= 1; return 0;
+    qv_on = 1; NOVA_DBG(vq_dbg[6] |= 1;) return 0;
 }
 static void qv_restore_stock(void)                /* also used at start: leftovers of an earlier NOVA instance */
 {
@@ -449,7 +449,7 @@ static void qv_restore_stock(void)                /* also used at start: leftove
     for (int i = 0; i < QV_NLIT; i++) { u32 s = QV_LTAB[i] ? QV_TAB1 : QV_TAB0, v = p_peek32(QV_LIT[i]);
         if (v != s && v >= NOVA_LO && v < NOVA_HI) p_code_patch(QV_LIT[i], (const u8 *)&s, 4); }
 }
-static void qv_remove(void) { if (!qv_on) return; qv_restore_stock(); qv_on = 0; vq_dbg[6] &= ~1; }
+static void qv_remove(void) { if (!qv_on) return; qv_restore_stock(); qv_on = 0; NOVA_DBG(vq_dbg[6] &= ~1;) }
 static void ql_remove(void)
 {
     if (!ql_on) return;
@@ -470,7 +470,7 @@ static const u32 BR[] = { 0, 125000000u, 150000000u, 200000000u };
 static const u16 BR_REC[] = { 0x1a0, 0x1f8 };                     /* 0x33c83a record words scaled with the bitrate */
 static u32 br_orig[8][4], br_rec[8][4]; static u32 br_ra[8], br_rb[8]; static int br_saved;
 volatile u32 br_w0;                                              /* 0 = stock stream buffer; else bytes (0x1000000..0x4200000) */
-int br_dbg[4];
+NOVA_DBG(int br_dbg[4];)
 /* open gate and full-width 4K (opengate.c, map/open-gate.md): readout row of 4K Photo, engine key, "normal movie" file
  * marking, 4:3 aspect. The sensor window follows the camera's own Aspect Ratio setting, which must match. */
 int og_state(void); int og_set(int mode); int og_is24(void);
@@ -609,7 +609,7 @@ static void br_apply_g80(void)
     if (lvl && !brg_k_on) { p_poke32(BRG_K, BRG_KNEW); brg_k_on = 1; }
     if (!lvl && brg_k_on) { p_poke32(BRG_K, BRG_KSTOCK); brg_k_on = 0; }
     if (lvl) set_status(ok == BRG_N ? "Bitrate 120 Mbps: 4K 30p and open gate 30p" : "Bitrate 120 Mbps: some modes not as expected, kept at camera");
-    br_dbg[0] = ok; br_dbg[1] = lvl;
+    NOVA_DBG(br_dbg[0] = ok; br_dbg[1] = lvl;)
 }
 #endif
 static void br_apply(void)
@@ -618,7 +618,7 @@ static void br_apply(void)
     br_apply_g80(); return;
 #endif
     if (!br_experimental) cfg.br4k = 0;
-    if (cfg.br4k == 0) { if (!p_recording()) br_dbg[0] = -br_stock_restore(); return; }
+    if (cfg.br4k == 0) { if (!p_recording()) { int rr = -br_stock_restore(); NOVA_DBG(br_dbg[0] = rr;) (void)rr; } return; }
     u32 (*const mode_entry)(u32) = (u32 (*)(u32))(0x341302u | 1), (*const mode_rc)(u32) = (u32 (*)(u32))(0x33c83au | 1),
         (*const mode_r12)(u32) = (u32 (*)(u32))(0x33dca8u | 1);
     if (!br_saved) {
@@ -648,7 +648,7 @@ static void br_apply(void)
         if (br_rb[i]) { p_poke32(br_rb[i], br_rec[i][2] * num / den); p_poke32(br_rb[i] + 4, br_rec[i][3] * num / den); }
         n++;
     }
-    br_dbg[0] = n; br_dbg[1] = cfg.br4k; br_dbg[2] = (int)br_ra[2]; br_dbg[3] = (int)br_rb[2];
+    NOVA_DBG(br_dbg[0] = n; br_dbg[1] = cfg.br4k; br_dbg[2] = (int)br_ra[2]; br_dbg[3] = (int)br_rb[2];)
 }
 void feat_apply_video(void)
 {
@@ -660,12 +660,12 @@ void feat_apply_video(void)
         if (p_peek8(S_BASE + 0x15c) != 5) { set_status("Quality override needs Rec Format = MP4"); cfg.vq = 0; }
         else if (ql_install() < 0 || qv_install() < 0) { cfg.vq = 0; set_status("Hidden quality: camera quality checks not as expected, not applied"); }
         else { if (vq_saved < 0) { vq_saved = p_peek8(q); if (vq_is_hidden((u32)vq_saved)) vq_saved = (int)vq_stock_fallback(); }   /* persisted hidden id after a restart */
-               int t = p_ui_call((u32)&vq_set_job | 1, VQ_ID[cfg.vq], 0, 0, 0); if (t >= 0) vq_dbg[3]++; vq_want = VQ_ID[cfg.vq];
+               int t = p_ui_call((u32)&vq_set_job | 1, VQ_ID[cfg.vq], 0, 0, 0); NOVA_DBG(if (t >= 0) vq_dbg[3]++;) (void)t; vq_want = VQ_ID[cfg.vq];
                { extern int c24_fix_extra; c24_fix_extra = VQ_ID[cfg.vq]; } /* b32: repair the LPCM clips after recording (b34: the id picks the tag) */   /* the camera's own setter, in the UI task (instrumented) */
                set_status(t >= 0 ? "Hidden quality selected (camera setter)" : "Hidden quality: camera UI task not reachable"); }
     }
     if (cfg.vq == 0) { vq_want = 0; extern int c24_fix_extra; c24_fix_extra = 0; }
-    if (cfg.vq == 0 && vq_saved >= 0) { if (vq_orig_ok) p_ui_call((u32)&vq_set_job | 1, 0, 1, 0, 0); else p_ui_call(QL_SET | 1, (u32)vq_saved, 0, 0, 0); vq_saved = -1; vq_dbg[5]++; set_status("Camera quality restored"); }
+    if (cfg.vq == 0 && vq_saved >= 0) { if (vq_orig_ok) p_ui_call((u32)&vq_set_job | 1, 0, 1, 0, 0); else p_ui_call(QL_SET | 1, (u32)vq_saved, 0, 0, 0); vq_saved = -1; NOVA_DBG(vq_dbg[5]++;) set_status("Camera quality restored"); }
     if (cfg.vq == 0 && vq_saved < 0) { ql_remove(); qv_remove(); }     /* after the setter put a listed quality back */
     br_apply();
 }
@@ -1404,16 +1404,16 @@ static int bc_state, bc_steps; static u32 bc_t0;          /* 0 none, 1 progress,
 static u32 bc_p0, bc_run;
 static int bc_hud_live(void) { return hud_installed() && hud_get_stats()->presents != bc_p0; }
 static int led_on, led_prev = -1, led_phase; static u32 led_t0, led_until;
-volatile u32 led_log[4];                                   /* calls, last state, restores, (emu) */
+NOVA_DBG(volatile u32 led_log[4];)                                   /* calls, last state, restores, (emu) */
 static void led_set(int on)
 {
     /* b18: the TOP status lamp is indicator id 1 (verified on the camera, 21 Nov 2026); id 0 gives no visible light while
      * id 1 has priority, id 2 is not driven (front lamp candidate). 0x243bd0 state array 0x1d7ce21: [0..3] lamp states,
      * [4] saved id-0 state, [5] id-1 override flag; id 1 non-zero saves and clears id 0, id 1 = 0 restores it. */
     if (led_prev < 0) { int pv = p_peek8(0x1d7ce21 + 1); led_prev = pv <= 5 ? pv : 0; }   /* the firmware's cached state of id 1 */
-    p_call(0x243c2eu | 1, 1, on ? 1u : (u32)led_prev, 0, 0); led_on = on; led_log[0]++; led_log[1] = (u32)on;
+    p_call(0x243c2eu | 1, 1, on ? 1u : (u32)led_prev, 0, 0); led_on = on; NOVA_DBG(led_log[0]++; led_log[1] = (u32)on;)
 }
-static void led_restore(void) { if (led_prev >= 0) { p_call(0x243c2eu | 1, 1, (u32)led_prev, 0, 0); led_log[2]++; } led_on = 0; led_prev = -1; led_phase = 0; }
+static void led_restore(void) { if (led_prev >= 0) { p_call(0x243c2eu | 1, 1, (u32)led_prev, 0, 0); NOVA_DBG(led_log[2]++;) } led_on = 0; led_prev = -1; led_phase = 0; }
 static int ind_led(void) { return cfg.splash == 1 || cfg.splash == 3; }
 static int ind_screen(void) { return cfg.splash >= 2; }
 void boot_led(int stage)
@@ -1807,7 +1807,7 @@ static int cfg_write_now(void)
     int r = write_verified(NEW_PATH, buf, n);                            /* 1. the new text next to the old file */
     if (r == 0) r = write_verified(CFG_PATH, buf, n);                    /* 2. the file itself */
     if (r == 0) { p_file_remove(NEW_PATH); as_written = h; cfg_stats[0]++; return 0; }   /* 3. */
-    cfg_stats[1]++; return r;
+    NOVA_DBG(cfg_stats[1]++;) return r;
 }
 static u32 as_any_t;
 static int cfg_write_safe_now(int open)                                 /* the conditions of the comment above */
@@ -1866,7 +1866,7 @@ void feat_autosave_tick(u32 now, int open)
     if (h != as_seen) { as_seen = h; as_change_t = now; }
     if (h == as_written) { as_force = 0; return; }
     if (!as_force && now - as_change_t < 2000) return;                   /* debounce: 2 s after the last change */
-    if (!cfg_write_safe_now(open)) { cfg_stats[3]++; return; }
+    if (!cfg_write_safe_now(open)) { NOVA_DBG(cfg_stats[3]++;) return; }
     as_force = 0; cfg_write_now();
 }
 /* ---- LUT pack changes with the card (20 Dec 2026): the list was built from the start-up card's NOVALUTS.BIN; a card with
@@ -2171,14 +2171,14 @@ static void mk_probe(int open)
  * at most once a minute, with the NOVA.CFG rules (no menu, no recording, shooting screen, 4 s after a shutter press) and
  * the file gate (nova_fs_ok). Never in the first 20 s after NOVA came up (a reload may still be running). */
 int g9cs_init(void); int g9cs_current_crc(int with_slots, u32 *crc); u32 g9cs_file_crc(int slot); int g9cs_save(int slot, int with_slots); int g9cs_restore(int slot, int with_slots);
-volatile int cs_auto_dbg[4];                                            /* reloads, saves, last result, last crc */
+NOVA_DBG(volatile int cs_auto_dbg[4];)                                            /* reloads, saves, last result, last crc */
 static u32 cs_file, cs_t0, cs_diff_t, cs_save_t; static int cs_ok = -1;
 void feat_cs_boot(void)
 {
     cs_t0 = p_ticks(); if (!cs_t0) cs_t0 = 1; cs_ok = g9cs_init();
     if (cs_ok || !cfg.g9_cs_auto) return;
     u32 cur = 0; cs_file = g9cs_file_crc(cfg.g9_cs_slot);
-    if (cs_file && !g9cs_current_crc(cfg.g9_cs_cslots, &cur) && cur != cs_file) { cs_auto_dbg[2] = g9cs_restore(cfg.g9_cs_slot, cfg.g9_cs_cslots); cs_auto_dbg[0]++; }
+    if (cs_file && !g9cs_current_crc(cfg.g9_cs_cslots, &cur) && cur != cs_file) { int rr = g9cs_restore(cfg.g9_cs_slot, cfg.g9_cs_cslots); NOVA_DBG(cs_auto_dbg[2] = rr; cs_auto_dbg[0]++;) (void)rr; }
 }
 static void cs_auto_tick(u32 now, int open)
 {
@@ -2186,13 +2186,13 @@ static void cs_auto_tick(u32 now, int open)
     if (!cfg.g9_cs_auto || cs_ok != 0 || !cs_t0 || now - cs_t0 < 20000u || now - last < 1000u) return;
     last = now;
     u32 cur = 0; if (g9cs_current_crc(cfg.g9_cs_cslots, &cur)) return;
-    cs_auto_dbg[3] = (int)cur;
+    NOVA_DBG(cs_auto_dbg[3] = (int)cur;)
     if (cur == cs_file) { cs_diff_t = 0; return; }
     if (!cs_diff_t) { cs_diff_t = now; return; }
     if (now - cs_diff_t < 10000u || (cs_save_t && now - cs_save_t < 60000u)) return;
     if (!cfg_write_safe_now(open) || !nova_fs_ok()) return;
-    int r = g9cs_save(cfg.g9_cs_slot, cfg.g9_cs_cslots); cs_auto_dbg[2] = r; cs_save_t = now ? now : 1;
-    if (r > 0) { cs_file = cur; cs_diff_t = 0; cs_auto_dbg[1]++; }
+    int r = g9cs_save(cfg.g9_cs_slot, cfg.g9_cs_cslots); NOVA_DBG(cs_auto_dbg[2] = r;) cs_save_t = now ? now : 1;
+    if (r > 0) { cs_file = cur; cs_diff_t = 0; NOVA_DBG(cs_auto_dbg[1]++;) }
 }
 void feat_save(void)                                                    /* "Save now": at the next safe moment, no debounce */
 {
@@ -2287,8 +2287,8 @@ void feat_load(void)
         int k = ORDER[i];
         int n = p_file_read(k ? NEW_PATH : CFG_PATH, buf, NOVA_SCRATCH - 1);
         if (n <= 0) continue;
-        if (n >= NOVA_SCRATCH - 1 || !cfg_valid(buf, n)) { cfg_load_result = -1; cfg_stats[5]++; continue; }
-        buf[n] = 0; cfg_parse(buf); cfg_load_result = k + 1; cfg_stats[4]++; return;
+        if (n >= NOVA_SCRATCH - 1 || !cfg_valid(buf, n)) { cfg_load_result = -1; NOVA_DBG(cfg_stats[5]++;) continue; }
+        buf[n] = 0; cfg_parse(buf); cfg_load_result = k + 1; NOVA_DBG(cfg_stats[4]++;) return;
     }
 }
 #ifdef NOVA_G80

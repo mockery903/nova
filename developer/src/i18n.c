@@ -41,7 +41,7 @@ typedef struct { u32 n, blob; const u16 *cp; const glyph *g; const u8 *data; } p
 static const ent_t *ents; static u32 nents; static const char *pool; static pack_t packs[I18N_NFONTS];
 static int loaded = 1;                                  /* LANGS index of what is in RAM: 1 = English (nothing loaded) */
 static int want_last = -1; static u32 gen_no = 1;
-volatile u32 i18n_stats[6];                             /* loads, load failures (no file / no block / too big), strings, arena bytes, block bytes, lookups */
+NOVA_DBG(volatile u32 i18n_stats[6];)                             /* loads, load failures (no file / no block / too big), strings, arena bytes, block bytes, lookups */
 int i18n_lang(void) { return loaded; }
 u32 i18n_generation(void) { return gen_no; }
 const char *tr(const char *en)
@@ -142,7 +142,7 @@ static void unload(void) { BLK_NOTE(0); nents = 0; ents = 0; pool = 0; for (int 
 static int load(int li)                                 /* 0 = ok; English needs nothing */
 {
     unload(); if (li <= 1) return 0;
-    u8 hd[8]; if (p_fopen(LANG_PATH)) { i18n_stats[1]++; return -1; }
+    u8 hd[8]; if (p_fopen(LANG_PATH)) { NOVA_DBG(i18n_stats[1]++;) return -1; }
     int r = -2; u32 al, wrote = 0; u8 *A = arena(&al);
     if (p_fread(hd, 8) == 8 && hd[0] == 'N' && hd[1] == 'L' && hd[2] == 'N' && hd[3] == 'G') {
         u32 n = hd[6] | hd[7] << 8, off = 0, size = 0; u8 d[I18N_DIRENT];
@@ -162,14 +162,14 @@ static int load(int li)                                 /* 0 = ok; English needs
                 pack_t *p = &packs[i]; p->n = rd32(q); p->blob = rd32(q + 4); q += 8;
                 p->cp = (const u16 *)q; q += (p->n * 2 + 3) & ~3u; p->g = (const glyph *)q; q += p->n * sizeof(glyph); p->data = q; q += (p->blob + 3) & ~3u;
             }
-            if ((u32)(q - A) <= size) { nents = ns; loaded = li; i18n_stats[2] = ns; i18n_stats[4] = size; wrote = size; r = 0; }
+            if ((u32)(q - A) <= size) { nents = ns; loaded = li; NOVA_DBG(i18n_stats[2] = ns; i18n_stats[4] = size;) wrote = size; r = 0; }
             else { for (int i = 0; i < I18N_NFONTS; i++) packs[i].n = 0; ents = 0; r = -5; }
         }
     }
     if (A && al) arena_done(wrote);          /* G80: the arena's tail back to 0xFF */
     if (!r) BLK_NOTE(wrote);
-    p_fclose(); i18n_stats[3] = al;
-    if (r) i18n_stats[1]++; else i18n_stats[0]++;
+    p_fclose(); NOVA_DBG(i18n_stats[3] = al;)
+    NOVA_DBG(if (r) i18n_stats[1]++; else i18n_stats[0]++;)
     gen_no++; return r;
 }
 int i18n_wanted(void)

@@ -166,18 +166,18 @@ int p_fsize(void)
  * 0x47d50 free in live view): ref_mpl 0x33c68 {wtskid, fmplsz, fblksz}, pget_mpl 0x2ea1c (never blocks), rel_mpl
  * 0x2f244. NOVA leases only while its menu is open, never while recording, and only if 128 KiB stay free after it. */
 static void *lease_p; static u32 lease_n;
-volatile u32 nova_lease_stats[4];                                         /* granted, refused, released, last fblksz */
+NOVA_DBG(volatile u32 nova_lease_stats[4];)                                         /* granted, refused, released, last fblksz */
 void *p_lease(u32 size)
 {
     u32 r[3] = {0, 0, 0}; void *p = 0;
-    if (lease_p || st_recording()) { nova_lease_stats[1]++; return 0; }
-    if (p_call(0x33c68u | 1, 3, (u32)r, 0, 0) != 0) { nova_lease_stats[1]++; return 0; }
-    nova_lease_stats[3] = r[2];
-    if (r[2] < size + 0x20000u) { nova_lease_stats[1]++; return 0; }
-    if (p_call(0x2ea1cu | 1, 3, size, (u32)&p, 0) != 0 || !p) { nova_lease_stats[1]++; return 0; }
-    lease_p = p; lease_n = size; nova_lease_stats[0]++; return p;
+    if (lease_p || st_recording()) { NOVA_DBG(nova_lease_stats[1]++;) return 0; }
+    if (p_call(0x33c68u | 1, 3, (u32)r, 0, 0) != 0) { NOVA_DBG(nova_lease_stats[1]++;) return 0; }
+    NOVA_DBG(nova_lease_stats[3] = r[2];)
+    if (r[2] < size + 0x20000u) { NOVA_DBG(nova_lease_stats[1]++;) return 0; }
+    if (p_call(0x2ea1cu | 1, 3, size, (u32)&p, 0) != 0 || !p) { NOVA_DBG(nova_lease_stats[1]++;) return 0; }
+    lease_p = p; lease_n = size; NOVA_DBG(nova_lease_stats[0]++;) return p;
 }
-void p_unlease(void *p) { if (p && p == lease_p) { p_call(0x2f244u | 1, 3, (u32)p, 0, 0); lease_p = 0; lease_n = 0; nova_lease_stats[2]++; } }
+void p_unlease(void *p) { if (p && p == lease_p) { p_call(0x2f244u | 1, 3, (u32)p, 0, 0); lease_p = 0; lease_n = 0; NOVA_DBG(nova_lease_stats[2]++;) } }
 static void lease_forget(void) { lease_p = 0; lease_n = 0; }     /* warm restart: the kernel re-created the pools */
 #if defined(NOVA_TEST) && !defined(NOVA_G80)   /* the screenshot tool: GX80 test builds only (on G80 its 2 KiB row buffer pushes the test payload into the unhook journal at 0x918000) */
 int p_screenshot(void)                       /* slim: developer tool, TEST build only */
@@ -341,9 +341,13 @@ u32 nova_raw_keys(void) { return S.raw_keys; }
 typedef struct { u32 t; u16 code, arg; } diag_ev;
 typedef struct { u32 magic, opens, closes, first_ms_last, first_ms_max, quiet_waits, quiet_ms_max, quiet_timeouts, renders, render_ms_max,
                  bd_menu, bd_half, close_hold_ms_last, holds_on, holds_off, ev_n; diag_ev ev[32]; } nova_diag_t;
-nova_diag_t nova_diag;
 enum { EV_OPEN = 1, EV_FIRST_FRAME, EV_HOLD_ON, EV_HOLD_OFF, EV_BD_MENU, EV_BD_HALF, EV_APP, EV_CLOSE, EV_CLEARED, EV_CLOSE_END, EV_PEEK, EV_QUIET_TIMEOUT };
+#ifdef NOVA_DIAG   /* plat.h: not in the G80 release */
+nova_diag_t nova_diag;
 static void diag(int code, int arg) { diag_ev *e = &nova_diag.ev[nova_diag.ev_n & 31]; e->t = sys_ticks(); e->code = (u16)code; e->arg = (u16)arg; nova_diag.ev_n++; nova_diag.magic = 0x47414944u; }
+#else
+static void diag(int code, int arg) { (void)code; (void)arg; }
+#endif
 static void sleep_ms(u32 ms);
 /* night 4: p_block_flip / present_quiet (hold the firmware's present, render gate) are gone: the menu owns the screen
  * through disp.c (swap funnel frozen, overlay planes masked, hand-back at a complete firmware frame). */
@@ -554,23 +558,23 @@ int p_keeper_prep_end(void)                       /* files loaded; the table has
 }
 int p_keeper_prepared(void) { return kk_prep; }
 int p_keeper_prepared_ok(void) { if (kk_tab_ok()) return 1; kk_prep = 0; return 0; }   /* the table intact (each file is checked when written) */
-volatile int kk_wr_stat[4];                       /* USB: written, lost (changed in memory), skipped (already on the card), folder failed */
+NOVA_DBG(volatile int kk_wr_stat[4];)                       /* USB: written, lost (changed in memory), skipped (already on the card), folder failed */
 int p_keeper_write_prepared(int *lost)            /* 0 done (*lost = files not written: changed in memory / no folder), -1 failed
                                                      (nothing or not all written), -3 stopped by a busy camera */
 {
-    int nl = 0, dir = 0; *lost = 0; for (int i = 0; i < 4; i++) kk_wr_stat[i] = 0;
+    int nl = 0, dir = 0; *lost = 0; NOVA_DBG(for (int i = 0; i < 4; i++) kk_wr_stat[i] = 0;)
     if (!kk_tab_ok()) { kk_prep = 0; return -1; }  /* the table itself changed: nothing written, option 1 instead */
     kk_tab_t *t = KK_TAB;
     for (u32 i = 0; i < t->n; i++) {
         kk_ent *e = &t->e[i]; const char *p = e->path;
-        if (kk_hash_mem(KK_ARENA + e->off, e->len) != e->hash) { nl++; kk_wr_stat[1]++; continue; }
-        if (e->user && p_card_has(p)) { kk_wr_stat[2]++; continue; }
+        if (kk_hash_mem(KK_ARENA + e->off, e->len) != e->hash) { nl++; NOVA_DBG(kk_wr_stat[1]++;) continue; }
+        if (e->user && p_card_has(p)) { NOVA_DBG(kk_wr_stat[2]++;) continue; }
         int cub = p[3] == 'L' && p[4] == 'U' && p[5] == 'T' && p[6] == 'S' && p[7] == '\\';
         if (cub && !dir) { p_mkdir_rc("A:\\LUTS"); dir = 1; }   /* result not trusted (probe 21 Dec): the write tells */
         int r = p_keeper_write(p, (const void *)(KK_ARENA + e->off), e->len);
-        if (r == -1 && cub) { nl++; kk_wr_stat[3]++; continue; }   /* no folder: this .cube lost, the rest goes on */
+        if (r == -1 && cub) { nl++; NOVA_DBG(kk_wr_stat[3]++;) continue; }   /* no folder: this .cube lost, the rest goes on */
         if (r) return r;
-        kk_wr_stat[0]++;
+        NOVA_DBG(kk_wr_stat[0]++;)
     }
     *lost = nl; return 0;
 }
@@ -758,7 +762,7 @@ static u32 band_hash[SCR_H / BAND_H + 1], hash_front; static int hash_valid;
  * Without the display hooks (refused on this firmware) the old fallback: write both buffers every time. */
 static void render(void)
 {
-    u32 tr0 = sys_ticks();
+    NOVA_DBG(u32 tr0 = sys_ticks();)
     u32 front = disp_front(), t0, td = 0, tp = 0, tf = 0, sent = 0;
     if (!front && disp_installed()) return;                              /* not owned (open refused / being handed back): draw nothing */
     ovl_band_claim();
@@ -792,7 +796,7 @@ static void render(void)
         tf += sys_ticks() - t0;
     }
     hash_front = front; hash_valid = front != 0;
-    nova_diag.renders++; { u32 d = sys_ticks() - tr0; if (d > nova_diag.render_ms_max) nova_diag.render_ms_max = d; }
+    NOVA_DBG(nova_diag.renders++; { u32 d = sys_ticks() - tr0; if (d > nova_diag.render_ms_max) nova_diag.render_ms_max = d; })
     S.frames++; S.t_draw = td; S.t_present = tp; S.t_flush = tf; S.bands_sent = sent; S.front = front;
 }
 
@@ -970,13 +974,13 @@ static void nova_task(u32 exinf)
         int app = st_ui_app(); static int last_app = -1;
         if (app != last_app) { diag(EV_APP, app); last_app = app; }
         if (menu_is_open() && !was_open) {
-            nova_diag.opens++; diag(EV_OPEN, 0);
+            NOVA_DBG(nova_diag.opens++;) diag(EV_OPEN, 0);
             ovl_menu(1); can_lease(1);                                  /* label slots 1..4 from pool 3 while open (refused while recording) */
             if (ovl_init()) { if (disp_own()) diag(EV_HOLD_ON, 0); }
             hash_valid = 0; dirty = 1;
         }
         if (!menu_is_open() && was_open) {                              /* give the screen back */
-            nova_diag.closes++; diag(EV_CLOSE, 0); was_open = 0;
+            NOVA_DBG(nova_diag.closes++;) diag(EV_CLOSE, 0); was_open = 0;
             int ho = s9_native_active();
             disp_release(ho ? DISP_REL_HANDOVER : DISP_REL_CLOSE, app);
             if (!ho && disp_owned()) p_ui_call(FW_REDRAW | 1, 0, 0, 0, 0);   /* the firmware repaints its whole screen: its next present is complete */
@@ -994,7 +998,7 @@ static void nova_task(u32 exinf)
             if (dirty || menu_animating() || now - last_draw >= 1000u) {
                 if (now - last_draw >= 1000u) hash_valid = 0;
                 { extern void step_max(int, u32); u32 tr = sys_ticks(); menu_tick(now); render(); step_max(0, tr); } last_draw = now; dirty = 0; S.last_draw_ms = sys_ticks() - now;
-                if (!first_done) { first_done = 1; u32 d = sys_ticks() - now; nova_diag.first_ms_last = d; if (d > nova_diag.first_ms_max) nova_diag.first_ms_max = d; diag(EV_FIRST_FRAME, d); }
+                if (!first_done) { first_done = 1; NOVA_DBG(u32 d = sys_ticks() - now; nova_diag.first_ms_last = d; if (d > nova_diag.first_ms_max) nova_diag.first_ms_max = d; diag(EV_FIRST_FRAME, d);) }
             }
             was_open = 1; dly_tsk(16);
         } else {

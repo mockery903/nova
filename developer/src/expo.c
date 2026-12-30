@@ -239,7 +239,7 @@ static int find_rate_byte(u32 *val)
     }
     return -4;
 }
-volatile int c24_fix_dbg[8];                  /* for USB reads: last id, tried file numbers' results, final code */
+NOVA_DBG(volatile int c24_fix_dbg[8];)                  /* for USB reads: last id, tried file numbers' results, final code */
 /* b32: post-record repair of clips recorded in a hidden "pro" (LPCM) FHD quality. The camera's muxer writes the audio
  * track's sample table as stsd ('twos'), a 'free' box declared 11 bytes, then N stray bytes that belong to no box, then
  * stts/stsc/stsz/co64 -- and none of the enclosing sizes (stbl, minf, mdia, trak, moov) count those N bytes, so the
@@ -263,7 +263,7 @@ static int fhd_is_hidden(int q) { q &= 0x7f; return (q >= 0x2f && q <= 0x34) || 
 static int fhd_is_hidden(int q) { q &= 0x7f; return q == 0x2a || q == 0x2b || q == 0x2c || q == 0x2d || q == 0x2e || q == 0x2f || q == 0x34 || q == 0x35; }
 #define FHD_REC_SEL (0x01f5d0c8u + 0x8f5)
 #endif
-volatile int fhd_fix_dbg[6];                      /* last N, files fixed, last result, last moov offset, last stbl offset, already ok */
+NOVA_DBG(volatile int fhd_fix_dbg[6];)                      /* last N, files fixed, last result, last moov offset, last stbl offset, already ok */
 static u32 rd_be(u32 off) { u8 b[4]; return rd_at(off, b, 4) ? 0xffffffffu : be32(b); }
 static int is_type(const u8 *t) { for (int i = 0; i < 4; i++) if (t[i] < 0x20 || t[i] > 0x7e) return 0; return 1; }
 static int box_at(u32 off, u32 *sz, u8 *t) { u8 h[8]; if (rd_at(off, h, 8)) return -1; *sz = be32(h); for (int i = 0; i < 4; i++) t[i] = h[4 + i]; return 0; }
@@ -309,7 +309,7 @@ static int fix_fhd(void)
                     u32 L = M_end - q;                                 /* bytes from q+n .. M_end+n */
                     u32 tsz2; u8 tt[4]; if (box_at(M_end + n, &tsz2, tt) || tt[0] != 'f' || tt[1] != 'r' || tt[2] != 'e' || tt[3] != 'e' || tsz2 < 8) { rc = 0; goto next; }
                     u32 wl; u8 *w = (u8 *)p_scratch(&wl);
-                    if (L > wl || L == 0) { p_fclose(); fhd_fix_dbg[2] = -7; return -7; }
+                    if (L > wl || L == 0) { p_fclose(); NOVA_DBG(fhd_fix_dbg[2] = -7;) return -7; }
                     for (u32 o = 0; o < L; ) { u32 c = L - o > 0x8000u ? 0x8000u : L - o; if (rd_at(q + n + o, w + o, c)) { p_fclose(); return -2; } o += c; }
                     p_fclose();
                     if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
@@ -318,8 +318,8 @@ static int fix_fhd(void)
                     { u32 v = tsz2 + n; u8 b[8] = { (u8)(v >> 24), (u8)(v >> 16), (u8)(v >> 8), (u8)v, 'f', 'r', 'e', 'e' };
                       ok = ok && g9r_io_seek(M_end) == 0 && g9r_io_write(b, 8) == 8; }
                     g9r_io_close();
-                    fhd_fix_dbg[0] = (int)n; fhd_fix_dbg[3] = (int)moov; fhd_fix_dbg[4] = (int)lv[2];
-                    if (ok) fhd_fix_dbg[1]++;
+                    NOVA_DBG(fhd_fix_dbg[0] = (int)n; fhd_fix_dbg[3] = (int)moov; fhd_fix_dbg[4] = (int)lv[2];)
+                    NOVA_DBG(if (ok) fhd_fix_dbg[1]++;)
                     return ok ? 1 : -6;
                 }
             }
@@ -329,7 +329,7 @@ next:   tr += tsz;
     rc = 2;                                                        /* b38: consistent file; the pro PANA header stays as recorded */
 out:
     p_fclose();
-    if (rc == 2) fhd_fix_dbg[5]++;
+    NOVA_DBG(if (rc == 2) fhd_fix_dbg[5]++;)
     return rc;
 }
 static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 already, 0 not ours, <0 error */
@@ -384,13 +384,13 @@ static int c24_fix_file(void)
     /* the last-shot counter may lag/lead the movie number; a new folder starts at file 1 (184_PANA after 183's 9993) */
     static const signed char try_d[] = { -1, 0, 1, -2, 2 };   /* owner: the counter holds the NEXT number after a movie */
     for (i = 0; i < 5; i++) { u8 c = p_peek8(g9r_suffix_addr() + i); if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) return -1; suf[i] = (char)c; }
-    suf[5] = 0; c24_fix_dbg[0] = (int)id;
+    suf[5] = 0; NOVA_DBG(c24_fix_dbg[0] = (int)id;)
     for (u32 k = 0; k < sizeof try_d + 2; k++) {
         int folder = (int)(id >> 16), file;
         if (k < sizeof try_d) file = (int)(id & 0xffff) + try_d[k]; else { folder++; file = (int)(k - sizeof try_d) + 1; }
         if (file < 1 || file > 9999 || folder > 999) continue;
         if (g9_rating_dcf_path(c24_fix_path, sizeof c24_fix_path, folder, suf, file, "MP4") < 0) continue;
-        int fhd = fhd_rec_id || c24_fix_extra; c24_fix_fhd = fhd; int r = fhd ? fix_fhd() : fix_one(); if (k < 5) c24_fix_dbg[1 + k] = r; if (fhd) fhd_fix_dbg[2] = r; if (r != -2) opened = 1;
+        int fhd = fhd_rec_id || c24_fix_extra; c24_fix_fhd = fhd; int r = fhd ? fix_fhd() : fix_one(); NOVA_DBG(if (k < 5) c24_fix_dbg[1 + k] = r; if (fhd) fhd_fix_dbg[2] = r;) if (r != -2) opened = 1;
         if (r == 1) { res = 1; for (u32 j = 0; j < sizeof c24_fixed; j++) c24_fixed[j] = c24_fix_path[j]; }
         else if ((r == -5 || r == -6) && res != 1) res = r;
     }
@@ -437,7 +437,7 @@ int c24_fix_poll(void)
                                                                   checked in playback first was never repaired after the old 30 s limit) */
     if (!settle_from) { settle_from = now ? now : 1; next_try = now + FIX_SETTLE_MS; return 0; }
     if ((int)(next_try - now) > 0) return 0;
-    int r = c24_fix_file(); c24_fix_dbg[6] = r; c24_fix_dbg[7]++; tries++;
+    int r = c24_fix_file(); NOVA_DBG(c24_fix_dbg[6] = r; c24_fix_dbg[7]++;) tries++;
     next_try = now + (r == 1 ? 1000u : 500u);
     open_fails = r == -2 ? open_fails + 1 : 0;
     int end = 0;
