@@ -41,7 +41,7 @@ LAYOUT = [6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9
 XS = [0]
 for n in LAYOUT: XS.append(XS[-1] + (1 << n))             # knots, record input units (16384 = sensor clip; the layout ends at 16512)
 CLIP = 16384
-NAME = 'Flat-8'; DESC = 'Less banding in bright areas. Needs Flat-8 LUT'
+NAME = 'Flat-8'; DESC = 'Less banding in bright areas. Grade with Flat-8 LUT'
 
 
 def rec_knots(rec):                                       # -> ys in units of half a code (2 units = one 8-bit code)

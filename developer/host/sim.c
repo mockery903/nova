@@ -243,6 +243,7 @@ int main(int argc, char **argv)
         if (t[0] == 'V') { s9_guide = atoi(t + 1); continue; }
         if (t[0] == 'i' && !t[1]) { nm_mock_lang = 5; continue; }
         if (t[0] == 'e' && !t[1]) { nm_mock_lang = 1; continue; }
+        if (t[0] == 'F' && t[1] == ':') { cfg.look = look_find(t + 2); continue; }   /* F:<name>: select a film by its name (names without spaces) */
         if (t[0] == 'c' && t[1] >= '0' && t[1] <= '9') { nm_mock_lang = atoi(t + 1); i18n_tick(); pages_lang_names(); continue; }   /* c<n>: camera language byte (i18n.c CAM[]; 0 ja, 6 zhs, 7 zht, 13 ko); with $SIMLFONT for CJK */
         if (t[0] == 'Z') { int a = 0, b2 = 0, c = 0, f = 2; sscanf(t + 1, "%d,%d,%d,%d", &a, &b2, &c, &f); if (!menu_is_open()) menu_open(); s9_goto(a, b2, c, f); continue; }
         if (t[0] == 'Y') { s9_mymenu_add_key((u16)atoi(t + 1)); continue; }
