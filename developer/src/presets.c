@@ -266,14 +266,22 @@ static int dial_pos(void)                                      /* 0 C1, 1 C2, 2 
 }
 #if DIAL_PROBE
 static char *hex8(char *p, u32 v) { for (int i = 7; i >= 0; i--) { int d = (int)((v >> (4 * i)) & 15); *p++ = (char)(d < 10 ? '0' + d : 'a' + d - 10); } *p = 0; return p; }
-static u32 dp_last[9] HI; static int dp_n; static char dp_l[120] HI; static int dp_len;   /* one file per change: a:\DIALnn.TXT */
+/* 30 Dec probe 2: the switch words did not hold the dial position. Every 2 s (not in a menu, not recording, 60 times)
+ * the recording-mode struct S2 (D_MODE - 0x348, 0x1000 B), the settings mirror (0x1000 B), the capability record
+ * (0x100 B) and the key words (0x54 B) go to a:\DMnnA/B/C/D.BIN, with the tick in DMnnT.TXT: diffed on the PC. */
+#define DP_DMODE 0x01f5d410u
+#define DP_SBASE 0x01f600c8u
+#define DP_CAP   0x01f56a58u
+static int dp_n; static u32 dp_t;
+static void dp_file(char k, u32 src, u32 len) { char f[16] = "a:\\DM00A.BIN"; f[5] = (char)('0' + dp_n / 10); f[6] = (char)('0' + dp_n % 10); f[7] = k; p_file_write(f, (const void *)src, len); }
 static void dial_probe(void)
 {
-    u32 w[9]; int ch = 0; for (int i = 0; i < 9; i++) { w[i] = p_keyw(12 + i); ch |= w[i] != dp_last[i]; }
-    if (ch) { char *q = dp_l; for (int i = 0; i < 9; i++) { if (w[i] != dp_last[i] || i == 0) { *q++ = 'w'; q += fmt_int(q, 12 + i); *q++ = '='; q = hex8(q, w[i]); *q++ = ' '; } dp_last[i] = w[i]; }
-        q = s_cat(q, p_creative_video() ? "CM" : "--"); *q++ = '\n'; *q = 0; dp_len = (int)(q - dp_l); feat_note(dp_l, 3000); }
-    if (dp_len && dp_n < 40 && !p_recording() && !menu_is_open()) { char f[16] = "a:\\DIAL00.TXT"; f[7] = (char)('0' + dp_n / 10); f[8] = (char)('0' + dp_n % 10);
-        p_file_write(f, dp_l, (u32)dp_len); dp_len = 0; dp_n++; }
+    u32 now = p_ticks();
+    if (dp_n >= 60 || now - dp_t < 2000u || p_recording() || menu_is_open()) return;
+    dp_t = now; char t[40], *q = t; q += fmt_int(q, (int)now); q = s_cat(q, " cv="); q += fmt_int(q, p_creative_video()); *q++ = '\n'; *q = 0;
+    { char f[16] = "a:\\DM00T.TXT"; f[5] = (char)('0' + dp_n / 10); f[6] = (char)('0' + dp_n % 10); p_file_write(f, t, (u32)(q - t)); }
+    dp_file('A', DP_DMODE - 0x348u, 0x1000); dp_file('B', DP_SBASE, 0x1000); dp_file('C', DP_CAP, 0x100); dp_file('D', ((0x202abau << 4) | 4u), 0x54);
+    feat_note("DM", 500); dp_n++;
 }
 #endif
 static void dial_tick(void)
