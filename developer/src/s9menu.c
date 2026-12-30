@@ -7,6 +7,7 @@
 #include "ui.h"
 #ifdef NOVA_G80
 #include "opengate.h"
+#include "g9menu.h"
 #endif
 /* phase 4: s9names.inc (Italian S9 names) is no longer compiled in: lang/it.txt carries it (gen/mkstrings.py, gen/mklang.py) */
 

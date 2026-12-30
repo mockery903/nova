@@ -482,7 +482,7 @@ static item it_fn[] = {
  {"Lock DISP.", IT_TOGGLE, 0, IC_LOCK, &cfg.g9_lock_disp, 0,0, 0,0,0,0, fn_changed, 0, 0, 0},
  {"WB / style while recording", IT_TOGGLE, FL_EXP, IC_WB_SUNNY, &cfg.g9_rec_wb, 0,0, 0,0,0,0, fn_changed, 0, "Allow the one-press WB and Photo Style functions during video recording", 0},
 };
-const page g9p_pg_fn = {"NOVA Fn", IC_TOUCH_APP, it_fn, N(it_fn), fn_panel, "Which camera Fn button runs which NOVA function"};
+const page g9p_pg_fn = {G9P_FN_LABEL, IC_TOUCH_APP, it_fn, N(it_fn), fn_panel, G9P_FN_HELP};
 
 /* camera settings file */
 static void cs_path(char *b) { b[0] = 0; s_cat(b, "NOVACS"); b[6] = (char)('0' + cfg.g9_cs_slot / 10); b[7] = (char)('0' + cfg.g9_cs_slot % 10); b[8] = 0; s_cat(b, ".BIN"); }

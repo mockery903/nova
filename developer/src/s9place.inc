@@ -6,7 +6,7 @@
 {"Video", "Image Quality", "Exposure Mode", "ISO Auto max. (video)"},
 {"Custom", "Image Quality", "Extended ISO", "Exposure offset adjust"},
 {"Custom", "Focus/Shutter", "Pinpoint AF Display", "AF point scope"},
-{"Custom", "Operation", "Fn Button Set", "NOVA Fn"},
+{"Custom", "Operation", "Fn Button Set", G9P_FN_LABEL},
 {"Custom", "Monitor / Display (Photo)", 0, "Night mode"},
 {"Setup", "Setting", "Save to Custom Mode", "Save / restore camera settings"},
 {"Photo", "Image Quality", 0, "Grain (photos)"},

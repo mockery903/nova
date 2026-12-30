@@ -53,9 +53,16 @@ const char *g9p_inf_night(item *it); const char *g9p_inf_fn(item *it);
 #define G9P_FOCUS_ITEMS \
  {"AF point scope", IT_SUB, FL_EXP, IC_FILTER_CENTER_FOCUS, 0, 0,0, 0,0,0,0, 0, &g9p_pg_afscope, "Enlarges the AF area on an Fn press (MF, or AFS + AF+MF with AF locked). Assign it in Interface > NOVA Fn", 0}
 
+#ifdef NOVA_G80
+#define G9P_FN_LABEL "NOVA Fn / Presets"                    /* 30 Dec (owner): the presets live on this page too */
+#define G9P_FN_HELP "Which camera Fn button runs which NOVA function, and the NOVA presets"
+#else
+#define G9P_FN_LABEL "NOVA Fn"
+#define G9P_FN_HELP "Which camera Fn button runs which NOVA function"
+#endif
 #define G9P_DISP_ITEMS \
  {"Night mode", IT_SUB, FL_EXP, IC_BRIGHTNESS_6, 0, 0,0, 0,0,0,0, 0, &g9p_pg_night, "Monitor and viewfinder in red to keep your eyes dark-adapted; separate for monitor and LVF", g9p_inf_night}, \
- {"NOVA Fn", IT_SUB, FL_EXP, IC_TOUCH_APP, 0, 0,0, 0,0,0,0, 0, &g9p_pg_fn, "Put a NOVA function (one-press WB / style, AF scope, night mode, open NOVA ...) on a camera Fn button", g9p_inf_fn}
+ {G9P_FN_LABEL, IT_SUB, FL_EXP, IC_TOUCH_APP, 0, 0,0, 0,0,0,0, 0, &g9p_pg_fn, "Put a NOVA function (one-press WB / style, AF scope, night mode, open NOVA ...) on a camera Fn button", g9p_inf_fn}
 
 #define G9P_TOOLS_ITEMS \
  {"Save / restore camera settings", IT_SUB, FL_EXP, IC_SAVE, 0, 0,0, 0,0,0,0, 0, &g9p_pg_camset, "Camera settings to a file on the card (NOVACSnn.BIN) and check it", 0}
