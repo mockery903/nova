@@ -310,5 +310,15 @@ while AF was held with AF lock. Raw dumps kept outside the repo.
 - S+0x211 rule = 0 in all snapshots. Lever 0x50a60 = 0x200, DFD gate
   0x54c02 = 0x67f7 live, same as the image.
 
-Not yet tested: T3 (RAM write 0x50a60 = 0x0a00, farthest rule). Needs
-owner approval before it runs.
+- **T3 lever write: PASS (owner-approved RAM write).** 0x50a60 set
+  0x0200 -> 0x0a00 over USB (op 0x9c, readback OK), same framing as
+  lock1. Owner saw the background sharp. Snapshot: S+0x211 rule = 2
+  (was 0), chosen area 6 peak 711, S+0x4a 711, lens 707, while near areas
+  still peaked ~927-932 (32 areas > 850). So bit 11 of the lever turns
+  the stock pick into "farthest scored candidate", live, without a
+  restart. Lever restored to 0x0200 after the test.
+
+Consequence for section 3: AF Far can be a lever flip (0x0a00 while the
+Fn is held or for one AF run), not a new picker. AF Near = stock (0x0200).
+Open: whether the lever also changes AFC / tracking / video AF, and the
+safest moment to flip it (before half-press vs during).
