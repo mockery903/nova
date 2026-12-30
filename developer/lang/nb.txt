@@ -3020,3 +3020,20 @@ Bitrate 120 Mbps: 4K 30p and open gate 30p
 
 Bitrate 120 Mbps: some modes not as expected, kept at camera
 =? Bitrate 120 Mbps: noen moduser ikke som ventet, kameraets verdi beholdt
+
+# 30 Dec 2026: NOVA Fn AF Far (issue #10)
+AF Far
+= AF fjern
+
+Far
+= Fjern
+
+AF Far locked
+= AF fjern låst
+
+AF Far unlocked
+= AF fjern låst opp
+
+AF Far: AF data differs
+= AF fjern: AF-data avviker
+

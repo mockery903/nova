@@ -3049,3 +3049,20 @@ Bitrate 120 Mbps: 4K 30p and open gate 30p
 
 Bitrate 120 Mbps: some modes not as expected, kept at camera
 =? Bittinopeus 120 Mbps: osa tiloista ei odotetunlainen, kameran arvo säilytetty
+
+# 30 Dec 2026: NOVA Fn AF Far (issue #10)
+AF Far
+=? AF kauas
+
+Far
+=? Kauas
+
+AF Far locked
+=? AF kauas lukittu
+
+AF Far unlocked
+=? AF kauas: lukitus pois
+
+AF Far: AF data differs
+=? AF kauas: AF-tiedot poikkeavat
+

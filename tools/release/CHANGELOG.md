@@ -7,6 +7,22 @@ loader API level it requires.
 
 ## [Unreleased]
 
+## [1.0.22-g80-beta] - 2026-12-30
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
+
+### Added
+
+- G80 **AF Far** (Interface > NOVA Fn): a NOVA Fn function that makes autofocus choose the farthest subject it finds
+  instead of the nearest. Hold the button while you half-press. A double tap locks AF Far on and a second double tap
+  unlocks it. While it is locked, holding the button gives the camera's normal choice back. On a touch Fn button a tap
+  turns it on or off. The AF tag shows Far while it acts. It uses the camera's own autofocus and changes only which
+  subject it picks (mockery903/nova#10).
+
+### Translations
+
+- AF Far texts in all 23 languages.
+
 ## [1.0.21-g80-beta] - 2026-12-30
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.

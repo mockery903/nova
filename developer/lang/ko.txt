@@ -3059,3 +3059,20 @@ Bitrate 120 Mbps: 4K 30p and open gate 30p
 
 Bitrate 120 Mbps: some modes not as expected, kept at camera
 =? 비트레이트 120 Mbps: 일부 모드가 예상과 달라 카메라 값 유지
+
+# 30 Dec 2026: NOVA Fn AF Far (issue #10)
+AF Far
+=? AF 원거리
+
+Far
+=? 원거리
+
+AF Far locked
+=? AF 원거리 잠금
+
+AF Far unlocked
+=? AF 원거리 잠금 해제
+
+AF Far: AF data differs
+=? AF 원거리: AF 데이터가 다름
+

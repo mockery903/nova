@@ -3049,3 +3049,20 @@ Bitrate 120 Mbps: 4K 30p and open gate 30p
 
 Bitrate 120 Mbps: some modes not as expected, kept at camera
 =? Przepływność 120 Mbps: niektóre tryby nie takie, jak oczekiwano, zostaje wartość aparatu
+
+# 30 Dec 2026: NOVA Fn AF Far (issue #10)
+AF Far
+= AF daleko
+
+Far
+= Daleko
+
+AF Far locked
+= AF daleko zablokowany
+
+AF Far unlocked
+= AF daleko odblokowany
+
+AF Far: AF data differs
+= AF daleko: inne dane AF
+
