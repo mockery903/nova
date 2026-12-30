@@ -1750,6 +1750,7 @@ static int cfg_serialize(char *buf)
 #undef X
     if (cfg.lut > 0 && cfg.lut <= n_luts) { p = s_cat(p, "lutname="); p = s_cat(p, lut_name[cfg.lut - 1]); *p++ = '\n'; *p = 0; }   /* the LUT list depends on the card: found again by name */
 #ifdef NOVA_G80
+    if (cfg.look > 0 && cfg.look <= look_count()) { p = s_cat(p, "lookname="); p = s_cat(p, look_get(cfg.look)->name); *p++ = '\n'; *p = 0; }   /* card looks are numbered after the built-in films: found again by name */
     if (va_lut > 0 && va_lut <= n_luts) { p = s_cat(p, "valutname="); p = s_cat(p, lut_name[va_lut - 1]); *p++ = '\n'; *p = 0; }   /* View Assist: the same */
 #endif
     for (int i = 0; i < n_base && p < buf + NOVA_SCRATCH - 600; i++) { p = s_cat(p, "lutbase."); p = s_cat(p, base_name[i]); *p++ = '='; *p++ = (char)('0' + base_val[i]); *p++ = '\n'; *p = 0; }   /* card LUT bases */
@@ -2150,9 +2151,28 @@ static int cfg_valid(const char *buf, int n)                            /* v2: h
     if (!v2) return n > 0 && buf[0] != '#';
     return n >= 4 && buf[n - 4] == 'e' && buf[n - 3] == 'n' && buf[n - 2] == 'd' && buf[n - 1] == '\n' && (n == 4 || buf[n - 5] == '\n');
 }
+#ifdef NOVA_G80
+/* 30 Dec (owner): the film is kept by name too (lookname=), as the Live LUT is. Card looks (LOOKnn.GXL) are numbered after
+ * the built-in films, so a new built-in film (Flat-8) moved them up by one and look= alone then pointed at the film before.
+ * idx = look= as read, name = lookname= ("" in a NOVA.CFG written before Flat-8), nb = built-in films, count = all films.
+ * With a name: the film of that name (the index if it still has that name; 0 if no film has it). Without: an index above
+ * the built-in films of that time (nb - 1) was a card look and moves up by one. */
+/* lookcfg begin (test/boot/host_lookcfg.py compiles this function) */
+static int cfg_look_fix(int idx, const char *name, int nb, int count)
+{
+    if (!name[0]) return idx > nb - 1 ? idx + 1 : idx;
+    if (idx > 0 && idx <= count && name_eq(look_get(idx)->name, name)) return idx;
+    for (int i = 1; i <= count; i++) if (name_eq(look_get(i)->name, name)) return i;
+    return 0;
+}
+/* lookcfg end */
+#endif
 static void cfg_parse(char *buf)
 {
     char lutname[24]; lutname[0] = 0;
+#ifdef NOVA_G80
+    char lookname[24]; lookname[0] = 0;
+#endif
     for (char *l = buf; *l;) {
         char *e = l; while (*e && *e != '=' && *e != '\n') e++;
         if (*e == '=' && *l != '#') { int v = 0, neg = 0, digits = 0; char *q = e + 1; if (*q == '-') { neg = 1; q++; } while (*q >= '0' && *q <= '9') { v = v * 10 + (*q++ - '0'); digits++; } if (neg) v = -v;
@@ -2170,6 +2190,7 @@ static void cfg_parse(char *buf)
 #undef X
             if (keyeq(l, "lutname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 19; r++) lutname[k++] = *r; lutname[k] = 0; }
 #ifdef NOVA_G80
+            if (keyeq(l, "lookname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 23; r++) lookname[k++] = *r; lookname[k] = 0; }
             if (keyeq(l, "valutname", kl)) { int k = 0; for (const char *r = e + 1; *r && *r != '\n' && *r != '\r' && k < 19; r++) va_keep[k++] = *r; va_keep[k] = 0; }
 #endif
             if (kl > 8 && kl < 8 + CUBE_NAME_LEN && l[0] == 'l' && l[1] == 'u' && l[2] == 't' && l[3] == 'b' && l[4] == 'a' && l[5] == 's' && l[6] == 'e' && l[7] == '.') {
@@ -2177,6 +2198,9 @@ static void cfg_parse(char *buf)
         }
         while (*l && *l != '\n') l++; if (*l) l++;
     }
+#ifdef NOVA_G80
+    cfg.look = cfg_look_fix(cfg.look, lookname, n_looks, look_count());
+#endif
     if (cfg.look > look_count()) cfg.look = 0;
     if (cfg.lut > 0 && lutname[0]) {                                     /* same LUT as before, wherever it is in today's list */
         if (cfg.lut > n_luts || !name19(lut_name[cfg.lut - 1], lutname)) { int f = 0; for (int i = 0; i < n_luts && !f; i++) if (name19(lut_name[i], lutname)) f = i + 1; cfg.lut = f; }

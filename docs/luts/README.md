@@ -9,7 +9,7 @@ files. These LUTs turn a Flat-8 clip into something a grading tool knows. They a
 | `Flat8_to_Rec709.cube` | Computer. Gives the tones of the camera's Standard Photo Style. |
 | `Flat8_to_VLogL_VGamut.cube` | Computer. Gives V-Log L / V-Gamut. Put any V-Log LUT or colour space transform after it. |
 | `Flat8_to_VLogL_709colour.cube` | Computer. Gives the V-Log L curve with Rec.709 colour, as NOVA's film "V-Log L (709 colour)". |
-| `FLAT8709.CUB` | Camera. Copy it to the `LUTS` folder on the card and pick it under View Assist to see a normal picture on the monitor while Flat-8 is recorded. |
+| `FLAT8709.CUB` | Camera. G80 releases put it in the `LUTS` folder on the card. Pick it under View Assist to see a normal picture on the monitor while Flat-8 is recorded. |
 
 Notes
 
@@ -19,5 +19,4 @@ Notes
 - Flat-8 records colour at 80 % of the camera's Standard saturation. With the full saturation a bright red or orange
   area went past the top code after conversion to RGB. Add saturation in the grade. Keep the Photo Style's Saturation at 0
   or lower while Flat-8 is loaded.
-- Status: first camera test done (full range 0-255 recorded, tones match V-Log L after the LUT). The 80 % saturation is
-  not yet camera-tested.
+- Status: camera-tested on a G80 (full range 0-255 recorded, tones match V-Log L after the LUT).
