@@ -7,6 +7,12 @@ loader API level it requires.
 
 ## [Unreleased]
 
+## [1.0.21-g80-beta] - 2026-12-30
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
+
+Archive: `NOVA-1.0.21-g80-beta.zip`, SHA-256 `65d6e587086c86bd458152d16123a3fef76030ba75f845d7196478f73fd2e7cf`, loader API level `1`
+
 ### Added
 
 - G80 presets (Interface > NOVA Fn > Presets): six presets that store the Live LUT, film, film strength, View
@@ -55,6 +61,10 @@ loader API level it requires.
 - Installer, factory firmware 1.61: the last step now uses the firmware the camera reports after the cold start
   (G80 1.6), and the final message names it, instead of "G80 1.61 (experimental)". Contributed by jeffreygaoo
   (mockery903/nova#8).
+
+### Translations
+
+- The new texts in all 23 languages (machine-assisted).
 
 ## [1.0.20-g80-beta] - 2026-12-29
 
