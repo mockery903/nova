@@ -233,7 +233,7 @@ void feat_apply_rec_limit(void)
  * (12 Dec 2026), and the mode -> encoder entry map is identical for all 199 modes. Order follows VQN. */
 static const u8 VQ_ID[] = { 0, 0x2f, 0x32, 0x39, 0x30, 0x33, 0x3a, 0x31, 0x34 };
 #ifndef OFF_DIAG
-#define OFF_DIAG 1                                       /* 30 Dec test build: a:\OFFDIAG.TXT at the power-off save (set 0 for release) */
+#define OFF_DIAG 0                                       /* 30 Dec test build: a:\OFFDIAG.TXT at the power-off save (set 0 for release) */
 #endif
 #define G80A(h, l) (((u32)(h) << 12) | (u32)(l))       /* G80 address in two parts: kept out of the v1.2 address rewrite */
 #else
