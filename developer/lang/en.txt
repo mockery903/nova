@@ -2744,214 +2744,214 @@ off dirty=
 # feat.c:1842
  app=
 
-# feat.c:1901
+# feat.c:1909
 Ready
 
-# feat.c:1901
+# feat.c:1909
 Lost
 
-# feat.c:1901
+# feat.c:1909
 Start
 
-# feat.c:2044
+# feat.c:2052
 Missing
 
-# feat.c:2044
+# feat.c:2052
 Older
 
-# feat.c:2044
+# feat.c:2052
 Current
 
-# feat.c:2044
+# feat.c:2052
 Newer
 
-# feat.c:2044
+# feat.c:2052
 Other
 
-# feat.c:2065
+# feat.c:2073
 Ready, 
 
-# feat.c:2065
+# feat.c:2073
  file left
 
-# feat.c:2065
+# feat.c:2073
  files left
 
-# feat.c:2066
+# feat.c:2074
 Ready: swap/format
 
-# feat.c:2066
+# feat.c:2074
 No files to keep
 
-# feat.c:2066
+# feat.c:2074
 Live view needed
 
-# feat.c:2082
+# feat.c:2090
 NOVA updated, 
 
-# feat.c:2082
+# feat.c:2090
  lost
 
-# feat.c:2083
+# feat.c:2091
 NOVA update failed
 
-# feat.c:2083
+# feat.c:2091
 NOVA + files updated
 
-# feat.c:2083
+# feat.c:2091
 NOVA updated
 
-# feat.c:2085
+# feat.c:2093
 NOVA is up to date
 
-# feat.c:2085
+# feat.c:2093
 Newer NOVA: kept
 
-# feat.c:2085
+# feat.c:2093
 No NOVA card
 
-# feat.c:2115
+# feat.c:2123
 NOVA copied, 
 
-# feat.c:2116
+# feat.c:2124
 NOVA copy failed
 
-# feat.c:2116
+# feat.c:2124
 NOVA + files copied
 
-# feat.c:2116
+# feat.c:2124
 NOVA copied
 
-# feat.c:2138
+# feat.c:2146
 TITLE "NOVA mkdir probe"\nLUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n
 
-# feat.c:2140
+# feat.c:2148
 run=
 
-# feat.c:2140
+# feat.c:2148
 ev=
 
-# feat.c:2141
+# feat.c:2149
 d1a=
 
-# feat.c:2141
+# feat.c:2149
 \\NOVAMK1
 
-# feat.c:2142
+# feat.c:2150
 mk1=
 
-# feat.c:2142
+# feat.c:2150
 A:\\NOVAMK1
 
-# feat.c:2143
+# feat.c:2151
 d1b=
 
-# feat.c:2144
+# feat.c:2152
 mk1again=
 
-# feat.c:2146
+# feat.c:2154
 \\NOVAMK2
 
-# feat.c:2149
+# feat.c:2157
 \\LUTS
 
-# feat.c:2149
+# feat.c:2157
 luts=
 
-# feat.c:2150
+# feat.c:2158
 mkluts=
 
-# feat.c:2150
+# feat.c:2158
 A:\\LUTS
 
-# feat.c:2150
+# feat.c:2158
 luts2=
 
-# feat.c:2155
+# feat.c:2163
 mkdir probe logged
 
-# feat.c:2191
+# feat.c:2199
 Settings will be saved when the menu closes
 
-# feat.c:2195
+# feat.c:2203
 Not loaded yet
 
-# feat.c:2196
+# feat.c:2204
 Saving after the menu closes
 
-# feat.c:2197
+# feat.c:2205
 Saved
 
-# feat.c:2197
+# feat.c:2205
 Up to date
 
-# feat.c:2409
+# feat.c:2425
 Rack focus: B set
 
-# feat.c:2409
+# feat.c:2425
 Rack focus: A set
 
-# feat.c:2413
+# feat.c:2429
 Rack focus: set the lens to MF
 
-# feat.c:2414
+# feat.c:2430
 Rack focus: hold the button to set A and B
 
-# feat.c:2438
+# feat.c:2454
 Rack focus: lens hook site differs
 
-# feat.c:2496
+# feat.c:2512
 NOVA settings reset; NOVA.CFG removed
 
-# feat.c:2540
+# feat.c:2556
 : not restored (camera not set for it)
 
-# feat.c:2541
+# feat.c:2557
 NOVA.CFG damaged: defaults used
 
-# feat.c:2555
+# feat.c:2571
 Screen grab 
 
-# feat.c:2555
+# feat.c:2571
 Screen grab failed 
 
-# feat.c:2571
+# feat.c:2587
 4K 24p off: Rec Quality was changed
 
-# feat.c:2571
+# feat.c:2587
 4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
 
-# feat.c:2572
+# feat.c:2588
 4K 24p off: the camera UI did not run the quality change (close the menu and retry)
 
-# feat.c:2572
+# feat.c:2588
 4K 24p off
 
-# feat.c:2586
+# feat.c:2602
 Open gate off: Rec Quality was changed
 
-# feat.c:2607
+# feat.c:2623
 4K bitrate: the recording failed, back to Camera
 
-# feat.c:2610
+# feat.c:2626
 Open gate clip playable in camera: 
 
-# feat.c:2611
+# feat.c:2627
 Open gate playback mark FAILED: 
 
-# feat.c:2613
+# feat.c:2629
 24.00p file marked playable: 
 
-# feat.c:2614
+# feat.c:2630
 24.00p playback mark FAILED: 
 
-# feat.c:2620
+# feat.c:2636
 Clip audio repaired: 
 
-# feat.c:2620
+# feat.c:2636
 Clip audio repair FAILED: 
 
-# feat.c:2623
+# feat.c:2639
 Open gate off: 4K Photo selected (shares the sensor window)
 
 # fw.c:386

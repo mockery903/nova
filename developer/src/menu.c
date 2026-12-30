@@ -678,13 +678,13 @@ static void key_picker(u32 k)
     if (!pick_list && (k & K_RIGHT)) pick_sel = (pick_sel + 1) % n;
     if (k & (K_UP | K_DOWN | K_DIAL | K_LEFT | K_RIGHT)) { if (pick_pend >= 0) pick_pend = pick_sel; pick_show(pick_sel, 0); }
     if ((k & K_MENU) || (pick_list && (k & K_RIGHT))) { if (risky(it) && pick_pend != pick_sel) pick_pend = pick_sel; else pick_apply(pick_sel); return; }
-    if (k & (K_FN2 | K_HALF) || (pick_list && (k & K_LEFT))) { picker = 0; pick_pend = -1; }
+    if (k & (K_FN2 | K_EXIT) || (pick_list && (k & K_LEFT))) { picker = 0; pick_pend = -1; }
 }
 static void key_adjust(u32 k)
 {
     if (k & (K_LEFT | K_DOWN)) change(adj, -1);
     if (k & (K_RIGHT | K_UP | K_DIAL)) change(adj, 1);
-    if (k & (K_MENU | K_FN2 | K_HALF)) adj = 0;
+    if (k & (K_MENU | K_FN2 | K_EXIT)) adj = 0;
 }
 static int peek_film_step(int d) { shelf_step(d); if (sh_n) { load_film(sh_list[sh_target]); } return 1; }
 static void key_peek(u32 k)
@@ -714,7 +714,7 @@ void menu_key(u32 k, u32 held)
     if (!g_open && s9_is_open()) { s9_key(k, held); return; }   /* S9: */
     if (!g_open) return;
     if (k) touch_mode = 0;                                           /* the hints follow the input used last */
-    if (k & K_HALF) { menu_close(); return; }
+    if (k & K_EXIT) { menu_close(); return; }
     if (stk[sp].scr == SC_APP) { if ((k & K_FN2) || (app_key && !app_key(k))) pop(); return; }
     if (confirm) { if (k & (K_UP | K_DOWN | K_RIGHT | K_DIAL)) conf_focus = !conf_focus;
         if (k & K_MENU) { item *it = confirm; confirm = 0; if (conf_focus && it->changed) it->changed(it); } else if (k & (K_FN2 | K_LEFT)) confirm = 0;

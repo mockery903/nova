@@ -1850,10 +1850,18 @@ void feat_autosave_tick(u32 now, int open)
               (void)r; }
           return; } }
 #endif
+#ifdef NOVA_G80
+    if (!nova_running() || ((!as_force || p_recording()) && now - as_check_t < 500)) return;   /* 30 Dec: a closed menu is checked at once (a recording may start next); while recording every 500 ms as before */
+#else
     if (!nova_running() || now - as_check_t < 500) return;
+#endif
     as_check_t = now;
     int n = cfg_serialize(nova_scratch); u32 h = fnv(nova_scratch, n);
-    if (!as_init) { as_init = 1; as_seen = as_written = h; return; }      /* the state right after start-up counts as saved */
+    if (!as_init) { as_init = 1; as_seen = as_written = h;               /* the state right after start-up counts as saved */
+#ifdef NOVA_G80
+      extern int cfg_load_result; if (cfg_load_result == 2) { as_written = h ^ 1u; as_force = 1; }   /* 30 Dec: read from NOVA.NEW: write NOVA.CFG again (NOVA.NEW is removed after it) */
+#endif
+      return; }
     if (h != as_seen) { as_seen = h; as_change_t = now; }
     if (h == as_written) { as_force = 0; return; }
     if (!as_force && now - as_change_t < 2000) return;                   /* debounce: 2 s after the last change */
@@ -2244,7 +2252,15 @@ int cfg_load_result;                                                     /* 1 NO
 void feat_load(void)
 {
     char *buf = nova_scratch; cfg_load_result = 0;
-    for (int k = 0; k < 2; k++) {
+#ifdef NOVA_G80
+    /* 30 Dec (owner test): a valid NOVA.NEW is the newest text. It is written first and removed once NOVA.CFG matches, so it
+     * is only left when NOVA.CFG could not be written after it (a recording started, or the power went): read it first. */
+    static const u8 ORDER[2] = {1, 0};
+#else
+    static const u8 ORDER[2] = {0, 1};
+#endif
+    for (int i = 0; i < 2; i++) {
+        int k = ORDER[i];
         int n = p_file_read(k ? NEW_PATH : CFG_PATH, buf, NOVA_SCRATCH - 1);
         if (n <= 0) continue;
         if (n >= NOVA_SCRATCH - 1 || !cfg_valid(buf, n)) { cfg_load_result = -1; cfg_stats[5]++; continue; }

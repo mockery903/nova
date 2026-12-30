@@ -737,7 +737,7 @@ void s9_key(u32 k, u32 held)
     (void)held;
     if (!s_open || deleg) return;
     if (k & K_DIAL) k |= K_DOWN;                                  /* fw.c turns both dials into up/down; a raw dial bit scrolls down */
-    if (k & K_HALF) { s9_close(); return; }
+    if (k & K_EXIT) { s9_close(); return; }
     switch (ov) {
     case OV_MSG: ov = ssp >= 0 ? OV_SCREEN : OV_NONE; return;
     case OV_HELP: if (k & (K_DISP | K_FN2 | K_MENU | K_LEFT)) ov = help_from_screen ? OV_SCREEN : OV_NONE; return;
