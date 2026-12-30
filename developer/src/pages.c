@@ -363,15 +363,18 @@ static void uv_changed(item *it) { (void)it; og_uv_changed(); }
 #endif
 static item it_video[] = {
  {"Remove 29:59 limit", IT_TOGGLE, FL_EXP, IC_TIMER, &cfg.rec_limit_off, 0,0, 0,0,0,0, limit_changed, 0, "Patches the limit check in RAM; reverts at power cycle", 0},
- {"Hidden quality", IT_CHOICE, FL_EXP, IC_MOVIE_FILTER, &cfg.vq, VQN, N(VQN), 0,0,0,0, video_changed, 0, "Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. Set back to Camera menu before power-off", 0},
 #ifdef NOVA_G80
  {"Recording quality", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
+#endif
+ {"Hidden quality", IT_CHOICE, FL_EXP, IC_MOVIE_FILTER, &cfg.vq, VQN, N(VQN), 0,0,0,0, video_changed, 0, "Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. Set back to Camera menu before power-off", 0},
+#ifdef NOVA_G80
  {"4K bitrate (experimental)", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start", 0},
  {"Detail", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_menu, DET5, N(DET5), 0,0,0,0, detail_changed, 0, "Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest: more sharpening and less noise reduction. Finest shows the most sensor detail and noise. Judge the result on the file", 0},
 #else
  {"4K bitrate (experimental)", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "4K modes incl. 4K 24p and open gate: encoder target raised; needs a V60+ card. Experimental: may stop or block recording (then set Camera, or pull the battery). Camera at every start", 0},
 #endif
 #ifdef NOVA_G80
+ {"Format", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
  {"Open Gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_menu, GATE4, N(GATE4), 0,0,0,0, og_menu_changed, 0, "16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera", 0},
  {"Image Area", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_area, og_area_name, 3, 0,0,0,0, video_changed, 0, "Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
  {"Open gate tag", IT_CHOICE, 0, IC_ASPECT_RATIO, &og_tag_off, OGTAG, N(OGTAG), 0,0,0,0, 0, 0, "Live-view GATE tag, top left: aspect and 2.3K or crop factor. Paused: outlined tag, and the reason for 3 s in the middle", 0},
