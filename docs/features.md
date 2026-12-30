@@ -46,6 +46,8 @@ A few stocks have no freely licensed source; they are NOVA's own recipes and are
 - **Grain type:** **Lumix** – a fine film grain computed by NOVA, luma-only – or **Rough**,
   the camera's own grain stage. JPEG only; RAW files are never touched. Adds about a second per JPEG.
 - **Texture (video / live):** less noise reduction and more detail, so the sensor's own noise shows. Not film grain.
+  On the G80 this row is **Detail** in NOVA > Video (Recording quality): *Soft* (no in-camera sharpening, for sharpening in
+  the editor), *Camera*, *Fine*, *Finer*, *Finest* (the second noise reduction stage off as well).
 
 ## Tone tuner and colour mixer
 

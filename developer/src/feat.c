@@ -791,6 +791,18 @@ static u8 lut_tab[2187] FAR; static int lut_loaded = -1;            /* FAR: outs
 static char cube_names[MAXCUBE][CUBE_NAME_LEN]; static int n_cubes, first_cube;   /* standard .cube files in a:\\LUTS (8.3 names) */
 static int n_pack_luts; static u8 user_lut_no[16];         /* LUTs after the pack: the built-in V-Log tables, then a:\\LUTnn.GX3 (tools/cube2gx3.py) */
 static int first_gx3;                                       /* index of the first .GX3 file (= n_pack_luts + N_VLOG_LUTS) */
+#ifdef NOVA_G80
+#define TEX_MAX 4                                                     /* cfg.texture 4 = Detail Soft (G80) */
+#else
+#define TEX_MAX 3
+#endif
+#ifdef NOVA_G80
+#define DET_IMG G80A(0x32c3, 0xf18)                                  /* 8 images of 0x210c bytes */
+#define DET_IMGLEN 0x10860u
+int det_menu = 1;                                                     /* the Detail row: 0 Soft, 1 Camera, 2 Fine, 3 Finer, 4 Finest */
+static const u8 DET_TEX[5] = {4, 0, 1, 2, 3}, DET_UI[5] = {1, 2, 3, 4, 0};   /* row index -> cfg.texture and back */
+void det_changed(void) { cfg.texture = DET_TEX[det_menu < 0 || det_menu > 4 ? 1 : det_menu]; }
+#endif
 void feat_ip_edit(u8 *image, u32 type)
 {
     const plan *p = cur_plan; (void)type;
@@ -800,6 +812,14 @@ void feat_ip_edit(u8 *image, u32 type)
     if (p->sat_on) chroma_install(image, p->sat);
     if (p->lut_on) { lut3d_apply_packed(image, p->packed, p->serial); if (p->lut_flags != 5) lut3d_set_flags(image, p->lut_flags); }
     if (p->texture) mg_grain_edit(image, type, p->texture);             /* "Texture": sensor noise revealed (NR down, detail up) */
+#ifdef NOVA_G80
+    /* G80 "Detail" (30 Dec 2026, camera-tested on branch g80/quality-test): only the 8 live view / video register images
+     * (type 0, static array DET_IMG). Soft (texture 4): sharpening gains 0. Finest (texture 3): second NR unit 0 as well. */
+    if ((p->texture == 4 || p->texture == 3) && (u32)image - DET_IMG < DET_IMGLEN) {
+        if (p->texture == 4) for (u32 o = 0x99a; o <= 0x9ac; o += 2) *(volatile u16 *)(image + o) = 0;
+        else { *(volatile u16 *)(image + 0x898) = 0; image[0x1474] = 0; }   /* second NR unit + its post copy */
+    }
+#endif
 }
 #define LUT_REC 2212
 static const char LUT_PATH[] = "a:\\NOVALUTS.BIN";
@@ -1289,8 +1309,11 @@ static void companion_lut(void)
 }
 void feat_apply_engine(void)
 {
+#ifdef NOVA_G80
+    if (cfg.texture >= 0 && cfg.texture <= TEX_MAX) det_menu = DET_UI[cfg.texture];   /* Detail row follows NOVA.CFG / presets */
+#endif
     int want_lut = cfg.lut > 0 && cfg.lut <= n_luts, have_look = cfg.look > 0 && cfg.look <= look_count();
-    int want_tone = cfg.live && (have_look || tone_active()), want_sat = cfg.live && cfg.look_sat, want_tex = cfg.texture > 0 && cfg.texture <= 3;
+    int want_tone = cfg.live && (have_look || tone_active()), want_sat = cfg.live && cfg.look_sat, want_tex = cfg.texture > 0 && cfg.texture <= TEX_MAX;
     if (want_lut && !lut_load(cfg.lut - 1)) { want_lut = 0; cfg.lut = 0; set_status("Could not read that LUT (file missing or not a 3D .cube)"); }
     int want_film = lutfilm_active() && !lut_vbase();
     int fab = 0, fgm = 0;
@@ -1699,7 +1722,7 @@ void feat_screenshot(void)
     X(t_contrast,-50,50) X(t_shadows,-50,50) X(t_highlights,-50,50) X(t_black,0,30) X(t_white,0,30) X(t_mid,-50,50) X(hud,0,1) X(splash,0,3) X(rec_frame2,0,1) \
     X(cm_s0,-100,100) X(cm_s1,-100,100) X(cm_s2,-100,100) X(cm_s3,-100,100) X(cm_s4,-100,100) X(cm_s5,-100,100) X(cm_s6,-100,100) X(cm_s7,-100,100) \
     X(film_var,0,4) X(grain,0,4) X(grain_type,0,1) X(lmonod,0,1) X(sscan_hz,2400,100000) X(cm_h0,-24,24) X(cm_h1,-24,24) X(cm_h2,-24,24) X(cm_h3,-24,24) X(cm_h4,-24,24) X(cm_h5,-24,24) X(cm_h6,-24,24) X(cm_h7,-24,24) \
-    X(lut,0,MAXLUT) X(live,0,1) X(texture,0,3) X(cinelike,0,1) X(alc_off,0,1) X(ecm,0,1) X(cam_accent,0,5) \
+    X(lut,0,MAXLUT) X(live,0,1) X(texture,0,TEX_MAX) X(cinelike,0,1) X(alc_off,0,1) X(ecm,0,1) X(cam_accent,0,5) \
     X(vq,0,8) X(br4k,0,3) X(open_gate,0,OG_MAXV) X(c24,0,3) X(sscan,0,1) X(lang,0,NOVA_LANG_MAX)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */

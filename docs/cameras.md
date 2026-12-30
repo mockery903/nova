@@ -54,7 +54,8 @@ What the words mean:
 | Cinelike D and Cinelike V | Yes (added to Photo Style) | Camera has its own |
 | L.Monochrome D | Yes | Yes |
 | Tone tuner and colour mixer | Yes | Yes |
-| Texture (video and live view) | Experimental | Yes |
+| Texture (video and live view) | Experimental | In the Detail row (NOVA > Video, Recording quality) |
+| Detail: Soft (no in-camera sharpening) and Finest (second noise reduction stage off as well) | Not on this model | Yes, camera-tested 30 Dec (Soft: about half the fine detail of Sharpness -5 with no halos; Finest: second NR stage off adds about 8 % detail with no artefacts) |
 | Ultraviolet look | Yes | Not on this model |
 | View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT; in Peek (DISP) up / down turn it on / off; see the [View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html) |
 

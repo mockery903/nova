@@ -185,7 +185,9 @@ static const char *const GRAINS[] = {"Film default", "Off", "Low", "Standard", "
 #ifndef NOVA_G80
 static const char *const GTYPE[] = {"Lumix", "Rough"};      /* G9G */
 #endif
+#ifndef NOVA_G80
 static const char *const TEXT4[] = {"Off", "Low", "Standard", "High"};
+#endif
 #ifdef NOVA_G80
 extern int va_lut, va_pb; void va_changed(void);
 static const char *inf_va(item *it)                       /* 24 Dec: the LUT's name; the row's range follows the LUT list */
@@ -222,13 +224,19 @@ static item it_looks[] = {
 #ifndef NOVA_G80   /* port13 G80: Rough grain only (the G80 grain never passes the blend call Lumix grain replaces) */
  {"Grain type", IT_CHOICE, FL_EXP, IC_TEXTURE, &cfg.grain_type, GTYPE, N(GTYPE), 0,0,0,0, grain_changed, 0, "Lumix: Panasonic's Grain Effect computed by NOVA (fine, mid-tone grain, luma only), adds ~0.7-1.1 s per JPEG (estimate). Bursts and shots under 1.5 s apart get Rough instead. Not yet tried on the camera", 0},   /* G9G */
 #endif
+#ifndef NOVA_G80   /* G80: Texture is part of the Detail row (NOVA > Video, Recording quality) */
  {"Texture (video / live)", IT_CHOICE, FL_EXP, IC_SCIENCE, &cfg.texture, TEXT4, N(TEXT4), 0,0,0,0, engine_changed, 0, "Not film grain: less noise reduction, more detail, so the sensor's own noise shows (stronger at high ISO). Subtle on the LCD: judge it on the file", 0},
+#endif
  {"Options", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
  {"Look colour", IT_TOGGLE, FL_EXP, IC_GRADIENT, &cfg.look_colour, 0,0, 0,0,0,0, look_changed, 0, "Also apply the look's colour response, not only its tone", 0},
  {"Apply instantly", IT_TOGGLE, FL_EXP, IC_BOLT, &cfg.live, 0,0, 0,0,0,0, look_changed, 0, "Write tone and saturation into every frame (image-engine hook)", 0},
 };
 #ifdef NOVA_G80
 static const char *const BR4K[] = {"Camera", "120 Mbps"};     /* 30 Dec: 132 / 144 Mbps hang the G80 at record start */
+/* 30 Dec: Detail = sharpening and noise reduction in one row (feat.c det_menu; stored as cfg.texture: 4 Soft, 0 Camera, 1..3 Fine..Finest) */
+extern int det_menu; void det_changed(void);
+static void detail_changed(item *it) { (void)it; det_changed(); feat_apply_look(); }
+static const char *const DET5[] = {"Soft", "Camera", "Fine", "Finer", "Finest"};
 #else
 static const char *const BR4K[] = {"Camera (100)", "125 Mbps", "150 Mbps", "200 Mbps"};
 #endif
@@ -357,7 +365,9 @@ static item it_video[] = {
  {"Remove 29:59 limit", IT_TOGGLE, FL_EXP, IC_TIMER, &cfg.rec_limit_off, 0,0, 0,0,0,0, limit_changed, 0, "Patches the limit check in RAM; reverts at power cycle", 0},
  {"Hidden quality", IT_CHOICE, FL_EXP, IC_MOVIE_FILTER, &cfg.vq, VQN, N(VQN), 0,0,0,0, video_changed, 0, "Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. Set back to Camera menu before power-off", 0},
 #ifdef NOVA_G80
+ {"Recording quality", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
  {"4K bitrate (experimental)", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start", 0},
+ {"Detail", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_menu, DET5, N(DET5), 0,0,0,0, detail_changed, 0, "Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest: more sharpening and less noise reduction. Finest shows the most sensor detail and noise. Judge the result on the file", 0},
 #else
  {"4K bitrate (experimental)", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "4K modes incl. 4K 24p and open gate: encoder target raised; needs a V60+ card. Experimental: may stop or block recording (then set Camera, or pull the battery). Camera at every start", 0},
 #endif
