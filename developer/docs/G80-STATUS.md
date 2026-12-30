@@ -182,12 +182,12 @@ items are worth their hours, then one test build and one batched camera session.
 
 | # | Change | Address | Gain | Effort |
 |---|---|---|---|---|
-| B1 | Double Hidden ALL-I 30p per-frame cap 206249 / 185624 -> 412498 / 371248 | 0x1d80bf0 / 0x1d80bf4 | ~49 -> ~99 Mbps (60p ALL-I already writes ~99 Mbps) | 2-3 h |
+| B1 | ~~Double Hidden ALL-I 30p per-frame cap~~ DISPROVED 29 Dec: ALL-I 30p already writes ~99 Mbps (~400 KB a frame); see G80-4K-BITRATE.md section 6 206249 / 185624 -> 412498 / 371248 | 0x1d80bf0 / 0x1d80bf4 | ~49 -> ~99 Mbps (60p ALL-I already writes ~99 Mbps) | 2-3 h |
 | B2 | ALL-I QP floor 20 -> 10, only if A4 shows QP pinned at 20 | 0x1d4c230 | more detail in ALL-I | 1 h |
 | B3 | 4K B frames get the I/P quant matrix | matrices 0x1d66d34, 4K 25p 0x1d69034 | small gain on detailed scenes | 3-4 h |
 | B4 | Flat-area QP (record t760, 4K 25p 0x1d811f4, meaning low confidence) and deblocking offsets; step 1 = `ffmpeg -debug qp` QP maps of existing clips, no camera | 0x1d811f4 | less sky blocking at the same bitrate | 2 h PC, then 4-8 h |
 
-4K is at its ~96 Mbps ceiling on detailed scenes: table changes there only move bits around.
+4K is at its ~96 Mbps ceiling on detailed scenes: table changes there only move bits around. Camera results 29-30 Dec (the ~500 KB per-frame limit, 120 Mbps for 30p, hangs at 132 / 144 Mbps and at 24p 120 Mbps, quality test build, Flat-8 shelved): G80-4K-BITRATE.md section 6.
 
 **C. Image processing (test build)**
 

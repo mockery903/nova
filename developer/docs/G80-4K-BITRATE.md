@@ -175,3 +175,50 @@ Rollback: always explicit.
 
 Not verified: what the hardware does with a bad stripe descriptor, the semantics of R5, the r12 role in long-GOP, and the
 GX80 persistence cause.
+
+## 6. Camera results (G80 1.6, 29-30 Dec 2026)
+
+Read this first. These results replace the expectations in sections 0-5.
+
+### The limit: about 500 KB per frame
+
+Recording hangs when the average frame would be larger than about 500 KB. The frame rate does not matter by itself: Mbps = KB per frame x frames per second x 8 / 1000.
+
+| Mode | fps | Average frame | Result |
+|---|---|---|---|
+| FHD 60p ALL-I (Hidden quality) | 60 | ~400 KB | records ~194 Mbps |
+| FHD 30p / 24p ALL-I (Hidden quality) | 30 / 24 | ~400 KB | ~99 / ~75 Mbps |
+| 4K 30p and open gate 4:3 30p, 120 Mbps | 30 | ~500 KB | works: 109-118 Mbps, 2 min clip plays in camera |
+| 4K 30p, 132 Mbps | 30 | ~550 KB | hangs at record start |
+| 4K 30p, 144 / 150 Mbps (also with a x1.5 stream buffer) | 30 | ~600 KB | hangs at record start |
+| open gate 4:3 24p, 120 Mbps | 24 | ~625 KB | hangs at record start |
+
+- A hang leaves a 0-byte .mdt file and needs a battery pull. After a clean boot the camera is normal again: nothing persists.
+- The cause of the limit is not known (a frame or stream buffer size is likely). No register for it has been found.
+- Because of this limit the shipped row ("4K bitrate": Camera / 120 Mbps, commits d93960e and e444010) raises 30p only. 25p and 24p stay at the camera's ~96 Mbps.
+- ALL-I modes skip the clamp at 0x1f4bcc, which is why FHD ALL-I reaches ~194 Mbps. The ALL-I "per-frame cap" in G80-STATUS.md (B1) was wrong: every ALL-I mode writes ~400 KB a frame.
+- Measured stock and 120 Mbps (open gate 30p, same scene): 96 Mbps at mean QP 28.1, then 117-118 Mbps at QP 24.4-25.7.
+- The G80 has no VFR mode, so the VFR check in section 5 does not apply.
+- Never write w17. On the GX80 (b18) w17 = 3 stopped every recording until a battery pull.
+
+### Quality test build, 30 Dec (g80/quality-test, 41b91d5)
+
+Tripod, same scene, 5 s clips. Detail = mean squared Laplacian of decoded luma. QP = slice QP.
+
+| Change | Result | Verdict |
+|---|---|---|
+| Sharpening gains +0x99a..+0x9ac = 0 (menu -5 still leaves 52 of 128) | detail 27.5 -> 13.7 (Sharpness 0 = 62.8), I-slice QP 9.4 -> 8.0, no halos | works: shipped as Detail "Soft" |
+| Main NR +0x85c / +0x1462 = 0 (menu -5 = 1) | detail +1 % | no visible gain, dropped |
+| Second NR +0x898 / +0x1474 = 0 (menu never changes it, stock 8) | detail +8 %, I-slice QP +1.1, no artefacts | works: part of Detail "Finest" |
+| B-frame size word rc +0x2fc 14 -> 18 | 26 % of B frames above the old 321 KB cap (max 384 KB), B QP -0.45, detail +0.4 % | works, no visible gain, dropped |
+| Deblocking offsets 0 (t760) | not exercised: the scene stayed below QP 25, where the change starts | untested |
+
+- The hook edits a copy of the picture registers. A dump of the static array at 0x32c3f18 does not show the edits, but the clips do.
+
+### Flat-8 (shelved)
+
+An 8-bit recording curve that spreads 255 codes evenly over the noise (branch g80/flat8, docs G80-FLAT8.md there).
+- Measured against V-Log L: 72 codes in the brightest stop against 21, and noise per code 3.5 against 0.75. Shadows are slightly coarser but stay hidden by noise.
+- In a blind A/B (window and curtain scene, normal and hard grade) the two could not be told apart.
+- Shelved 30 Dec: no visible gain over V-Log L, and editors would need an extra LUT.
+
