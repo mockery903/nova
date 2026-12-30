@@ -2510,7 +2510,8 @@ void rack_assigned(int on, int slot) { rack_own = on ? rack_slot_bit(slot) : 0; 
 /* 30 Dec 2026 (issue #10, docs/G80-AF-NEARFAR.md): AF FAR. The AF picker reads its near / far rule from the halfword at
  * 0x50a60 (through S+0x730); stock 0x0200 = nearest scored area, bit 11 set (0x0a00) = farthest scored area. Live USB test
  * 30 Dec: the write acts on the next half-press, no restart, and AFS then focused the background. A physical Fn button
- * holds it and a double tap locks / unlocks it (owner test 30 Dec, AFS PASS); a touch Fn tap toggles it (aff_tap). NOVA's
+ * holds it and a double tap locks / unlocks it (owner test 30 Dec, AFS PASS); while locked, holding the button gives the
+ * stock rule back (owner 30 Dec); a touch Fn tap toggles it (aff_tap); a toast says locked / unlocked. NOVA's
  * task writes the lever, only while it reads 0x0200 or 0x0a00; the AF row of the tag column says "Far" while it acts.
  * RAM only: a cold start reloads the stock value. */
 #define AFF_LEVER (0x50a6u << 4)
@@ -2520,15 +2521,15 @@ static u32 aff_t, aff_up;                                          /* key task: 
 void aff_key(int pressed)                                          /* key task: a physical AF Far button */
 {
     u32 now = p_ticks();
-    if (pressed) { if (aff_up && now - aff_up < 350u) { aff_tap++; aff_up = 0; aff_t = 0; } else aff_t = now; aff_hold = 1; }
+    if (pressed) { if (aff_up && now - aff_up < 350u) { aff_tap++; aff_up = 0; aff_t = 0; } else { aff_t = now; aff_hold = 1; } }   /* the locking press is no hold */
     else { aff_hold = 0; aff_up = aff_t && now - aff_t < 350u ? (now ? now : 1) : 0; }
 }
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, tr("Far")); return 1; }   /* AF row of the tag column */
 void aff_tick(void)                                               /* NOVA's task */
 {
     int t = aff_tap;
-    if (t) { aff_tap = 0; if (t & 1) aff_tog ^= 1; }
-    int want = aff_hold || aff_tog;
+    if (t) { aff_tap = 0; if (t & 1) { aff_tog ^= 1; feat_note(aff_tog ? tr("AF Far locked") : tr("AF Far unlocked"), 1500); } }
+    int want = aff_hold != aff_tog;                                /* a hold flips the locked state for as long as it lasts */
     if (want == aff_cur) return;
     u16 v = p_peek16(AFF_LEVER);
     if (v != 0x0200 && v != 0x0a00) { if (!aff_bad) { aff_bad = 1; feat_note(tr("AF Far: AF data differs"), 2000); } aff_tog = 0; return; }
