@@ -467,7 +467,7 @@ static item it_fn[] = {
  FNK_ROW("Fn1", 0, FNK_PH) FNK_ROW("Fn2", 1, FNK_PH) FNK_ROW("Fn3", 2, FNK_PH) FNK_ROW("Fn4", 3, FNK_PH) FNK_ROW("Fn5", 4, FNK_PH)
  FNK_ROW("Touch Fn6", 5, FNK_TH) FNK_ROW("Touch Fn7", 6, FNK_TH) FNK_ROW("Touch Fn8", 7, FNK_TH) FNK_ROW("Touch Fn9", 8, FNK_TH) FNK_ROW("Touch Fn10", 9, FNK_TH)
  FNK_ROW("Fn11 (rear dial press)", 10, FNK_PH)
- {"Presets", IT_SUB, 0, IC_LAYERS, 0, 0,0, 0,0,0,0, 0, &pg_presets, "Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)", pre_inf},
+ {"Presets", IT_SUB, 0, IC_LAYERS, 0, 0,0, 0,0,0,0, 0, &pg_presets, "Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)", pre_inf},
 #else
  {"NOVA Fn A: button", IT_CHOICE, FL_EXP, IC_TOUCH_APP, &cfg.g9_fna_btn, FN_BTN, N(FN_BTN), 0,0,0,0, fn_changed, 0, "Camera Fn button that runs function A (not the one that opens NOVA)", 0},
  {"NOVA Fn A: function", IT_CHOICE, FL_EXP, IC_APPS, &cfg.g9_fna_fn, FN_FUNC, FN_N, 0,0,0,0, fn_changed, 0, "What that button does. Open NOVA = the NOVA menu (S9 style: its NOVA tab)", 0},

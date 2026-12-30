@@ -2556,7 +2556,11 @@ void feat_boot_apply(void)
       if (n) { s_cat(p, tr(": not restored (camera not set for it)")); feat_note(boot_note, 5000); } }
     if (cfg_load_result < 0) feat_note(tr("NOVA.CFG damaged: defaults used"), 4000);
 }
+#ifdef NOVA_G80
+void feat_init(void) { extern void pre_reset(void); feat_defaults(); pre_reset(); luts_scan(); user_looks_scan(); feat_load(); i18n_init(); ucam_init(); }   /* 30 Dec: presets live in .g80hi (not zeroed) */
+#else
 void feat_init(void) { feat_defaults(); luts_scan(); user_looks_scan(); feat_load(); i18n_init(); ucam_init(); }
+#endif
 /* b26: menu freezes on the camera (b25). Longest time each step of NOVA's loop took, with the menu open / closed, for USB
  * reads: nova_step_max[id] (ms), nova_step_open[id] = same while a menu was open. ids: 0 render (fw.c), 1 NOVA.CFG
  * autosave, 2 camera-settings auto-save, 3 .cube conversion, 4 card LUT rescan, 5 24p fixer, 6 webcam poll (fw.c),

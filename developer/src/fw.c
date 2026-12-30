@@ -243,6 +243,7 @@ static const u32 COMBO_KEY[3] = { K_MENU, K_DISP, K_FN1 };
  * all-zero copy read as a mode change and the camera restarted its shooting app (second try). The current state while
  * NOVA's menu is open has no button down (the hook hides them), so a copy of it is "no press, same dial". */
 static u32 g80_keys[0x54 / 4];
+u32 p_keyw(int i) { return i >= 0 && i < 0x54 / 4 ? p_peek32(G80_KEY_CUR + 4 * (u32)i) : 0; }   /* 30 Dec: dial presets (presets.c) read the switch words */
 volatile u32 g80_awake_posts, g80_awake_t;
 static void g80_keep_awake(u32 now)
 {

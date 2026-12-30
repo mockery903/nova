@@ -143,6 +143,10 @@ Overlays are drawn only where the camera shows nothing, so they never cover the 
 - **Night mode** – red monitor / viewfinder for the dark (in *Interface*).
 - **NOVA Fn** – two Fn assignments that can run one of 32 NOVA functions: AF point scope, night mode, 11 one-press
   white balances, 10 one-press Photo Styles, video record, record/playback, operation lock and more.
+- **Presets** (G80) – six presets for the NOVA Fn buttons and the mode dial (C1, C2, Creative Video, all other
+  positions). A preset can set the look, camera and recording rows, Smooth ISO, Detail, 4K bitrate, Tone tuner and
+  Colour mixer and the frame guide. Turning the dial to a position recalls its preset. Changes by hand last until the
+  dial moves.
 - **Save camera settings** to the card (`NOVACSnn.BIN`) and **check** them (*Tools*).
 
 These features are applied only when you switch them on, or at every start if you turn on **Apply at start-up**.

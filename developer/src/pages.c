@@ -598,6 +598,10 @@ const char *pg_label(int w, int v)                     /* 30 Dec: presets.c: 0 H
 {
     if (w == 0) return v >= 0 && v < (int)N(VQN) ? VQN[v] : "?";
     if (w == 1) return v >= 0 && v < (int)N(GATE4) ? GATE4[v] : "?";
+    if (w == 3) return v >= 0 && v < (int)N(SGMODE) ? SGMODE[v] : "?";             /* 30 Dec: 3 Smooth ISO, 4 Detail (cfg.texture), 5 4K bitrate, 6 Frame guide */
+    if (w == 4) { static const u8 UI[5] = {1, 2, 3, 4, 0}; return v >= 0 && v < 5 ? DET5[UI[v]] : "?"; }
+    if (w == 5) return v >= 0 && v < (int)N(BR4K) ? BR4K[v] : "?";
+    if (w == 6) return v >= 0 && v < (int)N(GUIDES) ? GUIDES[v] : "?";
     return v >= 0 && v < (int)N(AFVS) ? AFVS[v] : "?";
 }
 #endif
