@@ -207,8 +207,54 @@ items are worth their hours, then one test build and one batched camera session.
 
 **Ruled out:** raw video, 10-bit, dual ISO (one sensor gain code per frame), 4K 50/60p (~300 Mpx/s pipeline),
 higher 4K bitrate, 4K ALL-I, native V-Log L unlock (only a remote-menu id), temporal curve dither, in-camera
-frame stacking (~12 MiB free RAM), RAW burst as video (9 fps, ~45 frames), IBIS as anti-alias filter, UniWB
+frame stacking (~12 MiB free RAM; stills: see "Image stacking for stills"), RAW burst as video (9 fps, ~45 frames), IBIS as anti-alias filter, UniWB
 (WB gains are digital).
+
+## Image stacking for stills (desk study 30 Dec 2026)
+
+Desk study only. Nothing here was tested on a camera. A tester asked for a mode like the G9 High Resolution mode.
+The G9 mode shifts the sensor by half a pixel between 8 exposures and merges them in the camera to an 80 MP file.
+The G80 has no such mode. Tags: [manual] = G80 owner's manual, [strings] = text found in the G80 1.6 firmware,
+[data] = table read from `program.plaintext.bin` (base 0x20000), [inference] = reasoned and not proven.
+
+**What the G80 already does with several frames [manual]**
+
+| Stock feature | Frames | Output | Use for stacking |
+|---|---|---|---|
+| Multi Exp. (Rec menu) | up to 4 | Overlay accepts RAW files. RW2 output of the result is expected and unconfirmed | Auto Gain ON adjusts the sum to a normal exposure. That amounts to an average of up to 4 frames [inference]. No alignment, so it needs a tripod |
+| HDR (Rec menu) | 3 at different exposures | JPEG only | Has Auto Align. It merges for range and does not average equal frames |
+| iHandheld Night Shot, iHDR (iA), Handheld Night Shot (Scene) | burst, count not documented | JPEG only | Averages a handheld burst. Only in iA / Scene modes, so no manual exposure control |
+| Focus Stacking, Light Composition (playback of Post Focus / 4K Photo) | 4K frames | 8 MP JPEG | Picks the sharpest or the brightest pixel. Neither averages |
+| Long Shtr NR | 1 picture + 1 dark frame | set Quality | Dark-frame subtraction. Not a stacking engine |
+
+**Options**
+
+| Option | Needs from the firmware | Evidence found | Risk | Effort | Expected gain | Verdict |
+|---|---|---|---|---|---|---|
+| (a) Sensor-shift high resolution through IBIS | A command that moves the stabiliser stage by a set fraction of a pixel (pixel pitch about 3.8 µm, half a pixel = 1.9 µm) and holds it during the exposure. A capture sequence of 4 or 8 frames. A merge, which the camera cannot do (see b), so the frames would still go to a PC | No pixel-shift or high-resolution text or setting name anywhere in the firmware (high confidence that the mode does not exist). The stage has two X actuators and one Y actuator with Hall position sensors: service texts `BIS DRIVE X1 / X2 / Y`, `BIS POS X1 / X2 / Y`, `HALL GAIN / OFFSET / CORNER` in postboot1 (file offset 0x35cb3c on) [strings, high]. Factory test logs `A:\gyro_yaw.txt`, `A:\gyro_pit.txt`, `A:\BI2_10Hz.txt`, `A:\BI2_2Hz.txt`, `A:\fRes_NG.txt` at 0xd47ec4 in postboot2 point to a routine that drives the stage on command [inference, low]. Its code was not located: no pointer to these strings was found. Module names `bis_cpu1.c`, `sync_cam_bis.c`, `bis_adj.c`, `IS_Sub.c` exist only in stale flash blocks without usable addresses. The name `bis_cpu1.c` suggests the control loop runs on the second CPU core [inference, low]. The block at 0x1dae320 (0x4c bytes, copied near 0x210054) that holds the gyro words 0x1dae356 / 0x1dae358 is a status snapshot and not a command path [data, medium] | Driving the stage outside the stabiliser loop is untested ground. Position accuracy of 1.9 µm open to the user is unproven. A crash in the loop needs a battery pull | 40-80 h before the first usable frame, outcome uncertain | At best the G9 result: about 1.3-1.5x linear resolution and full colour per pixel. Hand tremor already gives random sub-pixel shifts for free (option c) | No. The shift itself adds little over a handheld burst and the merge has to happen on a PC anyway |
+| (b) In-camera averaging of N frames | A full-size raw or YUV buffer that NOVA may read, 32 MB or more of work memory for a 16 MP sum, and a way to hand the result to the RW2 / JPEG writer. Or: the camera's own Multi Exp. engine with its limit of 4 raised | The engine exists in stock form: Multi Exp. with Auto Gain combines up to 4 frames at normal brightness [manual, high]. Its code, the limit of 4 and the gain step were not found [not found]. Stills pipeline module names (`img_seq_create_raw2yc.c`, `raw_drv.c`, `img_fru_tnr.c`, `movie_shot_buff_slr.c`) exist only in stale flash blocks: the names are known, the addresses are not. A pool table at 0x8109b8 lists image memory of 118-226 MB at 0x17800000 and 0x20000000 [data, meaning low confidence]. No allocation call for these pools is known. NOVA's own free RAM is 43.6 KB. No Bayer buffer address is known (same gap as raw video). Still register images sit at 0x32d4778 (G80-PIPELINE-STUDY.md) but those are settings and not pixels | Writing into firmware-owned capture buffers during a still sequence can corrupt pictures or hang the camera. A raised frame count may overflow or lose bits in the sum (accumulator width unknown) | 20-40 h to find the Multi Exp. path and test a higher count. A NOVA-owned merge is not realistic | N frames give sqrt(N) less noise: 4 frames = 2x SNR (about 2 ISO stops), 8 = 2.8x, 16 = 4x. Stock Multi Exp. already delivers the 4-frame case | Not now. First test the stock 4-frame average (30 min, no build). Raising the limit is a later research item |
+| (c) Burst in the camera, stack on a PC | Nothing. Stock burst: H = 9 fps mechanical or 10 fps electronic shutter, 45 or more RAW frames in one burst [manual] | The G80 has no low-pass filter and writes 12-bit RW2. Free tools read RW2 through LibRaw: Siril (align, average with outlier rejection, 2x drizzle), Hugin `align_image_stack` with an average in ImageMagick or GIMP | None for the camera. Moving subjects ghost unless rejection is on | 2-3 h for a tested guide with example files | Noise: sqrt(N) as in (b), 16 frames = 4x SNR (ISO 3200 looks like ISO 200). Resolution from a handheld burst with 2x drizzle: about 1.2-1.5x linear with 8-16 sharp frames, and no moire or demosaic artefacts. A 4K Photo burst (8 MP, 8-bit H.264) stacks too but starts from much less: use RAW burst | Yes. Recommended |
+
+**Recommendation**
+
+Option (c) gives the tester the G9-style result today without firmware risk. Options (a) and (b) both end in a PC
+merge or in the stock 4-frame limit, so neither justifies its hours now.
+
+Guide draft for (c), to be checked with real files before it is published:
+
+1. Quality RAW, drive mode Burst H, Shutter Type electronic (no shutter shock, no shutter wear), AFS or MF, fixed ISO and white balance.
+2. Handheld for more resolution: stabiliser on, 8-16 frames, shutter speed fast enough for a sharp single frame. Tripod for noise only: 4-16 frames.
+3. On the PC: Siril, register on the whole image, stack by average with rejection. For resolution use drizzle 2x on the undebayered frames.
+4. Sharpen the result. A stacked file takes more sharpening than a single frame because its noise is lower.
+
+Next steps, in order:
+
+1. Camera test of stock Multi Exp. (tripod, Auto Gain ON, 4 exposures, Quality RAW, ISO 3200): check that an RW2 is written and that its noise is about half that of a single frame. This settles what the camera can do without NOVA.
+2. Shoot one 16-frame RAW burst handheld and one on a tripod, stack both in Siril, measure noise and resolution against a single frame, then write the tester guide from the measured numbers.
+3. Only if the owner wants more than 4 frames in the camera: locate the Multi Exp. path (start from the Multi Exp. menu item and its Auto Gain setting byte in the settings block) and the frame-count check.
+
+Not found, stated plainly: any IBIS position command, the Multi Exp. / HDR / night-shot merge code, the frame count
+of iHandheld Night Shot, a stills raw buffer address, an allocator for the large image pools.
 
 ## Roadmap (history: 20 Dec 2026, after 1.0.10-g80-beta; updated 22 Dec)
 
