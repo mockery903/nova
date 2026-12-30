@@ -525,7 +525,7 @@ Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p an
 Detail
 
 # pages.c:372
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest: more sharpening and less noise reduction. Finest shows the most sensor detail and noise. Judge the result on the file
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
 
 # pages.c:374
 4K modes incl. 4K 24p and open gate: encoder target raised; needs a V60+ card. Experimental: may stop or block recording (then set Camera, or pull the battery). Camera at every start
