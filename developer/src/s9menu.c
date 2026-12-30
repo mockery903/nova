@@ -90,9 +90,15 @@ static const char *toast_msg;
 static int ov, ov_sel, ov_scroll, ov_n, ov_row, ov_t0;
 static int num_val, num_orig; static item *num_it;
 #ifdef NOVA_G80
-static const char *msg_text; static char msg_buf[400];   /* 29 Dec (#5): help texts run to ~300 B; a 160 B copy cut the English key, so tr() missed it */
+static const char *msg_text; static char msg_buf[400];
+/* 30 Dec (#5): the help box shows help_txt: the item's own English text (never a copy: tr() needs the whole key, and a fixed
+   buffer cut the 410 / 482 B ones), or msg_buf for a native row's help, which the firmware writes */
+static const char *help_txt;
+#define HELP_SET(t) (help_txt = (t))
 #else
 static const char *msg_text; static char msg_buf[160];
+#define help_txt msg_buf
+#define HELP_SET(t) s_cpy(msg_buf, (t), sizeof msg_buf)
 #endif
 #ifdef NOVA_G80
 static const int *help_val;   /* the item the help is for (open gate diagram) */
@@ -730,7 +736,7 @@ static void key_screen(u32 k)
         else if (s->kind == SS_DEL) { char b[64]; my_label(s->sel, b, 64); (void)b; confirm(CF_MYDEL, s->sel, 0, L2("Delete this menu item?")); }
         else if (s->kind == SS_DELCHOICE) { if (s->sel == 0) { ss[ssp].kind = SS_DEL; ss[ssp].sel = 0; ss[ssp].title = ("Delete Item"); } else confirm(CF_MYDELALL, 0, 0, L2("Delete all My Menu items?")); }
     }
-    if (k & K_DISP && s->kind == SS_PAGE) { item *it = screen_item(s, s->sel); if (it && it->help) { s_cpy(msg_buf, it->help, sizeof msg_buf); HELP_VAL(it->val); ov_row = -1; ov = OV_HELP; } }
+    if (k & K_DISP && s->kind == SS_PAGE) { item *it = screen_item(s, s->sel); if (it && it->help) { HELP_SET(it->help); HELP_VAL(it->val); ov_row = -1; ov = OV_HELP; } }
 }
 static int help_from_screen;
 void s9_key(u32 k, u32 held)
@@ -781,11 +787,11 @@ void s9_key(u32 k, u32 held)
         if (k & K_UP) move_row(-1); if (k & K_DOWN) move_row(1);
         if (k & K_LEFT) focus = F_SUB;
         if (k & (K_RIGHT | K_MENU)) activate_row(cur_rowp(), sel_row() % PAGE);
-        if (k & K_DISP) { const row_t *r = cur_rowp(); if (r) { msg_buf[0] = 0; HELP_VAL(r->kind == RK_NOVA ? nv[r->ref]->val : 0);
-            if (r->kind == RK_NAT) nm_help(r->ref, msg_buf, sizeof msg_buf); else if (r->kind == RK_NOVA && nv[r->ref]->help) s_cpy(msg_buf, nv[r->ref]->help, sizeof msg_buf);
-            else if (r->kind == RK_FILM) s_cpy(msg_buf, L2("Film stocks and looks on a shelf:\nload one, then fine-tune it"), sizeof msg_buf);
-            else if (r->kind == RK_LUT) s_cpy(msg_buf, L2("Apply a 3D LUT in the camera's\nown colour stage"), sizeof msg_buf);
-            if (msg_buf[0]) { ov = OV_HELP; ov_row = sel_row() % PAGE; ov_t0 = (int)now; } } }
+        if (k & K_DISP) { const row_t *r = cur_rowp(); if (r) { msg_buf[0] = 0; HELP_SET(msg_buf); HELP_VAL(r->kind == RK_NOVA ? nv[r->ref]->val : 0);
+            if (r->kind == RK_NAT) nm_help(r->ref, msg_buf, sizeof msg_buf); else if (r->kind == RK_NOVA && nv[r->ref]->help) HELP_SET(nv[r->ref]->help);
+            else if (r->kind == RK_FILM) HELP_SET(L2("Film stocks and looks on a shelf:\nload one, then fine-tune it"));
+            else if (r->kind == RK_LUT) HELP_SET(L2("Apply a 3D LUT in the camera's\nown colour stage"));
+            if (help_txt[0]) { ov = OV_HELP; ov_row = sel_row() % PAGE; ov_t0 = (int)now; } } }
     }
 }
 /* ------------------------------------------------------------------ touch
@@ -1067,38 +1073,96 @@ static void draw_popup(void)
     scrollbar(x0 + w - 16, top + 10, h - 20, ov_scroll, 8, ov_n);
 }
 #ifdef NOVA_G80
-/* 29 Dec (#5): Chinese / Japanese have no spaces. Step whole UTF-8 characters (never split one), allow a break before
-   any CJK character except punctuation that must not start a line, and break hard at the last character that fits. */
+/* Line breaking (29 / 30 Dec, #5). Chinese / Japanese have no spaces: step whole UTF-8 characters (never split one) and
+   allow a break between CJK characters, with the usual rules: no line starts with closing punctuation (、。，：；！？）」
+   or ASCII ) , . ; : ! ? %), no line ends with an opening bracket (（「『《【 or ASCII ( [ "). A "good" break (a space,
+   after CJK punctuation, before an opening bracket) wins over a plain one between two characters when it costs at
+   most WRAP_SLACK px of the line: that keeps words such as 相机 / 扩展 together most of the time. */
+#define WRAP_SLACK 96
 static int u8_len(unsigned char c) { return c < 0xc0 ? 1 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4; }
-static int cjk_break_before(const unsigned char *c)
+/* break class of the character at c: 1 must not start a line (after a CJK one a line may break), 2 must not end one, 0 other */
+static int brk_class(const unsigned char *c)
 {
-    if (c[0] < 0xe3) return 0;                                   /* below U+3000: Latin, Cyrillic, Vietnamese ... */
-    if (c[0] == 0xe3 && c[1] == 0x80) return 0;                  /* U+3000..303F: 、。」』 and friends */
-    if (c[0] == 0xef && (c[1] == 0xbc || c[1] == 0xbd)) return 0;   /* U+FF00..FF7F: fullwidth ，：；！？） */
-    return 1;
+    static const char CL[] = ")],.;:!?%", OP[] = "([\"";
+    if (c[0] < 0x80) { for (const char *q = CL; *q; q++) if (*q == c[0]) return 1; for (const char *q = OP; *q; q++) if (*q == c[0]) return 2; return 0; }
+    if ((c[0] & 0xf0) != 0xe0) return 0;
+    u32 cp = (u32)(c[0] & 15) << 12 | (u32)(c[1] & 63) << 6 | (c[2] & 63);
+    if (cp == 0x3008 || cp == 0x300a || cp == 0x300c || cp == 0x300e || cp == 0x3010 || cp == 0xff08 || cp == 0xff3b || cp == 0xff5b || cp == 0x201c || cp == 0x2018) return 2;
+    return (cp >= 0x3000 && cp < 0x3040) || (cp >= 0xff00 && cp < 0xff80) ? 1 : 0;   /* 、。」 ，：；！？） ... */
 }
 static int wrap_lines(const char *s, int maxw, int sx, const char **starts, int *lens, int maxl)
 {
     int n = 0; const char *p = s;
     while (*p && n < maxl) {
-        const char *line = p, *brk = 0; char t[160]; int k = 0;
+        const char *line = p, *good = 0, *any = 0, *prev = 0; int good_w = 0; char t[160]; int k = 0;
         while (*p && *p != '\n') {
             int cl = u8_len((unsigned char)*p), j;
             for (j = 1; j < cl && p[j]; j++) ;
             cl = j;
             if (k + cl > 150) break;
-            if (*p == ' ') brk = p; else if (k > 0 && cjk_break_before((const unsigned char *)p)) brk = p;
+            const unsigned char *c = (const unsigned char *)p, *pv = (const unsigned char *)prev;
+            int cc = brk_class(c), pc = pv ? brk_class(pv) : 0;
+            if (k > 0 && cc != 1 && pc != 2) {                              /* may the line break before this character? */
+                if (*p == ' ' || cc == 2 || pc == 1 && pv[0] >= 0xe3 || *pv == ' ') { good = p; good_w = txt_raw(&F_S9L, 0, 0, t, 0, sx, sx, 0); }
+                else if (c[0] >= 0xe3 || pv[0] >= 0xe3) any = p;           /* U+3000 and up: CJK, kana, Hangul */
+            }
             for (j = 0; j < cl; j++) t[k + j] = p[j]; t[k + cl] = 0;
-            if (k > 0 && txt_raw(&F_S9L, 0, 0, t, 0, sx, sx, 0) > maxw) { if (brk && brk > line) p = brk; break; }
-            k += cl; p += cl;
+            if (k > 0 && txt_raw(&F_S9L, 0, 0, t, 0, sx, sx, 0) > maxw) {
+                const char *b = good && (!any || any < good || good_w >= maxw - WRAP_SLACK) ? good : any ? any : good;
+                if (b && b > line) p = b;
+                break;
+            }
+            k += cl; prev = p; p += cl;
         }
         if (p == line && *p && *p != '\n') p += u8_len((unsigned char)*p);   /* never loop on one character */
-        starts[n] = line; lens[n] = (int)(p - line); n++;
-        if (*p == ' ' || *p == '\n') p++;
+        int len = (int)(p - line); while (len > 0 && line[len - 1] == ' ') len--;
+        starts[n] = line; lens[n] = len; n++;
+        while (*p == ' ') p++;
+        if (*p == '\n') p++;
     }
     return n;
 }
+/* fit a help text into the box: the largest of these sizes at which every line fits (30 Dec, #5: the 482 B English
+   Flicker-safe text and the Chinese ones ran past the 8 lines the box had, and were cut) */
+#define HELP_MAXL 16
+#define HELP_TOP  38                                     /* first baseline below the box top */
+#define HELP_FOOT 16                                     /* below the last line, above the DISP. X tag (34 px) */
+#define HELP_HMAX (478 - 46)
+#define HELP_X1 704
+static const short HELP_FIT[][2] = { {258, 256}, {258, 232}, {138, 256}, {138, 232}, {138, 212}, {138, 196}, {138, 180} };   /* box left edge, text size: wider box first, then smaller text */
+static int help_fit(const char *s, int *x0, int *sx, int *lh, const char **st, int *ln)
+{
+    int n = 0;
+    for (unsigned i = 0; i < sizeof HELP_FIT / sizeof HELP_FIT[0]; i++) {
+        *x0 = HELP_FIT[i][0]; *sx = HELP_FIT[i][1]; *lh = 42 * *sx / 256;
+        int maxl = (HELP_HMAX - HELP_TOP - HELP_FOOT - 34 + *lh) / *lh; if (maxl > HELP_MAXL) maxl = HELP_MAXL;
+        n = wrap_lines(s, HELP_X1 - *x0 - 24, *sx, st, ln, maxl);
+        const char *e = n ? st[n - 1] + ln[n - 1] : s; while (*e == ' ' || *e == '\n') e++;
+        if (!*e) return n;                               /* all of it */
+    }
+    return n;                                            /* still too long at the smallest size: cut (help_audit reports it) */
+}
+#ifdef CUBE_HOST
+#include <stdio.h>
+/* simulator (host/sim.c "Za"): lay out every NOVA help text in the current language and report the ones that do not fit */
+int s9_help_audit(void)
+{
+    int bad = 0;
+    for (int i = 0; i < nnv; i++) {
+        if (!nv[i]->help) continue;
+        const char *st[HELP_MAXL]; int ln[HELP_MAXL], x0, sx, lh, n = help_fit(tr(nv[i]->help), &x0, &sx, &lh, st, ln);
+        const char *e = n ? st[n - 1] + ln[n - 1] : ""; while (*e == ' ' || *e == '\n') e++;
+        if (*e) { bad++; printf("HELP CUT  %-28.28s  %d lines at %d: \"%.40s...\"\n", nv[i]->label, n, sx, e); }
+        else if (sx < 256 || x0 < 258) printf("help big   %-28.28s  %d lines, size %d, box from x %d\n", nv[i]->label, n, sx, x0);
+    }
+    printf("help audit: language %d, %d texts, %d cut\n", i18n_lang(), nnv, bad);
+    return bad;
+}
+#endif
 #else
+#ifdef CUBE_HOST
+int s9_help_audit(void) { return 0; }                     /* the help fit is G80 only */
+#endif
 static int wrap_lines(const char *s, int maxw, int sx, const char **starts, int *lens, int maxl)
 {
     int n = 0; const char *p = s;
@@ -1111,19 +1175,25 @@ static int wrap_lines(const char *s, int maxw, int sx, const char **starts, int 
     return n;
 }
 #endif
+static void put_lines(const char *const *st, const int *ln, int n, int x, int y, int lh, u32 c, int centre, int sx)
+{
+    for (int i = 0; i < n; i++) { char t[160]; int k = 0; for (; k < ln[i] && k < 159; k++) t[k] = st[i][k]; t[k] = 0;
+        int w = centre ? txt_raw(&F_S9L, 0, 0, t, 0, sx, sx, 0) : 0; txt_raw(&F_S9L, centre ? x - w / 2 : x, y + i * lh, t, c, sx, sx, 1); }
+}
 static void draw_lines(const char *s, int x, int y, int maxw, int lh, u32 c, int centre, int sx)
 {
     const char *st[8]; int ln[8]; s = tr(s); int n = wrap_lines(s, maxw, sx, st, ln, 8);
-    for (int i = 0; i < n; i++) { char t[160]; int k = 0; for (; k < ln[i] && k < 159; k++) t[k] = st[i][k]; t[k] = 0;
-        int w = centre ? txt_raw(&F_S9L, 0, 0, t, 0, sx, sx, 0) : 0; txt_raw(&F_S9L, centre ? x - w / 2 : x, y + i * lh, t, c, sx, sx, 1); }
+    put_lines(st, ln, n, x, y, lh, c, centre, sx);
 }
 static void draw_help(void)
 {
     int x0 = 258, x1 = 704, h = 208, rt = ov_row >= 0 ? row_top(ov_row) : 100, y0 = rt + pitch2() / 2 + 2;
 #ifdef NOVA_G80
-    if (!(help_val && (help_val == &cfg.open_gate || help_val == &og_menu || help_val == &og_area))) {   /* 29 Dec (#5): box grows with the text */
-        const char *st[8]; int ln[8], n = wrap_lines(tr(msg_buf), x1 - x0 - 24, 256, st, ln, 8), need = n * 42 + 50;
-        if (need > h) h = need;
+    const char *hst[HELP_MAXL]; int hln[HELP_MAXL], hn = 0, hsx = 256, hlh = 42;
+    int diag = help_val && (help_val == &cfg.open_gate || help_val == &og_menu || help_val == &og_area);
+    if (!diag) {                                         /* 29 / 30 Dec (#5): the box grows with the text, the text shrinks to fit */
+        hn = help_fit(tr(help_txt), &x0, &hsx, &hlh, hst, hln);
+        int need = HELP_TOP + (hn - 1) * hlh + HELP_FOOT + 34; if (need > h) h = need; if (h > HELP_HMAX) h = HELP_HMAX;
     }
 #endif
     if (help_from_screen) y0 = 260;
@@ -1146,7 +1216,11 @@ static void draw_help(void)
                    small(tx, ty + 60, "oversampled", C9_TEXT); } }
     } else
 #endif
+#ifdef NOVA_G80
+    put_lines(hst, hln, hn, x0 + 12, y0 + HELP_TOP, hlh, C9_TEXT, 0, hsx);
+#else
     draw_lines(msg_buf, x0 + 12, y0 + 38, x1 - x0 - 24, 42, C9_TEXT, 0, 256);
+#endif
     frame9(x1 - 86, y0 + h - 34, 80, 28, 0, 2, C9_FRAME); small(x1 - 80, y0 + h - 13, "DISP.", C9_TEXT);
     g_line(x1 - 26, y0 + h - 27, x1 - 14, y0 + h - 13, 2, C9_TEXT); g_line(x1 - 26, y0 + h - 13, x1 - 14, y0 + h - 27, 2, C9_TEXT);
 }

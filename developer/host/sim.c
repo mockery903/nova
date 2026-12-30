@@ -7,7 +7,7 @@
  * v<x>,<y> move (with frames in between, for scripted gestures)
  * S9 menu (pass eveS9UI): E1/E0 option on/off, V1/V0 guide line, i / e Italian / English camera language, Zt,s,r,f jump
  * (tab, sub-tab, row, focus 0 tabs 1 sub-tabs 2 list), Y<key> add a My Menu key, N end the firmware screen of a hand-over,
- * r1/r0 recording, G<item>,<page>,<state> force a native row state, W write NOVA.CFG (printed).
+ * Za help audit (G80: every NOVA help text laid out in the current language; exit code 3 if one is cut), c<n> camera language byte, r1/r0 recording, G<item>,<page>,<state> force a native row state, W write NOVA.CFG (printed).
  * Build: cc -O2 -w -DCUBE_HOST -o host/sim host/sim.c host/nm_mock.c src/s9menu.c src/gfx.c src/menu.c src/pages.c src/feat.c
  *        src/looks.c src/assets.c src/lut3d.c src/cube.c src/opengate.c src/ui.c src/can.c src/filmdb.c */
 #include <stdio.h>
@@ -222,6 +222,7 @@ static void frame(void)
     for (int y0 = 0; y0 < SCR_H; y0 += 48) { g_band(band, y0, 48); menu_draw(); memcpy(bb + y0 * SCR_W, band, sizeof band); }
     if (!menu_is_open()) hud_preview();
 }
+static int audit_fail;                              /* Za: a help text did not fit */
 int main(int argc, char **argv)
 {
     FILE *pf = fopen("../decrypted_v12/program.plaintext.bin", "rb"); if (!pf) pf = fopen("../../decrypted_v12/program.plaintext.bin", "rb");
@@ -234,7 +235,7 @@ int main(int argc, char **argv)
         if (t[0] == '@') { save(dir, t + 1, 1); continue; }
         if (t[0] == '#') { overlay = atoi(t + 1); continue; }
         if (t[0] == 'M') { menu_set_touch_mode(atoi(t + 1)); continue; }
-        if (t[0] == 'Z' && t[1] >= 'a' && t[1] <= 'z') { if (t[1] == 'i') boot_led(NB_INIT); else if (t[1] == 'p') boot_progress(atoi(t + 2)); else if (t[1] == 'r') boot_led(NB_RUNNING); else if (t[1] == 's') cfg.splash = atoi(t + 2); else if (t[1] == 'l') { cfg.lang = atoi(t + 2); i18n_tick(); pages_lang_names(); } continue; }   /* Zl<n>: NOVA language (i18n.c LANGS[])   /* phase 3: start-up indicator */
+        if (t[0] == 'Z' && t[1] >= 'a' && t[1] <= 'z') { if (t[1] == 'i') boot_led(NB_INIT); else if (t[1] == 'p') boot_progress(atoi(t + 2)); else if (t[1] == 'r') boot_led(NB_RUNNING); else if (t[1] == 's') cfg.splash = atoi(t + 2); else if (t[1] == 'l') { cfg.lang = atoi(t + 2); i18n_tick(); pages_lang_names(); } else if (t[1] == 'a') { extern int s9_help_audit(void); if (s9_help_audit()) audit_fail = 1; } continue; }   /* Zl<n>: NOVA language (i18n.c LANGS[])   /* phase 3: start-up indicator */
         if (t[0] == 'h' && t[1] >= '0' && t[1] <= '9') { int x, y, ms = 600; sscanf(t + 1, "%d,%d,%d", &x, &y, &ms); menu_touch(x, y, 1); for (int i = 0; i < ms / 33; i++) { now_ms += 33; menu_tick(now_ms); frame(); } menu_touch(x, y, 2); for (int i = 0; i < 3; i++) { now_ms += 33; menu_tick(now_ms); frame(); } continue; }
         if ((t[0] == 'p' || t[0] == 'u' || t[0] == 'v') && t[1] >= '0' && t[1] <= '9') { int x, y; sscanf(t + 1, "%d,%d", &x, &y); menu_touch(x, y, t[0] == 'p' ? 1 : t[0] == 'u' ? 2 : 3); for (int i = 0; i < 2; i++) { now_ms += 16; menu_tick(now_ms); frame(); } continue; }
         /* S9: */
@@ -242,6 +243,7 @@ int main(int argc, char **argv)
         if (t[0] == 'V') { s9_guide = atoi(t + 1); continue; }
         if (t[0] == 'i' && !t[1]) { nm_mock_lang = 5; continue; }
         if (t[0] == 'e' && !t[1]) { nm_mock_lang = 1; continue; }
+        if (t[0] == 'c' && t[1] >= '0' && t[1] <= '9') { nm_mock_lang = atoi(t + 1); i18n_tick(); pages_lang_names(); continue; }   /* c<n>: camera language byte (i18n.c CAM[]; 0 ja, 6 zhs, 7 zht, 13 ko); with $SIMLFONT for CJK */
         if (t[0] == 'Z') { int a = 0, b2 = 0, c = 0, f = 2; sscanf(t + 1, "%d,%d,%d,%d", &a, &b2, &c, &f); if (!menu_is_open()) menu_open(); s9_goto(a, b2, c, f); continue; }
         if (t[0] == 'Y') { s9_mymenu_add_key((u16)atoi(t + 1)); continue; }
         if (t[0] == 'N') { nm_mock_native_exit(); for (int i = 0; i < 3; i++) { now_ms += 33; menu_tick(now_ms); frame(); } continue; }
@@ -262,5 +264,5 @@ int main(int argc, char **argv)
         if (k) menu_key(k, k);
         for (int i = 0; i < frames; i++) { now_ms += 33; menu_tick(now_ms); frame(); }
     }
-    return 0;
+    return audit_fail ? 3 : 0;
 }

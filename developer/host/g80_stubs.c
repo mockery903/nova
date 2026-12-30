@@ -54,3 +54,8 @@ u32 sscan_flk_base(void) { return 0; }
 u32 sscan_hz_now(void) { return 0; }
 int sscan_locked(void) { return 0; }
 u32 sscan_need_hz(void) { return 0; }
+/* 30 Dec: dial presets (presets.c) and the power-off save (feat.c) */
+int g9_cam_get(int what) { (void)what; return 0; }
+int g9_cam_set(int what, u32 v) { (void)what; (void)v; return 0; }
+u32 p_keyw(int i) { (void)i; return 0; }
+int p_off_mode(void) { return 0; }
