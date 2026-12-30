@@ -51,7 +51,7 @@ What the words mean:
 | Real-Time LUTs (Live LUT), own `.cube` files | Yes | Yes |
 | V-Log L | Yes | Yes |
 | V-Log L always at full strength; its Live LUT tables load the whole V-Log L film | Not on this model | Yes, camera-tested |
-| Flat-8: flat recording curve made for 8-bit files, with decode LUTs for the computer (`docs/luts/`) | Not on this model | Built, not yet camera-tested |
+| Flat-8: flat recording curve made for 8-bit files, with decode LUTs for the computer (`docs/luts/`) | Not on this model | Camera-tested once: records full range, tones match V-Log L after the LUT. Reduced saturation (80 %) not yet camera-tested |
 | Cinelike D and Cinelike V | Yes (added to Photo Style) | Camera has its own |
 | L.Monochrome D | Yes | Yes |
 | Tone tuner and colour mixer | Yes | Yes |

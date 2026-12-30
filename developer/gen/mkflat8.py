@@ -28,7 +28,9 @@ Outputs (default paths):
     ../docs/luts/*.cube               Flat-8 -> V-Log L (V-Gamut), Flat-8 -> V-Log L (709 colour), Flat-8 -> Rec.709 (33^3)
     ../docs/luts/FLAT8709.CUB         Flat-8 -> Rec.709, 17^3, 8.3 name: for a:\\LUTS\\ on the card (View Assist)
 
-usage: python gen/mkflat8.py [--nsat 20000] [--read 4] [--lo 0] [--hi 255] [--size 33] [--check] [--no-write]
+usage: python gen/mkflat8.py [--nsat 20000] [--read 4] [--lo 0] [--hi 255] [--sat 80] [--size 33] [--check] [--no-write]
+  --sat        chroma gain of Flat-8's colour family in % of the camera's Standard family (default 80: keeps a clipped
+               channel inside 0..255 after the camera's chroma stage; measured on the G80, see the comment at the row)
   --lo / --hi  bottom and top 8-bit code of the curve (default full range 0..255; e.g. --lo 16 --hi 235 if recordings turn
                out to clip outside 16..235). A record always starts at 0, so with --lo > 0 the first segment ramps 0 -> lo.
   --check      exit 1 if the committed outputs differ from what would be written
@@ -152,6 +154,7 @@ def main():
     ap.add_argument('--nsat', type=float, default=20000.0, help='electrons at sensor clip (base ISO)')
     ap.add_argument('--read', type=float, default=4.0, help='read noise, electrons')
     ap.add_argument('--lo', type=float, default=0.0); ap.add_argument('--hi', type=float, default=255.0)
+    ap.add_argument('--sat', type=float, default=80.0, help='chroma gain of the Flat-8 colour family, %% of the Standard family')
     ap.add_argument('--size', type=int, default=33, help='nodes per axis of the PC .cube files')
     ap.add_argument('--check', action='store_true'); ap.add_argument('--no-write', action='store_true')
     A = ap.parse_args(); check = A.check or A.no_write
@@ -167,7 +170,7 @@ def main():
     refl, vfit = S[1], S[0]
     grey = 0.18 / refl                                     # x of an 18 % grey exposed for V-Log L
 
-    print('Flat-8  a = r^2/N = %.6f (N = %g e-, r = %g e-), codes %g..%g' % (a, A.nsat, A.read, A.lo, A.hi))
+    print('Flat-8  a = r^2/N = %.6f (N = %g e-, r = %g e-), codes %g..%g, chroma gain %g %%' % (a, A.nsat, A.read, A.lo, A.hi, A.sat))
     print('  one code = %.2f sigma of one sensor pixel at base ISO (upper range)' % (2 * math.sqrt(A.nsat) * (math.sqrt(a + 1) - math.sqrt(a)) / (A.hi - A.lo)))
     print('  record: %s' % ','.join(map(str, rec)))
     print('  fit error against the formula over 0..clip: max %.2f code, rms %.2f code' % (emax, erms))
@@ -203,7 +206,15 @@ def main():
 
     # ---- looks.c / filmdb.c rows (G80 only: the GX80 payload has no room) ----
     m = re.search(r'^ \{"V-Log L \(709 colour\)",.*?\{[0-9,]+\},(.*)\},$', lsrc, re.M); assert m, 'V-Log L (709 colour) row not found in looks.c'
-    row = ' {"%s","%s",{%s},%s},' % (NAME, DESC, ','.join(map(str, rec)), m.group(1))       # colour fields as V-Log L (709 colour)
+    # colour: the family of V-Log L (709 colour) = the camera's Standard family, with its 8 global chroma gains (2 x 4 u16,
+    # 128 = 1.0) scaled by --sat. The camera applies them after the tone curve, on Y/Cb/Cr. They are tuned for the Standard
+    # curve; Flat-8 has 2-3x its contrast in the top stops, so the same gains push a clipped channel past 255 (camera test
+    # 30 Dec, warm light: file R up to 288 after Y/Cb/Cr -> RGB, overshoot (R-Y)/(255-Y) median 1.09, p95 1.17).
+    fm = re.match(r'(fam_\d+),(.*)$', m.group(1)); assert fm, 'V-Log L (709 colour) has no colour family'
+    fam = c_array(fm.group(1), lsrc); assert len(fam) == 144
+    for j in range(8):
+        v = min(255, int(round((fam[2 * j] | fam[2 * j + 1] << 8) * A.sat / 100.0))); fam[2 * j], fam[2 * j + 1] = v & 255, v >> 8
+    row = ' {"%s","%s",{%s},(const unsigned char[144]){%s},%s},' % (NAME, DESC, ','.join(map(str, rec)), ','.join(map(str, fam)), fm.group(2))
     put(os.path.join(SRC, 'looks.c'), patch(lsrc, 'look', row, r'^\};\n(?=#ifdef NOVA_G80\nconst int n_looks=|const int n_looks=)', r'const int n_looks=', 'n_looks'), check, changed)
     fsrc = open(os.path.join(SRC, 'filmdb.c')).read()
     frow = ' {"%s","NOVA LAB","%s","%s","8-BIT","Formula",200,5,1,1,3,3,0,2,0,{{0,26},{0,26},{2,190},{0,238},{0,238}},"NOVA LAB","FLAT-8","F8","8-BIT  FULL RANGE"},' % (NAME, NAME, DESC)

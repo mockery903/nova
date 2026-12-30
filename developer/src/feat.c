@@ -172,7 +172,7 @@ void feat_apply_look(void)
         g_tune = 0;
     }
     if (!lrec && cfg.lmonod) mg_lmonod_install();                       /* camera's L.Monochrome rows -> Panasonic L.Monochrome D (G9 record) */
-    if (have_look) { if (cfg.look_colour || lutfilm) family_edit_all(5, fam_from_look, (void *)LK); look_on = 1; }
+    if (have_look) { if (cfg.look_colour || lutfilm || look_flat8(cfg.look)) family_edit_all(5, fam_from_look, (void *)LK); look_on = 1; }   /* Flat-8: always its own family (chroma gain 80 %: the Standard gains push a clipped channel past 255 on this curve) */
     if (cfg.look_sat && !cfg.live) family_edit_all(5, fam_sat, 0);
     if (mixer_active()) family_edit_all(5, fam_mixer, 0);
     int film_missing = 0;

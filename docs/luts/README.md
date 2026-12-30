@@ -16,4 +16,8 @@ Notes
 - The LUTs expect full-range code values (0-255). Set the clip to full / data levels if your editor reads it as video
   levels and the picture looks too dark and too contrasty.
 - Do not copy the two V-Log files to the card: the camera would treat them as LUTs for V-Log footage.
-- Status: built, not yet tested on a camera.
+- Flat-8 records colour at 80 % of the camera's Standard saturation. With the full saturation a bright red or orange
+  area went past the top code after conversion to RGB. Add saturation in the grade. Keep the Photo Style's Saturation at 0
+  or lower while Flat-8 is loaded.
+- Status: first camera test done (full range 0-255 recorded, tones match V-Log L after the LUT). The 80 % saturation is
+  not yet camera-tested.
