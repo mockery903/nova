@@ -232,6 +232,9 @@ void feat_apply_rec_limit(void)
  * ALL-I flag, type 2 = unlisted): every G80 record below is byte-identical to the GX80 record of the id it replaces
  * (12 Dec 2026), and the mode -> encoder entry map is identical for all 199 modes. Order follows VQN. */
 static const u8 VQ_ID[] = { 0, 0x2f, 0x32, 0x39, 0x30, 0x33, 0x3a, 0x31, 0x34 };
+#ifndef OFF_DIAG
+#define OFF_DIAG 1                                       /* 30 Dec test build: a:\OFFDIAG.TXT at the power-off save (set 0 for release) */
+#endif
 #define G80A(h, l) (((u32)(h) << 12) | (u32)(l))       /* G80 address in two parts: kept out of the v1.2 address rewrite */
 #else
 static const u8 VQ_ID[] = { 0, 0x2a, 0x2d, 0x34, 0x2b, 0x2e, 0x35, 0x2c, 0x2f };
@@ -1827,10 +1830,24 @@ void feat_autosave_tick(u32 now, int open)
     { static int was_open; if (nova_raw_keys() || (open && !was_open)) as_any_t = now ? now : 1;
       if (was_open && !open) { as_force = 1; as_change_t = 0; } was_open = open; }   /* b23: menu closed -> save now if anything changed */
 #ifdef NOVA_G80
-    { extern int p_off_mode(void); static int off_done;                 /* 30 Dec: the power switch went off: save once at once if anything changed */
-      if (!off_done && as_init && nova_running() && !p_recording() && p_off_mode()) {
-          off_done = 1; int n = cfg_serialize(nova_scratch);
-          if (fnv(nova_scratch, n) != as_written) cfg_write_now();
+    { extern int p_off_mode(void); static int off_done; static u32 off_t0, rec_n;   /* 30 Dec: the power switch went off: save at once if anything changed */
+      if (!off_done && p_off_mode()) {
+          if (!off_t0) off_t0 = now ? now : 1;
+          int rec = p_recording(), run = nova_running();
+          if (rec) rec_n++;
+          if (!rec && run && as_init) {
+              off_done = 1; int n = cfg_serialize(nova_scratch); int dirty = fnv(nova_scratch, n) != as_written;
+#if OFF_DIAG
+              char d[96], *q = d; q = s_cat(q, "off dirty="); q += fmt_int(q, dirty); q = s_cat(q, " rec_ticks="); q += fmt_int(q, (int)rec_n);
+              q = s_cat(q, " ms="); q += fmt_int(q, (int)(now - off_t0)); q = s_cat(q, " app="); q += fmt_int(q, (int)p_peek32(0x01d6dbd4)); *q++ = '\n'; *q = 0;
+              p_file_write("a:\\OFFDIAG.TXT", d, (u32)(q - d));
+#endif
+              int r = dirty ? cfg_write_now() : 9;
+#if OFF_DIAG
+              q = s_cat(q - 1, " r="); q += fmt_int(q, r); *q++ = '\n'; *q = 0;
+              p_file_write("a:\\OFFDIAG.TXT", d, (u32)(q - d));
+#endif
+              (void)r; }
           return; } }
 #endif
     if (!nova_running() || now - as_check_t < 500) return;
