@@ -174,7 +174,7 @@ static void fnk_fire(int s, int pressed)                      /* key task */
     if (id == G9P_FN_OPEN_NOVA) { if (pressed) nova_request_open(); return; }
     if (id == G9P_FN_FALSE_COLOUR) { if (pressed) { extern volatile int fc_request; fc_request = 1; } return; }
     if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { if (pressed) pre_fn(id - G9P_FN_PRESET); return; }   /* 29 Dec: presets */
-    if (id == G9P_FN_AFFAR) { extern volatile int aff_hold; aff_hold = pressed; return; }   /* 30 Dec: AF Far while held */
+    if (id == G9P_FN_AFFAR) { void aff_key(int pressed); aff_key(pressed); return; }   /* 30 Dec: AF Far while held, double tap locks */
     if (id == G9FN_AF_SCOPE) { if (pressed) g9_fn_queue(id, 1); else if (cfg.g9_af_hold) g9_fn_queue(id, 0); return; }
     if (pressed) g9_fn_queue(id, 1);
 }

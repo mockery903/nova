@@ -791,11 +791,17 @@ void ovl_tick(u32 now)
                 if (bs && p < c + 148) { btp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
                           while (sep < 8) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
+              char *afp = 0;
+              { extern int aff_tag(char *b); char x[8]; int as = pbm ? 0 : aff_tag(x);                           /* 30 Dec (owner): AF row, AF Far acting */
+                if (as && p < c + 148) { afp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
+                          while (sep < 9) { *p++ = '\x01'; sep++; }
+                          for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
               for (const char *r = c; ; ) { const char *e0 = r; while (*r && *r != '\x01') r++;   /* rows, and the widest name: the box */
                   if (r > e0) { char nm[64]; int n = (int)(r - e0) < 63 ? (int)(r - e0) : 63; for (int i = 0; i < n; i++) nm[i] = e0[i]; nm[n] = 0;
                                 rows++; int a = g_text_w(&F_MD, nm); if (a > cw) cw = a; }                       /* is only as wide as the text */
                   if (!*r) break; r++; }
-              { static const char *const tg[10] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE" }; int tw = 0; for (int i = 0; i < 10; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;
+              { static const char *const tg[11] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE", "AF" }; int tw = 0; for (int i = 0; i < 11; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;
+              if (afp && rows * 24 * cw > COL_W * COL_H) { *afp = 0; rows--; }
               if (btp && rows * 24 * cw > COL_W * COL_H) { *btp = 0; rows--; }              /* BATT first, then PRE, VIEW, RACK */
               if (prp && rows * 24 * cw > COL_W * COL_H) { *prp = 0; rows--; hol &= ~256; }
               if (vwp && rows * 24 * cw > COL_W * COL_H) { *vwp = 0; rows--; hol &= ~128; }   /* VIEW, then RACK, only while the sprite fits */

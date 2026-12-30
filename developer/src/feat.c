@@ -1532,13 +1532,13 @@ static void chip_alpha(int w, int h, int a)               /* fade: scale the alp
 void feat_draw_tag(int x, int y, int w, int h, const char *t, int hollow);
 void feat_draw_tags(int w, const char *b, int hol)
 {
-    static const char *const tg[10] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE" };   /* 29 Dec: row 7 PRE (presets), row 8 BATT; hol bit 4: the SYNC row shows a shutter angle;
+    static const char *const tg[11] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE", "AF" };   /* 30 Dec: row 9 AF (AF Far) */   /* 29 Dec: row 7 PRE (presets), row 8 BATT; hol bit 4: the SYNC row shows a shutter angle;
                                                                                         row 4 EXPO, hollow = bit 5 (22 Dec) */
-    int tw = 0, y = 2; for (int r = 0; r < 10; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
-    for (int r = 0; r < 9 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
+    int tw = 0, y = 2; for (int r = 0; r < 11; r++) { int a = g_text_w(&F_SM, tg[r]); if (a > tw) tw = a; } tw += 12;
+    for (int r = 0; r < 10 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
-        feat_draw_tag(0, y, tw, 20, tg[r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r == 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        feat_draw_tag(0, y, tw, 20, tg[r == 9 ? 10 : r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
         g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
     }
@@ -2510,11 +2510,20 @@ void rack_assigned(int on, int slot) { rack_own = on ? rack_slot_bit(slot) : 0; 
 /* 30 Dec 2026 (issue #10, docs/G80-AF-NEARFAR.md): AF FAR. The AF picker reads its near / far rule from the halfword at
  * 0x50a60 (through S+0x730); stock 0x0200 = nearest scored area, bit 11 set (0x0a00) = farthest scored area. Live USB test
  * 30 Dec: the write acts on the next half-press, no restart, and AFS then focused the background. A physical Fn button
- * holds it (key task sets aff_hold), a touch Fn tap toggles it (aff_tap). NOVA's task writes the lever, only while it
- * reads 0x0200 or 0x0a00. RAM only: a cold start reloads the stock value. */
+ * holds it and a double tap locks / unlocks it (owner test 30 Dec, AFS PASS); a touch Fn tap toggles it (aff_tap). NOVA's
+ * task writes the lever, only while it reads 0x0200 or 0x0a00; the AF row of the tag column says "Far" while it acts.
+ * RAM only: a cold start reloads the stock value. */
 #define AFF_LEVER (0x50a6u << 4)
 volatile int aff_hold, aff_tap;
 static int aff_tog, aff_cur, aff_bad;
+static u32 aff_t, aff_up;                                          /* key task: press time, end of the last short press (0 none) */
+void aff_key(int pressed)                                          /* key task: a physical AF Far button */
+{
+    u32 now = p_ticks();
+    if (pressed) { if (aff_up && now - aff_up < 350u) { aff_tap++; aff_up = 0; aff_t = 0; } else aff_t = now; aff_hold = 1; }
+    else { aff_hold = 0; aff_up = aff_t && now - aff_t < 350u ? (now ? now : 1) : 0; }
+}
+int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, tr("Far")); return 1; }   /* AF row of the tag column */
 void aff_tick(void)                                               /* NOVA's task */
 {
     int t = aff_tap;
@@ -2524,7 +2533,6 @@ void aff_tick(void)                                               /* NOVA's task
     u16 v = p_peek16(AFF_LEVER);
     if (v != 0x0200 && v != 0x0a00) { if (!aff_bad) { aff_bad = 1; feat_note(tr("AF Far: AF data differs"), 2000); } aff_tog = 0; return; }
     p_poke16(AFF_LEVER, want ? 0x0a00 : 0x0200); aff_cur = want;
-    feat_note(want ? tr("AF Far on") : tr("AF Far off"), 1000);
 }
 void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
