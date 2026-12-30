@@ -2860,14 +2860,14 @@ Steps of the Cycle B button
 Presets
 =? Předvolby
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Uložené vzhledy pro tlačítka NOVA Fn. Ne během nahrávání
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Uložená nastavení pro tlačítka NOVA Fn a volič režimů. Ne během nahrávání
 
  of 6 set
 =?  z 6 nastaveno
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Uložené vzhledy: uložte LUT, film, View Assist, posun expozice a závěrku a vyvolejte je tlačítkem NOVA Fn (Předvolba 1..6, Cyklus A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Uložená nastavení: uložte nastavení vzhledu, fotoaparátu a záznamu a vyvolejte je tlačítkem NOVA Fn (Předvolba 1..6, Cyklus A / B) nebo voličem režimů (C1, C2, Kreativní video, všechny ostatní polohy)
 
  A/B 
 =?  A/B 
@@ -2919,3 +2919,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  v tomto režimu ne
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Měkký
+
+Fine
+= Jemný
+
+Finer
+= Jemnější
+
+Finest
+= Nejjemnější
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Kvalita záznamu
+
+4K bitrate
+= 4K datový tok
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Zvýší 4K 30p a open gate 4:3 30p z 96 na 120 Mbps pro jemnější detail. 25p a 24p zůstávají na 96 Mbps. Vyžaduje kartu U3 / V30. Při každém startu zpět na Fotoaparát
+
+Detail
+= Detail
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Doostření a redukce šumu ve videu a živém náhledu. Měkký: žádné doostření ve fotoaparátu. Hrany zůstanou čisté pro střih. Doostřete ve střihovém programu. Fotoaparát: nastavení Stylu snímků. Jemný, Jemnější a Nejjemnější přidávají doostření a snižují redukci šumu. Více detailu znamená i více šumu a obojí spotřebuje více datového toku. V tmavých nebo rušných scénách může Nejjemnější vypadat kostičkovaněji než Fotoaparát. Výsledek posuzujte na souboru
+
+Format
+= Formát
+
+Adjusted
+= Upraveno
+
+Neutral
+= Neutrální
+
+Smooth ISO 
+= Plynulé ISO 
+
+Tone 
+= Tón 
+
+Guide 
+= Rámeček 
+
+Tone and mixer
+= Tón a mixér
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Zap.: předvolba nastaví každou hodnotu Ladění tónů a Mixéru barev podle uložení
+
+Smooth ISO
+= Plynulé ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Zap.: předvolba nastaví Plynulé ISO, Volič EC a obě rychlosti přechodu podle uložení. Plynulé ISO působí jen v Kreativní video M
+
+On: the preset sets the Detail row shown here
+=? Zap.: předvolba nastaví zde zobrazený řádek Detail
+
+On: the preset sets the 4K bitrate shown here
+=? Zap.: předvolba nastaví zde zobrazený 4K datový tok
+
+On: the preset sets the frame guide shown here
+=? Zap.: předvolba nastaví zde zobrazený rámeček
+
+Mode dial
+= Volič režimů
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Otočení voliče režimů do této polohy vyvolá předvolbu. Ruční změny platí, dokud se volič nepohne. Žádné: zpět na nastavení z doby před předvolbami
+
+Creative Video
+= Kreativní video
+
+All other positions
+= Všechny ostatní polohy
+
+NOVA Fn / Presets
+= NOVA Fn / Předvolby
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Které tlačítko Fn fotoaparátu spouští kterou funkci NOVA, a předvolby NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Datový tok: tabulky fotoaparátu nejsou podle očekávání, beze změny
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Datový tok 120 Mbps: 4K 30p a open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Datový tok 120 Mbps: některé režimy nejsou podle očekávání, ponecháno podle fotoaparátu

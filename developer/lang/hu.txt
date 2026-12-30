@@ -2860,14 +2860,14 @@ Steps of the Cycle B button
 Presets
 =? Előbeállítások
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Mentett lookok a NOVA Fn gombokhoz. Felvétel közben nem
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Mentett beállítások a NOVA Fn gombokhoz és a módválasztóhoz. Felvétel közben nem
 
  of 6 set
 =?  / 6 beállítva
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Mentett lookok: rögzítsd a LUT-ot, a filmet, a View Assistot, az expozíció-eltolást és a zárat, majd hívd elő őket egy NOVA Fn gombbal (Előbeállítás 1..6, Ciklus A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Mentett beállítások: rögzítsd a look-, kamera- és felvételi beállításokat, majd hívd elő őket egy NOVA Fn gombbal (Előbeállítás 1..6, Ciklus A / B) vagy a módválasztóval (C1, C2, Kreatív videó, minden más állás)
 
  A/B 
 =?  A/B 
@@ -2919,3 +2919,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  ebben a módban nem
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Lágy
+
+Fine
+= Finom
+
+Finer
+= Finomabb
+
+Finest
+= Legfinomabb
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Felvételi minőség
+
+4K bitrate
+= 4K bitráta
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? A 4K 30p-t és az open gate 4:3 30p-t 96-ról 120 Mbps-ra emeli a finomabb részletekért. A 25p és a 24p 96 Mbps-on marad. U3 / V30 kártya kell. Minden indításkor vissza: Kamera
+
+Detail
+= Részlet
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Élesítés és zajcsökkentés videóban és élő nézetben. Lágy: nincs élesítés a kamerában. A szélek tiszták maradnak a vágáshoz. Élesíts a vágóprogramban. Kamera: a Fotóstílus beállításai. A Finom, Finomabb és Legfinomabb élesítést ad és csökkenti a zajcsökkentést. Több részlet több zajt is jelent, és mindkettő több bitrátát használ. Sötét vagy zsúfolt jelenetekben a Legfinomabb kockásabbnak tűnhet, mint a Kamera. Az eredményt a fájlon ítéld meg
+
+Format
+= Formátum
+
+Adjusted
+= Módosított
+
+Neutral
+= Semleges
+
+Smooth ISO 
+= Smooth ISO 
+
+Tone 
+= Tónus 
+
+Guide 
+= Keret 
+
+Tone and mixer
+= Tónus és keverő
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Be: az előbeállítás a Tónushangoló és a Színkeverő minden értékét a rögzített módon állítja be
+
+Smooth ISO
+= Smooth ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Be: az előbeállítás a Smooth ISO-t, az EC tárcsát és mindkét átmeneti sebességet a rögzített módon állítja be. A Smooth ISO csak Kreatív videó M módban hat
+
+On: the preset sets the Detail row shown here
+=? Be: az előbeállítás az itt látható Részlet sort állítja be
+
+On: the preset sets the 4K bitrate shown here
+=? Be: az előbeállítás az itt látható 4K bitrátát állítja be
+
+On: the preset sets the frame guide shown here
+=? Be: az előbeállítás az itt látható képkeretet állítja be
+
+Mode dial
+= Módválasztó
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? A módválasztót erre az állásra fordítva előjön az előbeállítás. A kézi módosítások addig maradnak, amíg a tárcsa el nem mozdul. Nincs: vissza az előbeállítások előtti beállításokhoz
+
+Creative Video
+= Kreatív videó
+
+All other positions
+= Minden más állás
+
+NOVA Fn / Presets
+= NOVA Fn / Előbeállítások
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Melyik kamera Fn gomb melyik NOVA funkciót futtatja, és a NOVA előbeállítások
+
+Bitrate: camera tables not as expected, not changed
+=? Bitráta: a kamera táblázatai nem a várt módon, nincs változtatás
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bitráta 120 Mbps: 4K 30p és open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bitráta 120 Mbps: néhány mód nem a várt módon, a kamera értéke marad

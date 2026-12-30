@@ -2893,14 +2893,14 @@ Steps of the Cycle B button
 Presets
 =? Préréglages
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Looks enregistrés pour les touches NOVA Fn. Pas pendant l'enregistrement
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Réglages enregistrés pour les touches NOVA Fn et la molette de mode. Pas pendant l'enregistrement
 
  of 6 set
 =?  sur 6 définis
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Looks enregistrés : capturez la LUT, le film, View Assist, la correction d'exposition et l'obturateur, puis rappelez-les avec une touche NOVA Fn (Préréglage 1..6, Cycle A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Réglages enregistrés : capturez les réglages de look, d'appareil et d'enregistrement, puis rappelez-les avec une touche NOVA Fn (Préréglage 1..6, Cycle A / B) ou la molette de mode (C1, C2, Films créatifs, toutes les autres positions)
 
  A/B 
 =?  A/B 
@@ -2952,3 +2952,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  pas dans ce mode
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Doux
+
+Fine
+= Fin
+
+Finer
+= Plus fin
+
+Finest
+= Très fin
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Qualité d'enregistrement
+
+4K bitrate
+= Débit 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Passe la 4K 30p et l'open gate 4:3 30p de 96 à 120 Mbps pour plus de détail. 25p et 24p restent à 96 Mbps. Carte U3 / V30 nécessaire. Retour à Appareil à chaque démarrage
+
+Detail
+= Détail
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Accentuation et réduction du bruit en vidéo et en visée directe. Doux : pas d'accentuation dans l'appareil. Les contours restent propres pour le montage. Accentuez dans votre logiciel de montage. Appareil : les réglages du Style photo. Fin, Plus fin et Très fin ajoutent de l'accentuation et réduisent moins le bruit. Plus de détail veut aussi dire plus de bruit, et les deux consomment plus de débit. Dans les scènes sombres ou chargées, Très fin peut paraître plus pixellisé qu'Appareil. Jugez le résultat sur le fichier
+
+Format
+= Format
+
+Adjusted
+= Ajusté
+
+Neutral
+= Neutre
+
+Smooth ISO 
+= ISO fluide 
+
+Tone 
+= Tons 
+
+Guide 
+= Cadre 
+
+Tone and mixer
+= Tons et mélangeur
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Oui : le préréglage applique toutes les valeurs du Réglage des tons et du Mélangeur de couleurs telles que capturées
+
+Smooth ISO
+= ISO fluide
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Oui : le préréglage applique ISO fluide, la Molette EC et les deux vitesses de transition telles que capturées. ISO fluide n'agit qu'en Films créatifs M
+
+On: the preset sets the Detail row shown here
+=? Oui : le préréglage applique la ligne Détail affichée ici
+
+On: the preset sets the 4K bitrate shown here
+=? Oui : le préréglage applique le Débit 4K affiché ici
+
+On: the preset sets the frame guide shown here
+=? Oui : le préréglage applique le cadre guide affiché ici
+
+Mode dial
+= Molette de mode
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Tourner la molette de mode sur cette position rappelle le préréglage. Les changements faits à la main durent jusqu'au prochain mouvement de la molette. Aucune : retour aux réglages d'avant les préréglages
+
+Creative Video
+= Films créatifs
+
+All other positions
+= Toutes les autres positions
+
+NOVA Fn / Presets
+= NOVA Fn / Préréglages
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Quelle touche Fn de l'appareil lance quelle fonction NOVA, et les préréglages NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Débit : tables de l'appareil inattendues, rien n'est changé
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Débit 120 Mbps : 4K 30p et open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Débit 120 Mbps : certains modes inattendus, valeur de l'appareil gardée

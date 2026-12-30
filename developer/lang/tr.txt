@@ -2862,14 +2862,14 @@ Steps of the Cycle B button
 Presets
 =? Ön ayarlar
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? NOVA Fn tuşları için kayıtlı görünümler. Kayıt sırasında olmaz
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? NOVA Fn tuşları ve mod kadranı için kayıtlı ayarlar. Kayıt sırasında olmaz
 
  of 6 set
 =?  / 6 ayarlı
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Kayıtlı görünümler: LUT, film, Görüntü Yardımı, pozlama ofseti ve deklanşörü kaydedin, sonra bir NOVA Fn tuşuyla çağırın (Ön ayar 1..6, Döngü A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Kayıtlı ayarlar: görünüm, kamera ve kayıt ayarlarını kaydedin, sonra bir NOVA Fn tuşuyla (Ön ayar 1..6, Döngü A / B) veya mod kadranıyla (C1, C2, Yaratıcı Video, diğer tüm konumlar) çağırın
 
  A/B 
 =?  A/B 
@@ -2921,3 +2921,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  bu modda olmaz
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Yumuşak
+
+Fine
+= İnce
+
+Finer
+= Daha ince
+
+Finest
+= En ince
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Kayıt kalitesi
+
+4K bitrate
+= 4K bit hızı
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? 4K 30p ve open gate 4:3 30p'yi daha ince detay için 96'dan 120 Mbps'ye çıkarır. 25p ve 24p 96 Mbps'de kalır. U3 / V30 kart gerekir. Her açılışta Kamera'ya döner
+
+Detail
+= Detay
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Video ve canlı görüntüde keskinleştirme ve gürültü azaltma. Yumuşak: kamerada keskinleştirme yok. Kenarlar kurgu için temiz kalır. Keskinleştirmeyi kurgu programında yapın. Kamera: Fotoğraf stili ayarları. İnce, Daha ince ve En ince keskinleştirme ekler ve gürültü azaltmayı düşürür. Daha fazla detay daha fazla gürültü de demektir ve ikisi de bit hızından daha çok kullanır. Karanlık veya kalabalık sahnelerde En ince, Kamera'dan daha bloklu görünebilir. Sonucu dosyada değerlendirin
+
+Format
+= Format
+
+Adjusted
+= Ayarlı
+
+Neutral
+= Nötr
+
+Smooth ISO 
+= Yumuşak ISO 
+
+Tone 
+= Ton 
+
+Guide 
+= Kılavuz 
+
+Tone and mixer
+= Ton ve karıştırıcı
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Açık: ön ayar her Ton ayarı ve Renk karıştırıcı değerini kaydedildiği gibi ayarlar
+
+Smooth ISO
+= Yumuşak ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Açık: ön ayar Yumuşak ISO'yu, Telafi kadranını ve iki geçiş hızını kaydedildiği gibi ayarlar. Yumuşak ISO yalnızca Yaratıcı Video M'de çalışır
+
+On: the preset sets the Detail row shown here
+=? Açık: ön ayar burada gösterilen Detay satırını ayarlar
+
+On: the preset sets the 4K bitrate shown here
+=? Açık: ön ayar burada gösterilen 4K bit hızını ayarlar
+
+On: the preset sets the frame guide shown here
+=? Açık: ön ayar burada gösterilen kadraj kılavuzunu ayarlar
+
+Mode dial
+= Mod kadranı
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Mod kadranını bu konuma çevirmek ön ayarı çağırır. Elle yapılan değişiklikler kadran hareket edene kadar geçerlidir. Yok: ön ayarlardan önceki ayarlara dönülür
+
+Creative Video
+= Yaratıcı Video
+
+All other positions
+= Diğer tüm konumlar
+
+NOVA Fn / Presets
+= NOVA Fn / Ön ayarlar
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Hangi kamera Fn tuşunun hangi NOVA işlevini çalıştırdığı ve NOVA ön ayarları
+
+Bitrate: camera tables not as expected, not changed
+=? Bit hızı: kamera tabloları beklendiği gibi değil, değiştirilmedi
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bit hızı 120 Mbps: 4K 30p ve open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bit hızı 120 Mbps: bazı modlar beklendiği gibi değil, kamera değerinde kaldı

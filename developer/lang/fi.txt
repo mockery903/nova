@@ -2883,14 +2883,14 @@ Steps of the Cycle B button
 Presets
 =? Esiasetukset
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Tallennetut lookit NOVA Fn -painikkeille. Ei tallennuksen aikana
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Tallennetut asetukset NOVA Fn -painikkeille ja tilanvalitsimelle. Ei tallennuksen aikana
 
  of 6 set
 =?  / 6 asetettu
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Tallennetut lookit: tallenna LUT, filmi, View Assist, valotuksen siirto ja suljin ja palauta ne NOVA Fn -painikkeella (Esiasetus 1..6, Kierto A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Tallennetut asetukset: tallenna lookin, kameran ja tallennuksen asetukset ja palauta ne NOVA Fn -painikkeella (Esiasetus 1..6, Kierto A / B) tai tilanvalitsimella (C1, C2, Luova video, kaikki muut asennot)
 
  A/B 
 =?  A/B 
@@ -2942,3 +2942,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  ei tässä tilassa
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Pehmeä
+
+Fine
+= Hieno
+
+Finer
+= Hienompi
+
+Finest
+= Hienoin
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Tallennuslaatu
+
+4K bitrate
+= 4K-bittinopeus
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Nostaa 4K 30p:n ja open gate 4:3 30p:n 96:sta 120 Mbps:iin hienompaa yksityiskohtaa varten. 25p ja 24p pysyvät 96 Mbps:ssä. Vaatii U3 / V30 -kortin. Takaisin Kameraan joka käynnistyksessä
+
+Detail
+= Tarkkuus
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Terävöinti ja kohinanvaimennus videossa ja live view'ssä. Pehmeä: ei terävöintiä kamerassa. Reunat pysyvät puhtaina editointia varten. Terävöi editointiohjelmassa. Kamera: Kuvatyylin asetukset. Hieno, Hienompi ja Hienoin lisäävät terävöintiä ja vähentävät kohinanvaimennusta. Enemmän yksityiskohtaa tarkoittaa myös enemmän kohinaa, ja molemmat vievät enemmän bittinopeutta. Tummissa tai vilkkaissa kohtauksissa Hienoin voi näyttää palikkaisemmalta kuin Kamera. Arvioi tulos tiedostosta
+
+Format
+= Formaatti
+
+Adjusted
+= Säädetty
+
+Neutral
+= Neutraali
+
+Smooth ISO 
+= Smooth ISO 
+
+Tone 
+= Sävy 
+
+Guide 
+= Kehys 
+
+Tone and mixer
+= Sävy ja mikseri
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Päällä: esiasetus asettaa jokaisen Sävysäätimen ja Värimikserin arvon tallennetun mukaan
+
+Smooth ISO
+= Smooth ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Päällä: esiasetus asettaa Smooth ISO:n, EC-valitsimen ja molemmat siirtymänopeudet tallennetun mukaan. Smooth ISO toimii vain Luova video M -tilassa
+
+On: the preset sets the Detail row shown here
+=? Päällä: esiasetus asettaa tässä näkyvän Tarkkuus-rivin
+
+On: the preset sets the 4K bitrate shown here
+=? Päällä: esiasetus asettaa tässä näkyvän 4K-bittinopeuden
+
+On: the preset sets the frame guide shown here
+=? Päällä: esiasetus asettaa tässä näkyvän kehyksen
+
+Mode dial
+= Tilanvalitsin
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Tilanvalitsimen kääntäminen tähän asentoon palauttaa esiasetuksen. Käsin tehdyt muutokset pysyvät, kunnes valitsinta käännetään. Ei mitään: takaisin esiasetuksia edeltäneisiin asetuksiin
+
+Creative Video
+= Luova video
+
+All other positions
+= Kaikki muut asennot
+
+NOVA Fn / Presets
+= NOVA Fn / Esiasetukset
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Mikä kameran Fn-painike suorittaa minkäkin NOVA-toiminnon, ja NOVA-esiasetukset
+
+Bitrate: camera tables not as expected, not changed
+=? Bittinopeus: kameran taulukot eivät odotetunlaiset, ei muutettu
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bittinopeus 120 Mbps: 4K 30p ja open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bittinopeus 120 Mbps: osa tiloista ei odotetunlainen, kameran arvo säilytetty

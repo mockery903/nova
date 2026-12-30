@@ -2883,14 +2883,14 @@ Steps of the Cycle B button
 Presets
 =? Presety
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Zapisane looki dla przycisków NOVA Fn. Nie podczas nagrywania
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Zapisane ustawienia dla przycisków NOVA Fn i pokrętła trybów. Nie podczas nagrywania
 
  of 6 set
 =?  z 6 ustawione
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Zapisane looki: zapisz LUT, film, View Assist, korektę ekspozycji i migawkę, a potem przywołuj je przyciskiem NOVA Fn (Preset 1..6, Cykl A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Zapisane ustawienia: zapisz ustawienia looku, aparatu i nagrywania, a potem przywołuj je przyciskiem NOVA Fn (Preset 1..6, Cykl A / B) lub pokrętłem trybów (C1, C2, Kreatywne wideo, wszystkie inne pozycje)
 
  A/B 
 =?  A/B 
@@ -2942,3 +2942,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  nie w tym trybie
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Miękki
+
+Fine
+=? Ostry
+
+Finer
+=? Ostrzejszy
+
+Finest
+=? Najostrzejszy
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Jakość nagrywania
+
+4K bitrate
+= Przepływność 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Podnosi 4K 30p i open gate 4:3 30p z 96 do 120 Mbps dla drobniejszych detali. 25p i 24p zostają przy 96 Mbps. Wymaga karty U3 / V30. Przy każdym starcie powrót do Aparat
+
+Detail
+= Detale
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Wyostrzanie i redukcja szumów w wideo i podglądzie na żywo. Miękki: bez wyostrzania w aparacie. Krawędzie zostają czyste do montażu. Wyostrz w programie do montażu. Aparat: ustawienia Stylu zdjęć. Ostry, Ostrzejszy i Najostrzejszy dodają wyostrzanie i zmniejszają redukcję szumów. Więcej detali to też więcej szumu, a jedno i drugie zużywa więcej przepływności. W ciemnych lub ruchliwych scenach Najostrzejszy może wyglądać bardziej blokowo niż Aparat. Oceniaj wynik na pliku
+
+Format
+= Format
+
+Adjusted
+= Zmieniony
+
+Neutral
+= Neutralny
+
+Smooth ISO 
+= Smooth ISO 
+
+Tone 
+= Ton 
+
+Guide 
+= Ramka 
+
+Tone and mixer
+= Ton i mikser
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Wł.: preset ustawia każdą wartość Regulacji tonów i Miksera kolorów tak, jak zapisano
+
+Smooth ISO
+= Smooth ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Wł.: preset ustawia Smooth ISO, Pokrętło EC i obie szybkości przejścia tak, jak zapisano. Smooth ISO działa tylko w Kreatywne wideo M
+
+On: the preset sets the Detail row shown here
+=? Wł.: preset ustawia pokazany tu wiersz Detale
+
+On: the preset sets the 4K bitrate shown here
+=? Wł.: preset ustawia pokazaną tu przepływność 4K
+
+On: the preset sets the frame guide shown here
+=? Wł.: preset ustawia pokazaną tu ramkę kadru
+
+Mode dial
+= Pokrętło trybów
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Obrót pokrętła trybów na tę pozycję przywołuje preset. Zmiany ręczne obowiązują, dopóki pokrętło się nie przesunie. Brak: powrót do ustawień sprzed presetów
+
+Creative Video
+= Kreatywne wideo
+
+All other positions
+= Wszystkie inne pozycje
+
+NOVA Fn / Presets
+= NOVA Fn / Presety
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Który przycisk Fn aparatu uruchamia którą funkcję NOVA, oraz presety NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Przepływność: tabele aparatu nie takie, jak oczekiwano, bez zmian
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Przepływność 120 Mbps: 4K 30p i open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Przepływność 120 Mbps: niektóre tryby nie takie, jak oczekiwano, zostaje wartość aparatu

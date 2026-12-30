@@ -2862,14 +2862,14 @@ Steps of the Cycle B button
 Presets
 =? Пресети
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Збережені образи для кнопок NOVA Fn. Не під час запису
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Збережені налаштування для кнопок NOVA Fn і диска режимів. Не під час запису
 
  of 6 set
 =?  з 6 задано
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Збережені образи: збережіть LUT, плівку, Допомогу перегляду, корекцію експозиції і затвор та викликайте їх кнопкою NOVA Fn (Пресет 1..6, Цикл A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Збережені налаштування: збережіть налаштування образу, камери й запису та викликайте їх кнопкою NOVA Fn (Пресет 1..6, Цикл A / B) або диском режимів (C1, C2, Творче відео, усі інші положення)
 
  A/B 
 =?  A/B 
@@ -2921,3 +2921,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  не в цьому режимі
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= М'яко
+
+Fine
+=? Чітко
+
+Finer
+=? Чіткіше
+
+Finest
+=? Найчіткіше
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Якість запису
+
+4K bitrate
+= Бітрейт 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Піднімає 4K 30p і open gate 4:3 30p з 96 до 120 Mbps для тоншої деталізації. 25p і 24p лишаються на 96 Mbps. Потрібна картка U3 / V30. При кожному запуску назад до Камера
+
+Detail
+= Деталі
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Підвищення різкості й шумозаглушення у відео та живому перегляді. М'яко: без підвищення різкості в камері. Краї лишаються чистими для монтажу. Підвищуйте різкість у монтажній програмі. Камера: налаштування Фотостилю. Чітко, Чіткіше і Найчіткіше додають різкість і знижують шумозаглушення. Більше деталей означає й більше шуму, і те й інше витрачає більше бітрейту. У темних або насичених сценах Найчіткіше може виглядати блочнішим, ніж Камера. Оцінюйте результат за файлом
+
+Format
+= Формат
+
+Adjusted
+= Змінено
+
+Neutral
+= Нейтрально
+
+Smooth ISO 
+= Smooth ISO 
+
+Tone 
+= Тон 
+
+Guide 
+= Рамка 
+
+Tone and mixer
+= Тон і мікшер
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Увімк: пресет ставить усі значення Налаштування тонів і Мікшера кольорів як збережено
+
+Smooth ISO
+= Smooth ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Увімк: пресет ставить Smooth ISO, Диск EC і обидві швидкості переходу як збережено. Smooth ISO діє лише в Творчому відео M
+
+On: the preset sets the Detail row shown here
+=? Увімк: пресет ставить показаний тут рядок Деталі
+
+On: the preset sets the 4K bitrate shown here
+=? Увімк: пресет ставить показаний тут бітрейт 4K
+
+On: the preset sets the frame guide shown here
+=? Увімк: пресет ставить показану тут рамку кадрування
+
+Mode dial
+= Диск режимів
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Поворот диска режимів у це положення викликає пресет. Зміни вручну діють, доки диск не зрушать. Немає: назад до налаштувань до пресетів
+
+Creative Video
+= Творче відео
+
+All other positions
+= Усі інші положення
+
+NOVA Fn / Presets
+= NOVA Fn / Пресети
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Яка кнопка Fn камери запускає яку функцію NOVA, і пресети NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Бітрейт: таблиці камери не як очікувалося, не змінено
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Бітрейт 120 Mbps: 4K 30p і open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Бітрейт 120 Mbps: деякі режими не як очікувалося, лишено як у камері

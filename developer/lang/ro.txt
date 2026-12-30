@@ -2859,14 +2859,14 @@ Steps of the Cycle B button
 Presets
 =? Presetări
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Look-uri salvate pentru butoanele NOVA Fn. Nu în timpul înregistrării
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Setări salvate pentru butoanele NOVA Fn şi selectorul de mod. Nu în timpul înregistrării
 
  of 6 set
 =?  din 6 setate
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Look-uri salvate: capturaţi LUT-ul, filmul, Asistenţă vizualizare, decalajul de expunere şi obturatorul, apoi aplicaţi-le cu un buton NOVA Fn (Presetare 1..6, Ciclul A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Setări salvate: capturaţi setările de look, cameră şi înregistrare, apoi aplicaţi-le cu un buton NOVA Fn (Presetare 1..6, Ciclul A / B) sau cu selectorul de mod (C1, C2, Video Creativ, toate celelalte poziţii)
 
  A/B 
 =?  A/B 
@@ -2918,3 +2918,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  nu în acest mod
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Moale
+
+Fine
+= Fin
+
+Finer
+= Mai fin
+
+Finest
+= Foarte fin
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Calitate înregistrare
+
+4K bitrate
+= Bitrate 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Ridică 4K 30p şi open gate 4:3 30p de la 96 la 120 Mbps pentru detalii mai fine. 25p şi 24p rămân la 96 Mbps. Necesită un card U3 / V30. Revine la Cameră la fiecare pornire
+
+Detail
+= Detaliu
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Accentuare şi reducerea zgomotului în video şi în vizualizarea live. Moale: fără accentuare în cameră. Marginile rămân curate pentru editare. Accentuaţi în programul de editare. Cameră: setările Stil Foto. Fin, Mai fin şi Foarte fin adaugă accentuare şi micşorează reducerea zgomotului. Mai mult detaliu înseamnă şi mai mult zgomot, iar ambele folosesc mai mult din bitrate. În scene întunecate sau aglomerate Foarte fin poate arăta mai pixelat decât Cameră. Judecaţi rezultatul pe fişier
+
+Format
+= Format
+
+Adjusted
+= Ajustat
+
+Neutral
+= Neutru
+
+Smooth ISO 
+= ISO Fluent 
+
+Tone 
+= Ton 
+
+Guide 
+= Cadru 
+
+Tone and mixer
+= Ton şi mixer
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Pornit: presetarea setează fiecare valoare din Reglaj ton şi Mixer culori aşa cum a fost capturată
+
+Smooth ISO
+= ISO Fluent
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Pornit: presetarea setează ISO Fluent, Selector EC şi ambele viteze de tranziţie aşa cum au fost capturate. ISO Fluent acţionează doar în Video Creativ M
+
+On: the preset sets the Detail row shown here
+=? Pornit: presetarea setează rândul Detaliu afişat aici
+
+On: the preset sets the 4K bitrate shown here
+=? Pornit: presetarea setează bitrate-ul 4K afişat aici
+
+On: the preset sets the frame guide shown here
+=? Pornit: presetarea setează ghidul de cadru afişat aici
+
+Mode dial
+= Selector mod
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Rotirea selectorului de mod în această poziţie aplică presetarea. Modificările manuale rămân până se mişcă selectorul. Niciunul: înapoi la setările de dinainte de presetări
+
+Creative Video
+= Video Creativ
+
+All other positions
+= Toate celelalte poziţii
+
+NOVA Fn / Presets
+= NOVA Fn / Presetări
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Ce buton Fn al camerei rulează ce funcţie NOVA, şi presetările NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Bitrate: tabelele camerei nu sunt cum era de aşteptat, nemodificat
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bitrate 120 Mbps: 4K 30p şi open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bitrate 120 Mbps: unele moduri nu sunt cum era de aşteptat, rămâne valoarea camerei

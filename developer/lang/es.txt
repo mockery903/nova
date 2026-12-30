@@ -2890,14 +2890,14 @@ Steps of the Cycle B button
 Presets
 =? Preajustes
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Looks guardados para los botones NOVA Fn. No durante la grabación
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Ajustes guardados para los botones NOVA Fn y el dial de modo. No durante la grabación
 
  of 6 set
 =?  de 6 definidos
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Looks guardados: captura la LUT, la película, View Assist, la compensación de exposición y el obturador, y recupéralos con un botón NOVA Fn (Preajuste 1..6, Ciclo A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Ajustes guardados: captura los ajustes de look, cámara y grabación, y recupéralos con un botón NOVA Fn (Preajuste 1..6, Ciclo A / B) o con el dial de modo (C1, C2, Película creativa, todas las demás posiciones)
 
  A/B 
 =?  A/B 
@@ -2949,3 +2949,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  no en este modo
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Suave
+
+Fine
+= Fino
+
+Finer
+= Más fino
+
+Finest
+= Finísimo
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Calidad de grabación
+
+4K bitrate
+= Tasa de bits 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Sube 4K 30p y open gate 4:3 30p de 96 a 120 Mbps para un detalle más fino. 25p y 24p se quedan en 96 Mbps. Requiere una tarjeta U3 / V30. Vuelve a Cámara en cada arranque
+
+Detail
+= Detalle
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Nitidez y reducción de ruido en vídeo y visión en directo. Suave: sin nitidez en la cámara. Los bordes quedan limpios para la edición. Aplica nitidez en tu editor. Cámara: los ajustes del Fotoestilo. Fino, Más fino y Finísimo añaden nitidez y bajan la reducción de ruido. Más detalle también significa más ruido, y ambos usan más tasa de bits. En escenas oscuras o recargadas Finísimo puede verse más pixelado que Cámara. Juzga el resultado en el archivo
+
+Format
+= Formato
+
+Adjusted
+= Ajustado
+
+Neutral
+= Neutro
+
+Smooth ISO 
+= ISO suave 
+
+Tone 
+= Tonos 
+
+Guide 
+= Marco 
+
+Tone and mixer
+= Tonos y mezclador
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? On: el preajuste aplica todos los valores de Ajuste de tonos y Mezclador de color tal como se capturaron
+
+Smooth ISO
+= ISO suave
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? On: el preajuste aplica ISO suave, el Dial EC y ambas velocidades de transición tal como se capturaron. ISO suave solo actúa en Película creativa M
+
+On: the preset sets the Detail row shown here
+=? On: el preajuste aplica la fila Detalle mostrada aquí
+
+On: the preset sets the 4K bitrate shown here
+=? On: el preajuste aplica la tasa de bits 4K mostrada aquí
+
+On: the preset sets the frame guide shown here
+=? On: el preajuste aplica el marco guía mostrado aquí
+
+Mode dial
+= Dial de modo
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Girar el dial de modo a esta posición recupera el preajuste. Los cambios a mano duran hasta que se mueve el dial. Ninguna: vuelve a los ajustes de antes de los preajustes
+
+Creative Video
+= Película creativa
+
+All other positions
+= Todas las demás posiciones
+
+NOVA Fn / Presets
+= NOVA Fn / Preajustes
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Qué botón Fn de la cámara ejecuta qué función NOVA, y los preajustes NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Tasa de bits: tablas de la cámara no esperadas, sin cambios
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Tasa de bits 120 Mbps: 4K 30p y open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Tasa de bits 120 Mbps: algunos modos no esperados, se mantiene Cámara

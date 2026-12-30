@@ -2865,14 +2865,14 @@ Steps of the Cycle B button
 Presets
 =? Προρυθμίσεις
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Αποθηκευμένα look για τα πλήκτρα NOVA Fn. Όχι κατά την εγγραφή
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Αποθηκευμένες ρυθμίσεις για τα πλήκτρα NOVA Fn και τον επιλογέα λειτουργιών. Όχι κατά την εγγραφή
 
  of 6 set
 =?  /6 έτοιμες
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Αποθηκευμένα look: αποθηκεύστε LUT, φιλμ, Βοήθεια προβολής, διόρθωση έκθεσης και κλείστρο και ανακαλέστε τα με ένα πλήκτρο NOVA Fn (Προρύθμιση 1..6, Κύκλος A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Αποθηκευμένες ρυθμίσεις: αποθηκεύστε τις ρυθμίσεις look, κάμερας και εγγραφής και ανακαλέστε τες με ένα πλήκτρο NOVA Fn (Προρύθμιση 1..6, Κύκλος A / B) ή τον επιλογέα λειτουργιών (C1, C2, Δημιουργικό βίντεο, όλες οι άλλες θέσεις)
 
  A/B 
 =?  A/B 
@@ -2924,3 +2924,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  όχι σε αυτή τη λειτουργία
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Απαλό
+
+Fine
+=? Λεπτό
+
+Finer
+=? Λεπτότερο
+
+Finest
+=? Λεπτότατο
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Ποιότητα εγγραφής
+
+4K bitrate
+= Bitrate 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Ανεβάζει τα 4K 30p και open gate 4:3 30p από 96 σε 120 Mbps για λεπτότερη λεπτομέρεια. Τα 25p και 24p μένουν στα 96 Mbps. Χρειάζεται κάρτα U3 / V30. Επιστροφή σε Κάμερα σε κάθε εκκίνηση
+
+Detail
+= Λεπτομέρεια
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Όξυνση και μείωση θορύβου σε βίντεο και ζωντανή προβολή. Απαλό: χωρίς όξυνση στην κάμερα. Οι άκρες μένουν καθαρές για το μοντάζ. Κάντε όξυνση στο πρόγραμμα μοντάζ. Κάμερα: οι ρυθμίσεις του Στιλ φωτογραφίας. Τα Λεπτό, Λεπτότερο και Λεπτότατο προσθέτουν όξυνση και μειώνουν τη μείωση θορύβου. Περισσότερη λεπτομέρεια σημαίνει και περισσότερο θόρυβο, και τα δύο χρησιμοποιούν περισσότερο bitrate. Σε σκοτεινές ή γεμάτες σκηνές το Λεπτότατο μπορεί να δείχνει περισσότερα μπλοκ από την Κάμερα. Κρίνετε το αποτέλεσμα στο αρχείο
+
+Format
+=? Μορφή
+
+Adjusted
+= Ρυθμισμένο
+
+Neutral
+= Ουδέτερο
+
+Smooth ISO 
+= Ομαλό ISO 
+
+Tone 
+= Τόνος 
+
+Guide 
+= Οδηγός 
+
+Tone and mixer
+= Τόνος και μίκτης
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? On: η προρύθμιση ορίζει κάθε τιμή της Ρύθμισης τόνων και του Μίκτη χρωμάτων όπως αποθηκεύτηκε
+
+Smooth ISO
+= Ομαλό ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? On: η προρύθμιση ορίζει το Ομαλό ISO, τον Επιλογέα EC και τις δύο ταχύτητες μετάβασης όπως αποθηκεύτηκαν. Το Ομαλό ISO λειτουργεί μόνο σε Δημιουργικό βίντεο M
+
+On: the preset sets the Detail row shown here
+=? On: η προρύθμιση ορίζει τη γραμμή Λεπτομέρεια που φαίνεται εδώ
+
+On: the preset sets the 4K bitrate shown here
+=? On: η προρύθμιση ορίζει το bitrate 4K που φαίνεται εδώ
+
+On: the preset sets the frame guide shown here
+=? On: η προρύθμιση ορίζει τον οδηγό κάδρου που φαίνεται εδώ
+
+Mode dial
+=? Επιλ. λειτουργιών
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Γυρίζοντας τον επιλογέα λειτουργιών σε αυτή τη θέση ανακαλείται η προρύθμιση. Οι αλλαγές με το χέρι ισχύουν μέχρι να κινηθεί ο επιλογέας. Κανένα: επιστροφή στις ρυθμίσεις πριν από τις προρυθμίσεις
+
+Creative Video
+= Δημιουργικό βίντεο
+
+All other positions
+= Όλες οι άλλες θέσεις
+
+NOVA Fn / Presets
+= NOVA Fn / Προρυθμίσεις
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Ποιο πλήκτρο Fn της κάμερας εκτελεί ποια λειτουργία NOVA, και οι προρυθμίσεις NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Bitrate: οι πίνακες της κάμερας δεν είναι οι αναμενόμενοι, καμία αλλαγή
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bitrate 120 Mbps: 4K 30p και open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bitrate 120 Mbps: κάποιες λειτουργίες όχι όπως αναμενόταν, μένει η τιμή της κάμερας

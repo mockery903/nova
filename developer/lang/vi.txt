@@ -1375,7 +1375,7 @@ Sensor
 = , cách 1 điểm ảnh
 
 Detail 
-= Chi tiết
+= Chi tiết 
 
 File 
 = Tệp
@@ -2893,14 +2893,14 @@ Steps of the Cycle B button
 Presets
 =? Cài sẵn
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Look đã lưu cho các nút NOVA Fn. Không khi đang quay
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Thiết lập đã lưu cho các nút NOVA Fn và dial chế độ. Không khi đang quay
 
  of 6 set
 =?  / 6 đã đặt
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Look đã lưu: lưu LUT, film, View Assist, độ lệch phơi sáng và màn trập, rồi gọi lại bằng nút NOVA Fn (Cài sẵn 1..6, Chu kỳ A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Thiết lập đã lưu: lưu thiết lập look, máy ảnh và ghi hình, rồi gọi lại bằng nút NOVA Fn (Cài sẵn 1..6, Chu kỳ A / B) hoặc dial chế độ (C1, C2, Creative Video, mọi vị trí khác)
 
  A/B 
 =?  A/B 
@@ -2952,3 +2952,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  không ở chế độ này
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Mềm
+
+Fine
+=? Nét
+
+Finer
+=? Nét hơn
+
+Finest
+=? Nét nhất
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Chất lượng ghi hình
+
+4K bitrate
+= Bitrate 4K
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Nâng 4K 30p và open gate 4:3 30p từ 96 lên 120 Mbps để chi tiết mịn hơn. 25p và 24p giữ ở 96 Mbps. Cần thẻ U3 / V30. Về Máy ảnh mỗi lần khởi động
+
+Detail
+= Chi tiết
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Làm nét và giảm nhiễu trong video và live view. Mềm: không làm nét trong máy. Đường viền giữ sạch để dựng phim. Làm nét trong phần mềm dựng. Máy ảnh: thiết lập Phong cách ảnh. Nét, Nét hơn và Nét nhất thêm làm nét và hạ mức giảm nhiễu. Nhiều chi tiết hơn cũng là nhiều nhiễu hơn, và cả hai dùng nhiều bitrate hơn. Ở cảnh tối hoặc nhiều chi tiết, Nét nhất có thể trông vỡ khối hơn Máy ảnh. Đánh giá kết quả trên tệp
+
+Format
+=? Định dạng
+
+Adjusted
+= Đã chỉnh
+
+Neutral
+= Trung tính
+
+Smooth ISO 
+= ISO mượt 
+
+Tone 
+= Tông 
+
+Guide 
+= Khung 
+
+Tone and mixer
+= Tông và trộn màu
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? Bật: cài sẵn đặt mọi giá trị Chỉnh tông và Trộn màu như đã lưu
+
+Smooth ISO
+= ISO mượt
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? Bật: cài sẵn đặt ISO mượt, Vòng EC và cả hai tốc độ chuyển như đã lưu. ISO mượt chỉ tác dụng ở Creative Video M
+
+On: the preset sets the Detail row shown here
+=? Bật: cài sẵn đặt hàng Chi tiết hiển thị ở đây
+
+On: the preset sets the 4K bitrate shown here
+=? Bật: cài sẵn đặt Bitrate 4K hiển thị ở đây
+
+On: the preset sets the frame guide shown here
+=? Bật: cài sẵn đặt khung dẫn hiển thị ở đây
+
+Mode dial
+= Dial chế độ
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Xoay dial chế độ đến vị trí này sẽ gọi lại cài sẵn. Thay đổi bằng tay giữ đến khi dial di chuyển. Không: về thiết lập trước khi dùng cài sẵn
+
+Creative Video
+= Creative Video
+
+All other positions
+= Mọi vị trí khác
+
+NOVA Fn / Presets
+= NOVA Fn / Cài sẵn
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Nút Fn nào của máy chạy chức năng NOVA nào, và các cài sẵn NOVA
+
+Bitrate: camera tables not as expected, not changed
+=? Bitrate: bảng của máy không như mong đợi, không thay đổi
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bitrate 120 Mbps: 4K 30p và open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bitrate 120 Mbps: vài chế độ không như mong đợi, giữ theo máy ảnh

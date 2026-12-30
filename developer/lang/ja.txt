@@ -2893,14 +2893,14 @@ Steps of the Cycle B button
 Presets
 =? プリセット
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? NOVA Fnボタン用に保存したルック。記録中は使用不可
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? NOVA Fnボタンとモードダイヤル用に保存した設定。記録中は使用不可
 
  of 6 set
 =?  / 6 設定済み
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? 保存したルック: LUT、フィルム、ビューアシスト、露出オフセット、シャッターを取り込み、NOVA Fnボタンで呼び出します(プリセット1..6、サイクルA / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? 保存した設定: ルック、カメラ、記録の設定を取り込み、NOVA Fnボタン(プリセット1..6、サイクルA / B)またはモードダイヤル(C1、C2、クリエイティブ動画、その他の位置すべて)で呼び出します
 
  A/B 
 =?  A/B 
@@ -2952,3 +2952,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  はこのモードでは不可
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= ソフト
+
+Fine
+=? 精細
+
+Finer
+=? より精細
+
+Finest
+=? 最精細
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= 記録画質
+
+4K bitrate
+= 4Kビットレート
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? 4K 30pとオープンゲート 4:3 30pを96から120 Mbpsに上げ、より細かく描写します。25pと24pは96 Mbpsのままです。U3 / V30カードが必要です。起動のたびにカメラに戻ります
+
+Detail
+= ディテール
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? 動画とライブビューのシャープネスとノイズリダクション。ソフト: カメラ内でシャープネスをかけません。輪郭が編集向けにきれいに残ります。シャープネスは編集ソフトでかけてください。カメラ: フォトスタイルの設定。精細、より精細、最精細はシャープネスを加え、ノイズリダクションを弱めます。ディテールが増えるとノイズも増え、どちらもビットレートを多く使います。暗いシーンや細かいシーンでは最精細がカメラよりブロック状に見えることがあります。結果はファイルで確認してください
+
+Format
+=? 画面形式
+
+Adjusted
+= 調整済み
+
+Neutral
+= ニュートラル
+
+Smooth ISO 
+= スムースISO 
+
+Tone 
+= トーン 
+
+Guide 
+= ガイド 
+
+Tone and mixer
+= トーンとミキサー
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? ON: トーン調整とカラーミキサーの全値を取り込んだとおりに設定します
+
+Smooth ISO
+= スムースISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? ON: スムースISO、ECホイール、両方の遷移の速さを取り込んだとおりに設定します。スムースISOはクリエイティブ動画 Mでのみ働きます
+
+On: the preset sets the Detail row shown here
+=? ON: ここに表示のディテールの行を設定します
+
+On: the preset sets the 4K bitrate shown here
+=? ON: ここに表示の4Kビットレートを設定します
+
+On: the preset sets the frame guide shown here
+=? ON: ここに表示のフレームガイドを設定します
+
+Mode dial
+= モードダイヤル
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? モードダイヤルをこの位置にするとプリセットを呼び出します。手動の変更はダイヤルを動かすまで有効です。なし: プリセット前の設定に戻ります
+
+Creative Video
+= クリエイティブ動画
+
+All other positions
+= その他の位置すべて
+
+NOVA Fn / Presets
+= NOVA Fn / プリセット
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? どのカメラFnボタンでどのNOVA機能を動かすか、およびNOVAプリセット
+
+Bitrate: camera tables not as expected, not changed
+=? ビットレート: カメラのテーブルが想定外のため、変更しません
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? ビットレート 120 Mbps: 4K 30pとオープンゲート 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? ビットレート 120 Mbps: 一部のモードが想定外のため、カメラの値のままです

@@ -2857,14 +2857,14 @@ Steps of the Cycle B button
 Presets
 =? Forindstillinger
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? Gemte looks til NOVA Fn-knapperne. Ikke under optagelse
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? Gemte indstillinger til NOVA Fn-knapperne og funktionsknappen. Ikke under optagelse
 
  of 6 set
 =?  af 6 sat
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? Gemte looks: gem LUT, film, View Assist, eksponeringsforskydning og lukker, og hent dem frem med en NOVA Fn-knap (Forindstilling 1..6, Cyklus A / B)
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? Gemte indstillinger: gem look-, kamera- og optageindstillinger, og hent dem frem med en NOVA Fn-knap (Forindstilling 1..6, Cyklus A / B) eller funktionsknappen (C1, C2, Kreativ video, alle andre positioner)
 
  A/B 
 =?  A/B 
@@ -2916,3 +2916,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  ikke i denne tilstand
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= Blød
+
+Fine
+= Fin
+
+Finer
+= Finere
+
+Finest
+= Finest
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= Optagekvalitet
+
+4K bitrate
+= 4K-bitrate
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? Hæver 4K 30p og open gate 4:3 30p fra 96 til 120 Mbps for finere detaljer. 25p og 24p bliver på 96 Mbps. Kræver et U3 / V30-kort. Tilbage til Kamera ved hver start
+
+Detail
+= Detalje
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? Skærpning og støjreduktion i video og live view. Blød: ingen skærpning i kameraet. Kanterne forbliver rene til redigering. Skærp i redigeringsprogrammet. Kamera: Fotostilens indstillinger. Fin, Finere og Finest tilføjer skærpning og sænker støjreduktionen. Mere detalje betyder også mere støj, og begge bruger mere af bitraten. I mørke eller travle scener kan Finest se mere blokagtig ud end Kamera. Bedøm resultatet på filen
+
+Format
+= Format
+
+Adjusted
+= Justeret
+
+Neutral
+= Neutral
+
+Smooth ISO 
+= Glidende ISO 
+
+Tone 
+= Tone 
+
+Guide 
+= Ramme 
+
+Tone and mixer
+= Tone og mixer
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? On: forindstillingen sætter alle værdier for Tonejustering og Farvemixer som gemt
+
+Smooth ISO
+= Glidende ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? On: forindstillingen sætter Glidende ISO, EC-hjulet og begge overgangshastigheder som gemt. Glidende ISO virker kun i Kreativ video M
+
+On: the preset sets the Detail row shown here
+=? On: forindstillingen sætter den viste række Detalje
+
+On: the preset sets the 4K bitrate shown here
+=? On: forindstillingen sætter den viste 4K-bitrate
+
+On: the preset sets the frame guide shown here
+=? On: forindstillingen sætter den viste rammeguide
+
+Mode dial
+=? Programhjul
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? Når funktionsknappen drejes til denne position, hentes forindstillingen. Ændringer i hånden gælder, indtil knappen flyttes. Ingen: tilbage til indstillingerne fra før forindstillingerne
+
+Creative Video
+= Kreativ video
+
+All other positions
+= Alle andre positioner
+
+NOVA Fn / Presets
+= NOVA Fn / Forindstillinger
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? Hvilken Fn-knap på kameraet der kører hvilken NOVA-funktion, og NOVA-forindstillingerne
+
+Bitrate: camera tables not as expected, not changed
+=? Bitrate: kameraets tabeller ikke som ventet, ikke ændret
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? Bitrate 120 Mbps: 4K 30p og open gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? Bitrate 120 Mbps: nogle tilstande ikke som ventet, kameraets værdi beholdt

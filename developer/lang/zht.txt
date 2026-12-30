@@ -3061,14 +3061,14 @@ Steps of the Cycle B button
 Presets
 =? 預設值
 
-Saved looks for the NOVA Fn buttons. Not while recording
-=? 為 NOVA Fn 按鈕儲存的風格。錄製時不可用
+Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
+=? 為 NOVA Fn 按鈕與模式轉盤儲存的設定。錄製時不可用
 
  of 6 set
 =?  / 6 已設定
 
-Saved looks: capture the LUT, film, View Assist, exposure offset and shutter, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B)
-=? 已儲存的風格：擷取 LUT、底片、檢視輔助、曝光偏移與快門，然後用 NOVA Fn 按鈕叫出（預設值 1..6、循環 A / B）
+Saved settings: capture the look, camera and recording settings, then recall them with a NOVA Fn button (Preset 1..6, Cycle A / B) or the mode dial (C1, C2, Creative Video, all other positions)
+=? 已儲存的設定：擷取風格、相機與錄影設定，然後用 NOVA Fn 按鈕（預設值 1..6、循環 A / B）或模式轉盤（C1、C2、創意影片、所有其他位置）叫出
 
  A/B 
 =?  A/B 
@@ -3120,3 +3120,110 @@ On: the preset sets the video AF speed shown here
 
  not in this mode
 =?  此模式下不可用
+
+# Bitrate, Detail, presets on the mode dial
+
+120 Mbps
+= 120 Mbps
+
+Soft
+= 柔和
+
+Fine
+= 精細
+
+Finer
+= 更精細
+
+Finest
+= 最精細
+
+FHD 60p ALL-I ~200M
+= FHD 60p ALL-I ~200M
+
+FHD 30p ALL-I ~100M
+= FHD 30p ALL-I ~100M
+
+FHD 24p ALL-I ~75M
+= FHD 24p ALL-I ~75M
+
+Recording quality
+= 錄影畫質
+
+4K bitrate
+= 4K 位元率
+
+Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
+=? 將 4K 30p 與 Open Gate 4:3 30p 從 96 提高到 120 Mbps，細節更精細。25p 與 24p 維持 96 Mbps。需要 U3 / V30 記憶卡。每次開機改回相機
+
+Detail
+= 細節
+
+Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
+=? 影片與即時取景的銳利化與降噪。柔和：相機內不銳利化。邊緣保持乾淨，方便剪輯。請在剪輯軟體中銳利化。相機：照片樣式的設定。精細、更精細與最精細會增加銳利化並減弱降噪。細節越多雜訊也越多，兩者都會佔用更多位元率。在昏暗或複雜的場景中，最精細可能比相機更顯塊狀。請以檔案判斷結果
+
+Format
+=? 畫幅
+
+Adjusted
+= 已調整
+
+Neutral
+= 中性
+
+Smooth ISO 
+= 平滑 ISO 
+
+Tone 
+= 色調 
+
+Guide 
+= 畫框 
+
+Tone and mixer
+= 色調與混合器
+
+On: the preset sets every Tone tuner and Colour mixer value as captured
+=? 開啟：預設值依擷取時設定每個色調調整與色彩混合器的值
+
+Smooth ISO
+= 平滑 ISO
+
+On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
+=? 開啟：預設值依擷取時設定平滑 ISO、EC 轉盤與兩種過渡速度。平滑 ISO 僅在創意影片 M 中作用
+
+On: the preset sets the Detail row shown here
+=? 開啟：預設值設定此處顯示的細節列
+
+On: the preset sets the 4K bitrate shown here
+=? 開啟：預設值設定此處顯示的 4K 位元率
+
+On: the preset sets the frame guide shown here
+=? 開啟：預設值設定此處顯示的畫框線
+
+Mode dial
+= 模式轉盤
+
+Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
+=? 將模式轉盤轉到此位置即叫出該預設值。手動變更在轉盤移動前有效。無：回到使用預設值之前的設定
+
+Creative Video
+= 創意影片
+
+All other positions
+= 所有其他位置
+
+NOVA Fn / Presets
+= NOVA Fn / 預設值
+
+Which camera Fn button runs which NOVA function, and the NOVA presets
+=? 哪個相機 Fn 按鈕執行哪個 NOVA 功能，以及 NOVA 預設值
+
+Bitrate: camera tables not as expected, not changed
+=? 位元率：相機表格與預期不符，未變更
+
+Bitrate 120 Mbps: 4K 30p and open gate 30p
+=? 位元率 120 Mbps：4K 30p 與 Open Gate 30p
+
+Bitrate 120 Mbps: some modes not as expected, kept at camera
+=? 位元率 120 Mbps：部分模式與預期不符，維持相機設定
