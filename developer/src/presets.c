@@ -250,19 +250,16 @@ static void cyc_go(int c)
 }
 void pre_fn(int i) { if (i >= 0 && i < NPRE + 2) pre_req = i + 1; }   /* key / UI task: NOVA Fn function index 0..7 */
 
-/* ---- mode dial (30 Dec). Creative Movie is known (capability record, expo.c p_creative_video). C1 / C2 are matched in the
- * key task's switch words (fw.c p_keyw 12..20: "+0x30 = 0x10000053, +0x38 = 0x00120000 live") once their codes are
- * measured: DIAL_C[] is empty until then, so C1 / C2 count as "all other positions". DIAL_PROBE logs every change of
- * those words to a:\DIALPROBE.TXT and as a note, for the owner's turn through every dial position. */
+/* ---- mode dial (30 Dec, camera-measured with RAM snapshots): byte 2 of the key task's switch word 14 (fw.c p_keyw) is the
+ * dial position: 0x0b P, 0x10 A, 0x11 S, 0x12 M, 0x0d Creative Movie, 0x17 C1, 0x18 C2, 0x13 SCN, 0x09 iA. C1 / C2 count
+ * by the dial, whatever mode their custom set holds (a C1 with Creative Video M is C1). */
 #ifndef DIAL_PROBE
-#define DIAL_PROBE 1
+#define DIAL_PROBE 0
 #endif
-typedef struct { u8 w; u32 mask, val; } dial_code;
-static const dial_code DIAL_C[2] = { {0, 0, 1}, {0, 0, 1} };   /* C1, C2: mask 0 = not measured yet (never matches) */
 static int dial_pos(void)                                      /* 0 C1, 1 C2, 2 Creative Movie, 3 any other position */
 {
-    for (int i = 0; i < 2; i++) if ((p_keyw(DIAL_C[i].w) & DIAL_C[i].mask) == DIAL_C[i].val) return i;
-    return p_creative_video() ? 2 : 3;
+    u32 b = (p_keyw(14) >> 16) & 0xffu;
+    return b == 0x17 ? 0 : b == 0x18 ? 1 : b == 0x0d ? 2 : 3;
 }
 #if DIAL_PROBE
 static char *hex8(char *p, u32 v) { for (int i = 7; i >= 0; i--) { int d = (int)((v >> (4 * i)) & 15); *p++ = (char)(d < 10 ? '0' + d : 'a' + d - 10); } *p = 0; return p; }
