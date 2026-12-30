@@ -11,6 +11,8 @@ loader API level it requires.
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
 
+Archive: `NOVA-1.0.22-g80-beta.zip`, SHA-256 `5d6987baeae99a06d7828f3cbcb9c8b7da3bace888ab2ab480a7c05ccd3f1ab0`, loader API level `1`
+
 ### Added
 
 - G80 **AF Far** (Interface > NOVA Fn): a NOVA Fn function that makes autofocus choose the farthest subject it finds
