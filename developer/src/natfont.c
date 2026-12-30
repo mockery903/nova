@@ -220,8 +220,10 @@ static int nf_in(u32 font, int n, u32 cp)
 static int nf_nmain = -1, nf_nl = -1, nf_nl_for;
 #ifdef CUBE_HOST
 static int nf_has_main(u32 cp) { return host_has(cp); }
-int natfont_lfont(void) { return 0; }
-static int nf_has_l(u32 cp) { (void)cp; return 0; }
+/* 30 Dec (#5): $SIMLFONT = the language font the simulated camera has loaded (1 ja, 2 zhs, 3 zht, 4 ko); its letters
+   come from the same table (simfont.py adds them) */
+int natfont_lfont(void) { const char *e = getenv("SIMLFONT"); return e ? atoi(e) : 0; }
+static int nf_has_l(u32 cp) { return natfont_lfont() && host_has(cp); }
 #else
 static int nf_has_main(u32 cp) { if (nf_nmain < 0) nf_nmain = nf_count(NF_FONT); return nf_in(NF_FONT, nf_nmain, cp); }
 /* the language font in the camera's buffer: 1 Japanese, 2 / 3 Chinese, 4 Korean, 0 none (Thai, Arabic, Hindi: not drawn) */

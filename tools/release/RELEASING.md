@@ -7,6 +7,8 @@ or `1.0.0-rc.1`. Raise `--api-level` whenever the payload needs a newer loader o
 ## 1. Build
 - [ ] Clean build of the payload and data files (`mod/out/<build>/GX80LDR_nova.BIN`,
       `mod/out/card_<build>/NOVALUTS.BIN`, `THEME2UI.BIN`, `THEMEDCW.BIN`, optional `NOVALANG.BIN`).
+- [ ] G80: `python3 host/helpaudit.py` (from `developer/`) says "all help texts fit": every help text in every
+      language fits the S9 help box (a new or longer text, or a new translation, can overflow it).
 - [ ] Test the build on a real camera: cold start, hold-MENU NOVA menu, S9 menu, a LUT from `LUTS\`,
       4K 24.00p and open-gate recording on a V60 card, webcam mode, DISP-at-power-on skip,
       start with the card removed (stock).

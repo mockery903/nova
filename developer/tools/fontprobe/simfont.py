@@ -5,7 +5,8 @@
 
 Decodes every letter NOVA can show (ASCII plus each non-ASCII character in lang/*.txt and src/*.c) with the firmware's own
 DigiType engine (fdl_decode.py), from the G80 1.6 image in firmware/preserved/g80_decrypted. Letters the main UI font lacks
-come from the camera's language fonts: Hangul from the Korean font, other CJK from the Japanese one.
+come from the camera's language fonts: Hangul from the Korean font, other CJK from the Japanese one, then the Simplified
+Chinese one (30 Dec, #5: Simplified-only letters such as 频, so the simulator lays out Chinese help texts as the camera does).
 The table is derived from Panasonic's firmware: it stays local (out/ is not committed).
 
 Format (little endian): "NFS1", u32 count, then per letter sorted by code point: u32 cp, u32 nseg, u32 ncoord, f32 advance,
@@ -18,7 +19,8 @@ from fdl_decode import Font
 G80 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'firmware', 'preserved', 'g80_decrypted') + '/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out/sim/camfont.bin'
 PB1, OSD = G80 + 'postboot1.plaintext.bin', G80 + 'osdover.plaintext.bin'
-FONTS = {'main': Font(PB1, 0x17a600), 'ja': Font(PB1, 0x17a600, (OSD, 0x228fd0)), 'ko': Font(PB1, 0x17a600, (OSD, 0x2a6110))}
+FONTS = {'main': Font(PB1, 0x17a600), 'ja': Font(PB1, 0x17a600, (OSD, 0x228fd0)), 'ko': Font(PB1, 0x17a600, (OSD, 0x2a6110)),
+         'zhs': Font(PB1, 0x17a600, (OSD, 0x12b4ec))}
 
 cps = set(range(0x20, 0x7f)) | {0xb7, 0xd7, 0x2026, 0x2013, 0x2019, 0xb0}
 for p in glob.glob('lang/*.txt') + glob.glob('src/*.c'):
@@ -28,6 +30,7 @@ recs, miss = [], 0
 for cp in sorted(cps):
     g = FONTS['main'].glyph(cp)
     if g is None: g = FONTS['ko' if 0xac00 <= cp <= 0xd7a3 or 0x3130 <= cp <= 0x318f else 'ja'].glyph(cp)
+    if g is None: g = FONTS['zhs'].glyph(cp)
     if g is None: miss += 1; continue
     seg, co = [], []
     for c in g['contours']:
