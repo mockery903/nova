@@ -283,3 +283,32 @@ Risks:
   should support 49-area and Custom Multi only.
 - GX80: twins exist for the picker (0x2724b2), the predicate (0x26866c) and the DFD builder (0x27129a). Its records are
   0x184 bytes. The other sites are not mapped and the GX80 would be untested (GX80 release drift).
+
+## 6. Live results, read-only USB (30 Dec 2026)
+
+Service-mode RAM reads only (opcode 0x5c), no writes. Snapshots taken
+while AF was held with AF lock. Raw dumps kept outside the repo.
+
+- **T1 lens scale: PASS.** MF at closest = 1563, at infinity = 584 (MF
+  pos, AF pos and true pos agree). Larger value = nearer. S+0x0c / S+0x0e
+  hold the lens limits (584 / 1563).
+- **S+0x4a is the AF target: PASS.** lock1 lens 937 vs S+0x4a 939; lock2
+  lens 688 vs S+0x4a 692.
+- **Both subjects have a peak in one AFS run: PASS.** lock1 (near + far
+  subject in frame, AFS 49-area): near areas R+6 ~873-944, far areas
+  ~708-785. lock2 (background only): all peaks 672-732, matching the far
+  cluster of lock1. So the data for a Near/Far pick exists after a normal
+  stock run.
+- **Stock pick follows the candidate score, not the nearest peak.** lock1
+  chose area 0 (score 1016, the top score). lock2 chose area 50 (score
+  971, tied top with area 1), while area 48 had the nearest peak (732)
+  but score 0. A Near/Far hook must choose among candidates with a valid
+  score, not among raw R+6 peaks.
+- **DFD per-area map empty in AFS 49-area.** All R+0x174 = 0xffff, all
+  R+0x176 equal S+0x754 (948 lock1, 850 lock2). The DFD "first jump"
+  part of section 3 is not needed; peaks are enough.
+- S+0x211 rule = 0 in all snapshots. Lever 0x50a60 = 0x200, DFD gate
+  0x54c02 = 0x67f7 live, same as the image.
+
+Not yet tested: T3 (RAM write 0x50a60 = 0x0a00, farthest rule). Needs
+owner approval before it runs.
