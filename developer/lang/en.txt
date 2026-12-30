@@ -3023,19 +3023,19 @@ Clip audio repair FAILED:
 # feat.c:2667
 Open gate off: 4K Photo selected (shares the sensor window)
 
-# fw.c:387
+# fw.c:391
 Camera OK. Shown because NOVA unlocked 30p / 60p.
 
-# fw.c:522
+# fw.c:526
 mcr p15, 0, %0, c7, c14, 1
 
-# fw.c:930
+# fw.c:934
 NOVA skipped one start (safety)
 
-# fw.c:1041
+# fw.c:1045
 mcr p15, 0, %0, c7, c10, 1
 
-# natmenu.c:191
+# natmenu.c:198
  ALL-I
 
 # lutgroups.h:2

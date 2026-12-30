@@ -15,16 +15,42 @@ loader API level it requires.
   recalls a preset, and a second press brings back the settings from before. Cycle A and Cycle B step through up
   to six presets on one button. Names are set in NOVA.CFG with lines such as `preset1_name=Interview`. The PRE tag
   shows the active preset. Presets are refused during a recording (mockery903/nova#9).
+- G80 presets on the mode dial (NOVA Fn / Presets > Mode dial): C1, C2, Creative Video and all other positions can
+  each recall a preset when the dial is turned there. None goes back to the settings from before. Changes by hand
+  last until the dial moves. Presets can also store Smooth ISO, Detail, 4K bitrate, Tone tuner and Colour mixer, and
+  the frame guide.
+- G80 **Detail** (NOVA > Video > Recording quality): Soft / Camera / Fine / Finer / Finest. Soft turns off the
+  camera's sharpening for video you edit later. Fine to Finest add sharpening and lower noise reduction. More detail
+  also means more noise and uses more of the bitrate.
+- G80 **4K bitrate** (NOVA > Video > Recording quality, experimental): 120 Mbps for 4K 30p and open gate 4:3 30p
+  instead of 96 Mbps. 25p and 24p stay at the camera's 96 Mbps because the camera hangs above it. If a recording
+  fails to start, NOVA goes back to Camera.
+- G80 **Flat-8 film**: a recording curve made for 8-bit files. Bright areas get about three times as many shades as
+  in V-Log L, so skies show less banding after a strong grade. It needs its LUT on the computer: the release carries
+  `LUTS/FLAT8709.CUB` for View Assist and a separate `NOVA-<version>-Flat8-LUTs.zip` with the grading LUTs. See
+  `docs/flat8.md`.
 
 ### Changed
 
 - G80 False colour button: False colour is recorded into the clip. A note now says so when a recording starts with
   it on, and with HUD style Native-like the LUT tag blinks while recording.
+- G80 NOVA > Video has headers: Recording quality (Hidden quality, 4K bitrate, Detail) and Format (Open Gate, Image
+  Area, tag, 4K 24p full width, Frame rates). The NOVA Fn page is now called NOVA Fn / Presets.
+- G80 Hidden quality: the ALL-I choices show the measured bitrates (about 200 / 100 / 75 Mbps).
+- G80: the film is kept by name in NOVA.CFG. A film from the card stays selected when an update adds a built-in film.
 
 ### Fixed
 
 - G80 False colour button during a recording: the camera keeps its colour table until the recording ends, so the
   button now refuses with "False colour: not while recording". Before, it said "on" while nothing changed.
+- G80: a setting changed just before a recording or before power-off was sometimes lost. NOVA.CFG is now saved
+  when the menu closes and when the power-off screen appears. The movie button leaves NOVA's menus like a half press.
+- G80 Photo Style from a preset or a Fn Style function: every style was refused. It now uses the G80's own style
+  routine.
+- G80 help box (DISP.): the Flicker-safe and Smooth ISO help showed in English in every language, and long help
+  texts were cut off after 8 lines. The box now shows the whole text: it widens and the text gets smaller when
+  needed. Chinese and Japanese lines no longer start with closing punctuation or end with an opening bracket.
+  Reported in mockery903/nova#5.
 
 - Installer, factory firmware 1.61: the last step now uses the firmware the camera reports after the cold start
   (G80 1.6), and the final message names it, instead of "G80 1.61 (experimental)". Contributed by jeffreygaoo
