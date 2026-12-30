@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate src/looks.c: tone-curve records (firmware gamma format, 42 bytes) and colour parameters for the NOVA looks.
-Curves are designed on the camera's own Standard curve (decoded from the firmware) so exposure stays where the user expects."""
+Curves are designed on the camera's own Standard curve (decoded from the firmware) so exposure stays where the user expects.
+After this script run gen/mkflat8.py: it puts the G80-only Flat-8 row back into looks.c."""
 import math,os,struct
 HERE=os.path.dirname(os.path.abspath(__file__))
 P=open(os.path.join(HERE,'..','..','decrypted_v12','program.plaintext.bin'),'rb').read(); B=0x20000

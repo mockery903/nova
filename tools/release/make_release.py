@@ -21,11 +21,17 @@ root, so a user can simply unpack the archive onto the card:
   THEMEDCW.BIN         menu theme data
   NOVALANG.BIN         translations (optional, only if present in the build)
   LUTS/*.CUB           sample LUTs (only with --include-luts; never overwrite user files)
+  LUTS/FLAT8709.CUB    G80 releases, always: the View Assist LUT of the Flat-8 film (docs/luts/, made by
+                       developer/gen/mkflat8.py)
   NOVA-MANIFEST.json   version, build date, loader API level, size + SHA-256 per file
   README.txt           short plain-text instructions
 
 Determinism: entries are sorted, timestamps and permissions are fixed, the build date
 comes from --build-date, else SOURCE_DATE_EPOCH, else the newest input file mtime.
+
+G80 releases also get  <out>/NOVA-<version>-Flat8-LUTs.zip : the Flat-8 grading LUTs for the computer
+(docs/luts/*.cube + README.md). They are not card files (long names, V-Log titles), so they stay out of the card zip;
+publish_github.py uploads the file next to the release zip.  --list prints what would be packed and writes nothing.
 The same inputs therefore always give a zip with the same SHA-256.
 
 Standard library only.  Exit codes: 0 ok, 1 packaging error, 2 usage error.
@@ -77,6 +83,11 @@ G80_FILES = [
     ("GX80LDR.BIN", ["GX80LDR_s1.BIN"], True),
     ("NOVAG80.BIN", ["NOVAG80.BIN"], True),
 ]
+
+# Flat-8 (G80 film): the card file for View Assist goes into the card zip, the grading LUTs into their own zip.
+LUT_DIR = Path(__file__).resolve().parents[2] / "docs" / "luts"
+G80_CARD_LUTS = ["FLAT8709.CUB"]
+GRADING_FILES = ["Flat8_to_Rec709.cube", "Flat8_to_VLogL_VGamut.cube", "Flat8_to_VLogL_709colour.cube", "README.md"]
 
 # Files that NOVA itself creates on the card. They must never be shipped in a release,
 # because unpacking the archive would overwrite the user's settings.
@@ -174,6 +185,11 @@ def collect(build_dirs: list[Path], include_luts: bool = False, extras: list[Pat
         if not extra.is_file():
             raise ReleaseError(f"extra file not found: {extra}")
         out[extra.name.upper()] = extra
+    if g80:
+        for n in G80_CARD_LUTS:
+            if not (LUT_DIR / n).is_file():
+                raise ReleaseError(f"{LUT_DIR / n} missing: run developer/gen/mkflat8.py")
+            out["LUTS/" + n] = LUT_DIR / n
     if include_luts:
         for d in build_dirs:
             luts = d / "LUTS"
@@ -313,7 +329,23 @@ def make_release(build_dirs: list[Path], version: str, out_dir: Path, api_level:
     zpath = out_dir / f"NOVA-{version}.zip"
     zpath.write_bytes(blob)
     (out_dir / (zpath.name + ".sha256")).write_text(f"{digest}  {zpath.name}\n", encoding="ascii")
+    if "NOVAG80.BIN" in data:
+        grading_zip_path(zpath).write_bytes(write_zip(grading_entries()))
     return zpath, digest, manifest
+
+
+def grading_zip_path(zpath: Path) -> Path:
+    return zpath.with_name(zpath.stem + "-Flat8-LUTs.zip")
+
+
+def grading_entries() -> dict[str, bytes]:
+    """The Flat-8 grading LUTs for the computer (text files: line ends normalised, so every checkout gives the same zip)."""
+    out = {}
+    for n in GRADING_FILES:
+        if not (LUT_DIR / n).is_file():
+            raise ReleaseError(f"{LUT_DIR / n} missing: run developer/gen/mkflat8.py")
+        out[n] = (LUT_DIR / n).read_bytes().replace(b"\r\n", b"\n")
+    return out
 
 
 def main(argv=None) -> int:
@@ -328,11 +360,27 @@ def main(argv=None) -> int:
     ap.add_argument("--include-luts", action="store_true", help="also ship BUILD_DIR/LUTS/*.CUB as samples")
     ap.add_argument("--extra", type=Path, action="append", default=[],
                     help="additional card-root file (e.g. a per-language file); repeatable")
+    ap.add_argument("--list", action="store_true", help="print the files that would be packed and write nothing")
     ap.add_argument("--firmware", action="append", default=[],
                     help="camera firmware label this release is for, e.g. \"G80 1.6\" (repeatable). The installer "
                          "accepts the release only on a matching camera. Default: 1.2/1.3 for a card-dispatcher "
                          "build, else 1.2.")
     a = ap.parse_args(argv)
+    if a.list:
+        try:
+            src = collect(a.build_dirs, a.include_luts, a.extra)
+            print(f"NOVA-{a.version}.zip (card layout) would hold:")
+            for p in sorted(src):
+                print(f"  {p:<20} {src[p].stat().st_size:>9}  <- {src[p]}")
+            print(f"  {MANIFEST_NAME}, {README_NAME} (generated)")
+            if "NOVAG80.BIN" in src:
+                print(f"NOVA-{a.version}-Flat8-LUTs.zip (for the computer) would hold:")
+                for n, b in sorted(grading_entries().items()):
+                    print(f"  {n:<32} {len(b):>9}")
+        except ReleaseError as e:
+            print(f"make_release: ERROR: {e}", file=sys.stderr)
+            return 1
+        return 0
     try:
         zpath, digest, manifest = make_release(a.build_dirs, a.version, a.out, a.api_level, a.build_date,
                                                a.include_luts, a.extra, a.firmware or None)
@@ -344,6 +392,8 @@ def main(argv=None) -> int:
     for f in manifest["files"]:
         print(f"  {f['path']:<16} {f['size']:>9}  {f['sha256']}")
     print(f"wrote {zpath}")
+    if grading_zip_path(zpath).is_file() and any(f["path"] == "NOVAG80.BIN" for f in manifest["files"]):
+        print(f"wrote {grading_zip_path(zpath)}")
     print(f"SHA-256 {digest}  {zpath.name}")
     return 0
 

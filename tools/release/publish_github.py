@@ -73,6 +73,9 @@ def main(argv=None) -> int:
                  f"  GH_CONFIG_DIR={env['GH_CONFIG_DIR']} gh auth login")
 
     files = [str(z), str(sha_path)]
+    luts = z.with_name(z.stem + "-Flat8-LUTs.zip")              # G80: the Flat-8 grading LUTs (make_release.py writes it)
+    if luts.is_file():
+        files.append(str(luts))
     exists = run(["gh", "release", "view", tag, "-R", repo], env=env, check=False).returncode == 0
     if exists:
         r = run(["gh", "release", "upload", tag, *files, "--clobber", "-R", repo], env=env, check=False)

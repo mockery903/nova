@@ -88,6 +88,12 @@ NOVA never changes or deletes files in this folder.
 - **V-Log L** – the real V-Log L curve with its V-Gamut LUT, and **V-Log L (709 colour)**. Expose about −1⅔ EV.
   On the G80, Strength does not apply: V-Log L always uses the full curve (on the GX80, keep Strength at 100 %).
   The Photo Style does not change the V-Log tone. For a clean V-Log picture use Natural with its adjustments at 0.
+- **Flat-8** (G80 / G85) – a flat recording curve made for 8-bit files, on the LUMIX film shelf after V-Log L. It uses
+  all 256 code values and clips at the same brightness as V-Log L. It has more code values per stop than V-Log L from
+  mid grey upward and fewer in deep shadows. Strength does not apply. Colour is recorded at 80 % saturation.
+  Grading LUTs for the computer (to Rec.709 and to V-Log L) are in [`docs/luts`](luts/README.md) and in the release
+  file `NOVA-<version>-Flat8-LUTs.zip`. The release puts `FLAT8709.CUB` in the card's `LUTS` folder: pick it under
+  View Assist to see a normal picture while recording Flat-8.
 - **Cinelike D / V in Photo Style** – the camera's two hidden styles appear in its own Photo Style menu with their
   names and icons.
 - **L.Monochrome D in Photo Style** – the camera's L.Monochrome gets Panasonic's L.Monochrome D curve

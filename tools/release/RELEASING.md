@@ -24,6 +24,9 @@ or `1.0.0-rc.1`. Raise `--api-level` whenever the payload needs a newer loader o
           --version X.Y.Z --api-level N --build-date YYYY-MM-DDTHH:MM:SSZ --out out
       ```
       Add `--include-luts` to ship sample LUTs, `--extra FILE` for per-language files.
+      A G80 release always carries `LUTS/FLAT8709.CUB` (View Assist LUT of the Flat-8 film, from `docs/luts/`) and
+      also writes `NOVA-X.Y.Z-Flat8-LUTs.zip` (grading LUTs for the computer; `publish_github.py` uploads it with the
+      release zip). `--list` prints what would be packed and writes nothing.
 - [ ] Note the printed SHA-256 (also in `out/NOVA-X.Y.Z.zip.sha256`).
 - [ ] Rebuild once more with the same arguments and confirm the identical SHA-256.
 - [ ] `python nova_card.py verify out/NOVA-X.Y.Z.zip`

@@ -1,0 +1,4 @@
+# Flat-8 LUTs: the same bytes in every checkout (release zips carry them)
+docs/luts/*.cube text eol=lf
+docs/luts/*.CUB text eol=lf
+docs/luts/README.md text eol=lf

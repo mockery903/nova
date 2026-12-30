@@ -54,9 +54,10 @@ u32  feat_guide_colour(void); int feat_guide_lines(int x0, int y0, int x1, int y
 void feat_note(const char *msg, u32 ms);      /* a message while the menu is closed (shown in the chip) */
 int  feat_lut_table(int idx, u8 *dst);        /* 9x9x9 table of LUT idx (pack, built-in, .GX3, .cube); 1 = ok */
 #ifdef NOVA_G80
-int  feat_look_strength(int look);           /* Strength in effect for a look: 100 for V-Log L looks, else cfg.look_strength */
+int  feat_look_strength(int look);           /* Strength in effect for a look: 100 for V-Log L looks and Flat-8, else cfg.look_strength */
 #else
 #define feat_look_strength(look) ((void)(look), cfg.look_strength)
+#define look_flat8(look) 0                    /* Flat-8 is a G80 film */
 #endif
 int  feat_vlog_companion(int look);
 int  feat_lut_vlog_film(int lut1);            /* built-in V-Log table -> the V-Log L film to load instead (0 = select as usual) */
