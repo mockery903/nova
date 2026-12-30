@@ -7,8 +7,8 @@
 #include "ui.h"
 #ifdef NOVA_G80
 #include "opengate.h"
-#include "g9menu.h"
 #endif
+#include "g9menu.h"                                 /* s9place.inc: G9P_FN_LABEL (both models) */
 /* phase 4: s9names.inc (Italian S9 names) is no longer compiled in: lang/it.txt carries it (gen/mkstrings.py, gen/mklang.py) */
 
 /* ------------------------------------------------------------------ geometry (720x480; S9 manual art x 1.846, SPEC.md) */
