@@ -1703,9 +1703,10 @@ void feat_screenshot(void)
 /* ---------- settings: NOVA.CFG, saved automatically (slim phase 2) ----------
  * Every user setting of both menus is one "key=value" line (human readable; unknown keys are ignored; a value outside the
  * key's range falls back to that key's default; a damaged file means defaults). Written by NOVA's task only:
- *   - 2 s after the last change has settled (the serialised text is hashed every 500 ms; equal hash = no write),
+ *   - 2 s after the last change has settled (the serialised text is hashed every 500 ms; equal hash = no write), at once
+ *     when a NOVA menu closes, and (G80, 30 Dec) at once when the power-off screen appears,
  *   - never while a NOVA / S9 menu is open or a firmware screen is handed over, never while recording, never within 4 s
- *     of a half / full shutter press (the camera may still be writing the picture), only on the shooting screen (app 1),
+ *     of a full shutter press (the camera may still be writing the picture), only on the shooting screen (app 1),
  *     never in a skipped or safe start;
  *   - safely: the text goes to NOVA.NEW first and is read back, then NOVA.CFG is rewritten and read back, then NOVA.NEW is
  *     removed. A v2 file must end with the line "end": a cut-off file is rejected and NOVA.NEW (if valid) is used instead.
@@ -1817,9 +1818,21 @@ static int cfg_write_safe_now(int open)                                 /* the c
 }
 void feat_autosave_tick(u32 now, int open)
 {
-    if (nova_raw_keys() & 0x03) as_key_t = now ? now : 1;               /* half / full press: the camera may write a file now */
+#ifdef NOVA_G80
+#define AS_SHOT_KEYS 0x02u
+#else
+#define AS_SHOT_KEYS 0x03u
+#endif
+    if (nova_raw_keys() & AS_SHOT_KEYS) as_key_t = now ? now : 1;               /* full press: the camera may write a file now (30 Dec: a half press writes nothing, and it is the usual way to leave a menu: it held the save back for 4 s) */
     { static int was_open; if (nova_raw_keys() || (open && !was_open)) as_any_t = now ? now : 1;
       if (was_open && !open) { as_force = 1; as_change_t = 0; } was_open = open; }   /* b23: menu closed -> save now if anything changed */
+#ifdef NOVA_G80
+    { extern int p_off_mode(void); static int off_done;                 /* 30 Dec: the power switch went off: save once at once if anything changed */
+      if (!off_done && as_init && nova_running() && !p_recording() && p_off_mode()) {
+          off_done = 1; int n = cfg_serialize(nova_scratch);
+          if (fnv(nova_scratch, n) != as_written) cfg_write_now();
+          return; } }
+#endif
     if (!nova_running() || now - as_check_t < 500) return;
     as_check_t = now;
     int n = cfg_serialize(nova_scratch); u32 h = fnv(nova_scratch, n);

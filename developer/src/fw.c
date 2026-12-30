@@ -379,6 +379,10 @@ int p_off_screen(void)
     if (p_peek8(((u32)0x3dfce9u << 4) | 0x0u) == 0x12) m |= 4;
     return m && p_peek16(((u32)0x40u << 12) | 0x426u) == 0 ? m : 0;
 }
+int p_off_mode(void)                     /* 30 Dec: power-off screen (mode 0x12) with or without the "!" (any region): NOVA.CFG last save */
+{
+    return p_peek8(((u32)0x3e056cu << 4) | 0x0u) == 0x12 || p_peek8(((u32)0x1d8dd4u << 4) | 0x4u) == 0x12 || p_peek8(((u32)0x3dfce9u << 4) | 0x0u) == 0x12;
+}
 const char *p_off_text(void) { return "Camera OK. Shown because NOVA unlocked 30p / 60p."; }   /* here: lang scan reads fw.c */
 int p_playback(void) { return p_peek32(0x03c5b1f4) != 0x18; }   /* 24 Dec: not recording-mode live view = playback (and its menus); 0x23 was a guess: owner test failed */
 #endif      /* current memory mode (what memmode_get 0x2b6fca returns) == live view in recording mode */
