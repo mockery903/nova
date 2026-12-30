@@ -16,7 +16,7 @@ Archive: `NOVA-1.0.22-g80-beta.zip`, SHA-256 `5d6987baeae99a06d7828f3cbcb9c8b7da
 ### Added
 
 - G80 **AF Far** (Interface > NOVA Fn): a NOVA Fn function that makes autofocus choose the farthest subject it finds
-  instead of the nearest. Hold the button while you half-press. A double tap locks AF Far on and a second double tap
+  instead of its normal choice. Hold the button while you half-press. A double tap locks AF Far on and a second double tap
   unlocks it. While it is locked, holding the button gives the camera's normal choice back. On a touch Fn button a tap
   turns it on or off. The AF tag shows Far while it acts. It uses the camera's own autofocus and changes only which
   subject it picks (mockery903/nova#10).
