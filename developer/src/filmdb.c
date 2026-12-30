@@ -99,7 +99,7 @@ const filmspec filmdb[] = {
  {"V-Log L (709 colour)","LUMIX","V-Log L 709","V-Log L + lift LUT, 709 colour. -1 2/3 EV","V-LOG","Formula",400,5,1,1,3,3,0,2,0,{{0,26},{0,26},{6,160},{0,238},{0,238}},"LUMIX","V-LOG L","VL","709  -1 2/3 EV"},
 /* flat8:film begin (gen/mkflat8.py) */
 #ifdef NOVA_G80
- {"Flat-8","NOVA LAB","Flat-8","Flat 8-bit curve. Grade with the Flat-8 LUT","8-BIT","Formula",200,5,1,1,3,3,0,2,0,{{0,26},{0,26},{2,190},{0,238},{0,238}},"NOVA LAB","FLAT-8","F8","8-BIT  FULL RANGE"},
+ {"Flat-8","NOVA LAB","Flat-8","Less banding in bright areas. Needs Flat-8 LUT","8-BIT","Formula",200,5,1,1,3,3,0,2,0,{{0,26},{0,26},{2,190},{0,238},{0,238}},"NOVA LAB","FLAT-8","F8","8-BIT  FULL RANGE"},
 #endif
 /* flat8:film end */
 };

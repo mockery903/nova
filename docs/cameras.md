@@ -52,7 +52,7 @@ What the words mean:
 | V-Log L | Yes | Yes |
 | V-Log L always at full strength; its Live LUT tables load the whole V-Log L film | Not on this model | Yes, camera-tested |
 | A card look (`LOOKnn.GXL`) stays selected when an update adds a built-in film (`lookname` in NOVA.CFG) | Not on this model | Built, tested on the computer |
-| Flat-8: flat recording curve made for 8-bit files, with decode LUTs for the computer (`docs/luts/`) | Not on this model | Yes, camera-tested (full range recorded, tones match V-Log L after the LUT, codes per stop as designed) |
+| Flat-8: flat recording curve made for 8-bit files, with decode LUTs for the computer (`docs/luts/`) | Not on this model | Yes, camera-tested (full range recorded, tones match V-Log L after the LUT, codes per stop as designed, sky: less banding than V-Log L). See [Flat-8](flat8.md) |
 | Cinelike D and Cinelike V | Yes (added to Photo Style) | Camera has its own |
 | L.Monochrome D | Yes | Yes |
 | Tone tuner and colour mixer | Yes | Yes |

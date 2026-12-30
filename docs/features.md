@@ -93,7 +93,8 @@ NOVA never changes or deletes files in this folder.
   mid grey upward and fewer in deep shadows. Strength does not apply. Colour is recorded at 80 % saturation.
   Grading LUTs for the computer (to Rec.709 and to V-Log L) are in [`docs/luts`](luts/README.md) and in the release
   file `NOVA-<version>-Flat8-LUTs.zip`. The release puts `FLAT8709.CUB` in the card's `LUTS` folder: pick it under
-  View Assist to see a normal picture while recording Flat-8.
+  View Assist to see a normal picture while recording Flat-8. Skies and other bright areas band less after a strong
+  grade. See [Flat-8](flat8.md) for a sky comparison and what it can and cannot do.
 - **Cinelike D / V in Photo Style** – the camera's two hidden styles appear in its own Photo Style menu with their
   names and icons.
 - **L.Monochrome D in Photo Style** – the camera's L.Monochrome gets Panasonic's L.Monochrome D curve
