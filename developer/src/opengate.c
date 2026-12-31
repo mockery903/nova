@@ -621,7 +621,7 @@ static void nat_put(int on)                               /* the bits of nat_arm
  * 16 the log goes to A:\NATPLAY.LOG (text, one line per write; the whole text is rewritten at the start of playback,
  *    every second for 12 s and at each new report): after a freeze and a battery pull the PC shows every write that
  *    finished, the last line = the last moment NOVA's task could still write a file.
- * 32 task snapshot to A:\NT*.LOG, see np_tasks below.
+ * 32 task snapshot to A:\NT*.LOG, see np_tasks below.  64 decode filter method counts to A:\NC*.LOG, see np_vhook.
  * Every word is compared with its stock value first (a word nat bit 32 already holds is left alone); all go back when
  * the camera returns to recording live view. While bits 1 / 2 / 4 are in, a real 3328x2496 clip is the unknown size. */
 int natplay; static u32 np_in, np_own; static u8 np_ref;
@@ -705,6 +705,47 @@ static void np_tasks(int ent, int snap)
         if (last) break;
     }
 }
+/* natplay bit 64: call counts of the decode filter's 64 virtual methods (vtable 0x10307b8, slots 2 .. 65). While the
+ * camera is in playback each slot points to a stub here that counts and goes on to the method; the slots get their
+ * own values back in recording live view (only a slot that still holds the stub). Written with the task snapshot
+ * moments to A:\NC<entry><snapshot>.LOG: eight lines of eight counts (hex), slot 2 first. A method called in entry A
+ * (a clip that plays) and never in B names the step the 2304x1728 clip does not reach. */
+#define NP_VT GA(0x1030,0x7c0)
+#define NP_VN 64
+u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
+#ifdef CUBE_HOST
+static void np_vstub(void) { }
+#else
+__attribute__((naked, target("arm"))) static void np_vstub(void)
+{
+    __asm__ volatile(".set npi, 0\n .rept 64\n mov r12, #npi\n b 1f\n .set npi, npi + 1\n .endr\n"
+                     "1: push {r0, r1}\n ldr r0, =np_vc\n ldr r1, [r0, r12, lsl #2]\n add r1, r1, #1\n str r1, [r0, r12, lsl #2]\n"
+                     " ldr r0, =np_vo\n ldr r12, [r0, r12, lsl #2]\n pop {r0, r1}\n bx r12\n .ltorg\n");
+}
+#endif
+static void np_vhook(int on)
+{
+    u32 st = (u32)np_vstub & ~3u, i;
+    if (on && !np_vin) {
+        if (p_peek32(NP_VT) != GA(0xe82,0x4f8) || p_peek32(NP_VT + 20) != GA(0xe81,0x6cc)) return;   /* slot 2 and the connect method: the 1.6 table */
+        for (i = 0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < 0x20000u || v >= 0x1030000u) return; }
+        for (i = 0; i < NP_VN; i++) { np_vc[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
+        for (i = 0; i < NP_VN; i++) p_poke32(NP_VT + 4 * i, st + 8 * i);
+        np_vin = 1;
+    } else if (!on && np_vin) {
+        for (i = 0; i < NP_VN; i++) if (p_peek32(NP_VT + 4 * i) == st + 8 * i) p_poke32(NP_VT + 4 * i, np_vo[i]);
+        np_vin = 0;
+    }
+}
+static void np_vlog(int ent, int snap)
+{
+    extern char nova_scratch[];
+    static char fn[] = "a:\\NCA1.LOG";
+    char *p = nova_scratch;
+    for (u32 i = 0; i < NP_VN; i++) { p = np_hex(p, np_vc[i], 8); *p++ = (i & 7) == 7 ? '\n' : ' '; }
+    fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap);
+    p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
+}
 void natplay_tick(void)
 {
     extern int p_playback(void);
@@ -719,13 +760,14 @@ void natplay_tick(void)
             np_in = m; np_en = 0;
         } else if (m) np_in = m;                          /* refused: not tried again until the mode changes */
     }
-    if (natplay & 32) {
+    np_vhook(pb && (natplay & 64));
+    if (natplay & 96) {
         static u32 t_rc, t_pb; static u8 ent, snap, in;
         u32 t = p_ticks();
         if (!pb) { if (in) { in = 0; ent++; }
-            if (t - t_rc >= 1000) { t_rc = t; for (i = 0; i < NP_TN && p_peek32(NP_TCB + i * 0x144u) == 0x54485244u; i++) np_rc[i] = (u16)p_peek32(NP_TCB + i * 0x144u + 4); } }
+            if ((natplay & 32) && t - t_rc >= 1000) { t_rc = t; for (i = 0; i < NP_TN && p_peek32(NP_TCB + i * 0x144u) == 0x54485244u; i++) np_rc[i] = (u16)p_peek32(NP_TCB + i * 0x144u + 4); } }
         else { if (!in) { in = 1; snap = 0; t_pb = t; }
-            if (snap < 2 && t - t_pb >= (snap ? 11000u : 5000u)) { snap++; np_tasks(ent, snap); } }
+            if (snap < 2 && t - t_pb >= (snap ? 11000u : 5000u)) { snap++; if (natplay & 64) np_vlog(ent, snap); if (natplay & 32) np_tasks(ent, snap); } }
     }
     if (!pb) { was = 0; return; }
     if (!(natplay & 16)) return;

@@ -241,6 +241,10 @@ static int nat_pb_known(void)
  * The level byte follows the profile's constraint byte 00 and 0x64 before it: no 00 00 pair arises, the SPS keeps its
  * length. The pictures carry no SPS of their own (P1090512: access unit delimiter, SEI, slices). */
 int natpb = 1;
+#ifndef NAT_PB_OLD
+#define NAT_PB_OLD 1                          /* 0: natpb 2 - 6 (answered on the camera, none helped) left out for room; they act as 0 */
+#endif
+#if NAT_PB_OLD
 static int nat_pb_level(u8 lv)                /* 1 written, 0 avcC not found as expected, <0 write error; the file is closed */
 {
     u8 *b = (u8 *)nova_scratch; u32 at = 0;
@@ -279,6 +283,7 @@ static int nat_pb_sizes(void)                 /* tkhd + avc1 size 2304x1728 -> 3
     g9r_io_close();
     return r;
 }
+#endif
 /* natpb 8: the SPS of the 2304x1728 24p clip (49 bytes in avcC, the only copy in the file) has no bitstream
  * restriction, so a decoder sizes its picture buffer from the level: 5.1 gives 184320 / (144 x 108) = 11 frames, where
  * every size the camera records itself gets 5 (3840x2160, 3328x2496, 3504x2336, 2880x2880) or 4 (1920x1080, 4.0).
@@ -472,11 +477,14 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     if (natpb >= 2 && !nat_pb_known()) {                       /* marked, with one change first (fresh clips only) */
         if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
         int r = 1;
-        if (natpb == 8) r = nat_pb_sps(); else if (natpb == 7) r = nat_pb_code(); else if (natpb >= 5) r = nat_pb_sizes();
+        if (natpb == 8) r = nat_pb_sps(); else if (natpb == 7) r = nat_pb_code();
+#if NAT_PB_OLD
+        else if (natpb >= 5) r = nat_pb_sizes();
         if (r > 0 && (natpb == 4 || natpb == 5)) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
             if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
             r = g9r_io_seek((u32)at + 1) == 0 && g9r_io_write(sz, 4) == 4 ? 1 : -6; g9r_io_close(); }
         else if (natpb < 4) r = nat_pb_level(natpb == 2 ? 0x2a : 0x32);
+#endif
         if (r <= 0) return r;                                  /* not changed: stays unmarked */
     } else
     if (natpb == 1 && !nat_pb_known()) {                       /* a size the camera's player does not know: never marked */

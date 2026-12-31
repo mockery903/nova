@@ -790,6 +790,29 @@ picture stays 2304x1728 and no coded data changes. The same change made on the P
 `developer/out/clips_20261231/pc_sps/P1090659_nat47_sps5.MP4` (ffmpeg decodes it without a message; the stream is
 I B B P, so 2 reorder frames is right).
 
+**Native playback 6, 31 Dec night (natpb 8 result + next probe; cause still NOT found).** `nat 47` + natpb 8: the
+fresh clip carries the bitstream restriction (reorder 2, buffer 5, checked in the file) and is marked, and it freezes.
+[camera] So the picture buffer size from the level is not the cause, unless the decoder does not read the VUI.
+`nat 47` + natpb 1 (owner's round, build ff48cbcf): not marked (`91 07`), tag 0x9d = 0x0c from nat bit 32: the clips
+are listed and the camera says the media cannot be played, no freeze. With code 5 (nat 15) the same clips were hidden.
+[camera] So the size code in tag 0x9d decides the listing, the `91` header makes the player refuse before decoding,
+and only the marked clip goes into the decoder and stalls. Fallback if no fix is found: nat bit 32 + not marked =
+visible and refused cleanly.
+
+Owner's candidate "the playback resizer has a size-index table like the recording one": the recording function
+`0x18d838` (nat bit 1) takes an index the recording mode sets (`[r0 + 0x2bc]`, 8 cases) and is called only from the
+recording set-up `0x18d8de`; it is not a look-up by picture size and playback does not come through it, so its words
+in playback would change nothing. [disasm] A size-keyed step on the display side of playback is not found yet; the
+next probe is made to find where the flow stops instead of guessing the place.
+
+Probe `natplay` bit 64 (opengate.c `np_vhook`, NOT camera-tested): call counts of the decode filter's 64 virtual
+methods (vtable `0x10307b8`, slots 2 - 65). In playback each slot points to an 8-byte stub in NOVA that counts and
+goes on to the method; the slots get their values back in recording live view. Installed only when slot 2 and the
+connect slot hold the 1.6 values. Written at the task snapshot moments (5 s, 11 s) to `A:\NC<entry><snapshot>.LOG`,
+eight lines of eight counts (hex), slot 2 first. A method that is called in entry A (a clip that plays) and never in
+entry B names the step the 2304x1728 clip does not reach (input, decode start, picture out, end of stream). For room
+this build is made with `-DNAT_PB_OLD=0`: natpb 2 - 6 (answered on the camera) are left out and act as natpb 0.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
