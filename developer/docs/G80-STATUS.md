@@ -1078,6 +1078,42 @@ height before the fix); `T<core>` = the method 20 record's words 0 - 15 (word 1 
 register reads of build `3c5d32db` (after methods 14 and 19) are out too; that round's freeze may have come from
 them, from bit 512 or from playing right after power-on, NOT decided. NOT camera-tested.
 
+**Native playback 16, 1 Jan (the register height is not the blocker; the two-field frame rate code of the clip's
+track record is the open difference; fix candidate for it built, NOT camera-tested).**
+
+Round of build `7391a59f` (natplay 1728), logs and clip in `developer/out/clips_20261231/nt_round13/`: no crash, so
+the crash of build `0cdfacd2` did come from reading codec registers after method 20. Entry A = P1090664 (3328x2496
+clip of NOVA's Crop, plays), entries B and C = new 2304x1728 clip P1090668 (toast "This motion image cannot be
+played", no freeze); no entry with the height fix. [camera]
+
+- The clip that plays has record height 0x870 (2160) from method 19 although the file has 2496 (156 rows). So a
+  register height below the file's (2304x1728: 1552) is not what stops playback, and the height fix of bit 512 is
+  taken out. [camera] What the register's row count means is NOT found (156 -> 135, 108 -> 97, 135 -> 135).
+- `T` lines: per core the first three method 20 results are picture kind 1, 4, 4 for A and 1, 4, 1 for B. In B the
+  third is the first result after the decoder was closed and opened again (other sizes in words 4 / 5), not a third
+  picture of one run: B's first run ends after the results of two pictures, as the order of returns showed before.
+  Status class (word 1) is 1 in all of them, no error class. [camera]
+- `F` lines: both clips have format + 0x50 = 0xbb5 (29.97); A comes with scan `0x100001` (frames), B with `0x100002`
+  (two fields, turned by bit 128). [camera] `PANA` + 0x39 is `0x11` in both files, and their `PANA` headers differ
+  only in sizes and the thumbnail, so that byte is NOT the cause (lead of playback 15 closed). [file]
+- The scan comes from the sample's stream info (+ 0x1c = 1 -> two fields, `0xfed464` -> `0xfed0d8`), which follows
+  the clip's track record (clip + 0x4c): + 0x11c width, + 0x11e height, + 0x128 frame rate code; the player's set-up
+  `0xf90248` turns the code into frames / two fields with table `0x104da60` (codes 0 23.98, 1 24, 2 50 two fields,
+  3 29.97, 4 59.94 two fields, 5 25; any other value counts as 59.94). [disasm] So the 2304x1728 clip's record holds
+  a two-field code where the 3328x2496 clip holds 3. Who fills + 0x128 is NOT found (the record is copied through
+  several structures; `0x269d2a` is one copy).
+
+Probe 16 + fix candidate (natplay 0 - 1023 again; NOT camera-tested):
+
+| Bit | What |
+|---|---|
+| 64 | unit vtable stubs as before; the first word of the player's clip set-up `0xf906b0` goes to a hook; NE file: `P` = fix count, calls, the track record's words + 0x11c .. + 0x13c of the first call, the clip's word 4; `S` = count and the LAST 64 returns; `T<core>` = number and four words of the LAST six method 20 results (word 1: nibbles = record words 0, 1, 2, 3, 11, 0x1e, top byte = byte 0x7c; then record words 4, 5 and the return value); `F` as before. No codec register is read |
+| 128 (needs 64) | as before (format scan) |
+| 512 (needs 64) | NEW meaning, fix candidate: in that hook a track record with 2304 x 1728 and rate code 2 or 4 gets rate code 3 before the set-up reads it; no other record is touched |
+
+Bit 1024 and the `Q` line are gone. All words are compared with stock before the write and go back in recording live
+view. The picture in the file is not changed by any of this.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
