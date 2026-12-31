@@ -797,7 +797,8 @@ fresh clip carries the bitstream restriction (reorder 2, buffer 5, checked in th
 are listed and the camera says the media cannot be played, no freeze. With code 5 (nat 15) the same clips were hidden.
 [camera] So the size code in tag 0x9d decides the listing, the `91` header makes the player refuse before decoding,
 and only the marked clip goes into the decoder and stalls. Fallback if no fix is found: nat bit 32 + not marked =
-visible and refused cleanly.
+visible and refused cleanly. In the thumbnail grid such a clip has a placeholder picture and stands with the other
+unplayable files, not in number order: the listing treats it as an unsupported file. [camera]
 
 Owner's candidate "the playback resizer has a size-index table like the recording one": the recording function
 `0x18d838` (nat bit 1) takes an index the recording mode sets (`[r0 + 0x2bc]`, 8 cases) and is called only from the
