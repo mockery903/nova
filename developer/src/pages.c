@@ -233,10 +233,11 @@ static item it_looks[] = {
 };
 #ifdef NOVA_G80
 static const char *const BR4K[] = {"Camera", "120 Mbps"};     /* 30 Dec: 132 / 144 Mbps hang the G80 at record start */
-/* 30 Dec: Detail = sharpening and noise reduction in one row (feat.c det_menu; stored as cfg.texture: 4 Soft, 0 Camera, 1..3 Fine..Finest) */
-extern int det_menu; void det_changed(void);
+/* 31 Dec: Sharpening and Noise reduction rows (feat.c det_sharp / det_nr; both packed into cfg.texture, see det_norm) */
+extern int det_sharp, det_nr; void det_changed(void); int det_norm(int v);
 static void detail_changed(item *it) { (void)it; det_changed(); feat_apply_look(); }
-static const char *const DET5[] = {"Soft", "Camera", "Fine", "Finer", "Finest"};
+static const char *const SHARP5[] = {"Off", "Camera", "+1", "+2", "+3"};
+static const char *const NR3[] = {"Camera", "Lower", "Lowest"};
 #else
 static const char *const BR4K[] = {"Camera (100)", "125 Mbps", "150 Mbps", "200 Mbps"};
 #endif
@@ -373,7 +374,8 @@ static item it_video[] = {
 #endif
 #ifdef NOVA_G80
  {"4K bitrate", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start", 0},
- {"Detail", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_menu, DET5, N(DET5), 0,0,0,0, detail_changed, 0, "Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file", 0},
+ {"Sharpening", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_sharp, SHARP5, N(SHARP5), 0,0,0,0, detail_changed, 0, "In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file", 0},
+ {"Noise reduction", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_nr, NR3, N(NR3), 0,0,0,0, detail_changed, 0, "Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file", 0},
 #else
  {"4K bitrate (experimental)", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "4K modes incl. 4K 24p and open gate: encoder target raised; needs a V60+ card. Experimental: may stop or block recording (then set Camera, or pull the battery). Camera at every start", 0},
 #endif
@@ -602,8 +604,9 @@ const char *pg_label(int w, int v)                     /* 30 Dec: presets.c: 0 H
 {
     if (w == 0) return v >= 0 && v < (int)N(VQN) ? VQN[v] : "?";
     if (w == 1) return v >= 0 && v < (int)N(GATE4) ? GATE4[v] : "?";
-    if (w == 3) return v >= 0 && v < (int)N(SGMODE) ? SGMODE[v] : "?";             /* 30 Dec: 3 Smooth ISO, 4 Detail (cfg.texture), 5 4K bitrate, 6 Frame guide */
-    if (w == 4) { static const u8 UI[5] = {1, 2, 3, 4, 0}; return v >= 0 && v < 5 ? DET5[UI[v]] : "?"; }
+    if (w == 3) return v >= 0 && v < (int)N(SGMODE) ? SGMODE[v] : "?";             /* 30 Dec: 3 Smooth ISO, 4 Sharpening and 7 Noise reduction (both from cfg.texture), 5 4K bitrate, 6 Frame guide */
+    if (w == 4) return SHARP5[(det_norm(v) - 8) & 7];
+    if (w == 7) return NR3[(det_norm(v) - 8) >> 3];
     if (w == 5) return v >= 0 && v < (int)N(BR4K) ? BR4K[v] : "?";
     if (w == 6) return v >= 0 && v < (int)N(GUIDES) ? GUIDES[v] : "?";
     return v >= 0 && v < (int)N(AFVS) ? AFVS[v] : "?";

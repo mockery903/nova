@@ -795,16 +795,22 @@ static char cube_names[MAXCUBE][CUBE_NAME_LEN]; static int n_cubes, first_cube; 
 static int n_pack_luts; static u8 user_lut_no[16];         /* LUTs after the pack: the built-in V-Log tables, then a:\\LUTnn.GX3 (tools/cube2gx3.py) */
 static int first_gx3;                                       /* index of the first .GX3 file (= n_pack_luts + N_VLOG_LUTS) */
 #ifdef NOVA_G80
-#define TEX_MAX 4                                                     /* cfg.texture 4 = Detail Soft (G80) */
+#define TEX_MAX 28   /* G80 cfg.texture (31 Dec): 8 + Sharpening row (0 Off, 1 Camera, 2..4 = +1..+3) + 8 * Noise reduction row (0 Camera, 1 Lower, 2 Lowest); 0..4 = the old Detail row (det_norm) */
 #else
 #define TEX_MAX 3
 #endif
 #ifdef NOVA_G80
 #define DET_IMG G80A(0x32c3, 0xf18)                                  /* 8 images of 0x210c bytes */
 #define DET_IMGLEN 0x10860u
-int det_menu = 1;                                                     /* the Detail row: 0 Soft, 1 Camera, 2 Fine, 3 Finer, 4 Finest */
-static const u8 DET_TEX[5] = {4, 0, 1, 2, 3}, DET_UI[5] = {1, 2, 3, 4, 0};   /* row index -> cfg.texture and back */
-void det_changed(void) { cfg.texture = DET_TEX[det_menu < 0 || det_menu > 4 ? 1 : det_menu]; }
+#define DET_NONE 9                                                    /* Sharpening Camera + Noise reduction Camera: nothing written */
+int det_sharp = 1, det_nr;                                            /* the Sharpening and Noise reduction rows */
+int det_norm(int v)                                                   /* any stored value -> the packed form. Old Detail row: 0 Camera, 1 Fine, 2 Finer, 3 Finest, 4 Soft */
+{
+    static const u8 OLD[5] = {9, 18, 19, 28, 8};                      /* Camera + Camera, +1 + Lower, +2 + Lower, +3 + Lowest, Off + Camera */
+    if (v >= 0 && v <= 4) return OLD[v];
+    return v >= 8 && v <= 28 && ((v - 8) & 7) <= 4 ? v : DET_NONE;
+}
+void det_changed(void) { cfg.texture = det_norm(8 + det_sharp + 8 * det_nr); }
 #endif
 void feat_ip_edit(u8 *image, u32 type)
 {
@@ -814,13 +820,21 @@ void feat_ip_edit(u8 *image, u32 type)
     if (p->tone_on) tone_install(image, p->rec);
     if (p->sat_on) chroma_install(image, p->sat);
     if (p->lut_on) { lut3d_apply_packed(image, p->packed, p->serial); if (p->lut_flags != 5) lut3d_set_flags(image, p->lut_flags); }
+#ifndef NOVA_G80
     if (p->texture) mg_grain_edit(image, type, p->texture);             /* "Texture": sensor noise revealed (NR down, detail up) */
-#ifdef NOVA_G80
-    /* G80 "Detail" (30 Dec 2026, camera-tested on branch g80/quality-test): only the 8 live view / video register images
-     * (type 0, static array DET_IMG). Soft (texture 4): sharpening gains 0. Finest (texture 3): second NR unit 0 as well. */
-    if ((p->texture == 4 || p->texture == 3) && (u32)image - DET_IMG < DET_IMGLEN) {
-        if (p->texture == 4) for (u32 o = 0x99a; o <= 0x9ac; o += 2) *(volatile u16 *)(image + o) = 0;
-        else { *(volatile u16 *)(image + 0x898) = 0; image[0x1474] = 0; }   /* second NR unit + its post copy */
+#else
+    /* G80 Sharpening and Noise reduction rows (31 Dec 2026; the levers of the 30 Dec Detail row, now separate).
+     * +1..+3 and the main NR strength go to every image, as mg_grain_edit did for Fine..Finest. Sharpening Off and the
+     * second NR unit go only to the 8 live view / video register images (type 0, static array DET_IMG), as before. */
+    if (p->texture) {
+        static const u8 GAIN[3] = {180, 228, 255};                      /* Sharpness +3, +5, past the menu (128 = Sharpness 0) */
+        int sh = (p->texture - 8) & 7, nr = (p->texture - 8) >> 3, live = (u32)image - DET_IMG < DET_IMGLEN;
+        if (sh >= 2) for (int i = 0; i < 4; i++) p_poke16((u32)image + MG_IMG_SHARP + 2 * i, GAIN[sh - 2]);
+        else if (!sh && live) for (u32 o = 0x99a; o <= 0x9ac; o += 2) *(volatile u16 *)(image + o) = 0;
+        if (nr) {
+            p_poke16((u32)image + MG_IMG_NR, 1); p_poke8((u32)image + MG_IMG_NR_POST, 1);   /* main NR strength 1 = menu -5 */
+            if (nr == 2 && live) { *(volatile u16 *)(image + 0x898) = 0; image[0x1474] = 0; }   /* second NR unit + its post copy */
+        }
     }
 #endif
 }
@@ -1313,10 +1327,14 @@ static void companion_lut(void)
 void feat_apply_engine(void)
 {
 #ifdef NOVA_G80
-    if (cfg.texture >= 0 && cfg.texture <= TEX_MAX) det_menu = DET_UI[cfg.texture];   /* Detail row follows NOVA.CFG / presets */
+    cfg.texture = det_norm(cfg.texture);                                 /* also maps the old Detail values 0..4 */
+    det_sharp = (cfg.texture - 8) & 7; det_nr = (cfg.texture - 8) >> 3;   /* both rows follow NOVA.CFG / presets */
 #endif
     int want_lut = cfg.lut > 0 && cfg.lut <= n_luts, have_look = cfg.look > 0 && cfg.look <= look_count();
     int want_tone = cfg.live && (have_look || tone_active()), want_sat = cfg.live && cfg.look_sat, want_tex = cfg.texture > 0 && cfg.texture <= TEX_MAX;
+#ifdef NOVA_G80
+    want_tex = cfg.texture != DET_NONE;
+#endif
     if (want_lut && !lut_load(cfg.lut - 1)) { want_lut = 0; cfg.lut = 0; set_status("Could not read that LUT (file missing or not a 3D .cube)"); }
     int want_film = lutfilm_active() && !lut_vbase();
     int fab = 0, fgm = 0;

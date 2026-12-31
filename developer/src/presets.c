@@ -27,7 +27,7 @@ extern u32 sh_a10_of(int i); extern char *sh_fmt_angle(char *p, u32 a10);
 const page *menu_top_page(void);
 extern int film_wb_on, wb_shift_ab, wb_shift_gm, og_menu, og_area, k4_full, af_vs; void af_vs_apply(void); int k4_poll(void);
 extern int sg_menu_on, sg_ec_wheel, sg_aspeed, sg_glide; int p_creative_video(void); u32 p_keyw(int i);
-int g9_cam_set(int what, u32 v); int g9_cam_get(int what); const char *pg_label(int w, int v);
+int g9_cam_set(int what, u32 v); int g9_cam_get(int what); const char *pg_label(int w, int v); int det_norm(int v);
 
 enum { P_LUT = 1, P_FILM = 2, P_STR = 4, P_VA = 8, P_EO = 16, P_SH = 32, P_LOOK = 63,
        P_PS = 64, P_CWB = 128, P_NWB = 256, P_RQ = 512, P_VQ = 1024, P_GATE = 2048, P_AF = 4096,   /* 30 Dec: phase 2 (camera) + 3 (recording) */
@@ -74,7 +74,7 @@ static void cap(pset *d)
     d->rq = rq_item() >= 0 ? nm_get(rq_item()) : -1; d->vq = cfg.vq; d->og = og_menu; d->oga = og_area; d->afvs = af_vs;
     for (int i = 0; i < 4; i++) d->siso[i] = (i8)*SISO_V[i];
     for (int i = 0; i < 22; i++) d->tone[i] = (i8)*TONE_V[i];
-    d->tex = cfg.texture; d->br = cfg.br4k; d->guide = cfg.guides;
+    d->tex = (i8)det_norm(cfg.texture); d->br = cfg.br4k; d->guide = cfg.guides;
 }
 static int same_c(const i8 *a, const i8 *b, int n) { for (int i = 0; i < n; i++) if (a[i] != b[i]) return 0; return 1; }
 static int same(const pset *a, const pset *b, int m)
@@ -130,7 +130,7 @@ static const char *apply(const pset *s, int m)                 /* the rows m of 
     if (m & P_LUT) { int f = lut_find(s->lut); if (f < 0) miss = s->lut; else if (f != cfg.lut) { feat_lut_select(f); lk = 0; } }   /* applies the look too */
     if ((m & P_NWB) && (film_wb_on != s->nwb[0] || wb_shift_ab != s->nwb[1] || wb_shift_gm != s->nwb[2])) {
         film_wb_on = s->nwb[0] ? 1 : 0; wb_shift_ab = s->nwb[1]; wb_shift_gm = s->nwb[2]; lk = 1; }
-    if ((m & P_DET) && cfg.texture != s->tex) { cfg.texture = s->tex < 0 || s->tex > 4 ? 0 : s->tex; lk = 1; }   /* the Detail row follows cfg.texture */
+    if ((m & P_DET) && cfg.texture != s->tex) { cfg.texture = det_norm(s->tex); lk = 1; }   /* the Sharpening and Noise reduction rows follow cfg.texture */
     if (m & P_TONE) for (int i = 0; i < 22; i++) if (*TONE_V[i] != s->tone[i]) { *TONE_V[i] = s->tone[i]; lk = 1; }
     if (lk) feat_apply_look();
     if (m & P_SISO) for (int i = 0; i < 4; i++) *SISO_V[i] = s->siso[i];   /* read by the exposure task each frame */
@@ -178,7 +178,7 @@ static char *row_txt(char *p, const pset *s, int r)            /* the captured v
 {
     switch (r) {
     case 13: return s_cat(p, tr(pg_label(3, s->siso[0])));
-    case 14: return s_cat(p, tr(pg_label(4, s->tex)));
+    case 14: p = s_cat(p, tr(pg_label(4, s->tex))); p = s_cat(p, " / "); return s_cat(p, tr(pg_label(7, s->tex)));   /* "Off / Lowest" */
     case 15: return s_cat(p, tr(pg_label(5, s->br)));
     case 16: { int a = 0; for (int i = 0; i < 22; i++) a |= s->tone[i]; return s_cat(p, tr(a ? "Adjusted" : "Neutral")); }
     case 17: return s_cat(p, tr(pg_label(6, s->guide)));
@@ -394,7 +394,7 @@ void pre_cfg_line(const char *l, int kl, const char *v)
         s->ps = t[10]; s->cwb = t[11]; s->nwb[0] = t[12] ? 1 : 0; s->nwb[1] = clampi_(t[13], -12, 12); s->nwb[2] = clampi_(t[14], -12, 12);
         s->rq = t[15]; s->vq = clampi_(t[16], 0, 8); s->og = clampi_(t[17], 0, 3); s->oga = clampi_(t[18], 0, 2); s->afvs = clampi_(t[19], 0, 5);
         s->siso[0] = clampi_(t[20], 0, 2); s->siso[1] = clampi_(t[21], 0, 2); s->siso[2] = clampi_(t[22], 0, 3); s->siso[3] = clampi_(t[23], 0, 5);   /* a line before 30 Dec: rows 13.. stay off (on & bits) */
-        s->tex = clampi_(t[24], 0, 4); s->br = clampi_(t[25], 0, 1); s->guide = clampi_(t[26], 0, 9);
+        s->tex = (i8)det_norm(t[24]);   /* a line before 31 Dec holds the Detail row 0..4 */ s->br = clampi_(t[25], 0, 1); s->guide = clampi_(t[26], 0, 9);
         for (int i = 0; i < 22; i++) { int lo = i == 3 || i == 4 ? 0 : i < 6 ? -50 : i < 14 ? -100 : -24, hi = i == 3 || i == 4 ? 30 : i < 6 ? 50 : i < 14 ? 100 : 24;
             s->tone[i] = (i8)clampi_(t[27 + i], lo, hi); } }
     else if (keq(sf, sl, ".lut")) get_str(s->lut, v, 20);
@@ -460,7 +460,7 @@ __attribute__((section(".rodata.g80_presets"))) static item it_pe[] = {
  {"Hidden quality", IT_TOGGLE, 0, IC_MOVIE_FILTER, &pe_sw[10], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets NOVA's Hidden quality shown here", inf_sw},
  {"Open Gate", IT_TOGGLE, 0, IC_ASPECT_RATIO, &pe_sw[11], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality", inf_sw},
  {"AF speed (video)", IT_TOGGLE, 0, IC_CENTER_FOCUS_STRONG, &pe_sw[12], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the video AF speed shown here", inf_sw},
- {"Detail", IT_TOGGLE, 0, IC_SCIENCE, &pe_sw[14], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the Detail row shown here", inf_sw},
+ {"Sharpening / NR", IT_TOGGLE, 0, IC_SCIENCE, &pe_sw[14], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Sharpening and Noise reduction as shown here", inf_sw},
  {"4K bitrate", IT_TOGGLE, 0, IC_SPEED, &pe_sw[15], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the 4K bitrate shown here", inf_sw},
  {"Frame guide", IT_TOGGLE, 0, IC_CROP_FREE, &pe_sw[17], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the frame guide shown here", inf_sw},
  {"Name", IT_INFO, 0, IC_INFO, 0, 0,0, 0,0,0,0, 0, 0, "Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number", inf_name},
