@@ -3244,3 +3244,15 @@ AF Far unlocked
 AF Far: AF data differs
 = AF远处：AF数据不同
 
+# 31 Dec 2026: ALL-I labels say "up to" (issue #12)
+FHD 60p ALL-I up to 200M
+=? FHD 60p ALL-I 最高 200M
+
+FHD 30p ALL-I up to 100M
+=? FHD 30p ALL-I 最高 100M
+
+FHD 24p ALL-I up to 75M
+=? FHD 24p ALL-I 最高 75M
+
+Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? 隐藏的编码模式(MP4)。可以正常录制；剪辑可在电脑上播放，相机上不能。ALL-I 仅在细节丰富的场景中达到该码率，简单或静止的场景码率会低很多。关机前请改回相机菜单

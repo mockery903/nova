@@ -272,7 +272,7 @@ static void og_menu_changed(item *it)
 /* port13 G80: real bitrates. The quality records say 200/100/50M, but the rate-control record of each mode caps the frame
  * size (206249 / 103124 / 47999 B, the same at every frame rate): measured 12 Dec 2026 FHD 60p ALL-I 93 Mbps, FHD 30p ALL-I
  * 41..51 Mbps (all frames I). The other values are that cap x fps. */
-static const char *const VQN[] = {"Camera menu", "FHD 60p ALL-I ~200M", "FHD 30p ALL-I ~100M", "FHD 24p ALL-I ~75M", "FHD 60p ~100M", "FHD 30p ~95M", "FHD 24p ~90M", "FHD 60p ~50M", "FHD 30p ~50M"};   /* measured on the G80 (detailed moving scene): long-GOP 12 Dec 2026; ALL-I 29 Dec 2026 (~400 KB a frame at every frame rate: 194/99/75 Mbps) */
+static const char *const VQN[] = {"Camera menu", "FHD 60p ALL-I up to 200M", "FHD 30p ALL-I up to 100M", "FHD 24p ALL-I up to 75M", "FHD 60p ~100M", "FHD 30p ~95M", "FHD 24p ~90M", "FHD 60p ~50M", "FHD 30p ~50M"};   /* measured on the G80 (detailed moving scene): long-GOP 12 Dec 2026; ALL-I 29 Dec 2026 (~400 KB a frame at every frame rate: 194/99/75 Mbps) */
 #else
 static const char *const VQN[] = {"Camera menu", "FHD 60p 200M ALL-I", "FHD 30p 200M ALL-I", "FHD 24p 200M ALL-I", "FHD 60p 100M", "FHD 30p 100M", "FHD 24p 100M", "FHD 60p 50M", "FHD 30p 50M"};   /* b28: HD 720 60p removed (AVCHD id) */
 #endif
@@ -366,7 +366,11 @@ static item it_video[] = {
 #ifdef NOVA_G80
  {"Recording quality", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
 #endif
+#ifdef NOVA_G80
+ {"Hidden quality", IT_CHOICE, FL_EXP, IC_MOVIE_FILTER, &cfg.vq, VQN, N(VQN), 0,0,0,0, video_changed, 0, "Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off", 0},
+#else
  {"Hidden quality", IT_CHOICE, FL_EXP, IC_MOVIE_FILTER, &cfg.vq, VQN, N(VQN), 0,0,0,0, video_changed, 0, "Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. Set back to Camera menu before power-off", 0},
+#endif
 #ifdef NOVA_G80
  {"4K bitrate", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start", 0},
  {"Detail", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_menu, DET5, N(DET5), 0,0,0,0, detail_changed, 0, "Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file", 0},

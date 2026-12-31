@@ -3042,3 +3042,15 @@ AF Far unlocked
 AF Far: AF data differs
 =? AF departe: date AF diferite
 
+# 31 Dec 2026: ALL-I labels say "up to" (issue #12)
+FHD 60p ALL-I up to 200M
+=? FHD 60p ALL-I până la 200M
+
+FHD 30p ALL-I up to 100M
+=? FHD 30p ALL-I până la 100M
+
+FHD 24p ALL-I up to 75M
+=? FHD 24p ALL-I până la 75M
+
+Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Moduri ascunse ale encoderului (MP4). Înregistrează bine; clipurile rulează pe computer, nu în cameră. ALL-I atinge rata sa doar la scene detaliate. O scenă simplă sau statică înregistrează mult mai puţin. Reveniţi la Meniu cameră înainte de oprire

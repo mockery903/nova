@@ -3076,3 +3076,15 @@ AF Far unlocked
 AF Far: AF data differs
 =? AF 원거리: AF 데이터가 다름
 
+# 31 Dec 2026: ALL-I labels say "up to" (issue #12)
+FHD 60p ALL-I up to 200M
+=? FHD 60p ALL-I 최대 200M
+
+FHD 30p ALL-I up to 100M
+=? FHD 30p ALL-I 최대 100M
+
+FHD 24p ALL-I up to 75M
+=? FHD 24p ALL-I 최대 75M
+
+Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? 숨겨진 인코더 모드 (MP4). 정상 녹화되며 클립은 컴퓨터에서 재생, 카메라에서는 불가. ALL-I는 세밀한 장면에서만 해당 비트레이트에 도달합니다. 단순하거나 정지된 장면은 훨씬 낮게 기록됩니다. 전원을 끄기 전에 카메라 메뉴로 되돌리십시오

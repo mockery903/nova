@@ -3045,3 +3045,15 @@ AF Far unlocked
 AF Far: AF data differs
 = AF далекий: дані AF відрізняються
 
+# 31 Dec 2026: ALL-I labels say "up to" (issue #12)
+FHD 60p ALL-I up to 200M
+=? FHD 60p ALL-I до 200M
+
+FHD 30p ALL-I up to 100M
+=? FHD 30p ALL-I до 100M
+
+FHD 24p ALL-I up to 75M
+=? FHD 24p ALL-I до 75M
+
+Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Приховані режими кодера (MP4). Запис гаразд; кліпи грають на комп'ютері, не в камері. ALL-I досягає свого бітрейту лише на детальних сценах. Проста або нерухома сцена дає значно менше. Перед вимкненням поверніть Меню камери

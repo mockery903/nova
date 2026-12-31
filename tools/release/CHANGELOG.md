@@ -7,6 +7,11 @@ loader API level it requires.
 
 ## [Unreleased]
 
+### Changed
+
+- G80 Hidden quality: the ALL-Intra rows now read "up to" 200M / 100M / 75M. ALL-Intra reaches that rate only on
+  detailed scenes. A simple or still scene records far less (mockery903/nova#12). Help text and 23 languages updated.
+
 ## [1.0.22-g80-beta] - 2026-12-30
 
 Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.

@@ -3065,3 +3065,15 @@ AF Far unlocked
 AF Far: AF data differs
 = AF lontano: dati AF diversi
 
+# 31 Dec 2026: ALL-I labels say "up to" (issue #12)
+FHD 60p ALL-I up to 200M
+=? FHD 60p ALL-I fino a 200M
+
+FHD 30p ALL-I up to 100M
+=? FHD 30p ALL-I fino a 100M
+
+FHD 24p ALL-I up to 75M
+=? FHD 24p ALL-I fino a 75M
+
+Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Modalità di codifica nascoste (MP4). Registra correttamente; i clip si riproducono sul computer, non nella fotocamera. ALL-I raggiunge il suo bitrate solo su scene dettagliate. Una scena semplice o ferma registra molto meno. Rimetti Menu fotocamera prima di spegnere
