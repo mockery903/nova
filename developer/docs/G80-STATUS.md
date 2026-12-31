@@ -917,6 +917,46 @@ decoder, and for the 2304x1728 clip that interrupt, or its flag, never comes. Pr
 camera-tested): the compare at `0xe1e518` goes to a counter per source number 0 - 39 (`np_irqh`, verified
 `e3530025`, restored in live view); lines `I` in `A:\NE*.LOG`, eight numbers a row.
 
+**Native playback 12, 31 Dec night (interrupt sources read: the picture stage of the codec never reports; cause still
+NOT found).** Round on build 5a3bd78b (`developer/out/clips_20261231/nt_round8/`), 2304x1728 clip marked this time
+(10 s on the recording screen before Playback). [camera] + [file] Source counts after 5 s:
+
+| Source | Clip that plays | 2304x1728 |
+|---|---|---|
+| 3 / 4 (core 0), 12 / 13 (core 1) | 0x18, 0x12 | 0 |
+| 5 (core 0), 14 (core 1) | 4, 3 | 0 |
+| 6 / 7 (core 0), 15 / 16 (core 1) | 0x26, 0x1e | 1 |
+| 8 (core 0), 17 (core 1) | 4, 3 | 1 |
+| 22 | 0x334 | 0x288 |
+
+No source counts only for the 2304x1728 clip, so the hardware reports no error interrupt. [camera] Who owns the
+sources (`0xe1df64` registers {source, handler, argument}; 60 callers): [disasm]
+
+- Sources 3 / 5 / 6 / 8 (core 1: 12 / 14 / 15 / 17) are registered by one class, the codec unit: vtable `0x1030658`,
+  23 methods, one object per core (`[this + 0x30]` = core; hardware at `0x7c060000` / `0x7c070000`). Methods 3 - 12
+  drive the picture stage through the library in the program image (`0x1a83bc`, `0x1a84b6`, set-up `0x1a90d2` in
+  method 6, start `0x1a9410` in method 10, `0x1a9304`, `0x1a950e` - `0x1a9566`) and own sources 3 / 5; methods 13 - 21
+  drive the stream stage (`0x1a9c04` set-up in method 14, `0x1a9dcc` start in method 16, `0x1a9d62` - `0x1aa124`) and
+  own sources 6 / 8. The counter sits before the check for a handler, so 4 / 7 / 13 / 16 count without one.
+- The decoder core (base vtable `0x10305b8`, H.264 class `0x10306c8`, the other `0x1030708`) creates the unit
+  (`0xe337a8`, constructor `0xefba28`) with `0xe482a8` as the handler of source 3: that is event `0x0b000001`.
+- So for the 2304x1728 clip the stream stage ran once on each core (events 2 and 3 once) and the picture stage never
+  reported: either it was never started, or it was started and the hardware never finished.
+
+The file's stripe table is as it should be (PANA + 0xa990: 2 stripes, {54 rows, MB 0, 4 slices} {54, MB 7776, 4};
+3328x2496 has {78, 0, 4} {78, 16224, 4}), and the stream holds 8 slices a picture at rows 0 / 14 / 28 / 42 / 54 / 68 /
+82 / 96 (3328x2496: 0 / 20 / 40 / 60 / 78 / 98 / 118 / 138). [file]
+
+Probe 12 (natplay bit 64, NOT camera-tested; the decode filter's counts, event list and callback / post hooks of
+probes 5 - 11 are out): the slots 3 - 22 of the codec unit's vtable go to stubs in playback (slots 0 - 2 take stack
+arguments and stay). Per slot: calls (counted on entry), first caller, last return value, first return value that is
+not 0. Per core for methods 6 / 8 / 10 / 14 / 15 / 16: the first call's argument record (22 words). The order of the
+first 128 returns. `A:\NC*.LOG`: `slot calls caller last-return first-error`; `A:\NE*.LOG`: `I` source counts, `S`
+order (byte = slot + core x 0x20 + 0x80 when the return value is not 0), `A<slot><core>` argument records. Reading:
+method 10 with 0 calls for the 2304x1728 clip = the picture stage is never started (the caller in entry A names who
+starts it); method 10 called = started and not finished, and the argument records of entries A and B show what the
+hardware was given.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is

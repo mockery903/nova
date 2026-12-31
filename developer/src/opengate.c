@@ -710,115 +710,82 @@ static void np_tasks(int ent, int snap)
     }
 }
 #endif
-/* natplay bit 64: call counts of the decode filter's first 64 virtual methods (vtable 0x10307b8, slots 0 .. 63). While the
- * camera is in playback each slot points to a stub here that counts and goes on to the method; the slots get their
- * own values back in recording live view (only a slot that still holds the stub). Written with the task snapshot
- * moments to A:\NC<entry><snapshot>.LOG: eight lines of eight counts (hex), slot 0 first. A method called in entry A
- * (a clip that plays) and never in B names the step the 2304x1728 clip does not reach. */
-#define NP_VT GA(0x1030,0x7b8)                            /* slot 0 (build 73718b43 had +8: the check refused, nothing was counted) */
-#define NP_VN 64
+/* natplay bit 64, probe 12 (the decode filter's method counts, event list, callback and post hooks of probes 5 - 11
+ * are answered and gone). Round of build 5a3bd78b: for a clip that plays the interrupt sources 3 / 5 (codec core 0),
+ * 12 / 14 (core 1) count with the pictures; for the 2304x1728 clip only 6 / 8 and 15 / 17 come, once each. Sources
+ * 3 / 5 and 6 / 8 belong to one class, the codec unit (vtable 0x1030658, 23 methods, one object per core,
+ * [this + 0x30] = core): methods 3 - 12 drive the picture stage (library 0x1a83bc - 0x1a9566; method 6 = set-up
+ * 0x1a90d2, method 10 = start 0x1a9410), methods 13 - 21 the stream stage (0x1a9c04 - 0x1aa124; method 14 = set-up,
+ * 16 = start). So the stream stage ran once and the picture stage never reported. While the camera is in playback the
+ * slots 3 .. 22 of that vtable point to stubs here (slots 0 - 2 take stack arguments and stay): each call is counted
+ * on entry, the method is called, and its return value is kept. Kept per slot: count, first caller, last return value,
+ * first return value that is not 0. Kept per core for the methods 6 / 8 / 10 / 14 / 15 / 16: the first call's
+ * argument record (22 words). Kept: the order of the first 128 returns (slot, core in bits 5 - 6, bit 7 = returned not 0). A count
+ * above the returns = a call that never came back. The slots get their values back in recording live view.
+ * A:\NC<entry><snapshot>.LOG: a line per slot; A:\NE<entry><snapshot>.LOG: "I" interrupt source counts (below),
+ * "S" the order, "A<slot><core>" the argument records. */
+#define NP_VT GA(0x1030,0x658)
+#define NP_VN 23
+#define NP_V0 3                                           /* first slot with a stub */
+#define NP_AW 22
 u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
-/* Slot 49 (0xe7f2cc) is the filter's handler of the decode plug-in's events (this, event id, event record). The first
- * 12 calls are kept: id, the filter's state [this + 0x18], the record's words 0, 1, 2 and 0x10 (+0x40). Written with
- * the counts to A:\NE<entry><snapshot>.LOG, one line a call. Round of build 5e032280: 45 events for each still of a
- * clip that plays, 3 in all for the 2304x1728 clip. */
-#define NP_EN 12
-static volatile u32 np_evn; static u32 np_ev[NP_EN][6];
-/* Round of build 994c10ea: the object behind 0x100aab4 has vtable 0x1055228, a 90 kHz presentation filter (the video
- * renderer): its type 1 calls are display ticks, and it waits in state 0x40 for a first picture that the decode filter
- * never sends on. So that hook is answered and gone. The decode filter's events come through its callback 0xe7b4a4
- * (record: type, event id, argument, filter, ...), which the decoder core calls. With natplay bit 64 its first word
- * (push {r4, lr}) goes to np_cbh: per event id 1 .. 5 the count and, from the first call, the caller (lr), record
- * words 0 / 2 / 4 and six code addresses from the caller's stack = the chain that sends the event. For a clip that
- * plays this names the code that sends 0x0b000001; for the 2304x1728 clip the chains of 2, 4, 3 show how far the same
- * code came. */
-#define NP_CB GA(0xe7b,0x4a4)
-#define NP_CBW 0xe92d4010u
-static u32 np_cbk[6][11];
-u32 np_cb(const u32 *m, u32 lr, const u32 *sp)
+static u32 np_rv[NP_VN], np_re[NP_VN], np_lr[NP_VN], np_ca[2][6][NP_AW], np_cf, np_sn; static u8 np_sq[128];
+static int np_cs(u32 slot) { static const u8 s[6] = { 6, 8, 10, 14, 15, 16 }; for (int i = 0; i < 6; i++) if (s[i] == slot) return i; return -1; }
+void np_unit(u32 slot, const u32 *a, u32 self, u32 lr)
 {
-    if ((u32)m >= 0x01000000u && !((u32)m & 3)) { u32 id = m[1], k = (id >> 24) == 0x0b && (id & 0xffffff) < 6 ? id & 7 : 0, *e = np_cbk[k];
-        if (!e[0]++) { u32 c = 0; e[1] = lr; e[2] = m[0]; e[3] = m[2]; e[4] = m[4];
-            for (u32 i = 0; i < 96 && c < 6; i++) { u32 v = sp[i]; if (v >= 0xd20000u && v < 0x1030000u && !(v & 3)) e[5 + c++] = v; } } }
-    return NP_CB + 4;
+    int k = np_cs(slot); u32 c = *(const volatile u32 *)(self + 0x30) ? 1 : 0;
+    if (!np_vc[slot]++) np_lr[slot] = lr;
+    if (k >= 0 && !(np_cf >> (k + 6 * c) & 1) && (u32)a >= 0x01000000u && (u32)a < 0x08000000u && !((u32)a & 3)) {
+        for (u32 i = 0; i < NP_AW; i++) np_ca[c][k][i] = a[i];
+        np_cf |= 1u << (k + 6 * c); }
 }
-#ifdef CUBE_HOST
-static void np_cbh(void) { }
-#else
-__attribute__((naked, target("arm"))) static void np_cbh(void)
+void np_ret(u32 slot, u32 r, u32 self)
 {
-    __asm__ volatile("push {r0-r3, r12, lr}\n mov r1, lr\n add r2, sp, #24\n bl np_cb\n mov r12, r0\n pop {r0-r3}\n add sp, sp, #4\n pop {lr}\n"
-                     " push {r4, lr}\n bx r12\n");
+    u32 n = np_sn;
+    np_rv[slot] = r; if (r && !np_re[slot]) np_re[slot] = r;
+    if (n < sizeof np_sq) { np_sq[n] = (u8)(slot | (*(const volatile u32 *)(self + 0x30) & 3) << 5 | (r ? 0x80 : 0)); np_sn = n + 1; }
 }
-#endif
-/* Round of build 5a3124ce: 0x0b000001 is sent by 0xe482a8, a handler the decoder core registers (0xe4a790 ->
- * 0xe337a8) and the interrupt service task 0xe1e498 calls: that task waits for event flags, turns each set flag into a
- * source number (table 0x102e648) and calls the handler of that number (table 0x41f8ad4, 8 bytes each). So event 1
- * starts as a hardware interrupt. With natplay bit 64 the compare at 0xe1e518 (cmp r3, #0x25; r3 = source number) goes
- * to np_irqh: calls are counted per source number 0 .. 39. A number that counts for the clip that plays and stays 0
- * for the 2304x1728 clip is the interrupt that never comes; a number that counts only for the 2304x1728 clip is what
- * the hardware reports in its place. Line "I" rows in the NE file, eight numbers a row. */
+/* The interrupt service task 0xe1e498 waits for event flags, turns each set flag into a source number (table
+ * 0x102e648) and calls the handler of that number (table 0x41f8ad4, 8 bytes each). The compare at 0xe1e518
+ * (cmp r3, #0x25; r3 = source number) goes to np_irqh: calls are counted per source number 0 .. 39, before the
+ * check for a handler. */
 #define NP_IRQ GA(0xe1e,0x518)
 #define NP_IRQW 0xe3530025u
 u32 np_irq[40];
 #ifdef CUBE_HOST
 static void np_irqh(void) { }
+static void np_vstub(void) { }
 #else
 __attribute__((naked, target("arm"))) static void np_irqh(void)
 {
     __asm__ volatile("push {r0, r1}\n ldr r0, =np_irq\n cmp r3, #39\n ldrls r1, [r0, r3, lsl #2]\n addls r1, r1, #1\n strls r1, [r0, r3, lsl #2]\n"
                      " pop {r0, r1}\n cmp r3, #0x25\n ldr pc, =0xe1e51c\n .ltorg\n");
 }
-#endif
-/* Slot 32 (0xeb1584) posts an event to the filter's queue; its caller is the sender. Up to 8 kinds {event id, return
- * address, count}: names the code that sends 0x0b000001 for a clip that plays. Lines "P ..." in the NE file. */
-static u32 np_pk[8][3], np_pn;
-void np_post(u32 self, u32 id, u32 lr)
-{
-    u32 i; (void)self;
-    for (i = 0; i < np_pn; i++) if (np_pk[i][0] == id && np_pk[i][1] == lr) { np_pk[i][2]++; return; }
-    if (i < 8) { np_pk[i][0] = id; np_pk[i][1] = lr; np_pk[i][2] = 1; np_pn = i + 1; }
-}
-void np_event(u32 self, u32 id, const u32 *ev)
-{
-    u32 n = np_evn, *e;
-    if (n >= NP_EN) return;
-    e = np_ev[n]; e[0] = id; e[1] = *(const volatile u32 *)(self + 0x18);
-    if ((u32)ev >= 0x01000000u && (u32)ev < 0x08000000u && !((u32)ev & 3)) { e[2] = ev[0]; e[3] = ev[1]; e[4] = ev[2]; e[5] = ev[16]; }
-    else { e[2] = (u32)ev; e[3] = e[4] = e[5] = 0xeeeeeeeeu; }
-    np_evn = n + 1;
-}
-#ifdef CUBE_HOST
-static void np_vstub(void) { }
-#else
 __attribute__((naked, target("arm"))) static void np_vstub(void)
 {
-    __asm__ volatile(".set npi, 0\n .rept 64\n mov r12, #npi\n b 1f\n .set npi, npi + 1\n .endr\n"
-                     "1: cmp r12, #49\n bne 3f\n push {r0-r3, r12, lr}\n bl np_event\n pop {r0-r3, r12, lr}\n"
-                     "3: cmp r12, #32\n bne 2f\n push {r0-r3, r12, lr}\n mov r2, lr\n bl np_post\n pop {r0-r3, r12, lr}\n"
-                     "2: push {r0, r1}\n ldr r0, =np_vc\n ldr r1, [r0, r12, lsl #2]\n add r1, r1, #1\n str r1, [r0, r12, lsl #2]\n"
-                     " ldr r0, =np_vo\n ldr r12, [r0, r12, lsl #2]\n pop {r0, r1}\n bx r12\n .ltorg\n");
+    __asm__ volatile(".set npi, 3\n .rept 20\n mov r12, #npi\n b 1f\n .set npi, npi + 1\n .endr\n"
+                     "1: push {r4, r5, r6, lr}\n mov r4, r12\n mov r5, r0\n push {r0-r3}\n mov r2, r0\n mov r3, lr\n mov r0, r4\n bl np_unit\n"
+                     " pop {r0-r3}\n ldr r12, =np_vo\n ldr r12, [r12, r4, lsl #2]\n blx r12\n"
+                     " mov r6, r0\n mov r1, r0\n mov r0, r4\n mov r2, r5\n bl np_ret\n mov r0, r6\n pop {r4, r5, r6, pc}\n .ltorg\n");
 }
 #endif
 static void np_vhook(int on)
 {
-    u32 st = (u32)np_vstub & ~3u, i, cb = 0xea000000u | ((((u32)np_cbh & ~3u) - (NP_CB + 8)) >> 2 & 0xffffffu);
+    u32 st = (u32)np_vstub & ~3u, i;
     u32 iq = 0xea000000u | ((((u32)np_irqh & ~3u) - (NP_IRQ + 8)) >> 2 & 0xffffffu);
     if (on && !np_vin) {
-        if (p_peek32(NP_CB) != NP_CBW || p_peek32(NP_IRQ) != NP_IRQW) return;
-        if (p_peek32(NP_VT) != GA(0xe82,0x4f8) || p_peek32(NP_VT + 20) != GA(0xe81,0x6cc)) return;   /* slot 0 and the connect method (slot 5): the 1.6 table */
-        for (i = 0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < 0x20000u || v >= 0x1030000u) return; }
-        for (i = 0; i < NP_VN; i++) { np_vc[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
-        np_evn = 0; np_pn = 0; for (i = 0; i < 6; i++) np_cbk[i][0] = 0;
+        if (p_peek32(NP_IRQ) != NP_IRQW) return;
+        if (p_peek32(NP_VT) != GA(0xefb,0x9c0) || p_peek32(NP_VT + 40) != GA(0xefa,0x4b4) || p_peek32(NP_VT + 88) != GA(0xef7,0x7d4)) return;   /* slots 0, 10, 22: the 1.6 table */
+        for (i = NP_V0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < GA(0xef7,0x000) || v >= GA(0xefc,0x000)) return; }
+        for (i = 0; i < NP_VN; i++) { np_vc[i] = np_rv[i] = np_re[i] = np_lr[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
+        np_cf = 0; np_sn = 0;
         for (i = 0; i < 40; i++) np_irq[i] = 0;
         { u8 b[4] = { (u8)iq, (u8)(iq >> 8), (u8)(iq >> 16), (u8)(iq >> 24) }; p_code_patch(NP_IRQ, b, 4); }
-        { u8 b[4] = { (u8)cb, (u8)(cb >> 8), (u8)(cb >> 16), (u8)(cb >> 24) }; p_code_patch(NP_CB, b, 4); }
-        for (i = 0; i < NP_VN; i++) p_poke32(NP_VT + 4 * i, st + 8 * i);
+        for (i = NP_V0; i < NP_VN; i++) p_poke32(NP_VT + 4 * i, st + 8 * (i - NP_V0));
         np_vin = 1;
     } else if (!on && np_vin) {
-        for (i = 0; i < NP_VN; i++) if (p_peek32(NP_VT + 4 * i) == st + 8 * i) p_poke32(NP_VT + 4 * i, np_vo[i]);
+        for (i = NP_V0; i < NP_VN; i++) if (p_peek32(NP_VT + 4 * i) == st + 8 * (i - NP_V0)) p_poke32(NP_VT + 4 * i, np_vo[i]);
         if (p_peek32(NP_IRQ) == iq) { static const u8 b[4] = { 0x25, 0x00, 0x53, 0xe3 }; p_code_patch(NP_IRQ, b, 4); }
-        if (p_peek32(NP_CB) == cb) { static const u8 b[4] = { 0x10, 0x40, 0x2d, 0xe9 }; p_code_patch(NP_CB, b, 4); }
         np_vin = 0;
     }
 }
@@ -827,14 +794,16 @@ static void np_vlog(int ent, int snap)
     extern char nova_scratch[];
     static char fn[] = "a:\\NCA1.LOG";
     char *p = nova_scratch;
-    for (u32 i = 0; i < NP_VN; i++) { p = np_hex(p, np_vc[i], 8); *p++ = (i & 7) == 7 ? '\n' : ' '; }
+    for (u32 i = NP_V0; i < NP_VN; i++) { const u32 v[4] = { np_vc[i], np_lr[i], np_rv[i], np_re[i] };
+        p = np_hex(p, i, 2); for (u32 k = 0; k < 4; k++) { *p++ = ' '; p = np_hex(p, v[k], 8); } *p++ = '\n'; }
     fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap);
     p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
     p = nova_scratch;
-    for (u32 i = 0; i < np_evn && i < NP_EN; i++) for (u32 k = 0; k < 6; k++) { p = np_hex(p, np_ev[i][k], 8); *p++ = k == 5 ? '\n' : ' '; }
-    for (u32 i = 0; i < 6; i++) if (np_cbk[i][0]) { *p++ = 'C'; *p++ = (char)('0' + i); for (u32 k = 0; k < 11; k++) { *p++ = ' '; p = np_hex(p, np_cbk[i][k], 8); } *p++ = '\n'; }
     for (u32 i = 0; i < 40; i++) { if (!(i & 7)) *p++ = 'I'; *p++ = ' '; p = np_hex(p, np_irq[i], 6); if ((i & 7) == 7) *p++ = '\n'; }
-    for (u32 i = 0; i < np_pn; i++) { *p++ = 'P'; for (u32 k = 0; k < 3; k++) { *p++ = ' '; p = np_hex(p, np_pk[i][k], 8); } *p++ = '\n'; }
+    for (u32 i = 0; i < np_sn && i < sizeof np_sq; i++) { if (!(i & 31)) *p++ = 'S'; *p++ = ' '; p = np_hex(p, np_sq[i], 2); if ((i & 31) == 31 || i + 1 == np_sn) *p++ = '\n'; }
+    for (u32 c = 0; c < 2; c++) for (u32 k = 0; k < 6; k++) if (np_cf >> (k + 6 * c) & 1) { static const u8 s[6] = { 6, 8, 10, 14, 15, 16 };
+        *p++ = 'A'; p = np_hex(p, s[k], 2); *p++ = (char)('0' + c);
+        for (u32 i = 0; i < NP_AW; i++) { *p++ = ' '; p = np_hex(p, np_ca[c][k][i], 8); } *p++ = '\n'; }
     fn[4] = 'E'; p_file_write(fn, nova_scratch, (u32)(p - nova_scratch)); fn[4] = 'C';
 }
 void natplay_tick(void)
