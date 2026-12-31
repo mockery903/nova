@@ -749,7 +749,7 @@ static void np_vlog(int ent, int snap)
 void natplay_tick(void)
 {
     extern int p_playback(void);
-    static u32 seq, t_log, seen; static u8 was;
+    static u32 seq, t_log, seen, t_in; static u8 was;
     int pb = p_playback(); u32 m = pb ? (u32)natplay & 15 : 0, i;
     if (m != np_in) {
         for (i = 0; i < NA(P_NP); i++) if (np_own >> i & 1) { if (rd(&P_NP[i]) == np_val(&P_NP[i])) wr(&P_NP[i], P_NP[i].o); }
@@ -772,7 +772,8 @@ void natplay_tick(void)
     if (!pb) { was = 0; return; }
     if (!(natplay & 16)) return;
     u32 now = p_ticks(), n = np_en;
-    if (!was) { was = 1; seq = 0; t_log = now - 1000; seen = ~0u; }
+    if (!was) { was = 1; seq = 0; t_log = now - 1000; seen = ~0u; t_in = now; }
+    if (now - t_in < 4000) return;                        /* no card write while the player opens the clip (round of build 73718b43) */
     if ((seq < 12 && now - t_log >= 1000) || n != seen) {
         static char lb[640]; static u32 ln; char *p;
         if (!seq) ln = 0;

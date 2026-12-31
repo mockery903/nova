@@ -824,6 +824,12 @@ Still untested in playback on a marked 2304x1728 clip: natplay bits 2 and 4 (`0x
 1 only). `0xecea1c` gives class 6 for the 4K sizes and class 4 for an unknown size and sits in the module task 0x13
 waits in, so natplay 7 is a round of its own.
 
+Same round, owner: the two marked 3328x2496 Crop clips (header `48`, tag 0x9d = 0x0c) were "not playable" without a
+freeze under natplay 120 and play again with natplay 0. [camera] Bit 64 changed nothing in that build, so one of bits
+8 / 16 / 32 does it. Suspect, not proven: bit 16 wrote `NATPLAY.LOG` the moment playback started, while the player
+opens the clip. From the next build the first log write comes 4 s after playback starts (the task and count files
+already come at 5 s and 11 s). Which bit it was is settled by the next round with a clip that plays.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
