@@ -628,6 +628,22 @@ last-shot candidates). One file on the card at a time, in DCIM/109_PANA; a freez
 is deleted on the PC. 601 passes = the unmarked fallback is safe. 602 or 603 plays = explanation 1, and the fix is a
 level byte in the post-record marker (or in the encoder's SPS set-up). 604 plays = explanation 3.
 
+Camera result 31 Dec: the player hides every clip copied from a PC, also a copy of a normal 4K clip (P1090514 copied
+as P1090660: hidden; the camera's own clips visible). The four PC clips therefore show nothing. [camera] `NAT_PB` now
+has a NOVA.CFG key `natpb` so that the test runs on clips the camera recorded (expo.c `fix_one`, fresh clips of an
+unknown size only; default 1; NOT camera-tested):
+
+| natpb | The fresh 2304x1728 clip | Meaning of the result |
+|---|---|---|
+| 0 | marked as any open gate clip | reference: the freeze |
+| 1 | not marked | no freeze = the fallback is safe (the clip may be hidden) |
+| 2 | marked, level 5.1 -> 4.2 in avcC and its SPS (`nat_pb_level`, 2 bytes) | plays = explanation 1 (frame store) |
+| 3 | marked, level 5.1 -> 5.0 | plays where 2 does not = the player refuses a level below the size's minimum |
+| 4 | marked, PANA size rewritten to 3328x2496 | plays = explanation 3 |
+
+The level byte sits after 0x64 0x00 in the SPS, so no 00 00 pair arises and the length stays; the pictures carry no
+SPS of their own. Probe build 31 Dec: release payload `_end` 0x90e9b4 (the test flavour is over the limit; unused).
+
 Other sizes follow the same recipe: a size the resizer can deliver, `0x24d982`, one rate controller list entry and the
 stripe records {first rows = MB rows / 2 rounded up, 0} {the other rows, first rows x MB width}. Crop Native 4128x3096 (258x194 MB =
 50052) is 1.36x the level 5.1 frame size (36864) and 1.5x the largest stock picture, so it also needs larger

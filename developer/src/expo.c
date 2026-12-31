@@ -224,6 +224,32 @@ static int nat_pb_known(void)
     for (u32 i = 0; i < 5; i++) if (pana_w == k[i][0] && pana_h == k[i][1]) return 1;
     return !pana_w;                           /* size not read: as before */
 }
+/* 31 Dec later (owner's camera test): the player hides every clip copied from a PC, so the test must run on clips the
+ * camera recorded itself. NOVA.CFG natpb, for a fresh clip (`91 07`) of a size the player does not know:
+ *  0 marked as any open gate clip (the freeze, for reference), 1 not marked (above),
+ *  2 marked, and the H.264 level 5.1 -> 4.2 in avcC and in the SPS it holds (one byte each: 2 frames to buffer),
+ *  3 the same with level 5.0 (7 frames; 5.1 gives 11, the camera's own 4K sizes 5),
+ *  4 marked, and the PANA size after the rate byte rewritten to 3328x2496 (the stream stays 2304x1728).
+ * The level byte follows the profile's constraint byte 00 and 0x64 before it: no 00 00 pair arises, the SPS keeps its
+ * length. The pictures carry no SPS of their own (P1090512: access unit delimiter, SEI, slices). */
+int natpb = 1;
+static int nat_pb_level(u8 lv)                /* 1 written, 0 avcC not found as expected, <0 write error; the file is closed */
+{
+    u8 *b = (u8 *)nova_scratch; u32 at = 0;
+    if (p_fopen(c24_fix_path) != 0) return -2;
+    for (u32 off = 0; off < 0x2000u && !at; off += 496) {
+        if (rd_at(off, b, 512)) break;
+        for (u32 j = 0; j < 496; j++)
+            if (b[j] == 'a' && b[j + 1] == 'v' && b[j + 2] == 'c' && b[j + 3] == 'C' && b[j + 4] == 1 && b[j + 5] == 0x64 && b[j + 6] == 0
+                && (b[j + 7] == 0x33 || b[j + 7] == lv) && b[j + 12] == 0x67 && b[j + 13] == 0x64 && b[j + 14] == 0 && b[j + 15] == b[j + 7]) { at = off + j; break; }
+    }
+    p_fclose();
+    if (!at) return 0;
+    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+    int r = g9r_io_seek(at + 7) == 0 && g9r_io_write(&lv, 1) == 1 && g9r_io_seek(at + 15) == 0 && g9r_io_write(&lv, 1) == 1 ? 1 : -6;
+    g9r_io_close();
+    return r;
+}
 #endif
 static int find_rate_byte(u32 *val)
 {
@@ -372,7 +398,16 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
      * carry header `91 07` and tag `02 'FA'/'FB'/'EA' 00`; playable with header `48 00` + tag `03 'QSD'` (4:3 and 3:2),
      * rate byte unchanged except 24.00p (class 2 -> 1, 0x21 -> 0x11). Consumer 16:9 files are not touched here. */
 #if NAT_PB
-    if (!nat_pb_known()) {                                     /* a size the camera's player does not know: never marked */
+    if (natpb >= 2 && !nat_pb_known()) {                       /* marked, with one change first (fresh clips only) */
+        if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
+        int r = 1;
+        if (natpb == 4) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
+            if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+            r = g9r_io_seek((u32)at + 1) == 0 && g9r_io_write(sz, 4) == 4 ? 1 : -6; g9r_io_close(); }
+        else r = nat_pb_level(natpb == 2 ? 0x2a : 0x32);
+        if (r <= 0) return r;                                  /* not changed: stays unmarked */
+    } else
+    if (natpb == 1 && !nat_pb_known()) {                       /* a size the camera's player does not know: never marked */
         if (pana_hdr == 0x48 && pana_tag[0] == 3 && pana_tag[1] == 'Q' && pana_tag[2] == 'S' && pana_tag[3] == 'D') {   /* marked by an earlier build */
             static const u8 fa[4] = { 2, 'F', 'A', 0 }, h91[2] = { 0x91, 0x07 };
             if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
