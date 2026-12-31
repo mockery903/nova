@@ -1158,7 +1158,7 @@ AF
 Smooth ISO 
 
 # presets.c:210
-Detail 
+Sharpening / NR
 
 # presets.c:211
 Tone 
@@ -1276,9 +1276,6 @@ On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Qu
 
 # presets.c:462
 On: the preset sets the video AF speed shown here
-
-# presets.c:463
-Sharpening / NR
 
 # presets.c:463
 On: the preset sets Sharpening and Noise reduction as shown here
@@ -2053,6 +2050,9 @@ Sensor
 
 # menu.c:1089
 , every 2nd pixel
+
+# menu.c:1091
+Detail 
 
 # menu.c:1092
 File 

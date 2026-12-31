@@ -207,7 +207,7 @@ static char *parts(char *p, const pset *s, int m, char *end)   /* "V-Log · View
         if (n++) p = s_cat(p, " \xc2\xb7 ");
         if (r == 2) p = s_cat(p, tr("Strength ")); else if (r == 3) p = s_cat(p, tr("View ")); else if (r == 4) p = s_cat(p, tr("Offset "));
         else if (r == 10) p = s_cat(p, tr("Hidden ")); else if (r == 11) p = s_cat(p, tr("Gate ")); else if (r == 12) p = s_cat(p, tr("AF "));
-        else if (r == 13) p = s_cat(p, tr("Smooth ISO ")); else if (r == 14) p = s_cat(p, tr("Detail ")); else if (r == 15) p = s_cat(p, tr("4K "));
+        else if (r == 13) p = s_cat(p, tr("Smooth ISO ")); else if (r == 14) { p = s_cat(p, tr("Sharpening / NR")); p = s_cat(p, ": "); } else if (r == 15) p = s_cat(p, tr("4K "));
         else if (r == 16) p = s_cat(p, tr("Tone ")); else if (r == 17) p = s_cat(p, tr("Guide "));
         p = row_txt(p, s, r);
     }
