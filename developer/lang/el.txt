@@ -3064,3 +3064,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? On: η προρύθμιση ορίζει την ποιότητα λήψης της κάμερας που φαίνεται εδώ. Μια ποιότητα AVCHD αλλάζει τη Μορφή λήψης σε AVCHD, μια ποιότητα MP4 σε MP4. Απορρίπτεται αν το σύστημα ρυθμού καρέ δεν την έχει
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Όξυνση
+
+Noise reduction
+=? Μείωση θορύβου
+
+Lower
+=? Χαμηλότερη
+
+Lowest
+=? Ελάχιστη
+
+Sharpening / NR
+=? Όξυνση / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Όξυνση στην κάμερα σε βίντεο και ζωντανή προβολή. Off: χωρίς όξυνση. Οι άκρες μένουν καθαρές για το μοντάζ. Κάντε όξυνση στο πρόγραμμα μοντάζ. Κάμερα: η Οξύτητα του Στιλ φωτογραφίας. Το +1 ισοδυναμεί με Οξύτητα +3. Το +2 ισοδυναμεί με Οξύτητα +5. Το +3 είναι ισχυρότερο από όσο επιτρέπει το μενού της κάμερας. Περισσότερη όξυνση δείχνει περισσότερο θόρυβο και χρησιμοποιεί περισσότερο bitrate. Κρίνετε το αποτέλεσμα στο αρχείο
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Μείωση θορύβου σε βίντεο και ζωντανή προβολή. Κάμερα: η Μείωση θορύβου του Στιλ φωτογραφίας. Χαμηλότερη: το κύριο στάδιο λειτουργεί στην ελάχιστη έντασή του. Ελάχιστη: απενεργοποιείται και ένα δεύτερο στάδιο. Η μείωση θορύβου δεν μπορεί να απενεργοποιηθεί εντελώς. Λιγότερη μείωση θορύβου κρατά περισσότερη λεπτομέρεια και περισσότερο θόρυβο. Ο θόρυβος χρησιμοποιεί περισσότερο bitrate. Σε σκοτεινές ή γεμάτες σκηνές η Ελάχιστη μπορεί να δείχνει περισσότερα μπλοκ από την Κάμερα. Κρίνετε το αποτέλεσμα στο αρχείο
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? On: η προρύθμιση ορίζει την Όξυνση και τη Μείωση θορύβου όπως φαίνονται εδώ

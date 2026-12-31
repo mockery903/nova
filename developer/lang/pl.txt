@@ -3082,3 +3082,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? Wł.: preset ustawia pokazaną tu jakość nagrywania aparatu. Jakość AVCHD przełącza Format zapisu na AVCHD, jakość MP4 na MP4. Odrzucane, jeśli system częstotliwości klatek jej nie ma
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Wyostrzanie
+
+Noise reduction
+=? Redukcja szumów
+
+Lower
+=? Niższa
+
+Lowest
+=? Najniższa
+
+Sharpening / NR
+=? Wyostrzanie / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Wyostrzanie w aparacie w wideo i podglądzie na żywo. Wył.: bez wyostrzania. Krawędzie zostają czyste do montażu. Wyostrz w programie do montażu. Aparat: Ostrość Stylu zdjęć. +1 odpowiada Ostrości +3. +2 odpowiada Ostrości +5. +3 jest mocniejsze, niż pozwala menu aparatu. Więcej wyostrzania pokazuje więcej szumu i zużywa więcej przepływności. Oceniaj wynik na pliku
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Redukcja szumów w wideo i podglądzie na żywo. Aparat: Redukcja szumów Stylu zdjęć. Niższa: główny stopień działa z najniższą siłą. Najniższa: wyłączony jest też drugi stopień. Redukcji szumów nie da się wyłączyć całkowicie. Mniej redukcji szumów zachowuje więcej detali i więcej szumu. Szum zużywa więcej przepływności. W ciemnych lub ruchliwych scenach Najniższa może wyglądać bardziej blokowo niż Aparat. Oceniaj wynik na pliku
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? Wł.: preset ustawia Wyostrzanie i Redukcję szumów tak, jak tu pokazano

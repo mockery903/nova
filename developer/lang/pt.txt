@@ -3079,3 +3079,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? Lig.: a predefinição aplica a qualidade de gravação da câmara mostrada aqui. Uma qualidade AVCHD muda o Formato de gravação para AVCHD, uma qualidade MP4 para MP4. Recusado se o sistema de frequência de imagens não a tiver
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Nitidez
+
+Noise reduction
+=? Redução de ruído
+
+Lower
+=? Mais baixa
+
+Lowest
+=? Mínima
+
+Sharpening / NR
+=? Nitidez / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Nitidez aplicada na câmara em vídeo e visualização ao vivo. Desl.: sem nitidez. As arestas ficam limpas para a edição. Aplique nitidez no seu editor. Câmara: a Nitidez do Estilo foto. +1 equivale a Nitidez +3. +2 equivale a Nitidez +5. +3 é mais forte do que o menu da câmara permite. Mais nitidez mostra mais ruído e usa mais taxa de bits. Avalie o resultado no ficheiro
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Redução de ruído em vídeo e visualização ao vivo. Câmara: a Redução de ruído do Estilo foto. Mais baixa: a etapa principal funciona na sua força mínima. Mínima: uma segunda etapa também é desligada. A redução de ruído não pode ser desligada por completo. Menos redução de ruído mantém mais detalhe e mais ruído. O ruído usa mais taxa de bits. Em cenas escuras ou carregadas Mínima pode parecer mais pixelizada do que Câmara. Avalie o resultado no ficheiro
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? Lig.: a predefinição aplica a Nitidez e a Redução de ruído mostradas aqui

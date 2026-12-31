@@ -3092,3 +3092,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? ON: ここに表示のカメラの画質設定を設定します。AVCHDの画質設定は記録方式をAVCHDに、MP4の画質設定はMP4に切り換えます。システム周波数にない場合は不可
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? シャープネス
+
+Noise reduction
+=? ノイズリダクション
+
+Lower
+=? 弱め
+
+Lowest
+=? 最弱
+
+Sharpening / NR
+=? シャープネス / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? 動画とライブビューのカメラ内シャープネス。OFF: シャープネスをかけません。輪郭が編集向けにきれいに残ります。シャープネスは編集ソフトでかけてください。カメラ: フォトスタイルのシャープネス。+1はシャープネス +3に相当します。+2はシャープネス +5に相当します。+3はカメラのメニューで設定できる範囲より強くなります。シャープネスを強くするとノイズが目立ち、ビットレートを多く使います。結果はファイルで確認してください
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? 動画とライブビューのノイズリダクション。カメラ: フォトスタイルのノイズリダクション。弱め: メインの段が最も弱い強さで動作します。最弱: 2段目もOFFになります。ノイズリダクションを完全にOFFにすることはできません。ノイズリダクションを弱めるとディテールもノイズも多く残ります。ノイズはビットレートを多く使います。暗いシーンや細かいシーンでは最弱がカメラよりブロック状に見えることがあります。結果はファイルで確認してください
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? ON: ここに表示のシャープネスとノイズリダクションを設定します

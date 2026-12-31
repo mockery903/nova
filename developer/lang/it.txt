@@ -3081,3 +3081,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? On: la preimpostazione imposta la qualità di registrazione della fotocamera mostrata qui. Una qualità AVCHD porta il Formato Rec su AVCHD, una qualità MP4 su MP4. Rifiutata se il sistema di frequenza fotogrammi non la prevede
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Nitidezza
+
+Noise reduction
+=? Riduzione rumore
+
+Lower
+=? Più bassa
+
+Lowest
+=? Minima
+
+Sharpening / NR
+=? Nitidezza / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Nitidezza applicata in fotocamera in video e live view. Off: nessuna nitidezza. I bordi restano puliti per il montaggio. Aumenta la nitidezza nel tuo editor. Fotocamera: la Nitidezza dello Stile foto. +1 equivale a Nitidezza +3. +2 equivale a Nitidezza +5. +3 è più forte di quanto consente il menu della fotocamera. Più nitidezza mostra più rumore e usa più bitrate. Giudica il risultato sul file
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Riduzione del rumore in video e live view. Fotocamera: la Riduzione rumore dello Stile foto. Più bassa: lo stadio principale lavora alla sua forza minima. Minima: è spento anche un secondo stadio. La riduzione del rumore non si può spegnere del tutto. Meno riduzione del rumore conserva più dettaglio e più rumore. Il rumore usa più bitrate. In scene scure o movimentate Minima può sembrare più a blocchi di Fotocamera. Giudica il risultato sul file
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? On: la preimpostazione imposta Nitidezza e Riduzione rumore come mostrato qui

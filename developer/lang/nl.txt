@@ -3079,3 +3079,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? Aan: de voorinstelling zet de hier getoonde opnamekwaliteit van de camera. Een AVCHD-kwaliteit zet de Opname-indeling op AVCHD, een MP4-kwaliteit op MP4. Geweigerd als het beeldfrequentiesysteem die niet heeft
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Verscherping
+
+Noise reduction
+=? Ruisreductie
+
+Lower
+=? Lager
+
+Lowest
+=? Laagst
+
+Sharpening / NR
+=? Verscherping / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Verscherping in de camera in video en live view. Uit: geen verscherping. Randen blijven schoon voor de montage. Verscherp in het montageprogramma. Camera: de Scherpte van de Fotostijl. +1 is gelijk aan Scherpte +3. +2 is gelijk aan Scherpte +5. +3 is sterker dan het cameramenu toelaat. Meer verscherping toont meer ruis en gebruikt meer van de bitrate. Beoordeel het resultaat op het bestand
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Ruisreductie in video en live view. Camera: de Ruisreductie van de Fotostijl. Lager: de hoofdtrap werkt op zijn laagste sterkte. Laagst: een tweede trap is ook uitgeschakeld. Ruisreductie kan niet helemaal worden uitgeschakeld. Minder ruisreductie behoudt meer detail en meer ruis. Ruis gebruikt meer van de bitrate. In donkere of drukke scènes kan Laagst blokkeriger ogen dan Camera. Beoordeel het resultaat op het bestand
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? Aan: de voorinstelling zet Verscherping en Ruisreductie zoals hier getoond

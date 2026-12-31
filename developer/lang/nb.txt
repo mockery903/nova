@@ -3053,3 +3053,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? På: forvalget setter kameraets opptakskvalitet som vises her. En AVCHD-kvalitet bytter opptaksformatet til AVCHD, en MP4-kvalitet til MP4. Avvises hvis bildefrekvenssystemet ikke har den
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Skjerping
+
+Noise reduction
+=? Støyreduksjon
+
+Lower
+=? Lavere
+
+Lowest
+=? Lavest
+
+Sharpening / NR
+=? Skjerping / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Skjerping i kameraet i video og live view. Av: ingen skjerping. Kantene holder seg rene for redigering. Skjerp i redigeringsprogrammet. Kamera: Skarphet i Fotostil. +1 tilsvarer Skarphet +3. +2 tilsvarer Skarphet +5. +3 er sterkere enn kameramenyen tillater. Mer skjerping viser mer støy og bruker mer av bitraten. Vurder resultatet i filen
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Støyreduksjon i video og live view. Kamera: Støyreduksjon i Fotostil. Lavere: hovedtrinnet går på sin laveste styrke. Lavest: et andre trinn er også slått av. Støyreduksjonen kan ikke slås helt av. Mindre støyreduksjon beholder mer detalj og mer støy. Støy bruker mer av bitraten. I mørke eller travle scener kan Lavest se mer blokkete ut enn Kamera. Vurder resultatet i filen
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? På: forvalget setter Skjerping og Støyreduksjon som vist her

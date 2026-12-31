@@ -3082,3 +3082,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? Вкл: пресет ставит показанное здесь качество записи камеры. Качество AVCHD переключает Формат записи на AVCHD, качество MP4 на MP4. Отклоняется, если в системе частоты кадров его нет
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Резкость
+
+Noise reduction
+=? Шумоподавление
+
+Lower
+=? Ниже
+
+Lowest
+=? Минимум
+
+Sharpening / NR
+=? Резкость / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Повышение резкости в камере в видео и живом просмотре. Выкл: без повышения резкости. Края остаются чистыми для монтажа. Повышайте резкость в монтажной программе. Камера: Чёткость Фото стиля. +1 равно Чёткости +3. +2 равно Чёткости +5. +3 сильнее, чем позволяет меню камеры. Больше резкости показывает больше шума и расходует больше битрейта. Оценивайте результат по файлу
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Шумоподавление в видео и живом просмотре. Камера: Подавление шума Фото стиля. Ниже: основная ступень работает на минимальной силе. Минимум: вторая ступень тоже отключена. Шумоподавление нельзя отключить полностью. Меньше шумоподавления сохраняет больше деталей и больше шума. Шум расходует больше битрейта. В тёмных или насыщенных сценах Минимум может выглядеть более блочным, чем Камера. Оценивайте результат по файлу
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? Вкл: пресет ставит Резкость и Шумоподавление, как показано здесь

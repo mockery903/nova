@@ -3092,3 +3092,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? 켜짐: 프리셋이 여기 표시된 카메라의 화질을 설정합니다. AVCHD 화질은 촬영포맷을 AVCHD로, MP4 화질은 MP4로 전환합니다. 프레임 레이트 시스템에 없으면 거부됩니다
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? 샤프닝
+
+Noise reduction
+=? 노이즈 감소
+
+Lower
+=? 더 낮음
+
+Lowest
+=? 가장 낮음
+
+Sharpening / NR
+=? 샤프닝 / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? 동영상과 라이브 뷰의 카메라 내 샤프닝. 꺼짐: 샤프닝 없음. 윤곽이 편집용으로 깨끗하게 남습니다. 샤프닝은 편집 프로그램에서 하십시오. 카메라: 사진 스타일의 샤프니스. +1은 샤프니스 +3과 같습니다. +2는 샤프니스 +5와 같습니다. +3은 카메라 메뉴가 허용하는 것보다 강합니다. 샤프닝이 많을수록 노이즈가 더 보이고 비트레이트를 더 사용합니다. 결과는 파일로 판단하십시오
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? 동영상과 라이브 뷰의 노이즈 감소. 카메라: 사진 스타일의 노이즈 감소. 더 낮음: 주 단계가 가장 낮은 강도로 동작합니다. 가장 낮음: 두 번째 단계도 꺼집니다. 노이즈 감소는 완전히 끌 수 없습니다. 노이즈 감소가 적을수록 디테일과 노이즈가 더 많이 남습니다. 노이즈는 비트레이트를 더 사용합니다. 어둡거나 복잡한 장면에서는 가장 낮음이 카메라보다 더 블록처럼 보일 수 있습니다. 결과는 파일로 판단하십시오
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? 켜짐: 프리셋이 여기 표시된 샤프닝과 노이즈 감소를 설정합니다

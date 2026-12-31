@@ -3061,3 +3061,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? Açık: ön ayar burada gösterilen kamera kayıt kalitesini ayarlar. AVCHD kalitesi Kayıt Formatını AVCHD'ye, MP4 kalitesi MP4'e çevirir. Kare hızı sisteminde yoksa reddedilir
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Keskinleştirme
+
+Noise reduction
+=? Gürültü azaltma
+
+Lower
+=? Daha düşük
+
+Lowest
+=? En düşük
+
+Sharpening / NR
+=? Keskinleştirme / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Video ve canlı görüntüde kamera içi keskinleştirme. Kapalı: keskinleştirme yok. Kenarlar kurgu için temiz kalır. Keskinleştirmeyi kurgu programında yapın. Kamera: Fotoğraf stilinin Keskinlik ayarı. +1, Keskinlik +3'e eşittir. +2, Keskinlik +5'e eşittir. +3, kamera menüsünün izin verdiğinden daha güçlüdür. Daha fazla keskinleştirme daha fazla gürültü gösterir ve bit hızından daha çok kullanır. Sonucu dosyada değerlendirin
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Video ve canlı görüntüde gürültü azaltma. Kamera: Fotoğraf stilinin Gürültü azaltma ayarı. Daha düşük: ana aşama en düşük gücünde çalışır. En düşük: ikinci bir aşama da kapatılır. Gürültü azaltma tamamen kapatılamaz. Daha az gürültü azaltma daha fazla detay ve daha fazla gürültü bırakır. Gürültü bit hızından daha çok kullanır. Karanlık veya kalabalık sahnelerde En düşük, Kamera'dan daha bloklu görünebilir. Sonucu dosyada değerlendirin
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? Açık: ön ayar Keskinleştirme ve Gürültü azaltmayı burada gösterildiği gibi ayarlar

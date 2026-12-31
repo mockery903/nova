@@ -3058,3 +3058,28 @@ Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the c
 # 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
 On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 =? Pornit: presetarea setează Calitate Înreg a camerei afişată aici. O calitate AVCHD comută Format Înreg pe AVCHD, o calitate MP4 pe MP4. Refuzat dacă sistemul de frecvenţă a cadrelor nu o are
+
+# 31 Dec 2026: Sharpening and Noise reduction rows (issue #13)
+Sharpening
+=? Accentuare
+
+Noise reduction
+=? Reducere zgomot
+
+Lower
+=? Mai scăzut
+
+Lowest
+=? Minim
+
+Sharpening / NR
+=? Accentuare / NR
+
+In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file
+=? Accentuare în cameră în video şi în vizualizarea live. Oprit: fără accentuare. Marginile rămân curate pentru editare. Accentuaţi în programul de editare. Cameră: Claritatea din Stil Foto. +1 este egal cu Claritate +3. +2 este egal cu Claritate +5. +3 este mai puternic decât permite meniul camerei. Mai multă accentuare arată mai mult zgomot şi foloseşte mai mult din bitrate. Judecaţi rezultatul pe fişier
+
+Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file
+=? Reducerea zgomotului în video şi în vizualizarea live. Cameră: Reducerea zgomotului din Stil Foto. Mai scăzut: etapa principală lucrează la puterea ei minimă. Minim: este oprită şi o a doua etapă. Reducerea zgomotului nu poate fi oprită complet. Mai puţină reducere a zgomotului păstrează mai mult detaliu şi mai mult zgomot. Zgomotul foloseşte mai mult din bitrate. În scene întunecate sau aglomerate Minim poate arăta mai pixelat decât Cameră. Judecaţi rezultatul pe fişier
+
+On: the preset sets Sharpening and Noise reduction as shown here
+=? Pornit: presetarea setează Accentuarea şi Reducerea zgomotului aşa cum sunt afişate aici
