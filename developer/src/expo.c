@@ -233,6 +233,9 @@ static int nat_pb_known(void)
  *  5 marked, and every size the MP4 container carries rewritten to 3328x2496: PANA (as 4), the video track header
  *    (tkhd, 16.16 width / height) and the sample entry (stsd avc1 width / height). Only the SPS keeps 2304x1728.
  *  6 marked, tkhd and avc1 rewritten, PANA left at 2304x1728 (separates 5 from 4).
+ *  7 marked, and the size code in the clip's Panasonic maker note (PANA box +0x457c: tag 0x009d, SHORT, count 1) rewritten
+ *    5 -> 0x0c. The recorder writes the code of 0xd5add4 there: 0x0b 1920x1080, 0x0c every 4K-class size, 5 = 320x240 and
+ *    any size it does not know. Every 2304x1728 clip of 31 Dec carries 5, every clip that plays 0x0c (file compare).
  * The level byte follows the profile's constraint byte 00 and 0x64 before it: no 00 00 pair arises, the SPS keeps its
  * length. The pictures carry no SPS of their own (P1090512: access unit delimiter, SEI, slices). */
 int natpb = 1;
@@ -271,6 +274,20 @@ static int nat_pb_sizes(void)                 /* tkhd + avc1 size 2304x1728 -> 3
     if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
     int r = g9r_io_seek(tk) == 0 && g9r_io_write(t, 8) == 8 && g9r_io_seek(av) == 0 && g9r_io_write(t, 1) == 1
          && g9r_io_seek(av + 2) == 0 && g9r_io_write(t + 4, 2) == 2 ? 1 : -6;
+    g9r_io_close();
+    return r;
+}
+static int nat_pb_code(void)                  /* maker note tag 0x9d: 5 -> 0x0c: 1 written, 0 not as expected, <0 error */
+{
+    static const u8 t[10] = { 0x9d, 0, 1, 0, 3, 0, 1, 0, 0, 0 }, c = 0x0c;
+    u8 b[12];
+    if (p_fopen(c24_fix_path) != 0) return -2;
+    int ok = rd_at(pana_at + 0x457c, b, 12) == 0 && b[10] == 5 && b[11] == 0;
+    for (u32 i = 0; ok && i < 10; i++) ok = b[i] == t[i];
+    p_fclose();
+    if (!ok) return 0;
+    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+    int r = g9r_io_seek(pana_at + 0x4586) == 0 && g9r_io_write(&c, 1) == 1 ? 1 : -6;
     g9r_io_close();
     return r;
 }
@@ -425,7 +442,7 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     if (natpb >= 2 && !nat_pb_known()) {                       /* marked, with one change first (fresh clips only) */
         if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
         int r = 1;
-        if (natpb >= 5) r = nat_pb_sizes();
+        if (natpb == 7) r = nat_pb_code(); else if (natpb >= 5) r = nat_pb_sizes();
         if (r > 0 && (natpb == 4 || natpb == 5)) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
             if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
             r = g9r_io_seek((u32)at + 1) == 0 && g9r_io_write(sz, 4) == 4 ? 1 : -6; g9r_io_close(); }

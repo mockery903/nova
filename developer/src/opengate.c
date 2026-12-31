@@ -515,7 +515,16 @@ static void build_recs(void)
  * aspect 0xecd6a0, size codes 0xd5add4 / 0xecea1c), 64 log of the encoder filter's error reports 0xeb2674 (first 3:
  * error, source line) in the GATE tag. Bits 4 / 8 / 16 need bit 2. First test: nat 15. nat 1 alone = nat1 (records, file
  * 3328x2496 with the 2304x1728 picture top left). In only while a Full Sensor set is in; never changed while recording;
- * every word is compared with its expected value first and goes back when the set goes out. */
+ * every word is compared with its expected value first and goes back when the set goes out.
+ * 31 Dec later (owner: the file must hold exactly the read pixels): the 2x2 read of 4592x3444 delivers 2296x1722, so
+ * 2304x1728 is a 0.35 % enlargement. Bits, NOT camera-tested:
+ * 256 the resizer writes 2296x1722 (needs bit 1). With the encoder at 2304x1728 the picture sits top left in the coded
+ *     frame (as nat 1 alone did in 3328x2496) with 8 columns / 6 rows of margin, which the file does not crop yet;
+ * 512 the encoder / recording size is 2296x1722 too (needs bit 2): the coded frame stays 144x108 macroblocks and the
+ *     encoder has to crop in the SPS, as it does for 1920x1080 (the camera hands it 1080, not 1088: 0x24d9be). No
+ *     camera mode has a width that is not a multiple of 16, so this may hang at record start;
+ * 128 the rate controller's 3328x2496 list entry answers for every size that reaches it (the two branches after its
+ *     compares; 2296 is not an ARM immediate). Use in place of bit 4 with bit 512. */
 int nat_arm; static u32 nat_in, nat_ref;                  /* NOVA.CFG nat; bits in place; 1 = refused (a word not as expected) */
 static volatile u32 nat_en, nat_e[3][2];                  /* bit 64: reports seen, the first three {error, line} */
 #define V_NATH 0xffffe000u                                /* the ARM branch to nat_hook */
@@ -538,8 +547,11 @@ static const og_w P_NAT[] = {
     { P4(0xece,0xa36), 0x6f50f5b0u, 0x6f10f5b0u },        /*     0xecea1c size code */
     { P4(0xece,0xa80), 0x6f1cf5b0u, 0x6fd8f5b0u },
     { P4(0xeb2,0x674), 0xe92d4070u, V_NATH },             /* 64: 0xeb2674 push {r4, r5, r6, lr} -> b nat_hook */
+    { P4(0xdb9,0x750), 0x1a00000bu, 0xe1a00000u },        /* 128: 0xdb96b4 bne (width) -> nop */
+    { P4(0xdb9,0x75c), 0x1a000027u, 0xe1a00000u },        /*      bne (height) -> nop */
 };
-static const u8 NAT_N[7] = { 3, 2, 2, 0, 4, 6, 1 };       /* words of P_NAT per bit; bit 8 is data (nat_ent) */
+#define NAT_B 8                                           /* bits with words in P_NAT; 256 / 512 change the values of bits 1 / 2 */
+static const u8 NAT_N[NAT_B] = { 3, 2, 2, 0, 4, 6, 1, 2 };       /* words of P_NAT per bit; bit 8 is data (nat_ent) */
 static const u8 NAT_E[4] = { 13, 14, 21, 26 };
 static const u16 NAT_S[2][3] = { { 78, 78, 16224 }, { 54, 54, 7776 } };   /* entry +0x48, +0x50, +0x54 */
 static int nat_ent(int on, int write)                     /* check (the other state in place) or write the stripe records */
@@ -564,26 +576,30 @@ __attribute__((naked, target("arm"))) static void nat_hook(void)
                      " push {r4, r5, r6, lr}\n bx r12\n");
 }
 #endif
+static u32 nat_sz;                                        /* bits 256 / 512 of the values in place */
 static void nat_wr(const og_w *w, int on)
 {
-    u32 v = w->v;
+    u32 v = w->v; int k = (int)(w - P_NAT);
+    if ((k == 1 && nat_sz & 0x100) || (k == 3 && nat_sz & 0x200)) v = 0x00f8f640u;        /* movw r0, #2296 */
+    if ((k == 2 && nat_sz & 0x100) || (k == 4 && nat_sz & 0x200)) v = 0x60baf240u;        /* movw r0, #1722 */
     if (v == V_NATH) v = 0xea000000u | ((((u32)nat_hook & ~3u) - ((w->a & 0xffffff) + 8)) >> 2 & 0xffffffu);
     if (on) wr(w, v); else if (rd(w) == v) wr(w, w->o);
 }
 static void nat_put(int on)                               /* the bits of nat_arm in (a Full Sensor set is in) or out */
 {
-    u32 m = on && applied && cur >= 0 && OGS[cur].mode == 4 ? (u32)nat_arm & 0x7f : 0, b;
+    u32 m = on && applied && cur >= 0 && OGS[cur].mode == 4 ? (u32)nat_arm & 0x3ff : 0, b;
     const og_w *w;
-    if (!(m & 2)) m &= ~0x1cu;
+    if (!(m & 2)) m &= ~0x29cu;
+    if (!(m & 1)) m &= ~0x100u;
     if (m == nat_in) return;
-    for (b = 0, w = P_NAT; b < 7; w += NAT_N[b], b++) if (nat_in >> b & 1) {
+    for (b = 0, w = P_NAT; b < NAT_B; w += NAT_N[b], b++) if (nat_in >> b & 1) {
         if (b == 3) { if (nat_ent(0, 0)) nat_ent(0, 1); } else for (u32 i = 0; i < NAT_N[b]; i++) nat_wr(w + i, 0); }
-    nat_in = 0; nat_ref = 0;
+    nat_in = 0; nat_ref = 0; nat_sz = m & 0x300;
     if (!m) return;
-    for (b = 0, w = P_NAT; b < 7; w += NAT_N[b], b++) if (m >> b & 1) {
+    for (b = 0, w = P_NAT; b < NAT_B; w += NAT_N[b], b++) if (m >> b & 1) {
         if (b == 3) { if (!nat_ent(1, 0)) nat_ref = 1; } else for (u32 i = 0; i < NAT_N[b]; i++) if (rd(w + i) != w[i].o) nat_ref = 1; }
     if (nat_ref) return;
-    for (b = 0, w = P_NAT; b < 7; w += NAT_N[b], b++) if (m >> b & 1) {
+    for (b = 0, w = P_NAT; b < NAT_B; w += NAT_N[b], b++) if (m >> b & 1) {
         if (b == 3) nat_ent(1, 1); else for (u32 i = 0; i < NAT_N[b]; i++) nat_wr(w + i, 1); }
     nat_in = m; nat_en = 0;
 }
@@ -602,8 +618,9 @@ static void nat_put(int on)                               /* the bits of nat_arm
  *    3328x2496,  2 the aspect pair 0xecd6a0 the same,  4 the size code 0xecea1c the same,
  *  8 log: the decode filter's error reports 0xe7b13c (error, source line) and the decode mode's failed open 0xdfd9dc
  *    (command, error) are counted, the first four kept,
- * 16 the log goes to A:\NATPLAY.LOG (text, rewritten at the start of playback and every second for 12 s, and at each
- *    new report): after a freeze and a battery pull the PC shows how long NOVA's task lived and what was reported.
+ * 16 the log goes to A:\NATPLAY.LOG (text, one line per write; the whole text is rewritten at the start of playback,
+ *    every second for 12 s and at each new report): after a freeze and a battery pull the PC shows every write that
+ *    finished, the last line = the last moment NOVA's task could still write a file.
  * Every word is compared with its stock value first (a word nat bit 32 already holds is left alone); all go back when
  * the camera returns to recording live view. While bits 1 / 2 / 4 are in, a real 3328x2496 clip is the unknown size. */
 int natplay; static u32 np_in, np_own; static u8 np_ref;
@@ -665,13 +682,17 @@ void natplay_tick(void)
     u32 now = p_ticks(), n = np_en;
     if (!was) { was = 1; seq = 0; t_log = now - 1000; seen = ~0u; }
     if ((seq < 12 && now - t_log >= 1000) || n != seen) {
-        char b[160], *p = b;
+        static char lb[640]; static u32 ln; char *b, *p;
+        if (!seq) ln = 0;
+        if (ln > sizeof lb - 96) ln = sizeof lb - 96;       /* full: the last line is replaced */
+        b = p = lb + ln;
         *p++ = 'N'; *p++ = 'P'; *p++ = ' '; p = np_hex(p, seq, 2); *p++ = ' '; p = np_hex(p, now, 8); *p++ = ' ';
         p = np_hex(p, np_ref ? 0xee : np_own, 2); *p++ = ' '; p = np_hex(p, n, 4);
         for (i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = np_hex(p, np_e[i][0], 8); *p++ = ':'; p = np_hex(p, np_e[i][1], 8); }
         *p++ = '\n';
-        p_file_write("a:\\NATPLAY.LOG", b, (u32)(p - b));
-        seq++; t_log = now; seen = n;
+        ln = (u32)(p - lb);
+        seq++; t_log = now; seen = n;                       /* before the write: a write that never returns is not repeated */
+        p_file_write("a:\\NATPLAY.LOG", lb, ln);
     }
 }
 #endif
@@ -977,7 +998,7 @@ int og_info(int asp, int area, og_info_t *o)
     if (r < 0) { o->sw = o->sh = o->fw = o->fh = 0; o->fps = 0; o->x2 = 0; o->used = 0; return -1; }
     set_nums(o, r, A3(area));
 #if NATIVE_PROBE
-    if (r == cur && (nat_in & 3) == 3) { o->fw = 2304; o->fh = 1728; }
+    if (r == cur && (nat_in & 3) == 3) { o->fw = nat_in & 0x200 ? 2296 : 2304; o->fh = nat_in & 0x200 ? 1722 : 1728; }
 #endif
     return r;
 }
@@ -1038,7 +1059,7 @@ void og_ctext(const og_info_t *o, char *b)
     if (o->asp == 3) { put(p, "FULL"); return; }
 #if NATIVE_PROBE                                         /* "N<bits, hex>" in place, "N--" refused; bit 64: " <reports> <error & 0xffff>:<line>" (hex) */
     if (o->used == 2 && applied && (nat_in || nat_ref)) { static const char hx[] = "0123456789abcdef";
-        *p++ = 'N'; if (nat_ref) { *p++ = '-'; *p++ = '-'; } else { *p++ = hx[nat_in >> 4]; *p++ = hx[nat_in & 15]; }
+        *p++ = 'N'; if (nat_ref) { *p++ = '-'; *p++ = '-'; } else { if (nat_in >> 8) *p++ = hx[nat_in >> 8 & 15]; *p++ = hx[nat_in >> 4 & 15]; *p++ = hx[nat_in & 15]; }
         u32 n = nat_en; if (n) { *p++ = ' '; *p++ = hx[n > 15 ? 15 : n]; *p++ = ' ';
             for (int b = 12; b >= 0; b -= 4) *p++ = hx[(nat_e[0][0] >> b) & 15];
             *p++ = ':'; for (int b = 12; b >= 0; b -= 4) *p++ = hx[(nat_e[0][1] >> b) & 15]; }

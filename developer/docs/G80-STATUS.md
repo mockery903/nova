@@ -642,6 +642,7 @@ unknown size only; default 1; NOT camera-tested):
 | 4 | marked, PANA size rewritten to 3328x2496 | plays = explanation 3 |
 | 5 | marked, PANA size + video track header (tkhd) + sample entry (stsd avc1) rewritten to 3328x2496; SPS stays | plays = the freeze follows a container size |
 | 6 | marked, tkhd + avc1 rewritten, PANA left at 2304x1728 | with 5: which container field |
+| 7 | marked, maker-note size code (PANA +0x457c, tag 0x9d) 5 -> 0x0c | the size class stored in the file ("Native playback 3") |
 
 **Native playback 2, 31 Dec later (camera results + second desk study; cause still NOT found).** Camera, clips the
 camera recorded: natpb 1 (not marked) hidden, no freeze; natpb 2, 3 and 4 freeze. So the level is not the cause
@@ -702,6 +703,56 @@ automatic save drops `nat` / `natpb` / `osfhd` / `natplay`; (b) a NOVA.NEW left 
 (30 Dec rule), so a NOVA.CFG edited on the PC loses against the older NOVA.NEW. Also a value above a key's range reads
 as the default (natpb 5 / 6 on an older probe build = 1). When editing on the PC: delete NOVA.NEW, and run only the
 probe payload on that card.
+
+**Native playback 3, 31 Dec night (camera rounds A / B + file compare; leading cause found in the file, NOT
+camera-tested).** Round A, natpb 5 (PANA, tkhd and avc1 all 3328x2496, checked in the file): freeze. So explanation 2
+(container size) is out. Round B, natpb 0 + natplay 25: freeze; `A:\NATPLAY.LOG` held one line,
+`NP 06 00008e76 c3 0000`. [camera] Reading: the file was overwritten at each write, so this is the seventh write
+(seq 0 - 6), 36.5 s after start; words 0, 1 (size code) and both hooks were in; no report came through `0xe7b13c` or
+`0xdfd9dc`. NOVA's task lived about 6 s into playback although the picture froze at once, so the freeze is not an
+immediate stop of the whole system. The stop after seq 6 can be NOVA waiting inside the file write (file system held by
+the hung player) as well as a later system stop: this log cannot tell them apart. [inferred] No NOVA.NEW was on the
+card, so cfg-reset cause (b) is out for that case; (a) and the range rule stay.
+
+File compare of all clips of 31 Dec (`developer/out/clips_20261231/`): [file] the PANA box holds the clip's Panasonic
+maker note; at PANA box +0x457c (4K-class layout) stands the entry `9d 00 01 00 03 00 01 00 00 00 XX 00` (tag 0x009d,
+SHORT, count 1). XX = 0x0c in every 3840x2160, 3504x2336 and 3328x2496 clip (all play) and 5 in every 2304x1728 clip
+(all hidden or freezing, 10 of 10). These are the codes of `0xd5add4` [disasm]: 0x0c = the 4K sizes, 0x0b = 1920x1080,
+5 = 320x240 and every size the function does not know. So the recorder stores the size class in the file, and a
+2304x1728 clip says "320x240 class" for a 4K-class stream. natplay bit 1 could not help: it changed the answer of
+`0xd5add4` in playback, while the code had been written at record time; every recording so far used nat 15, never
+bit 32. That the player reads this entry and sets up the small class from it is [inferred], not read in the disassembly.
+The other bytes that differ between a 2304x1728 and a 3328x2496 PANA box also differ between two clips that play.
+
+Tests for it, both keep the 2304x1728 picture:
+
+- record with `nat 47` (15 + bit 32): `0xd5add4` answers 0x0c for 2304x1728 while recording, so the camera writes
+  0x0c itself. No new build needed. Tag `N2f`.
+- `natpb 7` (expo.c): marked, and the entry is rewritten 5 -> 0x0c after the recording (only when the 12 bytes at
+  PANA +0x457c are exactly the entry with value 5).
+
+`natplay` bit 16 now keeps every line (the whole text is rewritten at each write, 640 bytes, the last line is replaced
+when full); the counters move before the write, so a write that never returns is not repeated.
+
+**True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
+4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
+2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
+coded in 1088 rows. Desk: the camera hands the encoder 1080, not 1088 (`0x24d9be`), and the rate controller's list is
+keyed by the real sizes (1080, 540, 480), so the encoder crops rows by itself. No camera mode has a width that is not a
+multiple of 16. [disasm] `nat 1` alone put the smaller picture top left in the 3328x2496 frame without shear, so the
+resizer's output stride follows the frame, not its own width. [camera, earlier] New `nat` bits:
+
+| Bit | What | Words |
+|---|---|---|
+| 128 | rate controller: the 3328x2496 list entry answers for every size that reaches it (2296 is not an ARM immediate, so the two branches go) | `0xdb9750`, `0xdb975c` |
+| 256 | the resizer writes 2296x1722 (needs bit 1) | values of `0x18d8b8`, `0x18d8be` |
+| 512 | the encoder / recording size is 2296x1722 (needs bit 2; use 128 in place of 4) | values of `0x24d9a4`, `0x24d9aa` |
+
+`nat 271` (15 + 256, tag `N10f`): file 2304x1728 with the 2296x1722 picture top left and 8 columns / 6 rows of
+margin; not a shipping form by itself (no crop in the file) but it shows the unscaled picture is right. `nat 987`
+(1 + 2 + 8 + 16 + 64 + 128 + 256 + 512, tag `N3db`): the shipping form if the encoder accepts the width and writes the
+crop; may hang at record start. For the playback freeze nothing changes: 2296x1722 is also a size `0xd5add4` does not
+know (code 5), the stripes and the coded frame are the same; it needs the same fix (natpb 7). [inferred]
 
 The level byte sits after 0x64 0x00 in the SPS, so no 00 00 pair arises and the length stays; the pictures carry no
 SPS of their own. Probe build 31 Dec: release payload `_end` 0x90e9b4 (the test flavour is over the limit; unused).

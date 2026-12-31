@@ -1761,17 +1761,17 @@ extern int osf_arm;
 #endif
 #if NATIVE_PROBE
 extern int nat_arm;
-#define NAT_ITEM(X) X(nat, nat_arm, 0, 127, 0)
+#define NAT_ITEM(X) X(nat, nat_arm, 0, 1023, 0)
 #else
 #define NAT_ITEM(X)
 #endif
 #ifndef NAT_PB
 #define NAT_PB 0
 #endif
-#if NAT_PB                                                /* Native playback probe (expo.c natpb): NOVA.CFG natpb 0..6 */
+#if NAT_PB                                                /* Native playback probe (expo.c natpb): NOVA.CFG natpb 0..7 */
 extern int natpb;
 extern int natplay;                                       /* opengate.c: playback patches, bits 1 2 4 8 16 */
-#define NATPB_ITEM(X) X(natpb, natpb, 0, 6, 1) X(natplay, natplay, 0, 31, 0)
+#define NATPB_ITEM(X) X(natpb, natpb, 0, 7, 1) X(natplay, natplay, 0, 31, 0)
 #else
 #define NATPB_ITEM(X)
 #endif
