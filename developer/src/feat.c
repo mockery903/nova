@@ -481,7 +481,7 @@ void ecm_set(int on, int autoiso_only); void ecm_poll(void);
 #include "opengate.h"
 static void gate_status(void)                             /* the toast: the same numbers as the tag (opengate.c og_text) */
 {
-    static char st[128]; char l1[64], l2[64]; og_info_t o;
+    static char st[128]; char l1[OG_L], l2[OG_L]; og_info_t o;
     if (!cfg.open_gate) { extern int k4_full; set_status(k4_full ? "16:9 full width (Image Area: 4:3 / 3:2 only)" : "Open gate off"); return; }
     og_info(-1, 0, &o); og_text(&o, l1, l2, 0);
     st[0] = 0; char *p = s_cat(st, l1); p = s_cat(p, ": "); s_cat(p, l2); set_status(st);
@@ -2670,7 +2670,7 @@ void feat_tick(u32 now, int open)
           if (r) { gate_status();                          /* menu open: the full text in its toast; live view (21 Dec, owner:
                                                              cut off): the short one, one line of the message box */
               extern int menu_is_open(void); if (menu_is_open()) menu_toast(feat_status(), 4000);
-              else { og_info_t o; char m[48], *q; og_info(-1, 0, &o); og_hint(&o, m);
+              else { og_info_t o; char m[OG_L], *q; og_info(-1, 0, &o); og_hint(&o, m);
                      if (!m[0] && cfg.open_gate) { m[0] = 0; q = s_cat(m, "Open gate: "); og_ctext(&o, q); }
                      if (m[0]) feat_note(m, 3000); } } }
 #else

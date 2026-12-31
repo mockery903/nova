@@ -1081,7 +1081,7 @@ static void preview_item(const vrow *v)
     int hy = PV_Y + 146;
 #ifdef NOVA_G80
     if (it->val == &cfg.open_gate || it->val == &og_menu || it->val == &og_area) {   /* 19 Dec: sensor diagram + Sensor / File (opengate.c og_info) */
-        og_info_t o; char l1[64], l2[64], t[56], nt[56]; og_info_menu(og_menu, og_area, &o, nt, it->val == &og_area); int tk;
+        og_info_t o; char l1[OG_L], l2[OG_L], t[56], nt[OG_L]; og_info_menu(og_menu, og_area, &o, nt, it->val == &og_area); int tk;
         int dh = (PV_W - 28) * 3448 / 4592, dmax = PV_Y + PV_H - 36 - hy - 24 - 4 * 22; if (dh > dmax) dh = dmax;   /* 24 Dec (owner): one size for every choice (3 lines + note) */
         og_diagram(PV_X + 14, hy, PV_W - 28, dh, &o); hy += dh + 24;
         int room = (PV_Y + PV_H - 36 - hy) / 22 + 1; if (room > 3) room = 3;   /* lines above the caption */

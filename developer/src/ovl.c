@@ -738,7 +738,7 @@ void ovl_tick(u32 now)
       else { okey = -1; pend = 0; }
       if ((pend || was_hid) && !hid) {                    /* paused: why, as a 3 s message, once it can be seen (and again
                                                              each time live view comes back) */
-          pend = 0; if (amb) { char h[48]; og_hint(&oi, h); if (h[0]) feat_note(h, 3000); } }
+          pend = 0; if (amb) { char h[OG_L]; og_hint(&oi, h); if (h[0]) feat_note(h, 3000); } }
       was_hid = hid;
 #if COL_DIAG                                         /* 21 Dec diag: why the tag column gave way (hud.c YDIAG must be 1 too) */
       { extern volatile u32 pdg_n, pdg_x, pdg_y, pdg_lv; static u32 p0;        /* what kept it off the screen edge */

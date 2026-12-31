@@ -692,6 +692,15 @@ u32 og_dhash(void) { return 0; }
 
 /* ---- what the tag, toast and menu show: built from the numbers (agreed 19 Dec) ---- */
 static char *put(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+/* 31 Dec (owner): the sentences are translated (tr); a translation can be longer, so the copy stops at e (OG_L buffers),
+ * never inside a UTF-8 letter. Tag words (OPEN GATE, CROP, OVERSAMPLED ...) stay as they are, like the camera's tags */
+const char *tr(const char *en);
+static char *putr(char *p, const char *s, const char *e)
+{
+    s = tr(s); const char *q = s; while (*q && p + (q - s) < e) q++;
+    if (*q) while (q > s && ((u8)*q & 0xc0) == 0x80) q--;
+    while (s < q) *p++ = *s++; *p = 0; return p;
+}
 static char *num(char *p, int v) { p += fmt_int(p, v); *p = 0; return p; }
 static char *wxh(char *p, int w, int h, int u) { p = num(p, w); p = put(p, u ? "×" : "x"); return num(p, h); }
 /* for asp / area (the menu's values, or the live ones with asp < 0): fills o; returns the set or -1 (o->why) */
@@ -716,17 +725,19 @@ int og_info(int asp, int area, og_info_t *o)
 int og_text(const og_info_t *o, char *l1, char *l2, int u)
 {
     const char *dot = u ? "  ·  " : " - ", *gt = u ? " › " : " > ";
-    if (o->why == OGW_OFF) { put(l1, "OPEN GATE OFF"); put(l2, "4K 16:9 = dashed box"); return 2; }
-    if (o->why == OGW_NA) { put(l1, "IMAGE AREA"); put(l2, o->asp == 3 ? "Not used: 16:9 full width always reads the whole width"   /* menu preview only */
-                                                                       : "Full Sensor 2.3K is 4:3 only. 3:2 records Crop"); return 1; }
+    if (o->why == OGW_OFF) { put(l1, "OPEN GATE OFF");
+                                 putr(l2, "4K 16:9 = dashed box", l2 + OG_L - 1); return 2; }
+    if (o->why == OGW_NA) { put(l1, "IMAGE AREA");
+                                 putr(l2, o->asp == 3 ? "Not used: 16:9 full width always reads the whole width"   /* menu preview only */
+                                                                       : "Full Sensor 2.3K is 4:3 only. 3:2 records Crop", l2 + OG_L - 1); return 1; }
     char *p = put(l1, "OPEN GATE "); p = put(p, o->asp == 3 ? "16:9" : o->asp == 2 ? "3:2" : "4:3");
     if (o->set < 0) {
         p = put(p, dot); put(p, "PAUSED");
-        if (o->why == OGW_4KPHOTO) { p = put(l2, "4K Photo on"); p = put(p, dot); put(p, "open gate paused"); }
-        else if (o->why == OGW_ESTAB) put(l2, "set E-Stabilization (Video) off");
-        else if (o->why == OGW_REC) put(l2, o->asp == 3 ? "set Rec Quality 4K 24p or 25p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)");
-        else if (o->asp == 2) put(l2, "3:2: set Rec Quality 4K 25p or 30p");   /* only when key 0x94 is not as expected (k94_ok) */
-        else { p = put(l2, "Crop: 24p only"); p = put(p, dot); put(p, "use Full Sensor 2.3K or Auto"); }
+        if (o->why == OGW_4KPHOTO) { p = putr(l2, "4K Photo on", l2 + OG_L - 1); p = put(p, dot); putr(p, "open gate paused", l2 + OG_L - 1); }
+        else if (o->why == OGW_ESTAB) putr(l2, "set E-Stabilization (Video) off", l2 + OG_L - 1);
+        else if (o->why == OGW_REC) putr(l2, o->asp == 3 ? "set Rec Quality 4K 24p or 25p (MP4)" : "set Rec Quality 4K 24p / 25p / 30p (MP4)", l2 + OG_L - 1);
+        else if (o->asp == 2) putr(l2, "3:2: set Rec Quality 4K 25p or 30p", l2 + OG_L - 1);   /* only when key 0x94 is not as expected (k94_ok) */
+        else { p = putr(l2, "Crop: 24p only", l2 + OG_L - 1); p = put(p, dot); putr(p, "use Full Sensor 2.3K or Auto", l2 + OG_L - 1); }
         return 1;
     }
     p = put(p, dot);
@@ -772,11 +783,11 @@ void og_ctext(const og_info_t *o, char *b)
 void og_hint(const og_info_t *o, char *b)
 {
     b[0] = 0; if (o->set >= 0 || o->why == OGW_OFF) return;
-    if (o->why == OGW_4KPHOTO) put(b, "Open gate: 4K Photo is on");
-    else if (o->why == OGW_ESTAB) put(b, "Open gate: set E-Stab. off");
-    else if (o->why == OGW_REC) put(b, o->asp == 3 ? "16:9 full width: set 4K 24/25p" : "Open gate: set 4K 24/25/30p");
-    else if (o->asp == 2) put(b, "Open gate 3:2: set 4K 25/30p");
-    else put(b, "Open gate Crop: 24p only");
+    if (o->why == OGW_4KPHOTO) putr(b, "Open gate: 4K Photo is on", b + OG_L - 1);
+    else if (o->why == OGW_ESTAB) putr(b, "Open gate: set E-Stab. off", b + OG_L - 1);
+    else if (o->why == OGW_REC) putr(b, o->asp == 3 ? "16:9 full width: set 4K 24/25p" : "Open gate: set 4K 24/25/30p", b + OG_L - 1);
+    else if (o->asp == 2) putr(b, "Open gate 3:2: set 4K 25/30p", b + OG_L - 1);
+    else putr(b, "Open gate Crop: 24p only", b + OG_L - 1);
 }
 /* 24 Dec (owner): the menu preview shows what a choice records even when the live settings do not allow it now
  * (the set nearest to them), plus an amber note on what it needs. area_row: the Image Area row has the focus */
@@ -786,8 +797,8 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
     int r = og_info(asp, area, o), w = o->why;
     if (asp == 3) {
         if (r < 0) { o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = 24; o->set = 99; o->used = 1; }
-        if (area_row) put(note, "Image Area: no effect with 16:9 full width");
-        else if (w == OGW_REC) put(note, "Needs Rec Quality 4K 24p or 25p (MP4)");
+        if (area_row) putr(note, "Image Area: no effect with 16:9 full width", note + OG_L - 1);
+        else if (w == OGW_REC) putr(note, "Needs Rec Quality 4K 24p or 25p (MP4)", note + OG_L - 1);
     } else if (asp == 1 || asp == 2) {
         if (r < 0) { int c = -1, f = -1, q = p_peek8(G80_QUALITY);
             for (u32 i = 0; i < NS; i++) if (OGS[i].asp == asp) {
@@ -797,14 +808,14 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
             int a = asp == 2 ? 1 : area; r = a == 1 ? c : a == 2 ? f : c >= 0 ? c : f;
             if (r >= 0) { const og_set_t *s = &OGS[r]; o->set = r; o->sw = s->sw; o->sh = s->sh; o->fw = s->fw; o->fh = s->fh;
                           o->fps = s->fps; o->x2 = s->mode == 4; o->used = s->area; } }
-        if (asp == 2 && area_row) put(note, "3:2 always records Crop");
+        if (asp == 2 && area_row) putr(note, "3:2 always records Crop", note + OG_L - 1);
         else if (w == OGW_REC || w == OGW_COMBO)
-            put(note, asp == 1 && o->used == 1 ? "Crop: needs Rec Quality 4K 24p (MP4)" : "Needs Rec Quality 4K 24p / 25p / 30p (MP4)");
+            putr(note, asp == 1 && o->used == 1 ? "Crop: needs Rec Quality 4K 24p (MP4)" : "Needs Rec Quality 4K 24p / 25p / 30p (MP4)", note + OG_L - 1);
     }
     if (area_row && (asp == 3 || (asp == 2 && area == 2))) {   /* 24 Dec (owner): a choice that does nothing looks empty, not like Crop */
         o->set = -1; o->why = OGW_NA; note[0] = 0; return -1; }
-    if (!note[0] && w == OGW_4KPHOTO) put(note, "Paused while 4K Photo is on");
-    if (!note[0] && w == OGW_ESTAB) put(note, "Needs E-Stabilization (Video) off");
+    if (!note[0] && w == OGW_4KPHOTO) putr(note, "Paused while 4K Photo is on", note + OG_L - 1);
+    if (!note[0] && w == OGW_ESTAB) putr(note, "Needs E-Stabilization (Video) off", note + OG_L - 1);
     return r;
 }
 /* sensor diagram (menu preview card / S9 help): outer = the 4592x3448 sensor, filled = recorded area (checker = 2x2),

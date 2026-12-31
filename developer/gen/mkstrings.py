@@ -8,7 +8,7 @@ needs no string-id constants and a changed English text simply falls back to Eng
 usage: python3 gen/mkstrings.py            (writes lang/en.txt and prints counts; fails on an id collision)"""
 import os, re, sys, collections
 MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..')
-SRC = ['pages.c', 'presets.c', 'g9menu.c', 'g9menu.h', 'menu.c', 'ui.c', 's9menu.c', 'feat.c', 'fw.c', 'natmenu.c', 'lutgroups.h', 'grain.c', 'natmenu_table.inc']   # can.c: film brand art (trademarks), disp.c: asm
+SRC = ['pages.c', 'presets.c', 'g9menu.c', 'g9menu.h', 'menu.c', 'ui.c', 's9menu.c', 'feat.c', 'fw.c', 'natmenu.c', 'opengate.c', 'lutgroups.h', 'grain.c', 'natmenu_table.inc']   # can.c: film brand art (trademarks), disp.c: asm
 SKIP_LINE = re.compile(r'#include|__attribute__|\.section|\.global|\.type|\.size|"\s*(bl|b|ldr|str|push|pop|mov|movs|cmp|beq|bne|adds|subs|bx|it|ite|dmb)\b|a:\\\\|0x[0-9a-f]{5,}.*"[A-Z]{4}"')
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 def cunescape(s):
@@ -50,6 +50,7 @@ def collect():
         txt = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), txt, flags=re.S)
         for ln, line in enumerate(txt.split('\n'), 1):
             if SKIP_LINE.search(line): continue
+            if f == 'opengate.c' and 'putr(' not in line and not line.lstrip().startswith(':'): continue   # only its translated sentences (tag words stay)
             line = re.sub(r'//.*$', '', line) if '"' not in line.split('//')[0][-1:] else line
             for m in LIT.finditer(line):
                 s = cunescape(m.group(1))
