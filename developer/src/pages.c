@@ -242,7 +242,7 @@ static const char *const NR3[] = {"Camera", "Lower", "Lowest"};
 static const char *const BR4K[] = {"Camera (100)", "125 Mbps", "150 Mbps", "200 Mbps"};
 #endif
 #ifdef NOVA_G80
-extern const char *og_area_name[3];                       /* Image Area: Auto / Crop 1.11x (3:2 1.21x) / Full Sensor 2.3K (opengate.c) */
+extern const char *og_area_name[3];                       /* Image Area: Auto / Crop + its factor for the Open Gate and Rec Quality set / Full Sensor 2.3K (opengate.c) */
 extern int og_area;
 #ifdef NOVA_G80
 extern int og_tag_off;
@@ -381,8 +381,8 @@ static item it_video[] = {
 #endif
 #ifdef NOVA_G80
  {"Format", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
- {"Open Gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_menu, GATE4, N(GATE4), 0,0,0,0, og_menu_changed, 0, "16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera", 0},
- {"Image Area", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_area, og_area_name, 3, 0,0,0,0, video_changed, 0, "Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
+ {"Open Gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_menu, GATE4, N(GATE4), 0,0,0,0, og_menu_changed, 0, "16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera", 0},
+ {"Image Area", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_area, og_area_name, 3, 0,0,0,0, video_changed, 0, "Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
  {"Open gate tag", IT_CHOICE, 0, IC_ASPECT_RATIO, &og_tag_off, OGTAG, N(OGTAG), 0,0,0,0, 0, 0, "Live-view GATE tag, top left: aspect and 2.3K or crop factor. Paused: outlined tag, and the reason for 3 s in the middle", 0},
 #else
  {"Open gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &cfg.open_gate, GATE, N(GATE), 0,0,0,0, video_changed, 0, "Rec Quality 4K 24p + Aspect Ratio 4:3: 3328x2496 24p from the full sensor height (crop 1.11). Not with 4K Photo", 0},

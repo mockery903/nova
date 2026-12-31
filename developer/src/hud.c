@@ -879,9 +879,8 @@ void hud_image_rect(int *x0, int *y0, int *x1, int *y1)
 #endif
 {
 #ifdef NOVA_G80
-    { extern int og_is24(void); extern int og_fps(void); if (og_is24()) {   /* open gate: the 4:3 frame (LCD, step 2); 30p test: 3:2 */
-        { extern int og_mode4(void); if (og_fps() == 30 && og_mode4()) { *x0 = 40; *y0 = 0; *x1 = 680; *y1 = 480; return; } }
-        if (og_fps() == 30) { *x0 = 0; *y0 = 0; *x1 = 720; *y1 = 480; return; }
+    { extern int og_is24(void); extern int og_asp_cur(void); if (og_is24()) {   /* open gate: the frame of the set in place, 3:2 or 4:3 (31 Dec: by its aspect, not its frame rate) */
+        if (og_asp_cur() == 2) { *x0 = 0; *y0 = 0; *x1 = 720; *y1 = 480; return; }
         *x0 = 40; *y0 = 0; *x1 = 680; *y1 = 480; return; } }
     { extern int k4_active(void), p_creative_video(void);                 /* 24 Dec (owner): 16:9 full width / recording: the 16:9 frame; */
       if (k4_active() || p_recording() || p_creative_video()) { *x0 = 0; *y0 = 38; *x1 = 720; *y1 = 442; return; } }   /* Creative Video
