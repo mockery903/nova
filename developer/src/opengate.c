@@ -493,6 +493,96 @@ static void build_recs(void)
     set16(sub_f30, 0x46, 818); set16(sub_f30, 0x108, 1494); set16(sub_f30, 0x4a, 0x4b);
     rec_f30[0x1c / 4] = (u32)sub_f30;
 }
+#if NATIVE_PROBE
+/* 31 Dec (owner: pursue Native): PROBE, NOT camera-tested. Full Sensor recorded at its read size, 2304x1728 (144x108
+ * macroblocks), instead of the upscaled 3328x2496. Desk findings (docs/G80-STATUS.md, "Native, 31 Dec"):
+ *  - the encoder engine call 0xdd9c84 only queues a message; the work runs later, so a refused start shows as a hang;
+ *  - the rate controller's start 0xdbae7c (ARM, postboot2) asks 0xdb96b4 for the picture byte budget: a fixed size list
+ *    (w x h x 3/4), 0 for any other size -> error 0xab010002. 1920x1080 is in the list (enc3: the dot came), 2304x1728
+ *    is not (nat2 - nat4: no dot);
+ *  - the encoder entry of the movie mode (0x1d89cfc + 0x68 x entry, copied to the slot at record start) holds the two
+ *    stripe records {MB rows, first MB}: {78, 0} {78, 16224} for 3328x2496. 2304x1728 needs {54, 0} {54, 7776};
+ *  - every other per-mode record is the same for 3840x2160, 3504x2336, 3328x2496 and 2880x2880 at one frame rate.
+ * NOVA.CFG nat, bits: 1 resizer 2304x1728 (YUV size index 3 -> the 640x480 case with new numbers, as nat1),
+ * 2 encoder / recording set-up size (0x24d982, the 3328x2496 branch), 4 the rate controller's 3328x2496 list entry
+ * answers for 2304x1728, 8 stripe records of entries 13 / 14 / 21 / 26 (4:3 30p / 25p / 24.00p / 23.976p),
+ * 16 the list entry's byte budget scaled to 2304x1728, 32 the three 3328x2496 compares outside the encoder (thumbnail
+ * aspect 0xecd6a0, size codes 0xd5add4 / 0xecea1c), 64 log of the encoder filter's error reports 0xeb2674 (first 3:
+ * error, source line) in the GATE tag. Bits 4 / 8 / 16 need bit 2. First test: nat 15. nat 1 alone = nat1 (records, file
+ * 3328x2496 with the 2304x1728 picture top left). In only while a Full Sensor set is in; never changed while recording;
+ * every word is compared with its expected value first and goes back when the set goes out. */
+int nat_arm; static u32 nat_in, nat_ref;                  /* NOVA.CFG nat; bits in place; 1 = refused (a word not as expected) */
+static volatile u32 nat_en, nat_e[3][2];                  /* bit 64: reports seen, the first three {error, line} */
+#define V_NATH 0xffffe000u                                /* the ARM branch to nat_hook */
+static const og_w P_NAT[] = {
+    { P2(0x18d,0x864), 0x143b, 0x2b3b },                  /* 1: YUV size index 3 -> the 640x480 case */
+    { P4(0x18d,0x8b8), 0x2080f240u, 0x1000f640u },        /*    movw r0, #2304 */
+    { P4(0x18d,0x8be), 0x10e0f240u, 0x60c0f240u },        /*    movw r0, #1728 */
+    { P4(0x24d,0x9a4), 0x5000f640u, 0x1000f640u },        /* 2: 0x24d982, 3328x2496 branch: w 2304 */
+    { P4(0x24d,0x9aa), 0x10c0f640u, 0x60c0f240u },        /*                                h 1728 */
+    { P4(0xdb9,0x74c), 0xe3530c0du, 0xe3530c09u },        /* 4: 0xdb96b4 cmp r3, #0xd00 -> #0x900 */
+    { P4(0xdb9,0x758), 0xe3520d27u, 0xe3520d1bu },        /*             cmp r2, #0x9c0 -> #0x6c0 */
+    { P4(0xdb9,0x76c), 0xe3080800u, 0xe30c0800u },        /* 16: budget 0x2f8800 -> 0x16c800 (w x h x 3/8) */
+    { P4(0xdb9,0x770), 0xe340002fu, 0xe3400016u },
+    { P4(0xdb9,0x774), 0xe3013000u, 0xe3093000u },        /*     budget 0x5f1000 -> 0x2d9000 (w x h x 3/4) */
+    { P4(0xdb9,0x778), 0xe340305fu, 0xe340302du },
+    { P4(0xecd,0x6d0), 0x6f50f5b1u, 0x6f10f5b1u },        /* 32: 0xecd6a0 aspect pair: cmp.w r1, #0xd00 -> #0x900 */
+    { P4(0xecd,0x6f6), 0x6f1cf5b0u, 0x6fd8f5b0u },        /*                           cmp.w r0, #0x9c0 -> #0x6c0 */
+    { P4(0xd5a,0xe14), 0x6f50f5b2u, 0x6f10f5b2u },        /*     0xd5add4 size code */
+    { P4(0xd5a,0xe7c), 0x6f1cf5b0u, 0x6fd8f5b0u },
+    { P4(0xece,0xa36), 0x6f50f5b0u, 0x6f10f5b0u },        /*     0xecea1c size code */
+    { P4(0xece,0xa80), 0x6f1cf5b0u, 0x6fd8f5b0u },
+    { P4(0xeb2,0x674), 0xe92d4070u, V_NATH },             /* 64: 0xeb2674 push {r4, r5, r6, lr} -> b nat_hook */
+};
+static const u8 NAT_N[7] = { 3, 2, 2, 0, 4, 6, 1 };       /* words of P_NAT per bit; bit 8 is data (nat_ent) */
+static const u8 NAT_E[4] = { 13, 14, 21, 26 };
+static const u16 NAT_S[2][3] = { { 78, 78, 16224 }, { 54, 54, 7776 } };   /* entry +0x48, +0x50, +0x54 */
+static int nat_ent(int on, int write)                     /* check (the other state in place) or write the stripe records */
+{
+    for (u32 i = 0; i < NA(NAT_E); i++) { u32 e = GA(0x1d89,0xcfc) + 0x68u * NAT_E[i];
+        static const u8 o[3] = { 0x48, 0x50, 0x54 };
+        if (p_peek32(e + 0x44) != 2 || p_peek32(e + 0x4c) != 0) return 0;   /* two stripes, the first from MB 0 */
+        for (u32 k = 0; k < 3; k++) { if (write) p_poke32(e + o[k], NAT_S[on][k]); else if (p_peek32(e + o[k]) != NAT_S[!on][k]) return 0; } }
+    return 1;
+}
+u32 nat_err(u32 err, u32 line)                            /* from nat_hook; returns where 0xeb2674 goes on */
+{
+    u32 n = nat_en; if (n < 3) { nat_e[n][0] = err; nat_e[n][1] = line; } nat_en = n + 1;
+    return GA(0xeb2,0x678);
+}
+#ifdef CUBE_HOST
+static void nat_hook(void) { }                            /* PC simulator: never installed */
+#else
+__attribute__((naked, target("arm"))) static void nat_hook(void)
+{
+    __asm__ volatile("push {r0-r4, lr}\n mov r0, r1\n mov r1, r2\n bl nat_err\n mov r12, r0\n pop {r0-r4, lr}\n"
+                     " push {r4, r5, r6, lr}\n bx r12\n");
+}
+#endif
+static void nat_wr(const og_w *w, int on)
+{
+    u32 v = w->v;
+    if (v == V_NATH) v = 0xea000000u | ((((u32)nat_hook & ~3u) - ((w->a & 0xffffff) + 8)) >> 2 & 0xffffffu);
+    if (on) wr(w, v); else if (rd(w) == v) wr(w, w->o);
+}
+static void nat_put(int on)                               /* the bits of nat_arm in (a Full Sensor set is in) or out */
+{
+    u32 m = on && applied && cur >= 0 && OGS[cur].mode == 4 ? (u32)nat_arm & 0x7f : 0, b;
+    const og_w *w;
+    if (!(m & 2)) m &= ~0x1cu;
+    if (m == nat_in) return;
+    for (b = 0, w = P_NAT; b < 7; w += NAT_N[b], b++) if (nat_in >> b & 1) {
+        if (b == 3) { if (nat_ent(0, 0)) nat_ent(0, 1); } else for (u32 i = 0; i < NAT_N[b]; i++) nat_wr(w + i, 0); }
+    nat_in = 0; nat_ref = 0;
+    if (!m) return;
+    for (b = 0, w = P_NAT; b < 7; w += NAT_N[b], b++) if (m >> b & 1) {
+        if (b == 3) { if (!nat_ent(1, 0)) nat_ref = 1; } else for (u32 i = 0; i < NAT_N[b]; i++) if (rd(w + i) != w[i].o) nat_ref = 1; }
+    if (nat_ref) return;
+    for (b = 0, w = P_NAT; b < 7; w += NAT_N[b], b++) if (m >> b & 1) {
+        if (b == 3) nat_ent(1, 1); else for (u32 i = 0; i < NAT_N[b]; i++) nat_wr(w + i, 1); }
+    nat_in = m; nat_en = 0;
+}
+#endif
 static int og_apply(int r)
 {
     if (applied) return 0;
@@ -500,6 +590,9 @@ static int og_apply(int r)
     build_recs();
     EACH(&OGS[r], w) wr(w, val(&OGS[r], w));
     applied = 1; cur = r;
+#if NATIVE_PROBE
+    nat_put(1);
+#endif
 #if OG_RELATCH
     { extern void og_relatch_arm(void); og_relatch_arm(); }
 #endif
@@ -507,6 +600,9 @@ static int og_apply(int r)
 }
 static void og_restore(void)
 {
+#if NATIVE_PROBE
+    nat_put(0);
+#endif
     if (cur >= 0) EACH(&OGS[cur], w) wr(w, w->o);
     applied = 0; cur = -1;
 }
@@ -604,6 +700,9 @@ int og_poll(void)
     og_relatch_tick();
 #endif
     if (!armed || p_recording()) return 0;
+#if NATIVE_PROBE
+    nat_put(1);                                           /* NOVA.CFG read after the set went in */
+#endif
     og_crop_name(og_asp);
     int want = og_ready();
     if (want == cur) return 0;
@@ -754,6 +853,9 @@ int og_info(int asp, int area, og_info_t *o)
     if (r < 0) { o->sw = o->sh = o->fw = o->fh = 0; o->fps = 0; o->x2 = 0; o->used = 0; return -1; }
     const og_set_t *s = &OGS[r];
     o->sw = s->sw; o->sh = s->sh; o->fw = s->fw; o->fh = s->fh; o->fps = s->fps; o->x2 = s->mode == 4; o->used = s->area;
+#if NATIVE_PROBE
+    if (r == cur && (nat_in & 3) == 3) { o->fw = 2304; o->fh = 1728; }
+#endif
     return r;
 }
 /* two lines; u = the menu / tag font (× › ·), else plain ASCII for toasts. Returns 1 amber (paused / not possible) */
@@ -811,6 +913,14 @@ void og_ctext(const og_info_t *o, char *b)
 #endif
     if (o->set < 0) { put(p, "PAUSED"); return; }
     if (o->asp == 3) { put(p, "FULL"); return; }
+#if NATIVE_PROBE                                         /* "N<bits, hex>" in place, "N--" refused; bit 64: " <reports> <error & 0xffff>:<line>" (hex) */
+    if (o->used == 2 && applied && (nat_in || nat_ref)) { static const char hx[] = "0123456789abcdef";
+        *p++ = 'N'; if (nat_ref) { *p++ = '-'; *p++ = '-'; } else { *p++ = hx[nat_in >> 4]; *p++ = hx[nat_in & 15]; }
+        u32 n = nat_en; if (n) { *p++ = ' '; *p++ = hx[n > 15 ? 15 : n]; *p++ = ' ';
+            for (int b = 12; b >= 0; b -= 4) *p++ = hx[(nat_e[0][0] >> b) & 15];
+            *p++ = ':'; for (int b = 12; b >= 0; b -= 4) *p++ = hx[(nat_e[0][1] >> b) & 15]; }
+        *p = 0; return; }
+#endif
     if (o->used == 2) { put(p, "2.3K"); return; }
     int c = o->sw ? (45920 + o->sw / 2) / o->sw : 10; p = put(p, "CROP "); p = num(p, c / 10); *p++ = '.'; p = num(p, c % 10); put(p, "×");
 }
@@ -829,6 +939,9 @@ void og_hint(const og_info_t *o, char *b)
 int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
 {
     note[0] = 0;
+#if NATIVE_PROBE                                         /* probe build: the live numbers only, no nearest-set preview or notes (room) */
+    (void)area_row; return og_info(asp, area, o);
+#else
     int r = og_info(asp, area, o), w = o->why;
     if (asp == 3) {
         if (r < 0) { o->sw = 4592; o->sh = 2584; o->fw = 3840; o->fh = 2160; o->fps = 24; o->set = 99; o->used = 1; }
@@ -852,11 +965,15 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
     if (!note[0] && w == OGW_4KPHOTO) putr(note, "Paused while 4K Photo is on", note + OG_L - 1);
     if (!note[0] && w == OGW_ESTAB) putr(note, "Needs E-Stabilization (Video) off", note + OG_L - 1);
     return r;
+#endif
 }
 /* sensor diagram (menu preview card / S9 help): outer = the 4592x3448 sensor, filled = recorded area (checker = 2x2),
  * dashed = native 4K (4128x2322); amber outline when paused / not possible. Drawn from the numbers: no images. */
 void og_diagram(int x, int y, int w, int h, const og_info_t *o)
 {
+#if NATIVE_PROBE                                         /* probe build: no diagram, its code makes room for the probe (payload limit 0x910000) */
+    (void)x; (void)y; (void)w; (void)h; (void)o;
+#else
     int sw = w * 3448 / 4592 <= h ? w : h * 4592 / 3448, sh = sw * 3448 / 4592;
     x += (w - sw) / 2; y += (h - sh) / 2;
     u32 amber = RGB(255, 176, 32), line = o->set < 0 && o->why != OGW_OFF ? amber : RGB(150, 150, 150);
@@ -873,6 +990,7 @@ void og_diagram(int x, int y, int w, int h, const og_info_t *o)
     u32 d = RGB(240, 240, 240);
     for (int i = 0; i < kw; i += 10) { int n = i + 6 > kw ? kw - i : 6; g_fill(kx + i, ky, n, 1, d); g_fill(kx + i, ky + kh - 1, n, 1, d); }
     for (int j = 0; j < kh; j += 10) { int n = j + 6 > kh ? kh - j : 6; g_fill(kx, ky + j, 1, n, d); g_fill(kx + kw - 1, ky + j, 1, n, d); }
+#endif
 }
 #endif /* NOVA_G80 */
 #ifdef NOVA_G80

@@ -442,7 +442,7 @@ a file larger than that is upscaled.
 | Stock 4K 16:9 24/30p | 4128x2322 | 4128x2322 (9.6 Mpx) | 3840x2160 | 1.11 | stock, measured (P1080278/279) |
 | Stock FHD 16:9 | ~4592x2583 (whole width) | ~1765x993 (reduced ~2.6x) | 1920x1080 (slightly upscaled) | ~1.00 | stock, estimated |
 | Full Sensor 4:3, 4K file | 4592x3444 (whole, 2x2) | 2296x1722 (4.0 Mpx) | 3328x2496 (upscaled 1.45x) | 1.00 | works 24/25/30p (P1080344..354) |
-| Full Sensor 4:3, Native | 4592x3444 (whole, 2x2) | 2296x1722 | ~2304x1728 (144x108 = 15,552 MB) | 1.00 | parked: encoder engine hangs on a non-stock size |
+| Full Sensor 4:3, Native | 4592x3444 (whole, 2x2) | 2296x1722 | ~2304x1728 (144x108 = 15,552 MB) | 1.00 | probe built 31 Dec (`NATIVE_PROBE`, NOVA.CFG `nat`), not camera-tested: rate controller size list + stripe records found |
 | Crop 4:3, Native | 4128x3096 | 4128x3096 (12.8 Mpx) | 4128x3096 (258x194 = 50,052 MB, 1.38x the ~36,300 MB limit) | 1.11 | parked with Full Sensor Native (same encoder blocker) |
 | Full 4:3, FHD file | 4592x3448 | ~1765x1324 | 1440x1080 (downscaled) | 1.00 | planned, least useful |
 | Full sensor, full detail 24p | 4592x3448 | 4592x3448 (380 Mpx/s) | - | 1.00 | tears (og15) |
@@ -497,6 +497,91 @@ size (1920x1080) gets further there (recording dot) than 2304x1728.
 **Native parked (19 Dec, user decision).** Full Sensor records 3328x2496 (upscaled). Resume point: the ARM encoder
 engine after the hand-off 0xd2f48e -> 0xdd9c84 (postboot2); test code in opengate.c behind OG_NATIVE_TEST (1 nat,
 2 encoder only, 3 caller log, 4 enc3, 5 mk1 markers), all off.
+
+**Native resumed (31 Dec 2026, owner decision; desk study + probe build, NOT camera-tested).** Tags: [disasm] read in
+the image, [emu] function run in an emulator on the image / live dump, [dump] live RAM dump `g80_live_1d00000.bin`,
+[camera] earlier camera test, [inferred].
+
+What the encoder engine does with the size:
+
+1. `0xdd9c84` (ARM) does not encode or check anything. It copies the 0x2f8-byte set-up block into a message
+   (`0xdea2a0`, type 1), hands it to `0xddcae8` (builds a 0x2d8-byte job object under a lock) and returns. The work
+   runs later in the engine's own task. A refused start therefore never comes back to the caller: red border, no dot,
+   no stop. That is the "hang" of nat2 - nat4. [disasm; the missing error path to the UI is inferred]
+2. **Rate controller size list.** The H.264 encoder filter's connect step `0xeb7808` calls the rate controller's start
+   `0xdbae7c` with width / height (object +0xc / +0x10). It calls `0xdb96b4`, a fixed list of sizes that returns the
+   picture byte budget (w x h x 3/4, or x 3/8 when the config at +0x570 has +0x10 == 4): 4096x2160, 3840x2160,
+   3504x2336, 3328x2496, 2880x2880, 1920x1080, 1440x1080, 1280x720, 960x540, 848x480, 720x576, 720x480, 640x480,
+   640x360, 320x176. Any other size returns 0 and `0xdbae7c` returns error `0xab010002`. [disasm] Run in the emulator:
+   2304x1728 -> 0 (stock); with the two compares of the 3328x2496 entry changed -> 0x5f1000. [emu] This fits the
+   camera results: 1920x1080 is in the list (enc3: the recording dot came), 2304x1728 is not (no dot). [camera]
+   It is the only place in the ARM engine that compares with 3328 / 2496 (scan of every `cmp` / `mov` / `movw`
+   immediate in postboot2, ARM and Thumb, and of width / height pairs stored as data: none). [disasm]
+3. **Stripe records in the encoder entry.** The engine cuts a 4K-class picture into two stripes. Their geometry is not
+   computed: it is in the movie mode's encoder entry (`0x1d89cfc` + 0x68 x entry; +0x44 stripe count, +0x48 / +0x4c =
+   {MB rows, first MB} of stripe 1, +0x50 / +0x54 of stripe 2), copied into the slot at record start (`0xd2eda8` ->
+   `0x1f4b84`, a fresh copy on every call) and from there into the engine's descriptor (`0xf663fc`, `0xf92800`).
+   3328x2496 entries hold {78, 0} {78, 16224}; 3840x2160 {68, 0} {67, 16320}; 3504x2336 {73, 0} {73, 15987};
+   2880x2880 {90, 0} {90, 16200}; 720p 2-stripe {23, 0} {22, 1840}. [dump + disasm] With a 2304x1728 picture (144x108
+   MB = 15552) the stock record starts stripe 2 at MB 16224, past the end of the picture. 2304x1728 needs {54, 0}
+   {54, 7776}. That the stock records hang the hardware is inferred; that they are wrong is arithmetic.
+4. **Nothing else is keyed by the size.** All 13 per-mode records the engine pulls for a mode (`0xf793b4`..`0xf79484`
+   -> program `0x1f4b26`..`0x1f4ff0`: rate control, quantiser matrices, GOP, frame caps, the entry) were read for modes
+   0x1b (3840x2160 30p), 0x1d (3504x2336 30p), 0x1f (3328x2496 30p) and 0x21 (2880x2880): byte-identical except the
+   stripe records (and the 1:1 mode's frame caps). [emu + dump] The key record carries a size enum only (6 = 4:3);
+   `0x24d982` turns it into width / height (the 3328x2496 `movw` pair nat2 patched). The size class `0x24d946` works
+   on the enum, not on the numbers. [disasm]
+5. Outside the encoder three more places compare with 3328x2496 and fall to a default for another size: `0xecd6a0`
+   (aspect pair 320:240, default 416:240 = 16:9; thumbnail / display), `0xd5add4` (size code 0xc "4K class", default 5;
+   nat4 patched it) and `0xecea1c` (code 6, default 4; both run the same branch in `0x2efbac`). The whitelist
+   `0xd4f370` is not on the movie path (mk1). [disasm] None of them can stop a recording as far as read.
+6. H.264: 144x108 MB needs no cropping; level 5.1 (entry +0x28 = 0x33) stays valid (15552 MB a frame against the
+   level's 36864). [standard]
+
+Open (not read): the stride the encoder uses for its input buffer (nat1: the resizer wrote 2304-wide rows into a
+buffer laid out for 3328; with the encoder also at 2304 the buffer layout may follow, or not), and whether the camera
+plays a 2304x1728 clip (PC playback is what counts).
+
+Probe (`NATIVE_PROBE`, default 0 = not compiled, the release payload is unchanged; build with
+`XCF=-DNATIVE_PROBE=1`): opengate.c `P_NAT` / `nat_put`, NOVA.CFG key `nat`, a sum of:
+
+| Bit | What | Words |
+|---|---|---|
+| 1 | resizer: YUV size index 3 -> the 640x480 case with 2304x1728 (nat1) | `0x18d864`, `0x18d8b8`, `0x18d8be` |
+| 2 | encoder and recording set-up size: `0x24d982`, 3328x2496 branch -> 2304x1728 (nat2) | `0x24d9a4`, `0x24d9aa` |
+| 4 | rate controller list: the 3328x2496 entry answers for 2304x1728 (budget stays the 3328x2496 one) | `0xdb974c`, `0xdb9758` |
+| 8 | stripe records {54, 0} {54, 7776} in entries 13, 14, 21, 26 (4:3 30p, 25p, 24.00p, 23.976p) | entry +0x48, +0x50, +0x54 |
+| 16 | the list entry's budget scaled: 0x2d9000 / 0x16c800 | `0xdb976c`..`0xdb9778` |
+| 32 | the three compares of point 5 | `0xecd6d0`, `0xecd6f6`, `0xd5ae14`, `0xd5ae7c`, `0xecea36`, `0xecea80` |
+| 64 | log of the encoder filter's error reports (`0xeb2674` -> `nat_hook`): count, first error and source line in the GATE tag | `0xeb2674` |
+
+Bits 4, 8 and 16 are dropped without bit 2. The words go in only while a Full Sensor set is in (24p, 25p or 30p),
+never while recording; each is compared with its expected value first ("N--" in the GATE tag = refused, nothing
+written) and goes back when the set goes out. All code sites match the live postboot RAM dump. The GATE tag shows
+`4:3 N0f` (the bits in place, hex) instead of `4:3 2.3K`; with bit 64: `N4f 2 0002:0a44` = 2 reports, the first
+error 0x....0002 at source line 0xa44. To fit the payload limit the probe build leaves out the menu's sensor diagram
+and the menu preview notes. Probe build 31 Dec: payload `_end` 0x90fdb4.
+
+Test order (cold boot each, Full Sensor 2.3K, 4K 24p MP4, 45-60 s with motion, then PC: ffprobe / MediaInfo size):
+
+1. `nat=15`: the full set. Pass = a 2304x1728 file, clean picture, normal length and bitrate.
+2. `nat=15` hangs: `nat=79` (15 + log), photograph the GATE tag during the hang.
+3. `nat=15` records with rate trouble (very large or very small frames, stops after seconds): `nat=31`.
+4. `nat=15` records but the thumbnail / playback picture is stretched: `nat=47`.
+5. Knowledge only: `nat=11` (no rate controller word; expected: no dot) and `nat=7` (no stripe records).
+6. Fallback that already recorded (nat1): `nat=1` gives a 3328x2496 file with the unscaled 2304x1728 picture top
+   left. `ffmpeg -i in.MP4 -c copy -bsf:v h264_metadata=crop_right=1024:crop_bottom=768 out.mp4` turns it into a
+   2304x1728 file without re-encoding (the encoder still spends bits on the unused area).
+
+A hang needs a battery pull; everything is RAM only. If `nat=15` records a skewed picture (rows shifted), the input
+stride is the remaining item: read the buffer descriptor the encoder filter gets at `0xeb7808` (media type +0x3c /
++0x40 and its stride field). If it still hangs with no report in the log, hook the return of `0xdbae7c` (caller
+`0xeb7a64`) and the engine job's result instead of `0xeb2674`.
+
+Other sizes follow the same recipe: a size the resizer can deliver, `0x24d982`, one rate controller list entry and the
+stripe records {first rows = MB rows / 2 rounded up, 0} {the other rows, first rows x MB width}. Crop Native 4128x3096 (258x194 MB =
+50052) is 1.36x the level 5.1 frame size (36864) and 1.5x the largest stock picture, so it also needs larger
+reference and stream buffers: not covered by this probe.
 **9:16 dropped (19 Dec, user decision).** Turning the camera gives native 2160x3840; a 9:16 mode would read at most
 ~1940x3448 of the landscape sensor (upscaled) and hit the same encoder size blocker as Native. Open gate 4:3 cropped
 to 9:16 (~1404x2496) covers vertical from one clip; a 9:16 frame guide comes with step 3.
