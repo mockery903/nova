@@ -882,6 +882,21 @@ Probe (natplay bit 64, NOT camera-tested), written to `A:\NE*.LOG` after the eve
   kinds. Names the code that sends `0x0b000001` for the clip that plays.
 The task snapshot (bit 32) is left out of the build for room (`NP_TASKS 0`).
 
+**Native playback 10, 31 Dec night (renderer identified; cause still NOT found).** Round on build 994c10ea
+(`developer/out/clips_20261231/nt_round6/`): every type 1 call of `0x100aab4` belongs to an object with vtable
+`0x1055228`. [camera] That class is the presentation filter after the decoder (its start `0x100b744` sets 90000 or
+1000 ticks a second and registers `0x100aab4` with a display-side timer `0x101c468`; the calls below it go to
+`0xd69034` / `0xd6a3b0` / `0xd6a280`): the video renderer, and type 1 is its display tick. [disasm] For the Crop clip
+it goes 4 -> 0x40 -> 8 and in state 8 holds a picture (id 0x7713ba80, record state 4); for the 2304x1728 clip it stays
+in 0x40 = waiting for the first picture. So the renderer is not the cause; it starves. Record word 2 (1, or 1 / 2 in
+turn) is a property of the tick, meaning open. The decode filter's events are posted from `0xe7b4fc` (ids 2, 3, 1)
+and `0xe7b488` (id 4), both inside its callback `0xe7b4a4` (record: type, id, argument, filter), which the decoder
+core calls: the sender of `0x0b000001` is above that call. [camera] + [disasm]
+
+Probe (natplay bit 64, NOT camera-tested): the first word of `0xe7b4a4` (`e92d4010`) goes to NOVA; per event id the
+count, the caller, record words 0 / 2 / 4 and six code addresses from the caller's stack are kept and written to
+`A:\NE*.LOG` as lines `C<id> <count> <lr> <w0> <w2> <w4> <six addresses>`. The hook on `0x100aab4` is gone.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
