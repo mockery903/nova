@@ -1069,6 +1069,15 @@ Probe 15 (natplay now 0 - 2047; NOT camera-tested; the `A` lines are gone and th
 | 64 | as probe 14, plus lines `T<core>` in the NE file: for the first three calls of method 20 per core the result record's words 0 - 14 and the registers + 0x06 / + 0x08; `F` line = fix count, then scan, width, height, format + 0x50 of the first format |
 | 1024 (diagnostic, with 512) | bit 512 acts only from the 4th playback entry of a power-on, so one round holds the same clip without and with the height fix |
 
+Build `0cdfacd2` of probe 15 (natplay 1728) crashed the camera on entering playback with any clip, also a
+3328x2496 clip that plays on earlier builds; no log was written. [camera] Desk check of its diff: the one new thing
+that touches hardware is the read of the stream stage's registers + 0x06 / + 0x08 after method 20 returned; the rest
+is a copy of 16 words from the caller's record and counters. [inferred] Build `7391a59f` reads no codec register at
+all: `Q<core>` = fix count, then the method 19 record's words 0 - 5 and 0x12 - 0x17 (0x12 scan, 0x13 width, 0x14
+height before the fix); `T<core>` = the method 20 record's words 0 - 15 (word 1 = class of the status code). The
+register reads of build `3c5d32db` (after methods 14 and 19) are out too; that round's freeze may have come from
+them, from bit 512 or from playing right after power-on, NOT decided. NOT camera-tested.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is

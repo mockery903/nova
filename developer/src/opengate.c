@@ -730,8 +730,6 @@ static void np_tasks(int ent, int snap)
 #define NP_AW 12
 u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
 static u32 np_rv[NP_VN], np_re[NP_VN], np_lr[NP_VN], np_sn; static u8 np_sq[64];
-#define NP_RG(c) ((c) ? GA(0x7c078,0x000) : GA(0x7c068,0x000))
-#define NP_R16(c, o) ((u32)*(const volatile u16 *)(NP_RG(c) + (o)))
 static u32 np_sr[2][12], np_a19[2], np_hx, np_tr[2][3][16], np_a20[2]; static u8 np_sf, np_tn[2], np_ent;
 extern int natplay;
 void np_unit(u32 slot, const u32 *a, u32 self, u32 lr)
@@ -746,18 +744,14 @@ void np_ret(u32 slot, u32 r, u32 self)
     u32 n = np_sn;
     u32 c = *(const volatile u32 *)(self + 0x30) ? 1 : 0;
     np_rv[slot] = r; if (r && !np_re[slot]) np_re[slot] = r;
-    if (slot == 14 && !(np_sf >> c & 1)) { np_sr[c][0] = NP_R16(c, 0x108) | NP_R16(c, 0x1ba) << 16; np_sf |= (u8)(1u << c); }
     if (slot == 19) { u32 *q = (u32 *)np_a19[c], *e = np_sr[c];
         if ((u32)q >= 0x00100000u && (u32)q < 0x30000000u && !((u32)q & 3)) {
             if (!(np_sf >> c & 4)) { np_sf |= (u8)(4u << c);
-                e[1] = NP_R16(c, 0x108) | NP_R16(c, 0x1ba) << 16; e[2] = NP_R16(c, 0x06) | NP_R16(c, 0x08) << 16;
-                e[3] = NP_R16(c, 0x16) | NP_R16(c, 0x13c) << 16; e[4] = NP_R16(c, 0x13e);
-                e[5] = q[0]; e[6] = q[1]; e[7] = q[0x12]; e[8] = q[0x13]; e[9] = q[0x14]; e[10] = q[0x15]; e[11] = (u32)q; }
+                for (u32 i = 0; i < 6; i++) { e[i] = q[i]; e[6 + i] = q[0x12 + i]; } }
             if ((natplay & 512) && (!(natplay & 1024) || np_ent >= 3) && q[0x13] == 0x900 && q[0x14] == 0x610) { q[0x14] = 0x6c0; np_hx++; } } }
     if (slot == 20 && np_tn[c] < 3) { const u32 *q = (const u32 *)np_a20[c];
         if ((u32)q >= 0x00100000u && (u32)q < 0x30000000u && !((u32)q & 3)) { u32 *e = np_tr[c][np_tn[c]++];
-            for (u32 i = 0; i < 15; i++) e[i] = q[i];
-            e[15] = NP_R16(c, 0x06) | NP_R16(c, 0x08) << 16; } }
+            for (u32 i = 0; i < 16; i++) e[i] = q[i]; } }
     if (n < sizeof np_sq) { np_sq[n] = (u8)(slot | (*(const volatile u32 *)(self + 0x30) & 3) << 5 | (r ? 0x80 : 0)); np_sn = n + 1; }
 }
 /* Probe 14 (the interrupt source counts of probe 11 are answered and gone). The height the decoder core keeps
@@ -776,7 +770,12 @@ void np_ret(u32 slot, u32 r, u32 self)
  * + 4 class of the status code (table 0x1030610, codes 0x21 .. 0x2e), + 8 "status 0x22 with low nibble 0", + 0xc
  * picture kind, + 0x10 .. Kept per core for the first three calls: the record's words 0 - 14 and the registers
  * + 0x06 / + 0x08 (status code = + 0x08 bits 8 - 13), lines "T<core>". The argument records "A" are gone and the "F"
- * line is short (fix count, then scan, width, height, format + 0x50 of the first format) for room. */
+ * line is short (fix count, then scan, width, height, format + 0x50 of the first format) for room.
+ * Build 0cdfacd2 (read registers + 0x06 / + 0x08 after method 20 returned) crashed the camera on entering playback
+ * with any clip, before the first log. Since then NO codec register is read from here: the "Q" line is the method 19
+ * record's words 0 - 5 and 0x12 - 0x17 (0x12 scan, 0x13 width, 0x14 height before the fix), the "T" lines the method
+ * 20 record's words 0 - 15. The register reads of build 3c5d32db (after methods 14 and 19) are gone too; they may
+ * have been the cause of that round's freeze, NOT decided. */
 /* Round of build 41e148dc: for the 2304x1728 clip the decode filter builds the decoder core of class 0x10306c8 (two
  * fields a picture: its picture set-up halves the height) where a clip that plays gets class 0x1030708 (frames), and
  * the stream set-up (unit method 15) is given 2304 x 1552, scan 1, where the 3840x2160 clip has 3840 x 2160, scan 2.
@@ -851,7 +850,7 @@ static void np_vlog(int ent, int snap)
     fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap);
     p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
     p = nova_scratch;
-    for (u32 c = 0; c < 2; c++) if (np_sf >> c & 5) { *p++ = 'Q'; *p++ = (char)('0' + c); *p++ = ' '; p = np_hex(p, np_hx, 1);
+    for (u32 c = 0; c < 2; c++) if (np_sf >> c & 4) { *p++ = 'Q'; *p++ = (char)('0' + c); *p++ = ' '; p = np_hex(p, np_hx, 1);
         for (u32 i = 0; i < 12; i++) { *p++ = ' '; p = np_hex(p, np_sr[c][i], 8); } *p++ = '\n'; }
     for (u32 i = 0; i < np_sn && i < sizeof np_sq; i++) { if (!(i & 31)) *p++ = 'S'; *p++ = ' '; p = np_hex(p, np_sq[i], 2); if ((i & 31) == 31 || i + 1 == np_sn) *p++ = '\n'; }
     for (u32 c = 0; c < 2; c++) for (u32 k = 0; k < np_tn[c]; k++) { *p++ = 'T'; *p++ = (char)('0' + c);
