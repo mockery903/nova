@@ -851,6 +851,18 @@ is the next probe: with natplay bit 64 the first 12 calls of slot 49 are kept (e
 the record) and written to `A:\NE<entry><snapshot>.LOG`. For room `-DNAT_PB_OLD=0` now leaves natpb 2 - 8 out (all
 answered on the camera); a build with them no longer fits under the limit.
 
+**Native playback 8, 31 Dec night (event order read; cause still NOT found).** Round on build 775ff923
+(`developer/out/clips_20261231/nt_round4/`), stills only. Events the decode filter gets (id): the 3328x2496 clip
+2, 4, 3, **1**, 4, 4, 4, 3, 4, 4, 3, 4 ...; the 2304x1728 clip 2, 4, 3 and then nothing. [camera] Event `0x0b000001`
+with an empty record comes from the plug-in's callback `0x100aab4` (type, ?, plug-in, record): the layer below (the
+codec engine around `0xdd0e98` / `0xdd0f90` / `0xdd101c`) calls it with type 1 when a picture is decoded; the
+callback matches the picture's record and sends event 1 (`0x100ae30`). Types 2 / 3 / 4 give events 2 / 3 / 4.
+[disasm] So for the 2304x1728 clip the first picture is never reported as decoded. Open: is type 1 never called (the
+codec engine / hardware never finishes the picture), or called and dropped by the callback's checks. Probe (natplay
+bit 64, NOT camera-tested): the callback's first word goes to a counter in NOVA (`np_cbh`, verified `e92d41f0`,
+restored in live view); calls by type and the first six type 1 records are added to `A:\NE*.LOG` (line `CB` = counts
+of type other, 1, 2, 3, 4).
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
