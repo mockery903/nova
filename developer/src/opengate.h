@@ -16,7 +16,7 @@ extern const char *const og_area_name[4];                       /* its choices; 
 int og_info(int asp, int area, og_info_t *o);
 int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row);   /* menu preview + amber note */             /* asp < 0: the live settings */
 #ifndef OSFHD_PROBE
-#define OSFHD_PROBE 0                                     /* 1: oversampled FHD 24p probe (opengate.c osf_poll, NOVA.CFG osfhd); build with XCF=-DOSFHD_PROBE=1 */
+#define OSFHD_PROBE 0                                     /* 1: oversampled FHD 24 / 25 / 30p probe (opengate.c osf_poll, NOVA.CFG osfhd); build with XCF=-DOSFHD_PROBE=1 */
 #endif
 #ifndef NATIVE_PROBE
 #define NATIVE_PROBE 0                                    /* 1: Full Sensor at 2304x1728 probe (opengate.c nat_put, NOVA.CFG nat); build with XCF=-DNATIVE_PROBE=1 */

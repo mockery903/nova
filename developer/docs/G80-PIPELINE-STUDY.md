@@ -207,7 +207,7 @@ by recording 4K and scaling on the PC; D2 adds smaller files and the FHD-only en
 | B0 desk | descriptor flags source (0x297f02 / 0x297f16 / 0x297edc callers), FHD qid -> row map, hidden-mode rows | 2-3 |
 | B1 probe build | FHD 24p only: rows 0x6f8440 / 0x6f81d4 LVM 28 -> 24 (NOT 0x6f8418 / 0x6f8454: those are 60p). Built 31 Dec, `OSFHD_PROBE`, see B.6 | done + camera |
 | B2 | window choice from the probe (osfhd 1 / 2 / 3 already in the probe build); nothing else expected | 0-1 |
-| B3 | 25p (record row 0x6f8544 -> 23) and 30p (record row 0x6f842c -> 22); standby rows stay stock | 2 |
+| B3 | 25p (record row 0x6f8544 -> 23) and 30p (record row 0x6f842c -> 22); standby rows stay stock. In the probe build since 31 Dec (`P_OSF25` / `P_OSF30`), not camera-tested | built |
 | B4 | hidden 100M / ALL-I combination, E-Stab / 4K Photo pauses, tag, menu row, docs | 3-5 |
 
 Total 10-15 h, matching the parked estimate. "Works" = two clean 45 s runs from a cold boot per rate [docs rule].
@@ -269,6 +269,24 @@ B1 probe (`OSFHD_PROBE`, default 0 = not compiled; build with `XCF=-DOSFHD_PROBE
 NOVA.CFG key `osfhd` (0 off; 1 = LVM 28 -> 24 on both 24p rows; 2 = also the 4K flag record; 3 = also 3840x2160). In
 only while Rec Quality is FHD 24p MP4, open gate and 16:9 full width off, no 4K Photo, E-Stabilization off; stock
 check before, restore on any change, never while recording. A note "FHD probe on / off / refused" shows each change.
+
+25p / 30p in the probe (31 Dec, NOT camera-tested; the owner's camera runs at 50 Hz and offers no FHD 24p). Record
+rows only; the standby rows are shared with 50 / 60p and stay stock, so live view keeps the 2x2 readout until recording
+starts. Rows re-read from the program image (file offset = address - 0x20000) and the flag records from the live dump:
+
+| Rec Quality | Word | Stock | osfhd 1 | osfhd 2 | osfhd 3 |
+|---|---|---|---|---|---|
+| FHD 25p (qid 0x15) | LVM 0x6f8544 [disasm data] | 27 | 35 (mode 10, window 4592x2584, 297 Mpx/s) | 23 (mode 8, 4128x2322, 240 Mpx/s) | 23 (3840x2160, 207 Mpx/s) |
+| | flag record 0x6f854c [disasm data] | 0x20588a8 | stock | 0x1d9d354 [dump] | 0x1d9d354 |
+| FHD 30p (qid 0x14) | LVM 0x6f842c [disasm data] | 26 | not offered (LVM 34 glitched in 4K at 356 Mpx/s) | 22 (4128x2322, 287 Mpx/s) | 22 (3840x2160, 249 Mpx/s) |
+| | flag record 0x6f8434 [disasm data] | 0x20588a8 | | 0x1d9d354 | 0x1d9d354 |
+| both | 0x1279b6 cbz [disasm] | 0xb120 | stock | stock | nop |
+
+LVM 23 / 22 are the LVMs of the stock 4K 25p / 30p record rows (0x6f851c / 0x6f83f0, camera id 0xa) [disasm data]; that
+they are sensor mode 8 (4644x2400) is from G80-STATUS [docs]. osfhd 1 at 25p uses LVM 35 because the FHD branch window
+4592x2584 needs more rows than mode 8 has (as 16:9 full width 25p) [inferred]. That qid 0x15 / 0x14 select camera id 7
+is inferred from the fps fields, not traced. Test order at 25p: osfhd 2 (the readout of stock 4K 25p), 3, then 1.
+FHD 50 / 60p (camera id 6, 415 / 498 Mpx/s) are never touched.
 
 ---------------------------------------------------------------------------------------------------------------
 

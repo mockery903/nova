@@ -795,7 +795,7 @@ int k4_active(void) { return k4_on != 0; }
  *    0x127a8c branch). Not from Rec Quality, not from the sensor mode.
  * NOVA.CFG osfhd: 1 = LVM only (picker stays in the FHD branch: window 4592x2584, 285 Mpx/s, 2.39x down), 2 = also the
  * 4K rows' flag record (4128x2322 as stock 4K 24p, 230 Mpx/s, 2.15x), 3 = also 3840x2160 (2.0x). Same pauses as 16:9
- * full width; Ex. Tele Conv. uses its own rows (LVM 52) and stays stock. In while Rec Quality is FHD 24p only. */
+ * full width; Ex. Tele Conv. uses its own rows (LVM 50..52) and stays stock. In while Rec Quality is FHD 24p (25 / 30p: below). */
 static const og_w P_OSF[] = {
     { P4(0x6f8,0x440), 0x1c, 0x18 },                      /* record row, camera id 9: LVM 28 -> 24 */
     { P4(0x6f8,0x1d4), 0x1c, 0x18 },                      /* standby row (table 0x6f81a4, kind 2): LVM 28 -> 24 */
@@ -803,18 +803,40 @@ static const og_w P_OSF[] = {
     { P4(0x6f8,0x1dc), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },
     { P2(0x127,0x9b6), 0xb120, 0xbf00 },                  /* picker 4K branch: 3840x2160 whatever 0x297776 says */
 };
-int osf_arm; static u32 osf_n;                            /* NOVA.CFG osfhd; words of P_OSF in place */
+/* 31 Dec: FHD 25p (qid 0x15) and 30p (qid 0x14) too, NOT camera-tested. Record rows only (camera id 7; tables 0x6f8514
+ * 50 Hz / 0x6f83e8 60 Hz): their standby rows (0x6f8134 / 0x6f8094, fps field 50 / 60) are shared with FHD 50 / 60p
+ * and stay stock, so live view keeps the 2x2 readout until recording starts and 50 / 60p (camera id 6) never get a 4K
+ * readout. Targets = the stock 4K rows' LVMs: 25p LVM 27 -> 23, 30p LVM 26 -> 22 (sensor mode 8, 4644x2400).
+ * osfhd 2 = LVM + the 4K flag record (4128x2322: 240 / 287 Mpx/s), 3 = also 3840x2160 (207 / 249 Mpx/s).
+ * osfhd 1 (LVM only, the FHD branch asks 4592x2584) does not fit mode 8: at 25p the row goes to LVM 35 (mode 10,
+ * 4644x2740, 297 Mpx/s, as 16:9 full width 25p does); at 30p it is not offered (LVM 34 glitched at 356 Mpx/s). */
+static const og_w P_OSF25[] = {
+    { P4(0x6f8,0x544), 0x1b, 0x17 },                      /* record row, 50 Hz, camera id 7: LVM 27 -> 23 */
+    { P4(0x6f8,0x54c), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },   /* its flag record: the 4K rows' one */
+    { P2(0x127,0x9b6), 0xb120, 0xbf00 },                  /* picker 4K branch: 3840x2160 */
+};
+static const og_w P_OSF25W[] = { { P4(0x6f8,0x544), 0x1b, 0x23 } };   /* osfhd 1: LVM 27 -> 35 */
+static const og_w P_OSF30[] = {
+    { P4(0x6f8,0x42c), 0x1a, 0x16 },                      /* record row, 60 Hz, camera id 7: LVM 26 -> 22 */
+    { P4(0x6f8,0x434), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },
+    { P2(0x127,0x9b6), 0xb120, 0xbf00 },
+};
+int osf_arm; static u32 osf_n; static const og_w *osf_p;  /* NOVA.CFG osfhd; the part in place and its words */
 int osf_poll(void)                                        /* +1 in, -1 out, -2 refused (disarms), 0 no change */
 {
     if (p_recording()) return 0;
-    u32 n = 0;
-    if (osf_arm && !armed && !k4_on && p_peek8(G80_QUALITY) == 0x35 && p_peek8(G80_FORMAT) == 5
-        && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON()) n = osf_arm == 1 ? 2 : osf_arm == 2 ? 4 : 5;
-    if (n == osf_n) return 0;
-    if (osf_n) { k4_put(P_OSF, osf_n, 0); osf_n = 0; if (!n) return -1; }
+    u32 n = 0, t = 0, a = (u32)osf_arm, q = p_peek8(G80_QUALITY); const og_w *p = 0;
+    if (a && !armed && !k4_on && p_peek8(G80_FORMAT) == 5 && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON()) {
+        if (q == 0x35) { p = P_OSF; t = NA(P_OSF); n = a == 1 ? 2 : a == 2 ? 4 : 5; }
+        else if (q == 0x15 && a == 1) { p = P_OSF25W; t = n = 1; }
+        else if (q == 0x15) { p = P_OSF25; t = NA(P_OSF25); n = a; }
+        else if (q == 0x14 && a > 1) { p = P_OSF30; t = NA(P_OSF30); n = a; }
+    }
+    if (n == osf_n && p == osf_p) return 0;
+    if (osf_n) { k4_put(osf_p, osf_n, 0); osf_n = 0; osf_p = 0; if (!n) return -1; }
     for (u32 i = 0; i < 5; i++) if (p_peek32(GA(0x1d9d,0x354) + 4 * i) != (i == 1)) n = 0;   /* the flag record as dumped */
-    if (!n || !k4_stock(P_OSF, NA(P_OSF))) { osf_arm = 0; return -2; }
-    k4_put(P_OSF, n, 1); osf_n = n;
+    if (!n || !k4_stock(p, t)) { osf_arm = 0; return -2; }
+    k4_put(p, n, 1); osf_n = n; osf_p = p;
     return 1;
 }
 #endif

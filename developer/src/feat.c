@@ -2679,7 +2679,7 @@ void feat_tick(u32 now, int open)
 #ifdef NOVA_G80
         { extern int k4_poll(void); k4_poll(); }        /* 24 Dec: 4K 24p full width (opengate.c) */
 #if OSFHD_PROBE
-        { extern int osf_poll(void); int r = osf_poll();   /* 31 Dec: oversampled FHD 24p probe (opengate.c) */
+        { extern int osf_poll(void); int r = osf_poll();   /* 31 Dec: oversampled FHD 24 / 25 / 30p probe (opengate.c) */
           if (r) feat_note(r > 0 ? "FHD probe on" : r == -1 ? "FHD probe off" : "FHD probe refused", 3000); }
 #endif
         { extern int og_poll(void); int r = og_poll();  /* G80: pause / resume with Rec Quality; Open gate stays on */
