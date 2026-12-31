@@ -3088,3 +3088,7 @@ FHD 24p ALL-I up to 75M
 
 Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
 =? 숨겨진 인코더 모드 (MP4). 정상 녹화되며 클립은 컴퓨터에서 재생, 카메라에서는 불가. ALL-I는 세밀한 장면에서만 해당 비트레이트에 도달합니다. 단순하거나 정지된 장면은 훨씬 낮게 기록됩니다. 전원을 끄기 전에 카메라 메뉴로 되돌리십시오
+
+# 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
+On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
+=? 켜짐: 프리셋이 여기 표시된 카메라의 화질을 설정합니다. AVCHD 화질은 촬영포맷을 AVCHD로, MP4 화질은 MP4로 전환합니다. 프레임 레이트 시스템에 없으면 거부됩니다

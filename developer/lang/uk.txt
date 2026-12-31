@@ -3057,3 +3057,7 @@ FHD 24p ALL-I up to 75M
 
 Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
 =? Приховані режими кодера (MP4). Запис гаразд; кліпи грають на комп'ютері, не в камері. ALL-I досягає свого бітрейту лише на детальних сценах. Проста або нерухома сцена дає значно менше. Перед вимкненням поверніть Меню камери
+
+# 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
+On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
+=? Увімк: пресет ставить показану тут Якість запису камери. Якість AVCHD перемикає Формат запису на AVCHD, якість MP4 на MP4. Відхиляється, якщо у системі частоти кадрів її немає

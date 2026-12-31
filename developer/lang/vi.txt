@@ -3088,3 +3088,7 @@ FHD 24p ALL-I up to 75M
 
 Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
 =? Chế độ mã hóa ẩn (MP4). Ghi tốt; clip phát trên máy tính, không phát trên máy ảnh. ALL-I chỉ đạt tốc độ này với cảnh nhiều chi tiết. Cảnh đơn giản hoặc tĩnh ghi ít hơn nhiều. Đặt lại Menu máy trước khi tắt
+
+# 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
+On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
+=? Bật: cài sẵn đặt Chất lượng Ghi của máy ảnh hiển thị ở đây. Chất lượng AVCHD chuyển Định Dạng Ghi sang AVCHD, chất lượng MP4 sang MP4. Bị từ chối nếu hệ tốc độ khung hình không có

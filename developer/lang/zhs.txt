@@ -3256,3 +3256,7 @@ FHD 24p ALL-I up to 75M
 
 Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
 =? 隐藏的编码模式(MP4)。可以正常录制；剪辑可在电脑上播放，相机上不能。ALL-I 仅在细节丰富的场景中达到该码率，简单或静止的场景码率会低很多。关机前请改回相机菜单
+
+# 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
+On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
+=? 开：预设设置此处显示的相机录制质量。AVCHD 质量会将录像格式切换为 AVCHD，MP4 质量切换为 MP4。帧率系统不支持时会被拒绝

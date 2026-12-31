@@ -3078,3 +3078,7 @@ FHD 24p ALL-I up to 75M
 
 Hidden encoder modes (MP4). Records fine; clips play on a computer, not in the camera. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
 =? Piilotetut kooderitilat (MP4). Tallentaa hyvin; leikkeet toistuvat tietokoneella, ei kamerassa. ALL-I saavuttaa bittinopeutensa vain yksityiskohtaisissa kohteissa. Yksinkertainen tai liikkumaton kohde tallentuu paljon pienemmällä. Palauta Kameran valikko ennen virran katkaisua
+
+# 31 Dec 2026: presets switch Rec Format with the quality (issue #14)
+On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
+=? Päällä: esiasetus asettaa tässä näkyvän kameran kuvan laadun. AVCHD-laatu vaihtaa tallennusformaatiksi AVCHD:n, MP4-laatu MP4:n. Hylätään, jos kuvataajuusjärjestelmässä sitä ei ole
