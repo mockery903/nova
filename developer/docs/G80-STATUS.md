@@ -863,6 +863,25 @@ bit 64, NOT camera-tested): the callback's first word goes to a counter in NOVA 
 restored in live view); calls by type and the first six type 1 records are added to `A:\NE*.LOG` (line `CB` = counts
 of type other, 1, 2, 3, 4).
 
+**Native playback 9, 31 Dec night (callback counts read; cause still NOT found).** Round on build 26a8c411
+(`developer/out/clips_20261231/nt_round5/`): the Crop still shows with the callback hook in. Type 1 calls of
+`0x100aab4` in 5 s: 0x55 for the Crop clip, 0x9e for the 2304x1728 clip, 0x14e after 11 s (still coming during the
+freeze). The first six of each: object state +0x18 = 4, +0x18c = 0x10; record word 2 always 1 for the Crop clip and
+1, 2, 1, 2 for the 2304x1728 clip. [camera] Reading: with state 4 the callback returns at its first compare
+(`0x100aac4`), for both clips, so these six calls send no event for the Crop clip either. The object calls its own
+slot 32, so it is a filter object of this family, but the vtable was not logged: these calls may belong to another
+filter (audio) and `0x100aab4` may not be the sender of the video filter's event 1 at all (27 places hold the id).
+"The plug-in drops the pictures" is therefore not shown yet. [inferred] Record word 2 is stored as the result at
++0x138 and compared with 2 at `0x100ab40`; its meaning is open.
+
+Probe (natplay bit 64, NOT camera-tested), written to `A:\NE*.LOG` after the event lines:
+- `CB` line as before, then up to 10 kinds of type 1 call: vtable of the object, state, record word 2, count, and from
+  the first call of the kind record word 0, picture index +0x148, that picture's state and id (table +0x15c), +0x18c,
+  +0x144;
+- `P <event id> <return address> <count>`: who calls slot 32 (post an event) of the video decode filter, up to 8
+  kinds. Names the code that sends `0x0b000001` for the clip that plays.
+The task snapshot (bit 32) is left out of the build for room (`NP_TASKS 0`).
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
