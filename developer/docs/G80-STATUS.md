@@ -957,6 +957,41 @@ method 10 with 0 calls for the 2304x1728 clip = the picture stage is never start
 starts it); method 10 called = started and not finished, and the argument records of entries A and B show what the
 hardware was given.
 
+**Native playback 13, 1 Jan (the 2304x1728 clip gets the two-field decoder class and height 1552; first fix
+candidates, NOT camera-tested).** Round on build 41e148dc (`developer/out/clips_20261231/nt_round9/`; entry A = a
+3840x2160 clip that plays, entry B = a marked 2304x1728 clip, freeze). [camera]
+
+- Entry B calls only unit methods 3 / 13 (open), 14 / 19 / 15 / 20 (stream set-up and its first interrupt) and then
+  nothing: never 22, 6, 4 / 7 / 8, 16 (stream start), 9 / 10 (picture). No method returns an error and none hangs
+  (every call returned). Entry A goes on after 15 / 20 with 22 (returns 1, caller `0xe4a3e8`), 6 (`0xe49f44`), 4, 7,
+  8, 16 and then 9 / 10 per picture.
+- First caller of method 3: `0xefd0a4` in A, `0xefc5e8` in B. These are the open methods of the two decoder core
+  classes (`0xe338c0` builds one by type): type 2 = vtable `0x1030708` (A), type 1 = vtable `0x10306c8` (B). Type 1
+  handles two fields a picture (its picture set-up `0xefbaa8` halves the height, its event 3 handling `0xefc258`
+  alternates a first / second field state); type 2 handles frames. [disasm]
+- The decode filter picks the type in `0xe7e180` (this, input pin, media format): format + 0x2c = `0x100001` ->
+  type 2, any other value -> type 1 (`0xe7e29c` - `0xe7e2a4`, `0xe7e310` / `0xe7e338`). `0xe7a968` turns the format
+  into the record the core gets: width (+0x3c), height (+0x40), scan (`0x100002` -> 1, `0x100001` -> 2). [disasm]
+- Stream set-up record (method 15) in B: width 0x900, height 0x610 (1552), scan 1. In A: 0xf00, 0x870, scan 2.
+  [camera] So the upstream filter hands the decode filter a format that says 2304 x 1552, two fields. The file says
+  2304 x 1728 everywhere (tkhd, avc1, PANA + 0x3c; SPS 144 x 108 macroblocks, frame_mbs_only 1, no cropping) and
+  holds no 0x610. [file] Where 1552 and the scan come from is NOT found: no table in the firmware holds 0x900 with
+  0x610, and every `0x100001` / `0x100002` immediate in the images is a compare.
+
+So the freeze is the frame stream running through the two-field decoder: after the first stream interrupt that
+class waits for a second field that never comes. [inferred]
+
+Probe 13 + fix candidates (natplay now 0 - 511; NOT camera-tested):
+
+| Bit | What |
+|---|---|
+| 64 | as probe 12 (argument records now only methods 14 / 15, 12 words; order of the first 64 returns), plus: the first word of `0xe7e180` goes to a hook that keeps the first two formats (caller, four code addresses from its stack, 24 words, address), lines `F<fixed count>` in `A:\NE*.LOG` |
+| 128 (needs 64) | fix candidate: in that hook a format with width 2304, height 1552 or 1728 and a scan that is not `0x100001` gets scan `0x100001` and height 1728 before `0xe7e180` runs; nothing else is touched, so other clips play as stock |
+| 256 (needs 64) | diagnostic: `0xe7e2a4` `movne r7, #1` -> `mov r7, #0`, the decode filter always builds the frame class; the format stays as it came (a picture with the wrong height is possible) |
+
+All words are compared with their stock values before the write and go back in recording live view. The picture in
+the file is not changed by any of this.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
