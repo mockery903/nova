@@ -112,6 +112,7 @@ What the words mean:
 | HUD style (NOVA pills or camera-like tags) | Not on this model | Yes |
 | Clean view: exposure readout while you change a value | Not on this model | Yes |
 | Battery % in the tag column (estimate from the battery voltage) | Not on this model | Yes |
+| NOVA HUD with an HDMI monitor (HDMI Info Display on) | Hidden on HDMI | Stays on the camera screen (not camera-tested yet); on the HDMI picture itself: test build only |
 | Start-up indicator | Yes | Yes |
 | Languages: English, Italian, German, French, Spanish and partial translations | Yes | Yes |
 | Languages: Japanese, Chinese, Korean, Vietnamese (camera's own font) | Not on this model | Yes |
