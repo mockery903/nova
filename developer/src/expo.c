@@ -205,6 +205,26 @@ static u32 be32(const u8 *b) { return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b
  * rate byte after `03 'Q' x x 1e 00 00 00 32`; *val = that byte. <0: not found. */
 static u32 pana_at;                           /* file offset of the PANA box (its size word) */
 static u8 pana_hdr, pana_tag[4];              /* box byte +8 ('H' consumer / 'J' key-0x94) and the 4-byte tag record */
+#ifndef NAT_PB
+#define NAT_PB 0                              /* 1: probe, XCF=-DNAT_PB=1 (with NATIVE_PROBE): see nat_pb_known below */
+#endif
+#if NAT_PB
+/* 31 Dec (owner's camera test): the camera's own playback freezes (battery pull) as soon as it shows a 2304x1728 clip
+ * of the Native probe; the 3328x2496 / 3504x2336 open gate clips play. The player's size-dependent step was not found
+ * in the firmware (docs/G80-STATUS.md, "Native playback, 31 Dec"), so this probe keeps such a clip away from the
+ * player instead: the picture size the recorder wrote after the rate byte (big-endian width, height) is read, and a
+ * clip whose size is not one of the camera's own 4K-class sizes does not get the playable mark (it stays `91 07` +
+ * its 'FA' / 'FB' tag, like the open gate clips before the mark existed: computer only). A clip of such a size that
+ * already carries NOVA's mark gets the open gate header back (`91 07`, tag `02 'FA' 00`; the rate byte stays).
+ * NOT camera-tested: that the player refuses an unmarked 2304x1728 clip without decoding it is inferred. */
+static u16 pana_w, pana_h;                    /* picture size after the rate byte; 0 = not read */
+static int nat_pb_known(void)
+{
+    static const u16 k[5][2] = { { 3840, 2160 }, { 4096, 2160 }, { 3504, 2336 }, { 3328, 2496 }, { 2880, 2880 } };
+    for (u32 i = 0; i < 5; i++) if (pana_w == k[i][0] && pana_h == k[i][1]) return 1;
+    return !pana_w;                           /* size not read: as before */
+}
+#endif
 static int find_rate_byte(u32 *val)
 {
     u8 h[8]; u32 pos = 0, end;
@@ -229,6 +249,10 @@ static int find_rate_byte(u32 *val)
                 for (k = 1; ok && k <= 3; k++) { u8 c = b[i + k]; ok = k <= L ? ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) : c == 0; }
                 if (ok && b[i + 4] == 0x1e && b[i + 5] == 0 && b[i + 6] == 0 && b[i + 7] == 0 && b[i + 8] == 0x32) {
                     *val = b[i + 9]; pana_at = pos; pana_hdr = b[0];
+#if NAT_PB
+                    pana_w = pana_h = 0;
+                    if (i + 14 <= n) { pana_w = (u16)(b[i + 10] << 8 | b[i + 11]); pana_h = (u16)(b[i + 12] << 8 | b[i + 13]); }
+#endif
                     for (k = 0; k < 4; k++) pana_tag[k] = b[i + k];
                     return (int)(pos + 8 + i + 9);
                 }
@@ -347,6 +371,19 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     /* 19 Dec 2026, owner test on the G80 (P1080405..411 edited on the PC, 0409/0412 unedited controls): open gate files
      * carry header `91 07` and tag `02 'FA'/'FB'/'EA' 00`; playable with header `48 00` + tag `03 'QSD'` (4:3 and 3:2),
      * rate byte unchanged except 24.00p (class 2 -> 1, 0x21 -> 0x11). Consumer 16:9 files are not touched here. */
+#if NAT_PB
+    if (!nat_pb_known()) {                                     /* a size the camera's player does not know: never marked */
+        if (pana_hdr == 0x48 && pana_tag[0] == 3 && pana_tag[1] == 'Q' && pana_tag[2] == 'S' && pana_tag[3] == 'D') {   /* marked by an earlier build */
+            static const u8 fa[4] = { 2, 'F', 'A', 0 }, h91[2] = { 0x91, 0x07 };
+            if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+            int r = g9r_io_seek(pana_at + 8) == 0 && g9r_io_write(h91, 2) == 2
+                 && g9r_io_seek((u32)at - 9) == 0 && g9r_io_write(fa, 4) == 4 ? 0 : -6;
+            g9r_io_close();
+            return r;
+        }
+        return 0;
+    }
+#endif
     if (pana_hdr == 0x91) {
         static const u8 qsd[4] = { 3, 'Q', 'S', 'D' }, h2[2] = { 0x48, 0x00 };
         u8 rb = (v >> 4) == 2 ? (u8)((v & 0x0f) | 0x10) : (u8)v;

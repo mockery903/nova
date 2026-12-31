@@ -578,6 +578,56 @@ stride is the remaining item: read the buffer descriptor the encoder filter gets
 +0x40 and its stride field). If it still hangs with no report in the log, hook the return of `0xdbae7c` (caller
 `0xeb7a64`) and the engine job's result instead of `0xeb2674`.
 
+**Native playback, 31 Dec (camera finding + desk study; cause NOT found).** The camera's own playback freezes (battery
+pull) as soon as it shows a 2304x1728 clip (P1090512 / P1090513); 3328x2496 and 3504x2336 open gate clips play. [camera]
+
+Read in the files (out/clips_20261231, P1090510 3328x2496 against P1090512 / P1090513 2304x1728): [file]
+
+- SPS / PPS are the same apart from the size (High, level 5.1, 2 reference frames, no cropping, no bitstream
+  restriction); 8 slices a picture in both (4 a stripe; 2016 MB a slice against 4160).
+- The PANA box is consistent: size after the rate byte `09 00 06 c0`, a 320x240 JPEG thumbnail, and the stripe record
+  the player reads at box offset 0xa989 (`03 01`, length 0x1c: 2 stripes, {54, 0, 4} {54, 7776, 4}; 3328x2496 has
+  {78, 0, 4} {78, 16224, 4}). So the player is told the right stripes: the stripe table is not the cause.
+
+Read in the firmware: [disasm]
+
+- The size lists with 3328 / 2496 outside the encoder are not the player: `0xecd6a0`, `0xecea1c` and `0xd4f2fe` (its
+  four callers `0xecb396`, `0xecbff0`, `0xecf172`, `0xecf9de`) belong to the recording application (state `0x3e201ac`,
+  movie mode ids at record +0x54, calls `0xd2ed02` / `0xd2eaee`); `0xd5add4` fills a content-list record (file info
+  +0xf0 kind, +0x1a0 / +0x1a2 size -> class code); `0xd56392` picks the 160x120 / 160x90 / 160x106 / 120x120 small
+  thumbnail and has no 3328 entry either (4:3 is its default).
+- No other compare, `movw` or data pair with 3328 / 2496 / 208x156 exists in program or postboot2 (ARM and Thumb), and
+  none of the H.264 level limits (MaxDpbMbs, MaxFS) is stored as a table. The player therefore does not keep a list of
+  sizes: it takes a general path that works for 3328x2496 and fails for 2304x1728. The entry is
+  `StcCodecControllerDecMov::open` `0xf5b390` (C++, virtual calls); the failing step below it was not reached.
+- The encoder entry table `0x1d89cfc` (stripe records) is read only on the record path (`0x1f4b84` and its callers).
+
+Open explanations, none proven: [inferred]
+
+1. Decoded picture buffer count. Level 5.1 with 15,552 MB a frame allows 11 frames (184,320 / 15,552) where the
+   camera's own 4K sizes give 5. A decoder that sizes its frame store from level and picture size overruns a store laid
+   out for 5 frames. Test: the same clip with level 4.2 or 5.0 written in avcC and SPS (2 bytes).
+2. A class decision by a threshold (4K path against FHD path) that puts 2304x1728 on the wrong side: buffers or the
+   reducer for the monitor laid out for the other class.
+3. The player trusts the PANA size for buffers and the stream for decoding, or the reverse.
+
+No RAM patch is proposed: no patch site is known. A patch for playback would go in NOVA's slow loop (feat.c, where
+`va_tick` / `fc_poll` run; it also runs in playback) under `p_playback()` (fw.c, memory mode `0x03c5b1f4` != 0x18), as
+View Assist in playback does; the Native words of `nat_put` are in only while a Full Sensor set is applied.
+
+Probe `NAT_PB` (expo.c, default 0 = not compiled, release payload byte-identical; build with `-DNAT_PB=1` next to
+`-DNATIVE_PROBE=1`): the post-record marker reads the size after the rate byte and does not mark a clip whose size is
+not 3840x2160, 4096x2160, 3504x2336, 3328x2496 or 2880x2880. Such a clip keeps `91 07` + its 'FA' / 'FB' tag, as open
+gate clips had before the mark existed (computer only). A clip of such a size that already carries the mark (one of
+the last-shot candidates, at the start check) gets `91 07` + `02 'FA' 00` back. NOT camera-tested: that the player
+refuses an unmarked 2304x1728 clip without decoding it is inferred from the open gate clips before 19 Dec.
+
+Test clips made on the PC from P1090513 (out/natpb/clips, 45 MB each, ffprobe reads all four): P1090601 unmarked
+(`91 07`, 'FA'); P1090602 level 4.2; P1090603 level 5.0; P1090604 PANA size 3328x2496. NOVA does not touch them (not
+last-shot candidates). One file on the card at a time, in DCIM/109_PANA; a freeze needs a battery pull, then the file
+is deleted on the PC. 601 passes = the unmarked fallback is safe. 602 or 603 plays = explanation 1, and the fix is a
+level byte in the post-record marker (or in the encoder's SPS set-up). 604 plays = explanation 3.
+
 Other sizes follow the same recipe: a size the resizer can deliver, `0x24d982`, one rate controller list entry and the
 stripe records {first rows = MB rows / 2 rounded up, 0} {the other rows, first rows x MB width}. Crop Native 4128x3096 (258x194 MB =
 50052) is 1.36x the level 5.1 frame size (36864) and 1.5x the largest stock picture, so it also needs larger
@@ -649,7 +699,7 @@ preview), and 16:9 full width stays 24p / 25p.
 Camera findings 31 Dec:
 - 4:3 1:1 24p recorded fine: P1090510 / P1090511, 3328x2496.
 - Native probe `nat=15`, Full Sensor 4:3 24p: recorded 2304x1728 cleanly (P1090512, 42 s, 1008 frames, clean decode on
-  the PC). In-camera playback freezes the camera when it opens such a clip (reported, not yet isolated).
+  the PC). In-camera playback freezes the camera when it opens such a clip (see "Native playback, 31 Dec").
 - 16:9 1:1 removed 31 Dec (owner): a 3840x2160 window is narrower than the camera's own 4K (4128 wide) and adds no
   detail. It was the picker's stock 3840x2160 branch (cbz `0x1279b6` -> nop) with the crop ratio `0x128308` and width
   pair `0x1b5092` following (`OG11_AUX`), 4K 24 / 25 / 30p on the stock rows; code in git before this change (dcdcebc).
