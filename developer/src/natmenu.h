@@ -111,6 +111,7 @@ const nm_value *nm_value_at(int item, int k);       /* k-th value of the item's 
 int nm_value_text(int item, u16 value, char *buf, int max);   /* English label text of a value (or "#glyph") */
 
 int nm_set(int item, u16 value);            /* classes PLAIN/APPLY: queue the firmware's own level-2 commit; ticket or NM_E_* */
+int nm_set_xfmt(int item, u16 value);       /* Rec Quality only: as nm_set, and a quality of the other Rec Format (MP4 / AVCHD) may switch it */
 int nm_open_native(int item);               /* queue: run the row's native MENU/SET handler (opens the firmware screen) */
 int nm_action(int item);                    /* same for actions (Format, Reset, ...): the firmware asks for confirmation */
 int nm_refresh(void);                       /* queue MenuRefreshStates 0x2152cc (re-evaluate all availability rules) */

@@ -375,19 +375,32 @@ static int queue(int op, int i, int v, u32 fn, u32 a0, u32 a1, u32 a2, u32 a3)
     return t;
 }
 
+static int nm_xfmt;                                /* nm_set_xfmt: a listed quality of the other Rec Format may pass */
+static int ql_pal(u32 fp) { return fp == 2 || fp == 4; }   /* fps code 25 / 50 */
+static int ql_xfmt_ok(int i, u16 v)                /* 31 Dec (issue #14): the quality setter derives the Rec Format from the id
+                                                      (feat.c b28 note), so an AVCHD quality switches MP4 -> AVCHD. Only a
+                                                      listed record of the other format, in the same 50 / 60 Hz system */
+{
+    if (!nm_xfmt || !ql_item(i)) return 0;
+    u32 r = ql_rec(v), c = ql_rec((u32)nm_get(i)); if (!r || !c || p_peek32(r + 28) == 2) return 0;
+    u32 f = p_peek32(r + 12), g = p_peek32(c + 12);
+    return p_peek32(r + 4) != p_peek32(c + 4) && (f < 2 || g < 2 || ql_pal(f) == ql_pal(g));
+}
+int nm_set_xfmt(int i, u16 v) { nm_xfmt = 1; int t = nm_set(i, v); nm_xfmt = 0; return t; }
 int nm_set(int i, u16 v)
 {
     if (i < 0 || i >= NM_ITEM_COUNT) return refuse(NM_OP_SET, i, v, NM_R_RANGE, NM_E_RANGE, 0, 0);
     const nm_item *it = &nm_items[i];
     if (it->cls != NM_C_PLAIN && it->cls != NM_C_APPLY) return refuse(NM_OP_SET, i, v, NM_R_CLASS, NM_E_CLASS, 0, it->cls);
-    if (!nm_value_info(i, v)) return refuse(NM_OP_SET, i, v, NM_R_VALUE, NM_E_VALUE, 0, 0);
+    int xf = ql_xfmt_ok(i, v);
+    if (!xf && !nm_value_info(i, v)) return refuse(NM_OP_SET, i, v, NM_R_VALUE, NM_E_VALUE, 0, 0);
     if (!page_table(it->page_idx[0])) return refuse(NM_OP_SET, i, v, NM_R_PAGE, NM_E_CLASS, 0, it->page_idx[0]);
     int st = nm_available(i, 0);
     /* natm: state 4 only. State 3 = drawn but not selectable: in the live state the two state-3 rows are exactly Picture Size
      * with Quality = RAW (U+0x67 = 3 in the dump) and MP Exposure Mode outside Creative Video; the firmware's own "row
      * enabled" test 0x216288 is state == 4 (map/natmenu-fix.md). b3 accepted 3 and would have bypassed that rule. */
     if (st != NM_ST_ENABLED) return refuse(NM_OP_SET, i, v, NM_R_ROW, NM_E_UNAVAIL, 0, st);
-    int vs = nm_value_available(i, v);
+    int vs = xf ? NM_ST_ENABLED : nm_value_available(i, v);
     if (vs >= 0 && vs != NM_ST_ENABLED) return refuse(NM_OP_SET, i, v, NM_R_VSTATE, NM_E_UNAVAIL, 0, vs);
     if (vs < -1) return refuse(NM_OP_SET, i, v, NM_R_VSTATE, NM_E_UNAVAIL, 0, (u32)vs);   /* port13 G80: unmapped table / no such value */
     if (p_recording()) return refuse(NM_OP_SET, i, v, NM_R_REC, NM_E_BUSY, 0, 0);

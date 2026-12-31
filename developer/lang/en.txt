@@ -1166,208 +1166,208 @@ Tone
 # presets.c:211
 Guide 
 
-# presets.c:222
+# presets.c:226
 Presets: not while recording
 
-# presets.c:224
+# presets.c:228
 Presets off
 
-# presets.c:226
+# presets.c:230
  off
 
-# presets.c:229
+# presets.c:233
  is empty
 
-# presets.c:235
+# presets.c:239
  not on this card
 
-# presets.c:239
+# presets.c:243
  on: 
 
-# presets.c:245
+# presets.c:249
 Cycle B is empty
 
-# presets.c:245
+# presets.c:249
 Cycle A is empty
 
-# presets.c:278
+# presets.c:282
  cv=
 
-# presets.c:423
+# presets.c:435
 Captured. Switch off what this preset should leave alone
 
-# presets.c:423
+# presets.c:435
 Captured: the switches stay as they were
 
-# presets.c:428
+# presets.c:440
 Preset cleared
 
-# presets.c:430
+# presets.c:442
 Not set
 
-# presets.c:432
+# presets.c:444
 Capture current settings
 
-# presets.c:432
+# presets.c:444
 Stores the look, camera and recording settings below as they are set now. The switches say which of them the preset applies. A first capture switches on the Look rows only
 
-# presets.c:434
+# presets.c:446
 On: the preset sets the Live LUT shown here. Off: it leaves the LUT as it is
 
-# presets.c:435
+# presets.c:447
 Film
 
-# presets.c:435
+# presets.c:447
 On: the preset loads the film shown here. Off: it leaves the film as it is
 
-# presets.c:436
+# presets.c:448
 On: the preset sets the film strength shown here
 
-# presets.c:437
+# presets.c:449
 On: the preset sets the View Assist LUT shown here (Off = View Assist off)
 
-# presets.c:438
+# presets.c:450
 Exposure offset
 
-# presets.c:438
+# presets.c:450
 On: the preset sets the exposure offset of all three metering modes (shown: multi metering)
 
-# presets.c:439
+# presets.c:451
 On: the preset sets the shutter mode shown here (camera, angle or Synchro Scan)
 
-# presets.c:440
+# presets.c:452
 Tone and mixer
 
-# presets.c:440
+# presets.c:452
 On: the preset sets every Tone tuner and Colour mixer value as captured
 
-# presets.c:441
+# presets.c:453
 Smooth ISO
 
-# presets.c:441
+# presets.c:453
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 
-# presets.c:443
+# presets.c:455
 On: the preset sets the camera's Photo Style shown here (refused in modes with a fixed style)
 
-# presets.c:444
+# presets.c:456
 White balance
 
-# presets.c:444
+# presets.c:456
 On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored
 
-# presets.c:445
+# presets.c:457
 NOVA WB shift
 
-# presets.c:445
+# presets.c:457
 On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 
-# presets.c:446
+# presets.c:458
 Recording
 
-# presets.c:447
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-
-# presets.c:448
-On: the preset sets NOVA's Hidden quality shown here
-
-# presets.c:449
-On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
-
-# presets.c:450
-On: the preset sets the video AF speed shown here
-
-# presets.c:451
-On: the preset sets the Detail row shown here
-
-# presets.c:452
-On: the preset sets the 4K bitrate shown here
-
-# presets.c:453
-On: the preset sets the frame guide shown here
-
-# presets.c:454
-Name
-
-# presets.c:454
-Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
-
-# presets.c:455
-Clear preset
-
-# presets.c:455
-Empties this preset. Its Fn buttons then do nothing
+# presets.c:459
+On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it
 
 # presets.c:460
+On: the preset sets NOVA's Hidden quality shown here
+
+# presets.c:461
+On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality
+
+# presets.c:462
+On: the preset sets the video AF speed shown here
+
+# presets.c:463
+On: the preset sets the Detail row shown here
+
+# presets.c:464
+On: the preset sets the 4K bitrate shown here
+
+# presets.c:465
+On: the preset sets the frame guide shown here
+
+# presets.c:466
+Name
+
+# presets.c:466
+Set on the PC: a line preset1_name=Interview in NOVA.CFG (preset2_name= ... for the others). Without a name the preset is called by its number
+
+# presets.c:467
+Clear preset
+
+# presets.c:467
+Empties this preset. Its Fn buttons then do nothing
+
+# presets.c:472
 Empty
 
-# presets.c:477
+# presets.c:489
 One press on its NOVA Fn button recalls it, a second press brings back what you had before
 
-# presets.c:479
+# presets.c:491
 Cycles
 
-# presets.c:480
+# presets.c:492
 Cycle A
 
-# presets.c:480
+# presets.c:492
 Each press of its NOVA Fn button goes to the next step
 
-# presets.c:481
+# presets.c:493
 Cycle B
 
-# presets.c:481
+# presets.c:493
 A second cycle on its own button
 
-# presets.c:482
+# presets.c:494
 Mode dial
 
-# presets.c:484
+# presets.c:496
 Turning the mode dial to this position recalls the preset. Changes by hand last until the dial moves. None: back to the settings from before the presets
 
-# presets.c:486
+# presets.c:498
 Creative Video
 
-# presets.c:487
+# presets.c:499
 All other positions
 
-# presets.c:498
+# presets.c:510
 A preset, Off (back to what you had before the presets) or End (the cycle starts again at step 1)
 
-# presets.c:499
+# presets.c:511
 Step 1
 
-# presets.c:499
+# presets.c:511
 Step 2
 
-# presets.c:499
+# presets.c:511
 Step 3
 
-# presets.c:499
+# presets.c:511
 Step 4
 
-# presets.c:499
+# presets.c:511
 Step 5
 
-# presets.c:499
+# presets.c:511
 Step 6
 
-# presets.c:501
+# presets.c:513
 Capture, then choose with the switches what this preset applies
 
-# presets.c:503
+# presets.c:515
 Steps of the Cycle A button
 
-# presets.c:503
+# presets.c:515
 Steps of the Cycle B button
 
-# presets.c:504
+# presets.c:516
 Presets
 
-# presets.c:504
+# presets.c:516
 Saved settings for the NOVA Fn buttons and the mode dial. Not while recording
 
-# presets.c:505
+# presets.c:517
  of 6 set
 
 # g9menu.c:34

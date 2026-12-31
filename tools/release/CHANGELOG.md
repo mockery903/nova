@@ -12,6 +12,8 @@ loader API level it requires.
 - G80 presets on the mode dial: turning away from C1 / C2 no longer leaves their Photo Style, WB or Rec Quality in the
   other positions, and the camera swapping its custom set no longer counts as a hand change that ended the preset
   (mockery903/nova#14). Not camera-tested yet.
+- G80 presets: a preset with an AVCHD Rec Quality is no longer refused while the camera is on MP4 (or the other way
+  round). The camera's quality setter switches the Rec Format with it (mockery903/nova#14). Not camera-tested yet.
 
 ### Changed
 

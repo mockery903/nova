@@ -146,7 +146,7 @@ static const char *apply(const pset *s, int m)                 /* the rows m of 
     if ((m & P_AF) && af_vs != s->afvs) { af_vs = s->afvs < 0 || s->afvs > 5 ? 2 : s->afvs; af_vs_apply(); }
     late_rq = -1;
     if ((m & P_RQ) && s->rq >= 0 && rq_item() >= 0 && nm_get(rq_item()) != s->rq) {
-        if (nm_set(rq_item(), (u16)s->rq) < 0) cam_miss |= 4; else late_rq = s->rq; }
+        if (nm_set_xfmt(rq_item(), (u16)s->rq) < 0) cam_miss |= 4; else late_rq = s->rq; }   /* 31 Dec (#14): AVCHD <-> MP4 too */
     if (m & (P_VQ | P_GATE)) { if (late_rq >= 0) { late_s = s; late_m = m; late_t = p_ticks(); } else apply_late(s, m); }
     settle_t = p_ticks() | 1;
     return miss;
@@ -456,7 +456,7 @@ __attribute__((section(".rodata.g80_presets"))) static item it_pe[] = {
  {"White balance", IT_TOGGLE, 0, IC_WB_SUNNY, &pe_sw[7], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's white balance mode shown here (P, A, S and M only). The colour temperature value and the camera's own fine shift are not stored", inf_sw},
  {"NOVA WB shift", IT_TOGGLE, 0, IC_TUNE, &pe_sw[8], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Film WB and NOVA's A/B and G/M shift shown here", inf_sw},
  {"Recording", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
- {"Rec Quality", IT_TOGGLE, 0, IC_MOVIE, &pe_sw[9], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it", inf_sw},
+ {"Rec Quality", IT_TOGGLE, 0, IC_MOVIE, &pe_sw[9], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it", inf_sw},
  {"Hidden quality", IT_TOGGLE, 0, IC_MOVIE_FILTER, &pe_sw[10], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets NOVA's Hidden quality shown here", inf_sw},
  {"Open Gate", IT_TOGGLE, 0, IC_ASPECT_RATIO, &pe_sw[11], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality", inf_sw},
  {"AF speed (video)", IT_TOGGLE, 0, IC_CENTER_FOCUS_STRONG, &pe_sw[12], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the video AF speed shown here", inf_sw},
