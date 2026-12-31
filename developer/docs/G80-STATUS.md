@@ -897,6 +897,26 @@ Probe (natplay bit 64, NOT camera-tested): the first word of `0xe7b4a4` (`e92d40
 count, the caller, record words 0 / 2 / 4 and six code addresses from the caller's stack are kept and written to
 `A:\NE*.LOG` as lines `C<id> <count> <lr> <w0> <w2> <w4> <six addresses>`. The hook on `0x100aab4` is gone.
 
+**Native playback 11, 31 Dec night (sender of event 1 found: it starts as an interrupt; cause still NOT found).**
+Round on build 5a3124ce (`developer/out/clips_20261231/nt_round7/`). The 2304x1728 clip of this round was not marked
+(header `91 07`, tag `02 'FB'`, rate byte 0x21), so the camera refused it without decoding and entry B holds no
+2304x1728 data. [camera] + [file] Why the marker did not write: not found. The build changed nothing in expo.c; the
+finder reads this file's layout correctly on the PC (moov -> udta -> PANA at 0x1f9c, tag record in the first 512
+bytes). The marker only runs after a recording that ended normally, once the camera has stayed 2 s on the plain
+recording screen, in a burst of at most 6 tries 0.5 s apart; leaving that screen ends the attempt, and after 3 bursts
+without success it stays off until the next power-on (`c24_fix_poll`). One of these is the likely reason; the sheet
+now asks for 10 s on the recording screen before Playback, and for a header check when the clip is copied.
+
+Entry A (Crop clip): `0x0b000001` reaches the filter's callback from `0xe482e0`, 0x2a times in 5 s. [camera] That is
+`0xe482a8`, which builds the event and calls the callback stored in the decoder core (`[core + 0x70]`). The core
+registers `0xe482a8` when it is set up (`0xe4a674` at `0xe4a790`, through `0xe337a8`), and it is called from
+`0xe1e534` in the interrupt service task `0xe1e498` (task 0x6e): wait for event flags, flag -> source number (table
+`0x102e648`), handler of that number (table `0x41f8ad4`). [disasm] Events 2 and 3 come another way (worker thread
+`0xd62268` -> `0xe33784` -> `0xeba0ec` -> `0xef7098` / `0xef6fe4`). So event 1 starts as a hardware interrupt of the
+decoder, and for the 2304x1728 clip that interrupt, or its flag, never comes. Probe (natplay bit 64, NOT
+camera-tested): the compare at `0xe1e518` goes to a counter per source number 0 - 39 (`np_irqh`, verified
+`e3530025`, restored in live view); lines `I` in `A:\NE*.LOG`, eight numbers a row.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is

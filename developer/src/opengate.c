@@ -751,6 +751,25 @@ __attribute__((naked, target("arm"))) static void np_cbh(void)
                      " push {r4, lr}\n bx r12\n");
 }
 #endif
+/* Round of build 5a3124ce: 0x0b000001 is sent by 0xe482a8, a handler the decoder core registers (0xe4a790 ->
+ * 0xe337a8) and the interrupt service task 0xe1e498 calls: that task waits for event flags, turns each set flag into a
+ * source number (table 0x102e648) and calls the handler of that number (table 0x41f8ad4, 8 bytes each). So event 1
+ * starts as a hardware interrupt. With natplay bit 64 the compare at 0xe1e518 (cmp r3, #0x25; r3 = source number) goes
+ * to np_irqh: calls are counted per source number 0 .. 39. A number that counts for the clip that plays and stays 0
+ * for the 2304x1728 clip is the interrupt that never comes; a number that counts only for the 2304x1728 clip is what
+ * the hardware reports in its place. Line "I" rows in the NE file, eight numbers a row. */
+#define NP_IRQ GA(0xe1e,0x518)
+#define NP_IRQW 0xe3530025u
+u32 np_irq[40];
+#ifdef CUBE_HOST
+static void np_irqh(void) { }
+#else
+__attribute__((naked, target("arm"))) static void np_irqh(void)
+{
+    __asm__ volatile("push {r0, r1}\n ldr r0, =np_irq\n cmp r3, #39\n ldrls r1, [r0, r3, lsl #2]\n addls r1, r1, #1\n strls r1, [r0, r3, lsl #2]\n"
+                     " pop {r0, r1}\n cmp r3, #0x25\n ldr pc, =0xe1e51c\n .ltorg\n");
+}
+#endif
 /* Slot 32 (0xeb1584) posts an event to the filter's queue; its caller is the sender. Up to 8 kinds {event id, return
  * address, count}: names the code that sends 0x0b000001 for a clip that plays. Lines "P ..." in the NE file. */
 static u32 np_pk[8][3], np_pn;
@@ -784,17 +803,21 @@ __attribute__((naked, target("arm"))) static void np_vstub(void)
 static void np_vhook(int on)
 {
     u32 st = (u32)np_vstub & ~3u, i, cb = 0xea000000u | ((((u32)np_cbh & ~3u) - (NP_CB + 8)) >> 2 & 0xffffffu);
+    u32 iq = 0xea000000u | ((((u32)np_irqh & ~3u) - (NP_IRQ + 8)) >> 2 & 0xffffffu);
     if (on && !np_vin) {
-        if (p_peek32(NP_CB) != NP_CBW) return;
+        if (p_peek32(NP_CB) != NP_CBW || p_peek32(NP_IRQ) != NP_IRQW) return;
         if (p_peek32(NP_VT) != GA(0xe82,0x4f8) || p_peek32(NP_VT + 20) != GA(0xe81,0x6cc)) return;   /* slot 0 and the connect method (slot 5): the 1.6 table */
         for (i = 0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < 0x20000u || v >= 0x1030000u) return; }
         for (i = 0; i < NP_VN; i++) { np_vc[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
         np_evn = 0; np_pn = 0; for (i = 0; i < 6; i++) np_cbk[i][0] = 0;
+        for (i = 0; i < 40; i++) np_irq[i] = 0;
+        { u8 b[4] = { (u8)iq, (u8)(iq >> 8), (u8)(iq >> 16), (u8)(iq >> 24) }; p_code_patch(NP_IRQ, b, 4); }
         { u8 b[4] = { (u8)cb, (u8)(cb >> 8), (u8)(cb >> 16), (u8)(cb >> 24) }; p_code_patch(NP_CB, b, 4); }
         for (i = 0; i < NP_VN; i++) p_poke32(NP_VT + 4 * i, st + 8 * i);
         np_vin = 1;
     } else if (!on && np_vin) {
         for (i = 0; i < NP_VN; i++) if (p_peek32(NP_VT + 4 * i) == st + 8 * i) p_poke32(NP_VT + 4 * i, np_vo[i]);
+        if (p_peek32(NP_IRQ) == iq) { static const u8 b[4] = { 0x25, 0x00, 0x53, 0xe3 }; p_code_patch(NP_IRQ, b, 4); }
         if (p_peek32(NP_CB) == cb) { static const u8 b[4] = { 0x10, 0x40, 0x2d, 0xe9 }; p_code_patch(NP_CB, b, 4); }
         np_vin = 0;
     }
@@ -810,6 +833,7 @@ static void np_vlog(int ent, int snap)
     p = nova_scratch;
     for (u32 i = 0; i < np_evn && i < NP_EN; i++) for (u32 k = 0; k < 6; k++) { p = np_hex(p, np_ev[i][k], 8); *p++ = k == 5 ? '\n' : ' '; }
     for (u32 i = 0; i < 6; i++) if (np_cbk[i][0]) { *p++ = 'C'; *p++ = (char)('0' + i); for (u32 k = 0; k < 11; k++) { *p++ = ' '; p = np_hex(p, np_cbk[i][k], 8); } *p++ = '\n'; }
+    for (u32 i = 0; i < 40; i++) { if (!(i & 7)) *p++ = 'I'; *p++ = ' '; p = np_hex(p, np_irq[i], 6); if ((i & 7) == 7) *p++ = '\n'; }
     for (u32 i = 0; i < np_pn; i++) { *p++ = 'P'; for (u32 k = 0; k < 3; k++) { *p++ = ' '; p = np_hex(p, np_pk[i][k], 8); } *p++ = '\n'; }
     fn[4] = 'E'; p_file_write(fn, nova_scratch, (u32)(p - nova_scratch)); fn[4] = 'C';
 }
