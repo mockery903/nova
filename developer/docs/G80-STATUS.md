@@ -1032,6 +1032,43 @@ Probe 14 + fix candidate (natplay now 0 - 1023; NOT camera-tested; the interrupt
 Nothing in firmware code is patched for bit 512 (it works in the method 19 stub of bit 64). The picture in the file
 is not changed by any of this.
 
+**Native playback 15, 1 Jan (the stale-register explanation is out; the decoder is torn down after the first stream
+start; probe for the stream result built, NOT camera-tested).**
+
+Round of build `3c5d32db` (natplay 704 = probe + bits 128 and 512), logs and clip in
+`developer/out/clips_20261231/nt_round11/`. The clip (P1090667, 2304x1728, marked) was recorded, the camera switched
+off and on, and played as the first thing after power-on: freeze, also at the next power-on. [camera]
+
+- `Q0` / `Q1`: register + 0x108 is 0 when method 14 returns and `0x8f60` (144 columns, 97 rows) when method 19
+  returns, on both cores, with no recording since power-on. So the value is not left over from the encoder
+  (explanation (b) of playback 14 is out): the stream stage reports 97 rows itself. [camera] Register + 0x16 is
+  `0x043f` on core 0 and `0x0427` on core 1 (bits 3 and 4 only on core 0, whose buffer starts with the sequence and
+  picture headers: the buffer is 194 bytes longer than the sample, = the two headers of `avcC` with start codes).
+  [camera][file] Register + 0x08 is `0x2203`: status code 0x22, low nibble 3. [camera]
+- The fix of bit 512 was applied on both cores (count 2) and method 15 got 0x900 x 0x6c0. The call counts are the
+  same as in round 10, where the clip gave the toast. Whether the freeze comes from the height or from playing right
+  after power-on is NOT decided (two things changed in one round). [camera]
+- Order of returns, 2304x1728 clip: open, 14, 19, 15, 20, 22, picture set-up, stream start on both cores (16), 20 on
+  both cores, then slots 4 / 9 on core 1 and the close slots 11 / 17 on both cores, then the whole open again. The
+  3840x2160 clip has 16 / 20 three times in a row and then the picture stage. So the camera closes the decoder after
+  the result of the first stream start. [camera]
+- "97 = row of the last slice + 1" was checked against P1090653: its slices start at rows 0, 17, .. 119 and the
+  camera had 135 rows for it, so that rule does not hold. No table in the three firmware images holds 144 with 97 or
+  2304 with 1552. [file][disasm] Why the stream stage says 97 rows is NOT found.
+- File byte `PANA` + 0x39 is `0x11` in the 2304x1728 clips, `0x12` in P1090653 (3840x2160 24p) and `0x41` in
+  P1090520 (3328x2496 30p). [file] It may be what makes the player take the clip for 29.97 with two fields; not
+  checked in code.
+
+Unit method 20 (`0xef7a24`, library `0x1b00c0`) reads the stream stage's result after a start: status code = register
++ 0x08 bits 8 - 13, its class from table `0x1030610` (codes 0x21 - 0x2e -> 1, 1, 1, 1, 2 .. 11). [disasm]
+
+Probe 15 (natplay now 0 - 2047; NOT camera-tested; the `A` lines are gone and the `F` line is short, for room):
+
+| Bit | What |
+|---|---|
+| 64 | as probe 14, plus lines `T<core>` in the NE file: for the first three calls of method 20 per core the result record's words 0 - 14 and the registers + 0x06 / + 0x08; `F` line = fix count, then scan, width, height, format + 0x50 of the first format |
+| 1024 (diagnostic, with 512) | bit 512 acts only from the 4th playback entry of a power-on, so one round holds the same clip without and with the height fix |
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is

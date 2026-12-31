@@ -1771,7 +1771,7 @@ extern int nat_arm;
 #if NAT_PB                                                /* Native playback probe (expo.c natpb): NOVA.CFG natpb 0..8 */
 extern int natpb;
 extern int natplay;                                       /* opengate.c: playback patches, bits 1 2 4 8 16 */
-#define NATPB_ITEM(X) X(natpb, natpb, 0, 8, 1) X(natplay, natplay, 0, 1023, 0)
+#define NATPB_ITEM(X) X(natpb, natpb, 0, 8, 1) X(natplay, natplay, 0, 2047, 0)
 #else
 #define NATPB_ITEM(X)
 #endif
