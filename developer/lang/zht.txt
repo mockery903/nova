@@ -3285,3 +3285,10 @@ Noise reduction in video and live view. Camera: the Noise Reduction of the Photo
 
 On: the preset sets Sharpening and Noise reduction as shown here
 =? 開啟：預設值依此處顯示設定銳利化與降噪
+
+# 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 全寬（4K 24p 或 25p MP4）：整個感光元件寬度縮放至 3840x2160，比相機 4K 寬約 11 %（不可與 4K照片或電子防震同時使用）。更高的 4K 影片。4:3 3328x2496 於 24p（裁切或全感應器）及 25/30p（全感應器）。3:2 3504x2336 於 24/25/30p（裁切）。畫格速率取自錄影畫質 4K（MP4）；相機的寬高比設定會被忽略。新影片也可在相機上播放
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? 裁切：超取樣，4K 細節。4:3 裁切需要 24p。3:2 於 24p、25p 或 30p 一律裁切。此列顯示目前錄影畫質的裁切係數。全感應器 2.3K（僅 4:3）：整個感應器，每隔一個像素，細節略高於 FHD，放大至 4K。自動：可行時裁切，否則全感應器 2.3K。Open Gate 關閉或 16:9 時無效

@@ -3104,3 +3104,10 @@ Noise reduction in video and live view. Camera: the Noise Reduction of the Photo
 
 On: the preset sets Sharpening and Noise reduction as shown here
 =? Lig.: a predefinição aplica a Nitidez e a Redução de ruído mostradas aqui
+
+# 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 largura total (4K 24p ou 25p MP4): toda a largura do sensor escalada para 3840x2160, cerca de 11 % mais larga que o 4K da câmara (não com Foto 4K nem Estabiliz. eletrónica). Vídeo 4K mais alto. 4:3 3328x2496 a 24p (Recorte ou Sensor completo) e 25/30p (Sensor completo). 3:2 3504x2336 a 24/25/30p (Recorte). Fotogramas conforme a Qualidade de gravação 4K (MP4); o Aspeto da câmara é ignorado. Os clips novos também são reproduzidos na câmara
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? Recorte: sobreamostrado, detalhe 4K. Recorte 4:3 exige 24p. 3:2 é sempre Recorte a 24p, 25p ou 30p. A linha mostra o fator de recorte para a Qual. grav. definida. Sensor completo 2.3K (só 4:3): todo o sensor, um píxel em cada 2, um pouco mais de detalhe que FHD, ampliado para 4K. Auto: Recorte quando possível, senão Sensor completo 2.3K. Sem efeito com Open Gate desligado ou em 16:9

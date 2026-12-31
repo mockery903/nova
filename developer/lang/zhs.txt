@@ -3285,3 +3285,10 @@ Noise reduction in video and live view. Camera: the Noise Reduction of the Photo
 
 On: the preset sets Sharpening and Noise reduction as shown here
 =? 开：预设按此处显示设置锐化和降噪
+
+# 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9全宽(4K 24p或25p MP4)：整个传感器宽度缩放至3840x2160，比相机4K宽约11 %(不可与4K照片或电子防抖同用)。更高的4K视频。4:3 3328x2496，24p(裁剪或全传感器)和25/30p(全传感器)。3:2 3504x2336，24/25/30p(裁剪)。帧率取自录制质量4K(MP4)；忽略相机的高宽比设置。新剪辑也可在相机中回放
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+=? 裁剪：超采样，4K细节。4:3裁剪需要24p。3:2在24p、25p或30p下始终裁剪。此行显示当前录制质量的裁剪系数。全传感器2.3K(仅4:3)：整个传感器，隔一个像素读取，细节略多于FHD，放大到4K。自动：尽量裁剪，否则全传感器2.3K。开闸为关或16:9时无效
