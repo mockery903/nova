@@ -1213,7 +1213,7 @@ static void draw_help(void)
                    t[0] = 0; q = s_cat(t, "Detail "); q += fmt_int(q, o.sw / 2); q = s_cat(q, "x"); q += fmt_int(q, o.sh / 2); s_cat(q, " (2.3K)"); small(tx, ty + 60, t, C9_TEXT);
                    t[0] = 0; q = s_cat(t, "File "); q += fmt_int(q, o.fw); q = s_cat(q, "x"); q += fmt_int(q, o.fh); s_cat(q, " upscaled"); small(tx, ty + 90, t, C9_TEXT); }
                else { t[0] = 0; q = s_cat(t, "File "); q += fmt_int(q, o.fw); q = s_cat(q, "x"); fmt_int(q, o.fh); small(tx, ty + 30, t, C9_TEXT);
-                   small(tx, ty + 60, "oversampled", C9_TEXT); } }
+                   small(tx, ty + 60, OG_11 && o.fw == o.sw ? og_area_name[3] : "oversampled", C9_TEXT); } }
     } else
 #endif
 #ifdef NOVA_G80

@@ -4,7 +4,15 @@
 #define OG_L 96                                           /* 31 Dec: l1 / l2 / note / hint buffers (translated texts) */
 enum { OGW_OK = 0, OGW_REC, OGW_4KPHOTO, OGW_COMBO, OGW_OFF, OGW_ESTAB, OGW_NA };    /* og_info why: ok, Rec Quality / Format, 4K Photo, combination, off, E-Stabilization */
 typedef struct { int set, why, asp, area, used, fps, x2, sw, sh, fw, fh; } og_info_t;
-extern int og_area;                                       /* Image Area: 0 Auto, 1 Crop, 2 Full Sensor */
+#ifndef OG_11
+#define OG_11 1                                           /* 31 Dec: Image Area "1:1" (window = file size; opengate.c). 0: the choice and its sets are left out */
+#endif
+#ifndef OG11_AUX
+#define OG11_AUX 1                                        /* 16:9 1:1: the crop ratio and width pair follow the 3840 window (opengate.c P_FW4K) */
+#endif
+#define OG_AREAS (3 + OG_11)                              /* Image Area choices */
+extern int og_area;                                       /* Image Area: 0 Auto, 1 Crop, 2 Full Sensor, 3 1:1 */
+extern const char *const og_area_name[4];                       /* its choices; Crop and 1:1 carry their factor */
 int og_info(int asp, int area, og_info_t *o);
 int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row);   /* menu preview + amber note */             /* asp < 0: the live settings */
 #ifndef OSFHD_PROBE

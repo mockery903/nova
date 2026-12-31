@@ -21,6 +21,7 @@
 #include "natmenu.h"
 #ifdef NOVA_G80
 #include "presets.h"
+#include "opengate.h"
 #define N(a) (sizeof(a) / sizeof((a)[0]))
 extern int va_lut, sh_ang, sh_ai; void va_changed(void); int p_recording(void);
 extern u32 sh_a10_of(int i); extern char *sh_fmt_angle(char *p, u32 a10);
@@ -105,7 +106,7 @@ static void apply_late(const pset *s, int m)                   /* after Rec Qual
     int v = 0;
     if ((m & P_VQ) && cfg.vq != s->vq) { cfg.vq = s->vq; v = 1; }
     if ((m & P_GATE) && (og_menu != s->og || og_area != s->oga)) {
-        int g = s->og < 0 || s->og > 3 ? 0 : s->og; og_menu = g; og_area = s->oga < 0 || s->oga > 2 ? 0 : s->oga;
+        int g = s->og < 0 || s->og > 3 ? 0 : s->og; og_menu = g; og_area = s->oga < 0 || s->oga >= OG_AREAS ? 0 : s->oga;
         k4_full = g == 3; cfg.open_gate = g == 3 ? 0 : g; k4_poll(); v = 2; }               /* as the Open Gate row (pages.c) */
     if (v) { feat_apply_video(); if (v == 2) k4_poll(); }
     settle_t = p_ticks() | 1;
@@ -189,7 +190,7 @@ static char *row_txt(char *p, const pset *s, int r)            /* the captured v
     case 9: { const nm_value *v = rq_item() >= 0 && s->rq >= 0 ? nm_value_info(rq_item(), (u16)s->rq) : 0;
               if (v && v->text) return s_cat(p, v->text); return num_txt(p, tr("Rec Quality"), s->rq); }
     case 10: return s_cat(p, tr(pg_label(0, s->vq)));
-    case 11: p = s_cat(p, tr(pg_label(1, s->og))); if (s->og == 1 || s->og == 2) { extern const char *og_area_name[3]; p = s_cat(p, " \xc2\xb7 "); p = s_cat(p, tr(og_area_name[s->oga < 0 || s->oga > 2 ? 0 : s->oga])); } return p;
+    case 11: p = s_cat(p, tr(pg_label(1, s->og))); if (s->og == 1 || s->og == 2 || (OG_11 && s->oga == 3)) { extern const char *const og_area_name[4]; p = s_cat(p, " \xc2\xb7 "); p = s_cat(p, tr(og_area_name[s->oga < 0 || s->oga >= OG_AREAS ? 0 : s->oga])); } return p;
     case 12: return s_cat(p, tr(pg_label(2, s->afvs)));
     case 0: return s_cat(p, s->lut[0] ? s->lut : tr("No LUT"));
     case 1: return s_cat(p, s->film[0] ? s->film : tr("No film"));
@@ -392,7 +393,7 @@ void pre_cfg_line(const char *l, int kl, const char *v)
         s->sscan = t[6] ? 1 : 0; s->hz = t[7]; s->shang = t[8] ? 1 : 0; s->shai = clampi_(t[9], 0, 5);
         if (n <= 10) s->on &= P_LOOK;                                           /* a phase 1 line: the new rows off */
         s->ps = t[10]; s->cwb = t[11]; s->nwb[0] = t[12] ? 1 : 0; s->nwb[1] = clampi_(t[13], -12, 12); s->nwb[2] = clampi_(t[14], -12, 12);
-        s->rq = t[15]; s->vq = clampi_(t[16], 0, 8); s->og = clampi_(t[17], 0, 3); s->oga = clampi_(t[18], 0, 2); s->afvs = clampi_(t[19], 0, 5);
+        s->rq = t[15]; s->vq = clampi_(t[16], 0, 8); s->og = clampi_(t[17], 0, 3); s->oga = clampi_(t[18], 0, OG_AREAS - 1); s->afvs = clampi_(t[19], 0, 5);
         s->siso[0] = clampi_(t[20], 0, 2); s->siso[1] = clampi_(t[21], 0, 2); s->siso[2] = clampi_(t[22], 0, 3); s->siso[3] = clampi_(t[23], 0, 5);   /* a line before 30 Dec: rows 13.. stay off (on & bits) */
         s->tex = (i8)det_norm(t[24]);   /* a line before 31 Dec holds the Detail row 0..4 */ s->br = clampi_(t[25], 0, 1); s->guide = clampi_(t[26], 0, 9);
         for (int i = 0; i < 22; i++) { int lo = i == 3 || i == 4 ? 0 : i < 6 ? -50 : i < 14 ? -100 : -24, hi = i == 3 || i == 4 ? 30 : i < 6 ? 50 : i < 14 ? 100 : 24;

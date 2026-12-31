@@ -482,7 +482,7 @@ void ecm_set(int on, int autoiso_only); void ecm_poll(void);
 static void gate_status(void)                             /* the toast: the same numbers as the tag (opengate.c og_text) */
 {
     static char st[128]; char l1[OG_L], l2[OG_L]; og_info_t o;
-    if (!cfg.open_gate) { extern int k4_full; set_status(k4_full ? "16:9 full width (Image Area: 4:3 / 3:2 only)" : "Open gate off"); return; }
+    if (!cfg.open_gate && !k4_full) { set_status("Open gate off"); return; }   /* 31 Dec: 16:9 shows its numbers too (Image Area 1:1 changes them) */
     og_info(-1, 0, &o); og_text(&o, l1, l2, 0);
     st[0] = 0; char *p = s_cat(st, l1); p = s_cat(p, ": "); s_cat(p, l2); set_status(st);
 }
@@ -1765,7 +1765,7 @@ extern int nat_arm;
 #else
 #define NAT_ITEM(X)
 #endif
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) OSF_ITEM(X) NAT_ITEM(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, 2, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) OSF_ITEM(X) NAT_ITEM(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
