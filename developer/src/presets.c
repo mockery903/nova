@@ -216,6 +216,10 @@ static char *parts(char *p, const pset *s, int m, char *end)   /* "V-Log · View
 
 /* ---- recall */
 static void note(const char *m, u32 ms) { feat_note(m, ms); }
+/* 31 Dec (issue #14): the dial preset fires 400 ms after the dial settles, when the camera has already loaded C1 / C2's own
+ * set: the base took C1's Photo Style / WB / Rec Quality (V-Log stayed in P). cam_snap holds the camera rows seen while
+ * the dial stood still with no preset active; only the dial's base capture uses them (cam_snap_ok 2). */
+static int cam_snap[3], cam_snap_ok;
 static void pre_go(int k, int toggle)                         /* k 0: back to the base (Off) */
 {
     char b[160], *p = b; b[0] = 0;
@@ -227,7 +231,7 @@ static void pre_go(int k, int toggle)                         /* k 0: back to th
     }
     pset *s = &pre[k - 1];
     if (!s->has || !s->on) { p = name_of(p, k); s_cat(p, tr(" is empty")); note(b, 2000); return; }
-    if (!pre_act) cap(&pbase);
+    if (!pre_act) { cap(&pbase); if (cam_snap_ok == 2) { pbase.ps = cam_snap[0]; pbase.cwb = cam_snap[1]; pbase.rq = cam_snap[2]; } }
     else if (pre_act != k) apply(&pbase, pre[pre_act - 1].on & ~s->on);   /* the old preset's rows the new one leaves alone */
     const char *miss = apply(s, s->on);
     pre_act = k; cap(&papplied); papplied_ok = 1;
@@ -281,18 +285,25 @@ static void dial_probe(void)
     feat_note("DM", 500); dp_n++;
 }
 #endif
+static int dial_cur = -1;                                      /* the dial position last handled */
+static int dial_busy(void) { return (pre_dial[0] | pre_dial[1] | pre_dial[2] | pre_dial[3]) && dial_pos() != dial_cur; }
 static void dial_tick(void)
 {
-    static int cur = -1, seen = -1; static u32 seen_t, t0;
+#define cur dial_cur
+    static int seen = -1; static u32 seen_t, t0;
     u32 now = p_ticks(); if (!t0) t0 = now | 1;
 #if DIAL_PROBE
     if (now - t0 > 3000u) dial_probe();
 #endif
     int d = dial_pos(); if (d != seen) { seen = d; seen_t = now; }
     if (!(pre_dial[0] | pre_dial[1] | pre_dial[2] | pre_dial[3])) { cur = d; return; }   /* not in use */
+    if (d >= 2 && d == cur && d == seen && now - seen_t >= 400u && !pre_act && !p_recording()) {   /* still dial (not C1 / C2), no preset: the base's camera rows */
+        cam_snap[0] = g9_cam_get(0); cam_snap[1] = g9_cam_get(1); cam_snap[2] = rq_item() >= 0 ? nm_get(rq_item()) : -1; cam_snap_ok = 1; }
     if (d == cur || now - seen_t < 400u || now - t0 < 3000u || p_recording() || menu_is_open()) return;   /* settled, after start-up, after a recording, menu closed */
-    cur = d; int k = pre_dial[d];
+    cur = d; int k = pre_dial[d]; if (cam_snap_ok) cam_snap_ok = 2;   /* 2: this dial move may use the snapshot */
     if (k) pre_go(k, 0); else if (pre_act) pre_go(0, 0);      /* None: back to the base */
+    cam_snap_ok = 0;                                          /* only for the move just handled */
+#undef cur
 }
 void pre_tick(void)                                           /* NOVA's task, slow loop */
 {
@@ -310,6 +321,7 @@ void pre_tick(void)                                           /* NOVA's task, sl
         }
         want_k = 0; }
     if (!pre_act) return;
+    if (dial_busy()) return;                                  /* 31 Dec (issue #14): the dial moved, the camera swaps its set: not a hand change */
     if (pre_act > NPRE || !pre[pre_act - 1].has) { pre_act = 0; return; }
     pset cur; cap(&cur);
     if (!papplied_ok) { papplied = cur; papplied_ok = 1; return; }           /* after power-on: the state as restored */

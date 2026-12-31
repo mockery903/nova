@@ -7,6 +7,12 @@ loader API level it requires.
 
 ## [Unreleased]
 
+### Fixed
+
+- G80 presets on the mode dial: turning away from C1 / C2 no longer leaves their Photo Style, WB or Rec Quality in the
+  other positions, and the camera swapping its custom set no longer counts as a hand change that ended the preset
+  (mockery903/nova#14). Not camera-tested yet.
+
 ### Changed
 
 - G80 Hidden quality: the ALL-Intra rows now read "up to" 200M / 100M / 75M. ALL-Intra reaches that rate only on
