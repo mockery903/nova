@@ -56,8 +56,8 @@ What the words mean:
 | Cinelike D and Cinelike V | Yes (added to Photo Style) | Camera has its own |
 | L.Monochrome D | Yes | Yes |
 | Tone tuner and colour mixer | Yes | Yes |
-| Texture (video and live view) | Experimental | In the Detail row (NOVA > Video, Recording quality) |
-| Detail: Soft (no in-camera sharpening) and Finest (second noise reduction stage off as well) | Not on this model | Yes, camera-tested 30 Dec (Soft: about half the fine detail of Sharpness -5 with no halos; Finest: second NR stage off adds about 8 % detail with no artefacts) |
+| Texture (video and live view) | Experimental | In the Sharpening and Noise reduction rows (NOVA > Video, Recording quality) |
+| Sharpening (Off / Camera / +1 / +2 / +3) and Noise reduction (Camera / Lower / Lowest), any combination | Not on this model | Yes. The levers were camera-tested 30 Dec as the Detail row (Off: about half the fine detail of Sharpness -5 with no halos; Lowest: second NR stage off adds about 8 % detail with no artefacts). The two-row form and new combinations are not camera-tested yet |
 | Ultraviolet look | Yes | Not on this model |
 | View Assist (monitor / LVF show a second LUT as tone curves + saturation; recording unchanged) | Not on this model | Yes, camera-tested: clips untouched, steps aside for night mode; playback shows clips as recorded unless *View Assist in playback* is on (then a VIEW tag says so); PLAY on a Live LUT row sets the view LUT; in Peek (DISP) up / down turn it on / off; see the [View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html) |
 
@@ -65,7 +65,7 @@ What the words mean:
 
 | Feature | GX80 / GX85 / GX7 II | G80 / G85 / G81 / G8 |
 |---|---|---|
-| Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop) and 24/25/30p (full sensor), 3:2 30p (crop); see the [open gate guide](g80-open-gate.md) |
+| Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop) and 24/25/30p (full sensor), 3:2 30p (crop, camera-tested) and 3:2 24p / 25p (crop, not camera-tested yet); see the [open gate guide](g80-open-gate.md) |
 | 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered |
 | Open gate clips play back in the camera | Not tested | Yes |
 | True 4K 24.00p | Yes | Camera has its own 4K 24p |

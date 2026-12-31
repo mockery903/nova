@@ -12,6 +12,8 @@ close-up compared with native 4K or native FHD.
 | Native FHD (camera) | full width, reduced | 1920×1080 | 36 |
 | NOVA Crop 4:3, 24p | 4128×3096 | 3328×2496 | 98 |
 | NOVA Crop 3:2, 30p | 3792×2528 | 3504×2336 | 92 |
+| NOVA Crop 3:2, 25p (not camera-tested yet) | 3792×2528 | 3504×2336 | not measured |
+| NOVA Crop 3:2, 24p (not camera-tested yet) | 3888×2592 | 3504×2336 | not measured |
 | NOVA 16:9 full width, 24/25p | 4592×2584 | 3840×2160 | not measured |
 | NOVA Full Sensor 2.3K 4:3, 24/25/30p | 4592×3444, every 2nd pixel | 3328×2496 | 42 |
 
@@ -21,7 +23,7 @@ close-up compared with native 4K or native FHD.
   not used. 30p broke up in testing and is not offered.
 - **Full Sensor 2.3K** reads the whole sensor at half resolution and upscales it: the widest view, a little more
   detail than FHD. It is not true open gate (every pixel of the whole sensor), which the sensor cannot read in video.
-- Open gate needs Rec Quality 4K 24p / 25p / 30p (MP4); 3:2 is 30p Crop only, 16:9 full width 24p / 25p only. Otherwise
+- Open gate needs Rec Quality 4K 24p / 25p / 30p (MP4); 3:2 is Crop only at 24p, 25p and 30p, 16:9 full width 24p / 25p only. Otherwise
   it pauses and the tag turns amber.
 - Open gate does not work with **E-Stabilization (Video)**: the camera's digital stabilizer is built for the 16:9
   frame and stalls on the 4:3 one (live view freezes, battery pull). Open gate pauses while E-Stabilization is on (from

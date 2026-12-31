@@ -7,6 +7,11 @@ loader API level it requires.
 
 ## [Unreleased]
 
+### Added
+
+- G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
+  set (mockery903/nova#13). Not camera-tested yet.
+
 ### Fixed
 
 - G80 presets on the mode dial: turning away from C1 / C2 no longer leaves their Photo Style, WB or Rec Quality in the
@@ -17,6 +22,10 @@ loader API level it requires.
 
 ### Changed
 
+- G80 Detail row replaced by two rows: Sharpening (Off / Camera / +1 / +2 / +3) and Noise reduction (Camera / Lower /
+  Lowest). Every combination works, so sharpening can be off while noise reduction is at its lowest. Old settings and
+  presets carry over (Soft becomes Off + Camera, Finest becomes +3 + Lowest). An older NOVA reads the new values as
+  Camera (mockery903/nova#13). Not camera-tested yet.
 - G80 Hidden quality: the ALL-Intra rows now read "up to" 200M / 100M / 75M. ALL-Intra reaches that rate only on
   detailed scenes. A simple or still scene records far less (mockery903/nova#12). Help text and 23 languages updated.
 
