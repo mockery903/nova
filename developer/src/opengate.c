@@ -713,13 +713,29 @@ static void np_tasks(int ent, int snap)
 #define NP_VT GA(0x1030,0x7b8)                            /* slot 0 (build 73718b43 had +8: the check refused, nothing was counted) */
 #define NP_VN 64
 u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
+/* Slot 49 (0xe7f2cc) is the filter's handler of the decode plug-in's events (this, event id, event record). The first
+ * 12 calls are kept: id, the filter's state [this + 0x18], the record's words 0, 1, 2 and 0x10 (+0x40). Written with
+ * the counts to A:\NE<entry><snapshot>.LOG, one line a call. Round of build 5e032280: 45 events for each still of a
+ * clip that plays, 3 in all for the 2304x1728 clip. */
+#define NP_EN 12
+static volatile u32 np_evn; static u32 np_ev[NP_EN][6];
+void np_event(u32 self, u32 id, const u32 *ev)
+{
+    u32 n = np_evn, *e;
+    if (n >= NP_EN) return;
+    e = np_ev[n]; e[0] = id; e[1] = *(const volatile u32 *)(self + 0x18);
+    if ((u32)ev >= 0x01000000u && (u32)ev < 0x08000000u && !((u32)ev & 3)) { e[2] = ev[0]; e[3] = ev[1]; e[4] = ev[2]; e[5] = ev[16]; }
+    else { e[2] = (u32)ev; e[3] = e[4] = e[5] = 0xeeeeeeeeu; }
+    np_evn = n + 1;
+}
 #ifdef CUBE_HOST
 static void np_vstub(void) { }
 #else
 __attribute__((naked, target("arm"))) static void np_vstub(void)
 {
     __asm__ volatile(".set npi, 0\n .rept 64\n mov r12, #npi\n b 1f\n .set npi, npi + 1\n .endr\n"
-                     "1: push {r0, r1}\n ldr r0, =np_vc\n ldr r1, [r0, r12, lsl #2]\n add r1, r1, #1\n str r1, [r0, r12, lsl #2]\n"
+                     "1: cmp r12, #49\n bne 2f\n push {r0-r3, r12, lr}\n bl np_event\n pop {r0-r3, r12, lr}\n"
+                     "2: push {r0, r1}\n ldr r0, =np_vc\n ldr r1, [r0, r12, lsl #2]\n add r1, r1, #1\n str r1, [r0, r12, lsl #2]\n"
                      " ldr r0, =np_vo\n ldr r12, [r0, r12, lsl #2]\n pop {r0, r1}\n bx r12\n .ltorg\n");
 }
 #endif
@@ -730,6 +746,7 @@ static void np_vhook(int on)
         if (p_peek32(NP_VT) != GA(0xe82,0x4f8) || p_peek32(NP_VT + 20) != GA(0xe81,0x6cc)) return;   /* slot 0 and the connect method (slot 5): the 1.6 table */
         for (i = 0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < 0x20000u || v >= 0x1030000u) return; }
         for (i = 0; i < NP_VN; i++) { np_vc[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
+        np_evn = 0;
         for (i = 0; i < NP_VN; i++) p_poke32(NP_VT + 4 * i, st + 8 * i);
         np_vin = 1;
     } else if (!on && np_vin) {
@@ -745,6 +762,9 @@ static void np_vlog(int ent, int snap)
     for (u32 i = 0; i < NP_VN; i++) { p = np_hex(p, np_vc[i], 8); *p++ = (i & 7) == 7 ? '\n' : ' '; }
     fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap);
     p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
+    p = nova_scratch;
+    for (u32 i = 0; i < np_evn && i < NP_EN; i++) for (u32 k = 0; k < 6; k++) { p = np_hex(p, np_ev[i][k], 8); *p++ = k == 5 ? '\n' : ' '; }
+    fn[4] = 'E'; p_file_write(fn, nova_scratch, (u32)(p - nova_scratch)); fn[4] = 'C';
 }
 void natplay_tick(void)
 {

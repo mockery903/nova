@@ -830,6 +830,27 @@ freeze under natplay 120 and play again with natplay 0. [camera] Bit 64 changed 
 opens the clip. From the next build the first log write comes 4 s after playback starts (the task and count files
 already come at 5 s and 11 s). Which bit it was is settled by the next round with a clip that plays.
 
+**Native playback 7, 31 Dec night (method counts read; cause still NOT found).** natplay 7 (all three size lists in
+playback) on a marked 2304x1728 clip: freeze. [camera] So the size lists are out for playback too.
+Round on build 5e032280, natplay 96 (`developer/out/clips_20261231/nt_round3/`): entry A = the 3328x2496 Crop clip,
+shown and played; entry B = the 2304x1728 clip, frozen, B1 = B2. [camera] Counts of the decode filter's methods
+(slot: A after 5 s, four still / play cycles | B): [file] + [disasm]
+
+- construct / connect / start (slots 3, 4, 12: 4 | 1; 5 connect `0xe816cc`: 8 | 2; 43 start `0xe7e838`: 4 | 1): the
+  filter is built and started for the 2304x1728 clip like for the other.
+- slot 8 `0xe7da50` (a pin has room / data, passed on to `0xeb1660`): 0x7b | 0x3c. Called 60 times for the
+  2304x1728 clip, twice as often as for one cycle of the clip that plays: the input side keeps being served.
+- slot 49 `0xe7f2cc` (the filter's handler of the decode plug-in's events: this, event id, record) and slot 32
+  `0xeb1584` (posts that event to the filter's own queue): 0xb6 | 3. About 45 events for one still of the clip that
+  plays, 3 in all for the 2304x1728 clip.
+- stop `0xe7e960` (44), `0xe81c7c` (54), tear-down `0xe7ea20` (59), destructor (1): 4 | 0. Never reached.
+
+So the decode plug-in takes the stream in and, after three events, never reports anything again: no picture, no
+error, no end. Which three events come, and which one of the playing clip's sequence is the first that is missing,
+is the next probe: with natplay bit 64 the first 12 calls of slot 49 are kept (event id, filter state, four words of
+the record) and written to `A:\NE<entry><snapshot>.LOG`. For room `-DNAT_PB_OLD=0` now leaves natpb 2 - 8 out (all
+answered on the camera); a build with them no longer fits under the limit.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
