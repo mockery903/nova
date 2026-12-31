@@ -138,7 +138,7 @@ int fmt_int(char *d, int v);
  *    mode-1 chain. Windows: OG32_25_WIN, OG32_24_STAGE, OG32_24_WIN below.
  *  - 1:1 (31 Dec, owner-approved, NOT camera-tested; OG_11): Image Area "1:1" = the sensor window is the file size, so
  *    the resizer neither enlarges nor reduces. 4:3 3328x2496, 3:2 3504x2336, 16:9 3840x2160 (k4_poll), 24 / 25 / 30p.
- *    A Crop set records it with the file size as its window (nat_in; the window words are built from the set's numbers,
+ *    A Crop set records it with the file size as its window (og11_in; the window words are built from the set's numbers,
  *    V_W / V_H); 4:3 25 / 30p get their own sets on mode 10 (2740 rows; stock mode 8 has 2400, too few for 2496).
  * Raw size picker NOPs, the YUV size and the display ratio are global while applied (FHD 4:3 and 4K 16:9 would be
  * wrong), hence the pause when Rec Quality is not the set's. 4K Photo pauses it (its readout tore with the window). */
@@ -365,7 +365,7 @@ static const og_set_t OGS[] = {
 };
 #define NS (NA(OGS) - 1)
 static int armed, applied, cur = -1, why;                 /* cur: the set in place; why: og_pick's reason (OGW_*) */
-static int nat_in;                                        /* the set in place has its file size as window (Image Area 1:1) */
+static int og11_in;                                       /* the set in place has its file size as window (Image Area 1:1) */
 int og_area;                                              /* Image Area: 0 Auto, 1 Crop, 2 Full Sensor, 3 1:1 (NOVA.CFG) */
 static int og_asp;                                        /* Open Gate: 1 4:3, 2 3:2 */
 volatile u32 og24_allow = 6;
@@ -456,7 +456,7 @@ static u32 val(const og_set_t *s, const og_w *w)
     case V_MODE: return s->mode;         case V_FPS: return s->fps;   case V_F100: return s->f100;
     case V_DRV: return s->mode == 4 ? 0x1000000du : 0x40000024u;   /* mode 4's own drive (the FHD drive tears the bottom) / the movie drive */
     case V_CLS: return s->cls;   case V_ASP: return 0x2800u | s->q;
-    case V_W: case V_H: { u32 i = (&s->sw)[(w->v - V_W) + 2 * (u32)nat_in];   /* sw, sh, fw, fh: 1:1 takes the file size */
+    case V_W: case V_H: { u32 i = (&s->sw)[(w->v - V_W) + 2 * (u32)og11_in];   /* sw, sh, fw, fh: 1:1 takes the file size */
         return MOVI(w->o, i); }
 #if OG_NATIVE_TEST >= 3
     case V_ENC: return bl_word(w->a & 0xffffff, (u32)og_encsize) & ~(0x4000u << 16);   /* b.w */
@@ -592,7 +592,7 @@ static int og_apply(int r)
     if (applied) return 0;
     if (!stock()) return -1;
     build_recs();
-    nat_in = A3(og_area);
+    og11_in = A3(og_area);
     EACH(&OGS[r], w) wr(w, val(&OGS[r], w));
     applied = 1; cur = r;
 #if NATIVE_PROBE
@@ -711,7 +711,7 @@ int og_poll(void)
 #endif
     og_crop_name(og_asp);
     int want = og_ready();
-    if (want == cur && (want < 0 || nat_in == (A3(og_area)))) return 0;
+    if (want == cur && (want < 0 || og11_in == (A3(og_area)))) return 0;
     if (applied) og_restore();
     if (want >= 0) return og_apply(want) == 0 ? 1 : 0;   /* a refused apply retries quietly */
     return -1;
