@@ -324,8 +324,10 @@ static int hidden_reason_now(void)
 {
     if (suspended) return HUD_HIDE_OFF;
     if (disp_owned()) return HUD_HIDE_MENU;                              /* NOVA's own menu owns the whole screen */
+#if !HUD_TV_LCD
     if ((int)p_peek32(TVSCREEN) != -1) return HUD_HIDE_TV;
                 /* HDMI/TV: different raster, not handled */
+#endif
     if (p_peek32(UI_APP) != 1) return HUD_HIDE_APP;                      /* menu, Q.MENU, playback, popups */
     u16 scr = p_peek16(UI_SCREEN);
     if (scr != 0x1001) return HUD_HIDE_SCREEN;
@@ -343,7 +345,9 @@ static int pb_reason_k(u32 k)                                            /* 24 D
     extern int p_playback(void), p_off_screen(void);
     if (suspended) return HUD_HIDE_OFF;
     if (disp_owned()) return HUD_HIDE_MENU;
+#if !HUD_TV_LCD
     if ((int)p_peek32(TVSCREEN) != -1) return HUD_HIDE_TV;
+#endif
     if (k == 2 ? !p_off_screen() : !p_playback()) return HUD_HIDE_APP;
     if (!surf_rec()) return HUD_HIDE_NOSURF;
     return HUD_HIDE_NONE;
@@ -698,6 +702,84 @@ void hud_swap_end(u32 new_front)
     hook_busy = 0; DMB();
     if (gui_got) { gui_got = 0; lock_rel(); }
 }
+#if HUD_TV
+/* 31 Dec 2026 (issue #12, option D): NOVA's information on the HDMI picture. With HDMI Info Display on the camera's GUI
+ * has a second surface for the TV (screen entry 0x03dc3090 -> record: +8 w | h << 16, +0xc stride, +0xe index, +0x10 /
+ * +0x14 buffers; GX80 snapshots: 1920x1080, stride 7680. G80 values: HDMI_DIAG). Its swaps pass the same funnel
+ * (disp.c). At each of them the elements with id < 20 that have a sprite (chip = messages and EV/ISO readout, tag
+ * column, recording frame) go into the buffer about to be shown, the LCD layout stretched over the whole raster
+ * (x * W / 720, y * H / 480; a TV pixel takes the sprite pixel it lies in; the stride must be W * 4). Rules:
+ *  - only in the swap hook (GUI task, compositor lock held, GPU idle): the buffer on the scan-out is never written;
+ *  - a rect is drawn only where the TV raster is empty (recording frame: always), and erased only while it still holds
+ *    exactly what was written (hash): a camera pixel is never judged across buffers, never cleared;
+ *  - frame-begin swap: the standby buffer (on the scan-out only while the camera draws the next frame, not repainted)
+ *    gets our elements too, and its own stale pixels block nothing there. Each buffer has its own bookkeeping: nothing
+ *    is judged across buffers.
+ * No own placement on the TV: a spot the camera uses there stays the camera's (the element is missing in that frame).
+ * NOVA's task never writes the TV: after it changed the camera monitor between two frames it asks the camera for one
+ * repaint (hud_tick, at most one a second). Not on the TV: frame guides, darkening, the dimmed ISO, the ISO/EV tag over the camera's
+ * exposure row (they follow LCD pixels). Bookkeeping outside the image (.g80hi, cleared by hud_install). */
+#define TV_MAX 24
+typedef struct { short x, y, w, h; u32 hash, key; } tvb;       /* LCD rect written into a TV buffer (h 0 = none), its hash, tv_ekey */
+static tvb tvk[2][TV_MAX] __attribute__((section(".g80hi")));
+static struct { u32 W, H, F, any, tw, rq; } tv __attribute__((section(".bss.hudtv")));   /* the TV surface's size, the buffer
+                                           about to be shown, tv_rect's "not empty"; hud_tick: task_writes seen, tick of the last repaint request.
+                                           Own section: the other statics keep their places */
+#define tvW tv.W
+#define tvH tv.H
+#define tvF tv.F
+#define tv_any tv.any
+/* what element e should show on the TV now (0 = nothing): changes with its sprite and its place. Elements without a
+ * sprite of their own (solid, dimk: the dimmed ISO) and the ISO/EV tag (over) are not for the TV; hide covers playback */
+static u32 tv_ekey(const hud_elem *e, int hide)
+{
+    if (!e->want || !e->placed || hide || e->dimk || e->over || e->solid || (e->info && info_off)) return 0;
+    return (e->seq << 20) + ((u32)e->x << 10) + (u32)e->y + 1u;
+}
+/* the TV block of LCD rect r in buffer tvF. wr 0: hash it; 1: write sprite s into it (s 0 = clear).
+ * Returns the hash of the block as it is afterwards; tv_any = 0 when it is empty */
+static __attribute__((noinline)) u32 tv_rect(const tvb *r, const u32 *s, int wr)
+{
+    u32 hs = HASH0, a = 0, W = tvW, H = tvH, X0 = ((u32)r->x * W + 719u) / 720u, n = ((u32)(r->x + r->w) * W + 719u) / 720u - X0;
+    for (u32 Y = ((u32)r->y * H + 479u) / 480u; Y < ((u32)(r->y + r->h) * H + 479u) / 480u; Y++) {
+        u32 *d = (u32 *)(tvF + Y * W * 4u) + X0; const u32 *q = s ? s + (Y * 480u / H - (u32)r->y) * (u32)r->w - r->x : 0;
+        DC_CLEAN_INV(d, n * 4);
+        for (u32 i = 0; i < n; i++) { u32 v = d[i];
+            if (wr) { v = q ? q[(X0 + i) * 720u / W] : 0; d[i] = v; }
+            a |= v; hs = (hs ^ v) * 0x01000193u; }
+        if (wr) dcache_clean(d, n * 4);
+    }
+    tv_any = a; return hs;
+}
+/* disp.c, GUI task, between hud_swap_begin(0) and hud_swap_end: a real swap of the TV surface (record rec) */
+void hud_tv_swap(u32 rec, int site)
+{
+    const u32 *R = (const u32 *)rec; u32 wh = R[2], k = (R[3] >> 16) == 1u, fb = R[4 + k] - 0x10000000u;
+    u32 W = wh & 0xffffu, H = wh >> 16, lim = 0x03000000u - W * H * 4u;
+    if (!gui_got || W - 720u > 1200u || H - 480u > 600u || (R[3] & 0xffffu) != W * 4u
+        || fb - 0x05000000u > lim) return;                               /* not a surface we know: hands off */
+    tvW = W; tvH = H; tvF = fb;
+    ((u32 (*)(void))EGL_WAIT_CLIENT)();                                  /* the GPU has finished this buffer */
+    int hide = hidden_reason_now();
+    for (int i = 0; i < hi_end && i < TV_MAX; i++) {
+        hud_elem *e = &E[i]; tvb *t = &tvk[k][i]; u32 ek = tv_ekey(e, hide);
+        if ((e == spr_busy || e->lent) && !hide) continue;               /* sprite half drawn / lent: this buffer keeps what it has */
+        if (t->h) {
+            if (tv_rect(t, 0, 0) == t->hash) {                           /* still ours (else: the camera drew there, its pixels now) */
+                if (t->key == ek) continue;                              /* current */
+                tv_rect(t, 0, 1); }
+            t->h = 0;
+        }
+        if (!ek) continue;
+        t->x = (short)e->x; t->y = (short)e->y; t->w = (short)e->w; t->h = (short)e->h; t->key = ek;
+        tv_rect(t, 0, 0);
+        if (tv_any && !e->force && site != DSC_BEGIN_TV) { t->h = 0; continue; }   /* camera pixels there: not in this frame. The standby
+                                           buffer (frame-begin swap) covers for the displayed one while the camera draws: its stale pixels block nothing */
+        t->hash = tv_rect(t, e->spr[e->pub & 1], 1);
+    }
+    DSB();
+}
+#endif
 /* disp.c copied buffer src over dst (GUI task, inside begin/end): dst now holds exactly what we wrote into src */
 void hud_buffer_copied(u32 dst, u32 src)
 {
@@ -761,6 +843,9 @@ static void task_write(hud_elem *e, u32 now)
         u32 irq; if (!task_lock(&irq)) return;
         if (swaps == s0 && osd_front() == fb) erase_in(e, fb, b);
         lock_rel(); irq_restore(irq);
+#if HUD_TV
+        ST.task_writes++;                                                /* (the TV needs a repaint: hud_tick) */
+#endif
     }
     if (!show) return;
 #ifdef NOVA_G80
@@ -1199,12 +1284,21 @@ void hud_tick(u32 now)
         }
         task_write(e, now);
     }
+#if HUD_TV
+    /* the TV shows a change only with the camera's next repaint. NOVA's task changed the camera monitor between two
+     * frames (task_write counts): ask for one repaint, at most one a second */
+    if (ST.task_writes != tv.tw && (u32)(now - tv.rq) >= 1000u) { tv.tw = ST.task_writes;
+        if ((int)p_peek32(TVSCREEN) != -1) { tv.rq = now; p_ui_call(0x002bd114u | 1u, 0, 0, 0, 0); } }   /* FW_REDRAW, queued on the UI task (ovl.c) */
+#endif
 }
 
 int hud_install(void)
 {
     if (installed) return 1;
     if (!surf_rec()) return -4;
+#if HUD_TV
+    p_memset(tvk, 0, sizeof tvk);                                        /* before the funnel is hooked */
+#endif
     int r = disp_install();                                              /* the swap funnel carries the composition */
     if (r < 0) return r;
     installed = 1; DMB();

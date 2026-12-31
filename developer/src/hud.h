@@ -87,6 +87,27 @@ struct hud_elem {
                                              View Assist VIEW tag. The guard still yields to the camera's playback pixels */
 #endif
 };
+/* 31 Dec 2026 (issue #12, B4): HDMI with "HDMI Info Display" on. Compile switches, G80 only:
+ * HUD_TV_LCD 1: NOVA's elements stay on the camera monitor while the GUI's TV screen exists (before: all hidden).
+ * HUD_TV 1:     they are also drawn into the TV raster (hud.c hud_tv_swap). 0 until HDMI_DIAG has shown the G80's TV
+ *               surface record on a camera.
+ * HDMI_DIAG 1:  test builds: a:\HDMIDIAG.TXT gets a record of the display state whenever the HDMI state changes
+ *               (disp.c hd_tick). Never 1 in a release. */
+#ifdef NOVA_G80
+#ifndef HUD_TV_LCD
+#define HUD_TV_LCD 1
+#endif
+#ifndef HUD_TV
+#define HUD_TV 0
+#endif
+#ifndef HDMI_DIAG
+#define HDMI_DIAG 0
+#endif
+#else
+#define HUD_TV_LCD 0
+#define HUD_TV 0
+#define HDMI_DIAG 0
+#endif
 #ifdef NOVA_G80
 int hud_disp_mode(void);
 /* 29 Dec 2026: developer card build only (README screenshots): 8 s after each NOVA menu close, the LCD OSD as it is
@@ -143,6 +164,9 @@ void hud_swap_end(u32 new_front);         /* releases the lock */
 void hud_buffer_copied(u32 dst, u32 src); /* disp.c copied src over dst (inside begin/end) */
 void hud_buffer_lost(u32 fb);             /* NOVA overwrote fb completely */
 #ifdef NOVA_G80
+#if HUD_TV
+void hud_tv_swap(u32 rec, int site);      /* disp.c, GUI task, after hud_swap_begin(0): a real swap of the TV surface (record rec) at call site DSC_* */
+#endif
 void hud_swap_site(int begin);            /* disp.c, before hud_swap_begin: 1 = the frame-begin swap (the standby buffer goes on screen) */
 #endif
 

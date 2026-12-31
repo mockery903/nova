@@ -750,6 +750,28 @@ Open:
   before the switch (ogr5). PARKED 19 Dec (user). Workaround: boot without HDMI, or switch Rec Quality away and back
   by hand. A fix must not delay live view at boot.
 
+### NOVA's HUD with an HDMI monitor (issue #12, 31 Dec 2026, NOT tested on a camera yet)
+
+Report: with an external monitor NOVA's on-screen items are gone unless HDMI Info Display is off. Cause in the code:
+hud.c hid every element while the GUI's TV screen id (`TVSCREEN`, G80 0x3c05400) was not -1. Nothing on the recording
+side checks HDMI. Inferred, not measured: Info Display on = the GUI opens a TV screen (id set, second surface), off = no
+TV screen. Three compile switches in hud.h (G80 only):
+
+| Switch | Default | What |
+|---|---|---|
+| `HUD_TV_LCD` | 1 | The elements stay on the camera monitor while the TV screen exists (the `TVSCREEN` test is gone in `hidden_reason_now` / `pb_reason_k`). The funnel already composes only into the LCD surface. If the LCD surface record no longer holds the two LCD buffers, the HUD hides itself (`HUD_HIDE_NOSURF`). |
+| `HUD_TV` | 0 | Also draws into the TV raster (`hud_tv_swap`, called by disp.c at every real swap of the TV surface). Chip (messages, EV/ISO readout), tag column and recording frame; LCD layout stretched over the raster (x * W / 720, y * H / 480). Only in the swap hook; a rect is drawn where the raster is empty and erased only while its hash still matches; each TV buffer has its own bookkeeping; at the frame-begin swap the standby buffer gets the elements too and its stale pixels block nothing. NOVA's task never writes the TV: after it changed the camera monitor between two frames it asks for one repaint (FW_REDRAW, at most one a second, while `TVSCREEN` != -1). Accepts a surface only if 720..1920 x 480..1080, stride = W * 4, buffer handle 0x15000000..0x18000000. Not on the TV: frame guides, darkening, dimmed ISO, ISO/EV tag, own placement. Bookkeeping in `.g80hi` (768 B). |
+| `HDMI_DIAG` | 0 | Test builds: `a:\HDMIDIAG.TXT`, one record 3 s after each HDMI state change (legend in disp.c above `hd_tick`). |
+
+Size (release payload `_end`, limit 0x910000, measured on eea0a25 where the release build ends at 0x90fdb4):
+`HUD_TV_LCD` alone 0x90fdb4; with `HUD_TV` 1 0x90ffb4 (880 B of code, 16 B before the next 0x200
+step, which would pass the limit); with `HDMI_DIAG` 1 0x90ffb4 (872 B). `HUD_TV` and `HDMI_DIAG` together do not fit.
+`_end` moves in 0x200 steps (a 512-byte-aligned BSS object after `.data`).
+
+Unknown until HDMIDIAG.TXT comes back: the G80's TV surface record (size, stride, buffer addresses, index rule), the
+word format of the TV buffers, whether the TV surface swaps as begin / present like the LCD, whether the camera's TV
+layout leaves the stretched LCD spots free, whether the LCD keeps its 720x480 layout with Info Display on.
+
 ## Frame guides on the G80 (18–19 Dec 2026, tested on the camera)
 
 - With Open gate active the guides follow the 4:3 picture (40,0..680,480). New option "16:9 + 9:16" (G80 only): solid
