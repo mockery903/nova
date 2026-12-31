@@ -639,10 +639,20 @@ from the RAM dump only. `k94_ok()` checks id, class and mode on the camera; if t
 and none of its words is checked or written, so the other sets keep working. The Image Area Crop label and the tag
 show the factor of the set for the Rec Quality set. The frame guide follows the set's aspect (`og_asp_cur`).
 
-1:1 "no scaling" sets (31 Dec, owner-approved, built, NOT camera-tested; opengate.c, switch `OG_11`, default 1):
+1:1 "no scaling" sets (31 Dec, owner-approved, built; opengate.c, switch `OG_11`, default 1; camera test so far:
+4:3 24p only, see below):
 Image Area gets a fourth choice, "1:1" plus its crop factor against the sensor width (the same reference as the Crop
-label). The sensor window is the file size, so the resizer neither enlarges nor reduces. Open Gate 16:9 with Image
-Area 1:1 is the 16:9 variant (the other Image Area choices still do nothing with 16:9).
+label). The sensor window is the file size, so the resizer neither enlarges nor reduces. 4:3 and 3:2 only. With Open
+Gate 16:9 full width Image Area has no effect, 1:1 included (note "Image Area: no effect with 16:9 full width", empty
+preview), and 16:9 full width stays 24p / 25p.
+
+Camera findings 31 Dec:
+- 4:3 1:1 24p recorded fine: P1090510 / P1090511, 3328x2496.
+- Native probe `nat=15`, Full Sensor 4:3 24p: recorded 2304x1728 cleanly (P1090512, 42 s, 1008 frames, clean decode on
+  the PC). In-camera playback freezes the camera when it opens such a clip (reported, not yet isolated).
+- 16:9 1:1 removed 31 Dec (owner): a 3840x2160 window is narrower than the camera's own 4K (4128 wide) and adds no
+  detail. It was the picker's stock 3840x2160 branch (cbz `0x1279b6` -> nop) with the crop ratio `0x128308` and width
+  pair `0x1b5092` following (`OG11_AUX`), 4K 24 / 25 / 30p on the stock rows; code in git before this change (dcdcebc).
 
 | Set | Window = file | Crop | Mpx/s | Chain |
 |---|---|---|---|---|
@@ -650,17 +660,12 @@ Area 1:1 is the 16:9 variant (the other Image Area choices still do nothing with
 | 4:3 1:1 25p | 3328x2496 | 1.38 | 208 | new set: key 0x95 + the 4:3 picture path + mode 10 through LVM 35 (rows of 3:2 25p) |
 | 4:3 1:1 30p | 3328x2496 | 1.38 | 249 | new set: key 0x95 + the 4:3 picture path + mode 10 through LVM 34 (rows of 3:2 30p) |
 | 3:2 1:1 24 / 25 / 30p | 3504x2336 | 1.31 | 196 / 205 / 246 | the three 3:2 Crop sets with the smaller window |
-| 16:9 1:1 24 / 25 / 30p | 3840x2160 | 1.20 | 199 / 207 / 249 | stock 4K rows (modes 9 / 8); picker 0x1279b6 cbz -> nop takes the stock 3840x2160 window |
 
 - Window words are no longer table constants: `V_W` / `V_H` build the movw from the set's numbers (`MOVI`, checked at
   compile time against the words of the camera-tested builds). 1:1 writes the same sites as Crop with the file size.
 - Stock mode 8 (4K 25 / 30p) has 2400 rows, too few for 2496: hence mode 10 for 4:3 25 / 30p. The sensor window case 5
   words moved from the 4:3 picture path to the LVM part (modes 1 / 4 only), so the mode-10 sets leave case 5 stock, as
   the camera-tested 3:2 30p set does.
-- 16:9 1:1: `0x297776()` (not 0 with output device 2 = HDMI, by mode) picks 3840x2160 in the stock picker. Its other
-  readers that hold a width follow the window (`OG11_AUX`, default 1): crop ratio `0x128308` (0x473 -> 0x4c9, x1024)
-  and width pair `0x1b5092` (4128 -> 3840). The mode lookup `0x2977c6` stays stock. If 16:9 1:1 misbehaves, test
-  `-DOG11_AUX=0` (picker word only).
 - Emulated check (unicorn, opengate.c with RAM stubs): every earlier set writes byte-identical words and restores
   exactly, before and after the table change (parts by number, records in one array).
 - Tag / toast: `OPEN GATE 4:3 · 1:1 1.38x · 24p` over `3328x2496 > 3328x2496 · NATIVE`; GATE row `4:3 1:1 1.4×`.
@@ -668,7 +673,7 @@ Area 1:1 is the 16:9 variant (the other Image Area choices still do nothing with
   0x200 step). `-DOG_11=0` leaves the choice, its sets and its code out: `_end` 0x90fbb4 (`__data_end` 0x89919c, 192 B
   below before). The `OSFHD_PROBE` build fits only with `-DOG_11=0` (`_end` 0x90ffb4).
 - Camera test per set: two cold-boot 60 s motion runs, playback in camera, file size on the PC, a round object stays
-  round, field of view against Crop (4:3 0.81x, 3:2 0.92x at 25 / 30p and 0.90x at 24p, 16:9 0.93x of native 4K width).
+  round, field of view against Crop (4:3 0.81x, 3:2 0.92x at 25 / 30p and 0.90x at 24p).
 
 Mode 4 record test og34a (key 0x95, all 4K 30p rows -> LVM 18, raw/capture 2304x1728): mode 4 did not engage. P1080296
 was a 1:1 crop of about 56 % x 74 % of native 4K, first frame garbage, crop position jumping per frame. LVM 18 is a

@@ -190,7 +190,7 @@ static char *row_txt(char *p, const pset *s, int r)            /* the captured v
     case 9: { const nm_value *v = rq_item() >= 0 && s->rq >= 0 ? nm_value_info(rq_item(), (u16)s->rq) : 0;
               if (v && v->text) return s_cat(p, v->text); return num_txt(p, tr("Rec Quality"), s->rq); }
     case 10: return s_cat(p, tr(pg_label(0, s->vq)));
-    case 11: p = s_cat(p, tr(pg_label(1, s->og))); if (s->og == 1 || s->og == 2 || (OG_11 && s->oga == 3)) { extern const char *const og_area_name[4]; p = s_cat(p, " \xc2\xb7 "); p = s_cat(p, tr(og_area_name[s->oga < 0 || s->oga >= OG_AREAS ? 0 : s->oga])); } return p;
+    case 11: p = s_cat(p, tr(pg_label(1, s->og))); if (s->og == 1 || s->og == 2) { extern const char *const og_area_name[4]; p = s_cat(p, " \xc2\xb7 "); p = s_cat(p, tr(og_area_name[s->oga < 0 || s->oga >= OG_AREAS ? 0 : s->oga])); } return p;
     case 12: return s_cat(p, tr(pg_label(2, s->afvs)));
     case 0: return s_cat(p, s->lut[0] ? s->lut : tr("No LUT"));
     case 1: return s_cat(p, s->film[0] ? s->film : tr("No film"));

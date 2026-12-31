@@ -5,10 +5,7 @@
 enum { OGW_OK = 0, OGW_REC, OGW_4KPHOTO, OGW_COMBO, OGW_OFF, OGW_ESTAB, OGW_NA };    /* og_info why: ok, Rec Quality / Format, 4K Photo, combination, off, E-Stabilization */
 typedef struct { int set, why, asp, area, used, fps, x2, sw, sh, fw, fh; } og_info_t;
 #ifndef OG_11
-#define OG_11 1                                           /* 31 Dec: Image Area "1:1" (window = file size; opengate.c). 0: the choice and its sets are left out */
-#endif
-#ifndef OG11_AUX
-#define OG11_AUX 1                                        /* 16:9 1:1: the crop ratio and width pair follow the 3840 window (opengate.c P_FW4K) */
+#define OG_11 1                                           /* 31 Dec: Image Area "1:1" (window = file size, 4:3 and 3:2; opengate.c). 0: the choice and its sets are left out */
 #endif
 #define OG_AREAS (3 + OG_11)                              /* Image Area choices */
 extern int og_area;                                       /* Image Area: 0 Auto, 1 Crop, 2 Full Sensor, 3 1:1 */
