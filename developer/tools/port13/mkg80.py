@@ -221,6 +221,8 @@ G80_LAYOUT = [
     # word rewrite only swaps words of the same instruction)
     ("src/natmenu.c", "{0x00a0a380u, 0x71d6f641u}", "{0x00a0a380u, 0x0162f242u}", 1),
     ("build.sh", "-O3 ", "-Oz -DT2_POOL_BYTES=16u -DT2_MAX_PATCH=16 ", 1),
+    # 31 Dec 2026 (byte audit): the GX80 -Os case for s9menu / natmenu made them bigger than the G80 base -Oz (8.6 KB)
+    ("build.sh", 'case $f in s9menu|natmenu) X="-Os";; esac', 'case $f in s9menu|natmenu) X="";; esac', 1),
     ("build.sh", 'LIST="fw ', 'LIST="fw aeabi_rt ', 1),
     # 20 Dec 2026 card keeper: the payload embeds the stage 1 built from this tree (fw.c .incbin out/GX80LDR_s1.BIN), so a
     # card NOVA writes always gets the loader that matches this build (1.0.9 shipped a stale one from out/g80/keep)
