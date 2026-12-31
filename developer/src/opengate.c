@@ -939,7 +939,7 @@ void og_hint(const og_info_t *o, char *b)
 int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
 {
     note[0] = 0;
-#if NATIVE_PROBE                                         /* probe build: the live numbers only, no nearest-set preview or notes (room) */
+#if NATIVE_PROBE_SLIM                                    /* slim probe build: the live numbers only, no nearest-set preview or notes (room) */
     (void)area_row; return og_info(asp, area, o);
 #else
     int r = og_info(asp, area, o), w = o->why;
@@ -971,7 +971,7 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row)
  * dashed = native 4K (4128x2322); amber outline when paused / not possible. Drawn from the numbers: no images. */
 void og_diagram(int x, int y, int w, int h, const og_info_t *o)
 {
-#if NATIVE_PROBE                                         /* probe build: no diagram, its code makes room for the probe (payload limit 0x910000) */
+#if NATIVE_PROBE_SLIM                                    /* slim probe build: no diagram (room) */
     (void)x; (void)y; (void)w; (void)h; (void)o;
 #else
     int sw = w * 3448 / 4592 <= h ? w : h * 4592 / 3448, sh = sw * 3448 / 4592;
