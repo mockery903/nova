@@ -663,6 +663,41 @@ int k4_poll(void)                                         /* +1 changed, 0 no ch
     return 1;
 }
 int k4_active(void) { return k4_on != 0; }
+#if OSFHD_PROBE
+/* 31 Dec (issue #13, D2 steps B0 / B1): PROBE, NOT camera-tested. FHD 24p (qid 0x35, MP4) recorded from the 4K 24p
+ * 1:1 readout (LVM 24, sensor mode 9) instead of the 2x2 one (LVM 28, mode 2); the encoder stays the stock FHD 24p one.
+ * Desk findings (program image + live dump g80_live_1d00000.bin):
+ *  - rows are {id, type, LVM, fps, flag record}; the record table 0x6f83e8 is keyed by the camera id of 0x2974c4. FHD
+ *    24p = id 9, its own row (LVM field 0x6f8440); 0x6f8418 / 0x6f8454 are the 60p rows (id 6 / 2) and are not touched.
+ *    Standby uses table 0x6f81a4 (FHD family, 24p), kind 2 (0x6f81d4). No other frame rate reads these two rows.
+ *  - the raw size picker 0x127846 takes its branch from the row: the flag record (row +0x10; FHD rows 0x20588a8 = no
+ *    flags, 4K rows 0x1d9d354 = {0, 1, 0, 0, 0}) and the LVM (0x32..0x35 / 0x38 = the 1:1 1920x1080 window of the
+ *    0x127a8c branch). Not from Rec Quality, not from the sensor mode.
+ * NOVA.CFG osfhd: 1 = LVM only (picker stays in the FHD branch: window 4592x2584, 285 Mpx/s, 2.39x down), 2 = also the
+ * 4K rows' flag record (4128x2322 as stock 4K 24p, 230 Mpx/s, 2.15x), 3 = also 3840x2160 (2.0x). Same pauses as 16:9
+ * full width; Ex. Tele Conv. uses its own rows (LVM 52) and stays stock. In while Rec Quality is FHD 24p only. */
+static const og_w P_OSF[] = {
+    { P4(0x6f8,0x440), 0x1c, 0x18 },                      /* record row, camera id 9: LVM 28 -> 24 */
+    { P4(0x6f8,0x1d4), 0x1c, 0x18 },                      /* standby row (table 0x6f81a4, kind 2): LVM 28 -> 24 */
+    { P4(0x6f8,0x448), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },   /* both rows: the 4K rows' flag record */
+    { P4(0x6f8,0x1dc), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },
+    { P2(0x127,0x9b6), 0xb120, 0xbf00 },                  /* picker 4K branch: 3840x2160 whatever 0x297776 says */
+};
+int osf_arm; static u32 osf_n;                            /* NOVA.CFG osfhd; words of P_OSF in place */
+int osf_poll(void)                                        /* +1 in, -1 out, -2 refused (disarms), 0 no change */
+{
+    if (p_recording()) return 0;
+    u32 n = 0;
+    if (osf_arm && !armed && !k4_on && p_peek8(G80_QUALITY) == 0x35 && p_peek8(G80_FORMAT) == 5
+        && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON()) n = osf_arm == 1 ? 2 : osf_arm == 2 ? 4 : 5;
+    if (n == osf_n) return 0;
+    if (osf_n) { k4_put(P_OSF, osf_n, 0); osf_n = 0; if (!n) return -1; }
+    for (u32 i = 0; i < 5; i++) if (p_peek32(GA(0x1d9d,0x354) + 4 * i) != (i == 1)) n = 0;   /* the flag record as dumped */
+    if (!n || !k4_stock(P_OSF, NA(P_OSF))) { osf_arm = 0; return -2; }
+    k4_put(P_OSF, n, 1); osf_n = n;
+    return 1;
+}
+#endif
 #if OG_NATIVE_TEST >= 3
 u32 og_diag_seq(void) { return og_enc_n + og_enc_lr[0] + og_enc_lr[1] + og_enc_lr[2] + og_enc_lr[3]
 #if OG_NATIVE_TEST == 5
