@@ -640,6 +640,68 @@ unknown size only; default 1; NOT camera-tested):
 | 2 | marked, level 5.1 -> 4.2 in avcC and its SPS (`nat_pb_level`, 2 bytes) | plays = explanation 1 (frame store) |
 | 3 | marked, level 5.1 -> 5.0 | plays where 2 does not = the player refuses a level below the size's minimum |
 | 4 | marked, PANA size rewritten to 3328x2496 | plays = explanation 3 |
+| 5 | marked, PANA size + video track header (tkhd) + sample entry (stsd avc1) rewritten to 3328x2496; SPS stays | plays = the freeze follows a container size |
+| 6 | marked, tkhd + avc1 rewritten, PANA left at 2304x1728 | with 5: which container field |
+
+**Native playback 2, 31 Dec later (camera results + second desk study; cause still NOT found).** Camera, clips the
+camera recorded: natpb 1 (not marked) hidden, no freeze; natpb 2, 3 and 4 freeze. So the level is not the cause
+(explanation 1 out) and the PANA size alone is not. A marked 2304x1728 clip is absent from the thumbnail grid (not even
+as a broken entry) while the grid works; opened in single view as the newest file it freezes as soon as the still would
+show, without Play. [camera] In natpb 4 the track header and the sample entry still said 2304x1728. [file]
+
+Read below `StcCodecControllerDecMov::open` (all ARM, postboot2): [disasm]
+
+- `0xf5b390` -> `0xf5a990` -> codec interface (factory `0xf772b0`, classes with vtables `0x1051cf8` / `0x1051e18` /
+  `0x1051d88`), open `0xf91294`. It builds a 0x230-byte set-up (`0xf906b0`) and posts it (`0xf2e2cc` -> `0xe99a6c`,
+  command `0xde197c`) to the decode mode object (`0xdea8b8` factory, `0xdff7ec`, open `0xdff310`).
+- The video part `0xf90248` takes from the clip's stream record: width / height (+0x11c / +0x11e), frame rate (+0x128),
+  the stripe count (+0x13e) and the stripe records (+0x140, 6 bytes each: MB rows, first MB, slices). These are the
+  numbers of the PANA stripe table, so the player hands the clip's own stripes on; none is computed from a size list.
+- "Larger than FHD" is `0xe68c68`: width x height > 0x1fa400 (1920x1080). 2304x1728 is on the 4K side, like 3328x2496.
+  With it and two stripes the set-up gets the two extra frame memories (`0xf8ff54`, memory ids 0x71 / 0x72) and the
+  stripe records.
+- The decoder limits come from `0xd32cee` (Thumb): class 1 = 1920x1088, 28 Mbit/s; class 2 = 4096x2160, 100 or
+  200 Mbit/s. No per-size entry. `0xf8f260` returns 3 only for 50p / 60p with width 3840 or height 2160 (two decoders,
+  not a G80 mode).
+- The stripe records reach the decode plug-in as property 0x0a000101 (`0xe2772c` / `0xe278fc` -> handler `0xe08f90`).
+  The frame store of the decode filter (connect `0xe816cc`) is computed: stride = width + 93 rounded to 128-pixel
+  steps, (height + 30) x 1.5 rows. 2304x1728 -> 2432 x 1758. General.
+- Only one H.264 SPS parser exists on the ARM (`0x664516`, Thumb): the slices are parsed by the codec hardware / APU,
+  not by ARM code that could be read here.
+
+So down to the plug-in level nothing is keyed by 3328x2496 and nothing rejects 2304x1728. What is left: [inferred]
+
+1. The application above the player (content list, thumbnail grid, single view) classifies by size. The three lists of
+   nat bit 32 are the only ones (`0xd5add4`: 3328x2496 = code 0xc, any unknown size = code 5, the code of 320x240).
+   The grid leaving the clip out is such a decision. The earlier note "recording application only" for `0xecd6a0` /
+   `0xecea1c` came from their callers; `0xd5add4` fills a content record. Test: natplay 1 / 7.
+2. A container size the application or the demuxer trusts (tkhd / stsd) against the stream. Test: natpb 5 / 6.
+3. The codec hardware itself (stripe height, reduced output 1152x864 for the monitor path): not readable from the ARM
+   image. The log (natplay 8 + 16) shows whether an error is reported before the freeze and whether NOVA's task
+   survives it.
+
+Probe `natplay` (opengate.c, `NAT_PB`; NOVA.CFG key, default 0; NOT camera-tested), a sum of:
+
+| Bit | What | Words |
+|---|---|---|
+| 1 | size code `0xd5add4`: 2304x1728 answers as 3328x2496 | `0xd5ae14`, `0xd5ae7c` |
+| 2 | aspect pair `0xecd6a0` the same | `0xecd6d0`, `0xecd6f6` |
+| 4 | size code `0xecea1c` the same | `0xecea36`, `0xecea80` |
+| 8 | log: decode filter error reports `0xe7b13c` (error, source line) and failed open of the decode mode `0xdfd9dc` (command, error); count + first four | `0xe7b13c`, `0xdfd9dc` |
+| 16 | the log is written to `A:\NATPLAY.LOG`: at the start of playback, every second for 12 s and at each new report | none |
+
+The words go in while the camera is not in recording live view (`p_playback`) and go back in recording live view; each
+is compared with its stock value first (refused = nothing written, the log shows `ee`). While bits 1 / 2 / 4 are in, a
+real 3328x2496 clip is the unknown size. A log line: `NP <seq> <ms> <words in, bit mask> <reports> <a>:<b> ...` (hex;
+b with bit 31 set = from `0xdfd9dc`). After a freeze and a battery pull the last line tells how long NOVA's task ran.
+Bit 16 writes to the card in playback (not done anywhere else in NOVA): use it only with a test card.
+
+NOVA.CFG probe keys back at their defaults (nat 0, natpb 1, osfhd 0) while other keys kept their values, two ways:
+(a) a start with a payload built without the probe flags: the serialiser writes only the keys it knows, so the next
+automatic save drops `nat` / `natpb` / `osfhd` / `natplay`; (b) a NOVA.NEW left on the card: it is read before NOVA.CFG
+(30 Dec rule), so a NOVA.CFG edited on the PC loses against the older NOVA.NEW. Also a value above a key's range reads
+as the default (natpb 5 / 6 on an older probe build = 1). When editing on the PC: delete NOVA.NEW, and run only the
+probe payload on that card.
 
 The level byte sits after 0x64 0x00 in the SPS, so no 00 00 pair arises and the length stays; the pictures carry no
 SPS of their own. Probe build 31 Dec: release payload `_end` 0x90e9b4 (the test flavour is over the limit; unused).

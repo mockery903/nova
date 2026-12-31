@@ -1768,9 +1768,10 @@ extern int nat_arm;
 #ifndef NAT_PB
 #define NAT_PB 0
 #endif
-#if NAT_PB                                                /* Native playback probe (expo.c natpb): NOVA.CFG natpb 0..4 */
+#if NAT_PB                                                /* Native playback probe (expo.c natpb): NOVA.CFG natpb 0..6 */
 extern int natpb;
-#define NATPB_ITEM(X) X(natpb, natpb, 0, 4, 1)
+extern int natplay;                                       /* opengate.c: playback patches, bits 1 2 4 8 16 */
+#define NATPB_ITEM(X) X(natpb, natpb, 0, 6, 1) X(natplay, natplay, 0, 31, 0)
 #else
 #define NATPB_ITEM(X)
 #endif
@@ -2739,6 +2740,9 @@ void feat_tick(u32 now, int open)
         { extern int og_fh_poll(void); if (og_fh_poll()) { cfg.open_gate = 0; set_status("Open gate off: 4K Photo selected (shares the sensor window)"); menu_toast(feat_status(), 2500); } }
         sscan_poll(); ecm_poll();
 #ifdef NOVA_G80
+#if NAT_PB
+        { extern void natplay_tick(void); natplay_tick(); }
+#endif
         fc_poll(); { extern void pre_tick(void); pre_tick(); } va_tick(open && !menu_compact()); { extern void fr_poll(void); fr_poll(); }   /* 24 Dec (owner): View Assist shows in Peek (DISP) */
         sscan_warn_poll(); { extern void sg_poll(void); extern void sg_set_max(i32 g); int i = cfg.g9_isohiv;
             sg_set_max(i > 0 && i <= 22 ? -256 + ((i - 1) * 256 + 1) / 3 : 768);

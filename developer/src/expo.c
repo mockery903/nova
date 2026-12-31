@@ -230,6 +230,9 @@ static int nat_pb_known(void)
  *  2 marked, and the H.264 level 5.1 -> 4.2 in avcC and in the SPS it holds (one byte each: 2 frames to buffer),
  *  3 the same with level 5.0 (7 frames; 5.1 gives 11, the camera's own 4K sizes 5),
  *  4 marked, and the PANA size after the rate byte rewritten to 3328x2496 (the stream stays 2304x1728).
+ *  5 marked, and every size the MP4 container carries rewritten to 3328x2496: PANA (as 4), the video track header
+ *    (tkhd, 16.16 width / height) and the sample entry (stsd avc1 width / height). Only the SPS keeps 2304x1728.
+ *  6 marked, tkhd and avc1 rewritten, PANA left at 2304x1728 (separates 5 from 4).
  * The level byte follows the profile's constraint byte 00 and 0x64 before it: no 00 00 pair arises, the SPS keeps its
  * length. The pictures carry no SPS of their own (P1090512: access unit delimiter, SEI, slices). */
 int natpb = 1;
@@ -247,6 +250,27 @@ static int nat_pb_level(u8 lv)                /* 1 written, 0 avcC not found as 
     if (!at) return 0;
     if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
     int r = g9r_io_seek(at + 7) == 0 && g9r_io_write(&lv, 1) == 1 && g9r_io_seek(at + 15) == 0 && g9r_io_write(&lv, 1) == 1 ? 1 : -6;
+    g9r_io_close();
+    return r;
+}
+static int nat_pb_sizes(void)                 /* tkhd + avc1 size 2304x1728 -> 3328x2496: 1 both written, 0 not found, <0 write error */
+{
+    static const u8 t[8] = { 0x0d, 0, 0, 0, 0x09, 0xc0, 0, 0 };
+    u8 *b = (u8 *)nova_scratch; u32 tk = 0, av = 0;
+    if (p_fopen(c24_fix_path) != 0) return -2;
+    for (u32 off = 0; off < 0x2000u && !(tk && av); off += 400) {
+        if (rd_at(off, b, 512)) break;
+        for (u32 j = 0; j < 400; j++) {
+            const u8 *q = b + j;
+            if (q[0] == 't' && q[1] == 'k' && q[2] == 'h' && q[3] == 'd' && q[0x50] == 9 && !q[0x51] && !q[0x52] && !q[0x53] && q[0x54] == 6 && q[0x55] == 0xc0) tk = off + j + 0x50;
+            if (q[0] == 'a' && q[1] == 'v' && q[2] == 'c' && q[3] == '1' && q[28] == 9 && !q[29] && q[30] == 6 && q[31] == 0xc0) av = off + j + 28;
+        }
+    }
+    p_fclose();
+    if (!tk || !av) return 0;
+    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+    int r = g9r_io_seek(tk) == 0 && g9r_io_write(t, 8) == 8 && g9r_io_seek(av) == 0 && g9r_io_write(t, 1) == 1
+         && g9r_io_seek(av + 2) == 0 && g9r_io_write(t + 4, 2) == 2 ? 1 : -6;
     g9r_io_close();
     return r;
 }
@@ -401,10 +425,11 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     if (natpb >= 2 && !nat_pb_known()) {                       /* marked, with one change first (fresh clips only) */
         if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
         int r = 1;
-        if (natpb == 4) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
+        if (natpb >= 5) r = nat_pb_sizes();
+        if (r > 0 && (natpb == 4 || natpb == 5)) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
             if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
             r = g9r_io_seek((u32)at + 1) == 0 && g9r_io_write(sz, 4) == 4 ? 1 : -6; g9r_io_close(); }
-        else r = nat_pb_level(natpb == 2 ? 0x2a : 0x32);
+        else if (natpb < 4) r = nat_pb_level(natpb == 2 ? 0x2a : 0x32);
         if (r <= 0) return r;                                  /* not changed: stays unmarked */
     } else
     if (natpb == 1 && !nat_pb_known()) {                       /* a size the camera's player does not know: never marked */

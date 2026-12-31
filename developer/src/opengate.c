@@ -588,6 +588,93 @@ static void nat_put(int on)                               /* the bits of nat_arm
     nat_in = m; nat_en = 0;
 }
 #endif
+#ifndef NAT_PB
+#define NAT_PB 0
+#endif
+#if NAT_PB
+/* 31 Dec later (owner's camera tests): the camera's own playback freezes on a marked 2304x1728 clip in single view (as
+ * soon as the still would show) and leaves the clip out of the thumbnail grid; level and PANA size are not the cause
+ * (natpb 2 - 4). Desk study (docs/G80-STATUS.md, "Native playback 2"): the decode set-up below
+ * StcCodecControllerDecMov::open is general (size from the clip, stripes from the PANA table, 4K class = more pixels
+ * than 1920x1080); the only size lists outside the encoder are the three of nat bit 32. PROBE, NOT camera-tested:
+ * NOVA.CFG natplay, bits, in only while the camera is not in recording live view (p_playback):
+ *  1 size code 0xd5add4 (content record: 3328x2496 = code 0xc "4K class", any unknown size = 5): 2304x1728 answers as
+ *    3328x2496,  2 the aspect pair 0xecd6a0 the same,  4 the size code 0xecea1c the same,
+ *  8 log: the decode filter's error reports 0xe7b13c (error, source line) and the decode mode's failed open 0xdfd9dc
+ *    (command, error) are counted, the first four kept,
+ * 16 the log goes to A:\NATPLAY.LOG (text, rewritten at the start of playback and every second for 12 s, and at each
+ *    new report): after a freeze and a battery pull the PC shows how long NOVA's task lived and what was reported.
+ * Every word is compared with its stock value first (a word nat bit 32 already holds is left alone); all go back when
+ * the camera returns to recording live view. While bits 1 / 2 / 4 are in, a real 3328x2496 clip is the unknown size. */
+int natplay; static u32 np_in, np_own; static u8 np_ref;
+static volatile u32 np_en, np_e[4][2];
+#define V_NPH1 0xffffe001u
+#define V_NPH2 0xffffe002u
+static const og_w P_NP[] = {
+    { P4(0xd5a,0xe14), 0x6f50f5b2u, 0x6f10f5b2u },        /* 1: 0xd5add4 cmp.w r2, #0xd00 -> #0x900 */
+    { P4(0xd5a,0xe7c), 0x6f1cf5b0u, 0x6fd8f5b0u },        /*             cmp.w r0, #0x9c0 -> #0x6c0 */
+    { P4(0xecd,0x6d0), 0x6f50f5b1u, 0x6f10f5b1u },        /* 2: 0xecd6a0 */
+    { P4(0xecd,0x6f6), 0x6f1cf5b0u, 0x6fd8f5b0u },
+    { P4(0xece,0xa36), 0x6f50f5b0u, 0x6f10f5b0u },        /* 4: 0xecea1c */
+    { P4(0xece,0xa80), 0x6f1cf5b0u, 0x6fd8f5b0u },
+    { P4(0xe7b,0x13c), 0xe92d4070u, V_NPH1 },             /* 8: push {r4, r5, r6, lr} -> b np_hook1 */
+    { P4(0xdfd,0x9dc), 0xe92d4070u, V_NPH2 },             /*    the same -> b np_hook2 */
+};
+u32 np_err(u32 a, u32 b, u32 which)                       /* from the hooks; returns where the hooked function goes on */
+{
+    u32 n = np_en; if (n < 4) { np_e[n][0] = a; np_e[n][1] = b | which << 31; } np_en = n + 1;
+    return which ? GA(0xdfd,0x9e0) : GA(0xe7b,0x140);
+}
+#ifdef CUBE_HOST
+static void np_hook1(void) { } static void np_hook2(void) { }
+#else
+__attribute__((naked, target("arm"))) static void np_hook1(void)
+{
+    __asm__ volatile("push {r0-r4, lr}\n mov r0, r1\n mov r1, r2\n mov r2, #0\n bl np_err\n mov r12, r0\n pop {r0-r4, lr}\n"
+                     " push {r4, r5, r6, lr}\n bx r12\n");
+}
+__attribute__((naked, target("arm"))) static void np_hook2(void)
+{
+    __asm__ volatile("push {r0-r4, lr}\n mov r0, r1\n mov r1, r2\n mov r2, #1\n bl np_err\n mov r12, r0\n pop {r0-r4, lr}\n"
+                     " push {r4, r5, r6, lr}\n bx r12\n");
+}
+#endif
+static u32 np_val(const og_w *w)
+{
+    u32 v = w->v;
+    if (v == V_NPH1 || v == V_NPH2) v = 0xea000000u | ((((u32)(v == V_NPH1 ? np_hook1 : np_hook2) & ~3u) - ((w->a & 0xffffff) + 8)) >> 2 & 0xffffffu);
+    return v;
+}
+static char *np_hex(char *p, u32 v, int n) { while (n-- > 0) { *p++ = "0123456789abcdef"[v >> (4 * n) & 15]; } return p; }
+void natplay_tick(void)
+{
+    extern int p_playback(void);
+    static u32 seq, t_log, seen; static u8 was;
+    int pb = p_playback(); u32 m = pb ? (u32)natplay & 15 : 0, i;
+    if (m != np_in) {
+        for (i = 0; i < NA(P_NP); i++) if (np_own >> i & 1) { if (rd(&P_NP[i]) == np_val(&P_NP[i])) wr(&P_NP[i], P_NP[i].o); }
+        np_own = 0; np_in = 0; np_ref = 0;
+        for (i = 0; i < NA(P_NP); i++) if (m >> (i / 2) & 1) { u32 x = rd(&P_NP[i]); if (x != P_NP[i].o && x != np_val(&P_NP[i])) np_ref = 1; }
+        if (m && !np_ref) {
+            for (i = 0; i < NA(P_NP); i++) if ((m >> (i / 2) & 1) && rd(&P_NP[i]) == P_NP[i].o) { wr(&P_NP[i], np_val(&P_NP[i])); np_own |= 1u << i; }
+            np_in = m; np_en = 0;
+        } else if (m) np_in = m;                          /* refused: not tried again until the mode changes */
+    }
+    if (!pb) { was = 0; return; }
+    if (!(natplay & 16)) return;
+    u32 now = p_ticks(), n = np_en;
+    if (!was) { was = 1; seq = 0; t_log = now - 1000; seen = ~0u; }
+    if ((seq < 12 && now - t_log >= 1000) || n != seen) {
+        char b[160], *p = b;
+        *p++ = 'N'; *p++ = 'P'; *p++ = ' '; p = np_hex(p, seq, 2); *p++ = ' '; p = np_hex(p, now, 8); *p++ = ' ';
+        p = np_hex(p, np_ref ? 0xee : np_own, 2); *p++ = ' '; p = np_hex(p, n, 4);
+        for (i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = np_hex(p, np_e[i][0], 8); *p++ = ':'; p = np_hex(p, np_e[i][1], 8); }
+        *p++ = '\n';
+        p_file_write("a:\\NATPLAY.LOG", b, (u32)(p - b));
+        seq++; t_log = now; seen = n;
+    }
+}
+#endif
 static int og_apply(int r)
 {
     if (applied) return 0;
