@@ -152,10 +152,11 @@ Effort: T1 + T2 + T3 + D in one build about 3-4 h plus one camera session; final
 
 - Readout modes [docs G80-STATUS 470-477]: FHD = sensor mode 2 (2x2 reduced, 2320x1352 strip), LVM 26 / 27 / 28.
   4K = 1:1 modes 8 (30 / 25p, LVM 22 / 23), 9 (24p, LVM 24), 10 (full width, LVM 34 / 35). Native 4K reads 4128x2322.
-- Row table at 0x6f8110.., 20-byte rows {rate, ptr, camera id, id2, LVM} [disasm data]. FHD rows with LVM 0x1a at
-  0x6f8418, 0x6f842c, 0x6f8454, 0x6f8468; LVM 0x1b (PAL) at 0x6f8530, 0x6f8544, 0x6f8558, 0x6f856c; LVM 0x1c at
-  0x6f8440. 0x6f842c / 0x6f8468 are the "FHD 30p path" rows used in og30m4j [docs]. Rows with LVM 0x32..0x34
-  (0x6f8490..0x6f85e4) are other FHD-class entries (hidden / high-speed, not identified).
+- Row tables 0x6f7f60..0x6f8604, 20-byte rows {id, type, LVM, fps, flag record} [disasm data; corrected 31 Dec, see
+  B.6: the first reading had the row start 8 bytes off, which put each fps on the wrong row]. The addresses below are
+  the LVM fields. LVM 0x1a at 0x6f8418 (FHD 60p), 0x6f842c (FHD 30p), 0x6f8454 (HD 60p), 0x6f8468 (HD 30p); LVM 0x1b
+  (PAL) at 0x6f8530 (FHD 50p), 0x6f8544 (FHD 25p), 0x6f8558, 0x6f856c (HD); LVM 0x1c at 0x6f8440 = FHD 24p. Rows with
+  LVM 0x32..0x34 (0x6f8490..0x6f85e4) are the Ex. Tele Conv. twins of these rows (1:1 window), see B.6.
 - Precedent og30m4j [docs line 572]: FHD 30p rows repointed to another LVM, the camera engaged that sensor mode and
   wrote a 1920x1080 file. So "FHD encoder + foreign readout" is proven to start; its crash came from LVM slot 37.
 - Raw size picker 0x127846 [disasm]: 4K branch gives 4128x2322 (0x1020 x 0x912 at 0x1279c2 / 0x1279c4) or 3840x2160
@@ -174,12 +175,13 @@ Not needed: a new LVM slot, new timing rows, key or aspect patches, sensor windo
 
 Missing / unknown:
 1. Whether the descriptor flags follow the LVM (then the picker asks 4128x2322 by itself) or the Rec Quality (then
-   patch 0x127a8c -> movw r0,#0x1020 and 0x127a92 -> movw r0,#0x912).
+   patch 0x127a8c -> movw r0,#0x1020 and 0x127a92 -> movw r0,#0x912). Answered in B.6: neither, they are a field of
+   the row; 0x127a8c is the Ex. Tele Conv. branch and needs no patch.
 2. Whether the resizer accepts a 2.15x reduction (4128 -> 1920). Proven so far: 1.08x..1.24x down, 1.45x up,
    1.2x down in the FHD path. A fallback with exactly 2.0x exists: 3840x2160 window -> 1920x1080 (crop 1.075 vs 4K).
 3. Which rows the hidden FHD 100M / ALL-I qualities use (LVM 0x32..0x34 rows), so the mode can be combined with them.
-4. FHD 50 / 60p share rows with 30p (rate field 0x3c): the set must apply only for qid 0x35 / 0x15 / 0x14 and restore
-   on any other quality, as open gate does.
+4. (Corrected in B.6) FHD 50 / 60p have their own record rows; only the standby rows are shared with 30 / 25p. The
+   set still applies only for qid 0x35 / 0x15 / 0x14 and restores on any other quality, as open gate does.
 
 ### B.3 Pixel-rate budget
 
@@ -203,17 +205,70 @@ by recording 4K and scaling on the PC; D2 adds smaller files and the FHD-only en
 | Step | Content | Hours |
 |---|---|---|
 | B0 desk | descriptor flags source (0x297f02 / 0x297f16 / 0x297edc callers), FHD qid -> row map, hidden-mode rows | 2-3 |
-| B1 probe build | FHD 24p only: rows 0x6f8418 / 0x6f8454 LVM 26 -> 24. One patch, behind a diagnostic row. Outcomes: scaled picture (done), 1:1 crop 1920x1080 (add request patch), tear / freeze | 1-2 + camera |
-| B2 | request patch if needed; 3840x2160 2.0x fallback if 2.15x fails | 2 |
-| B3 | 25p (0x6f8530 / 0x6f8558 -> 23) and 30p (0x6f842c / 0x6f8468 -> 22, qid-gated) | 2-3 |
+| B1 probe build | FHD 24p only: rows 0x6f8440 / 0x6f81d4 LVM 28 -> 24 (NOT 0x6f8418 / 0x6f8454: those are 60p). Built 31 Dec, `OSFHD_PROBE`, see B.6 | done + camera |
+| B2 | window choice from the probe (osfhd 1 / 2 / 3 already in the probe build); nothing else expected | 0-1 |
+| B3 | 25p (record row 0x6f8544 -> 23) and 30p (record row 0x6f842c -> 22); standby rows stay stock | 2 |
 | B4 | hidden 100M / ALL-I combination, E-Stab / 4K Photo pauses, tag, menu row, docs | 3-5 |
 
 Total 10-15 h, matching the parked estimate. "Works" = two clean 45 s runs from a cold boot per rate [docs rule].
+After B0 / B1 (31 Dec): about 5-8 h left for B2..B4 if the probe scales cleanly.
 
 Risks: open-gate class (frozen live view, battery pull) on every probe; resizer ratio limit (most likely failure,
 shows as garbage or a crop, not a crash); E-Stabilization (warp stage sized for the FHD readout: pause as open gate
 does); 50 / 60p must never get the 4K readout; AF and exposure run on the 4K LVM's own stock records, so those are low
 risk; standby live view may show the 4K-mode format (cosmetic).
+
+### B.6 B0 results and the B1 probe (31 Dec, desk; nothing here is camera-tested)
+
+Sources: program image `g80_decrypted/program.plaintext.bin` [disasm], live dump `g80emu_dumps/g80_live_1d00000.bin`
+[dump]. (`g80_ram.bin` does not hold these tables at these addresses.)
+
+Tables [disasm]. A directory at 0x6f8604 has 20 entries {table, rows} (0x2980dc). Rows are 20 bytes
+{id, type, LVM, fps, flag record}; 0x297a56 copies a row into the 0x34-byte descriptor the pipeline passes around
+(+0 type, +0x24 LVM, +0x28 fps, +0x30 flag record, +0x20 = 1 when the LVM is 0x32..0x35 or 0x38).
+
+| Directory entry | Table | Use |
+|---|---|---|
+| 1 / 2 | 0x6f83e8 (15 rows, 60 Hz) / 0x6f8514 (12 rows, 50 Hz) | movie record, keyed by the camera id of 0x2974c4 |
+| 0xc / 0xd / 0xf | 0x6f8064 / 0x6f8104 / 0x6f81a4 | standby, FHD family at 60 / 50 / 24 Hz, keyed by kind (2 = movie) |
+| 0x10 / 0x11 / 0x13 | 0x6f8244 / 0x6f82d0 / 0x6f835c | standby, 4K family at 30 / 25 / 24 Hz |
+
+Camera id (0x2974c4) = resolution class (settings 0x20bd468 +0x146: 1 VGA, 3 HD, 4 FHD, 5 4K) x rate code (+0x145:
+0 = 24p, 2 / 3 = 25 / 30p, 1 / 4 / 5 = 50 / 60p), +0x13 when Ex. Tele Conv. (+0x81) is on. The Rec Format and the
+bitrate are not part of it, so every FHD quality of one frame rate uses the same rows.
+
+| Mode | Camera id | Record row (LVM field) | LVM | Standby row (LVM field) | Ex. Tele Conv. row |
+|---|---|---|---|---|---|
+| FHD 24p (qid 0x35) | 9 | 0x6f8440 | 28 | 0x6f81d4, used by 24p only | id 0x1c, 0x6f84b8, LVM 52 |
+| FHD 30p (qid 0x14) | 7 | 0x6f842c | 26 | 0x6f8094, shared with 60p | id 0x1a, 0x6f84a4, LVM 50 |
+| FHD 60p (qid 0x12) | 6 | 0x6f8418 | 26 | 0x6f8094 | id 0x19, 0x6f8490, LVM 50 |
+| FHD 25p (qid 0x15) | 7 | 0x6f8544 | 27 | 0x6f8134, shared with 50p | id 0x1a, 0x6f85a8, LVM 51 |
+| FHD 50p (qid 0x13) | 6 | 0x6f8530 | 27 | 0x6f8134 | id 0x19, 0x6f8594, LVM 51 |
+| HD 60 / 30p | 2 / 3 | 0x6f8454 / 0x6f8468 | 26 | | |
+| HD 50 / 25p | 2 / 3 | 0x6f8558 / 0x6f856c | 27 | | |
+
+The qid column is from the Rec Quality table [docs]; the link qid -> class / rate bytes is inferred from the row fps
+values, not traced. og30m4j's second row 0x6f8468 was HD 30p, not FHD.
+
+1. Picker flags [disasm + dump]. 0x127846 decides from the row, not from the sensor mode and not from Rec Quality
+   itself: 0x297f16 = flag record +4, 0x297f02 = +8, 0x297edc = descriptor +0x20 (Ex. Tele Conv. LVM). FHD rows point
+   at 0x20588a8 (all zero [dump]); 4K rows at 0x1d9d354 = {0, 1, 0, 0, 0} [dump]; the 4K Photo / full-width rows at
+   0x1d9d368 = {0, 0, 0, 1, 0}. 0x1279ac is the only caller of 0x297f16. With only the LVM changed, an FHD row stays in
+   the FHD branch and asks 4592x2584 (0x127948, the 16:9 full-width window; 4128x2322 when 0x20bd30c +0x130 is set,
+   meaning unknown). That window fits sensor mode 9 (4644x2600) and is the one 16:9 full width runs at 24p. With the
+   row's flag record also changed to 0x1d9d354 the picker takes the 4K branch: 4128x2322, or 3840x2160 when 0x297776
+   is true (forced by 0x1279b6 cbz -> nop). The 1920x1080 at 0x127a8c is the Ex. Tele Conv. 1:1 window.
+2. Hidden FHD qualities [inference]: they have no rows of their own (the camera id has no bitrate / codec input), so
+   an oversampled set applies to them as soon as its gate lets their qid through. A gate on the class / rate bytes
+   (0x20bd468 +0x146 == 4, +0x145) instead of a qid list would cover them. LVM 0x32..0x34 are Ex. Tele Conv.
+3. 50 / 60p [disasm]: their record rows (id 6) are separate from 30 / 25p (id 7) and 24p (id 9). The 24p standby table
+   is 24p-only. The 60 / 50 Hz standby rows are shared by 30 and 60p (25 and 50p): leave them stock for B3 and move
+   only the record rows, as og30m4j did; then no gate failure can give 50 / 60p a 4K readout.
+
+B1 probe (`OSFHD_PROBE`, default 0 = not compiled; build with `XCF=-DOSFHD_PROBE=1`): opengate.c `P_OSF` / `osf_poll`,
+NOVA.CFG key `osfhd` (0 off; 1 = LVM 28 -> 24 on both 24p rows; 2 = also the 4K flag record; 3 = also 3840x2160). In
+only while Rec Quality is FHD 24p MP4, open gate and 16:9 full width off, no 4K Photo, E-Stabilization off; stock
+check before, restore on any change, never while recording. A note "FHD probe on / off / refused" shows each change.
 
 ---------------------------------------------------------------------------------------------------------------
 
