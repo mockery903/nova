@@ -541,6 +541,19 @@ per frame (straight hard edges in smooth areas; native P1080292 and 24p open gat
 At the same Mpx/s 24p holds (306, P1080293 clean) and 30p does not (307 degrades after ~13 s): 30 fps adds a per-frame
 cost. 287 Mpx/s (the native 4K 30p rate) is the practical 30p limit.
 
+3:2 at 25p and 24p (31 Dec, built, NOT camera-tested; opengate.c, P_32 split into key / common / rows / window parts):
+
+| Set | Key | Sensor | Window (default) | Other windows (compile switch) |
+|---|---|---|---|---|
+| 3:2 25p | 0x93 (chooser 0x2ceffa, as 30p) | mode 10 through LVM 35 (rows 0x6f82ec / 0x6f851c 0x17 -> 0x23, shared with 16:9 full width 25p) | 3792x2528, 1.21x, 240 Mpx/s | `OG32_25_WIN` 1 = 4056x2704 (1.13x, 274), 2 = 4104x2736 (1.12x, 281) |
+| 3:2 24p stage 1 | 0x94 (chooser 0x2cf1b6 0x2079 -> 0x2094; class word 0x536d38 3 -> 1) | stock mode 9, no LVM change | 3888x2592, 1.18x, 242 Mpx/s | `OG32_24_WIN` 1 = 3792x2528 |
+| 3:2 24p stage 2 (`OG32_24_STAGE` 2) | 0x94 | mode 1 full height, the 4:3 Crop 24p chain (LVM 36, timing row 22, rec_c24, sensor window case 5) | 4128x2752, 1.11x, 272 Mpx/s | `OG32_24_WIN` 1 = 4368x2912 (1.05x, 305) |
+
+Key 0x94's record (live 0x536d34: id 0x94, class 3, rate code 5, size class 7, engine mode 0x28 / 0x28, tag "EB") was read
+from the RAM dump only. `k94_ok()` checks id, class and mode on the camera; if they differ the 3:2 24p set is not offered
+and none of its words is checked or written, so the other sets keep working. The Image Area Crop label and the tag
+show the factor of the set for the Rec Quality set. The frame guide follows the set's aspect (`og_asp_cur`).
+
 Mode 4 record test og34a (key 0x95, all 4K 30p rows -> LVM 18, raw/capture 2304x1728): mode 4 did not engage. P1080296
 was a 1:1 crop of about 56 % x 74 % of native 4K, first frame garbage, crop position jumping per frame. LVM 18 is a
 photo live-view entry (drive 0x1000000d, family 1; a994 {2,0}), not a movie one. In progress: og34b builds a new LVM 37
