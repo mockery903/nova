@@ -3114,3 +3114,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Rajaus: ylinäytteistetty, 4K-tarkkuus. 4:3 Rajaus vaatii 24p:n. 3:2 on aina Rajaus 24p:llä, 25p:llä tai 30p:llä. Rivi näyttää rajauskertoimen asetetulle Kuvan laadulle. Koko kenno 2.3K (vain 4:3): koko kenno, joka 2. pikseli, hieman tarkempi kuin FHD, skaalattu 4K:ksi. Auto: Rajaus kun mahdollista, muuten Koko kenno 2.3K. Ei vaikutusta, kun Open Gate on Pois tai 16:9
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = katkoviivakehys
+
+Not used: 16:9 full width always reads the whole width
+=? Ei käytössä: 16:9 täysi leveys lukee aina koko leveyden
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Koko kenno 2.3K on vain 4:3. 3:2 tallentaa Rajauksen
+
+4K Photo on
+=? 4K-kuva päällä
+
+open gate paused
+=? open gate tauolla
+
+set E-Stabilization (Video) off
+=? kytke E-vakautus (Video) pois
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? valitse Kuvan laatu 4K 24p tai 25p (MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? valitse Kuvan laatu 4K 24p / 25p / 30p (MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: valitse Kuvan laatu 4K 25p tai 30p
+
+Crop: 24p only
+=? Rajaus: vain 24p
+
+use Full Sensor 2.3K or Auto
+=? valitse Koko kenno 2.3K tai Auto
+
+Open gate: 4K Photo is on
+=? Open gate: 4K-kuva on päällä
+
+Open gate: set E-Stab. off
+=? Open gate: kytke E-vak. pois
+
+16:9 full width: set 4K 24/25p
+=? 16:9 täysi leveys: valitse 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open gate: valitse 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: valitse 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open gate Rajaus: vain 24p
+
+Image Area: no effect with 16:9 full width
+=? Kuva-ala: ei vaikutusta, kun 16:9 täysi leveys
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Vaatii Kuvan laatu 4K 24p tai 25p (MP4)
+
+3:2 always records Crop
+=? 3:2 tallentaa aina Rajauksen
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Rajaus: vaatii Kuvan laatu 4K 24p (MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Vaatii Kuvan laatu 4K 24p / 25p / 30p (MP4)
+
+Paused while 4K Photo is on
+=? Tauolla, kun 4K-kuva on päällä
+
+Needs E-Stabilization (Video) off
+=? Vaatii E-vakautus (Video) pois

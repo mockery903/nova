@@ -3085,3 +3085,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Crop: oversamplet, 4K-detalj. 4:3 Crop krever 24p. 3:2 er alltid Crop ved 24p, 25p eller 30p. Raden viser crop-faktoren for innstilt Opptakskvalitet. Full Sensor 2.3K (kun 4:3): hele sensoren, hver 2. piksel, litt mer detalj enn FHD, oppskalert til 4K. Auto: Crop der det går, ellers Full Sensor 2.3K. Ingen effekt mens Open Gate er Av eller 16:9
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = stiplet ramme
+
+Not used: 16:9 full width always reads the whole width
+=? Brukes ikke: 16:9 full bredde leser alltid hele bredden
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Full Sensor 2.3K er kun 4:3. 3:2 tar opp Crop
+
+4K Photo on
+=? 4K Foto på
+
+open gate paused
+=? open gate satt på pause
+
+set E-Stabilization (Video) off
+=? slå av E-stabilisering (Video)
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? velg Opptakskvalitet 4K 24p eller 25p (MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? velg Opptakskvalitet 4K 24p / 25p / 30p (MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: velg Opptakskvalitet 4K 25p eller 30p
+
+Crop: 24p only
+=? Crop: kun 24p
+
+use Full Sensor 2.3K or Auto
+=? velg Full Sensor 2.3K eller Auto
+
+Open gate: 4K Photo is on
+=? Open gate: 4K Foto er på
+
+Open gate: set E-Stab. off
+=? Open gate: slå av E-stab.
+
+16:9 full width: set 4K 24/25p
+=? 16:9 full bredde: velg 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open gate: velg 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: velg 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open gate Crop: kun 24p
+
+Image Area: no effect with 16:9 full width
+=? Bildeområde: ingen effekt med 16:9 full bredde
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Krever Opptakskvalitet 4K 24p eller 25p (MP4)
+
+3:2 always records Crop
+=? 3:2 tar alltid opp Crop
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Crop: krever Opptakskvalitet 4K 24p (MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Krever Opptakskvalitet 4K 24p / 25p / 30p (MP4)
+
+Paused while 4K Photo is on
+=? På pause mens 4K Foto er på
+
+Needs E-Stabilization (Video) off
+=? Krever E-stabilisering (Video) av

@@ -3121,3 +3121,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Recorte: sobremuestreado, detalle 4K. Recorte 4:3 requiere 24p. 3:2 siempre es Recorte a 24p, 25p o 30p. La fila muestra el factor de recorte para la Calidad grab. ajustada. Sensor completo 2.3K (solo 4:3): todo el sensor, un píxel de cada 2, algo más de detalle que FHD, escalado a 4K. Auto: Recorte cuando se puede, si no Sensor completo 2.3K. Sin efecto con Open Gate en Off o 16:9
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = recuadro discontinuo
+
+Not used: 16:9 full width always reads the whole width
+=? No se usa: 16:9 ancho completo siempre lee todo el ancho
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Sensor completo 2.3K es solo 4:3. 3:2 graba en Recorte
+
+4K Photo on
+=? Foto 4K activada
+
+open gate paused
+=? open gate en pausa
+
+set E-Stabilization (Video) off
+=? desactiva la estabilización electrónica (vídeo)
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? elige Calidad grab. 4K 24p o 25p (MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? elige Calidad grab. 4K 24p / 25p / 30p (MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: elige Calidad grab. 4K 25p o 30p
+
+Crop: 24p only
+=? Recorte: solo 24p
+
+use Full Sensor 2.3K or Auto
+=? usa Sensor completo 2.3K o Auto
+
+Open gate: 4K Photo is on
+=? Open gate: Foto 4K está activada
+
+Open gate: set E-Stab. off
+=? Open gate: desactiva estab. electr.
+
+16:9 full width: set 4K 24/25p
+=? 16:9 ancho completo: elige 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open gate: elige 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: elige 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open gate Recorte: solo 24p
+
+Image Area: no effect with 16:9 full width
+=? Área de imagen: sin efecto con 16:9 ancho completo
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Requiere Calidad grab. 4K 24p o 25p (MP4)
+
+3:2 always records Crop
+=? 3:2 siempre graba en Recorte
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Recorte: requiere Calidad grab. 4K 24p (MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Requiere Calidad grab. 4K 24p / 25p / 30p (MP4)
+
+Paused while 4K Photo is on
+=? En pausa mientras Foto 4K está activada
+
+Needs E-Stabilization (Video) off
+=? Requiere estabilización electrónica (vídeo) off

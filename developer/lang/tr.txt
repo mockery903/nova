@@ -3093,3 +3093,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Kırpma: aşırı örneklenmiş, 4K detay. 4:3 Kırpma 24p gerektirir. 3:2, 24p, 25p veya 30p'de her zaman Kırpma. Satır, ayarlı Kyt kalitesi için kırpma faktörünü gösterir. Tam Sensör 2.3K (yalnızca 4:3): tüm sensör, her 2. piksel, FHD'den biraz daha fazla detay, 4K'ya büyütülür. Otomatik: mümkünse Kırpma, değilse Tam Sensör 2.3K. Open Gate Kapalı veya 16:9 iken etkisiz
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = kesikli çerçeve
+
+Not used: 16:9 full width always reads the whole width
+=? Kullanılmaz: 16:9 tam genişlik her zaman tüm genişliği okur
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Tam Sensör 2.3K yalnızca 4:3. 3:2 Kırpma kaydeder
+
+4K Photo on
+=? 4K Foto açık
+
+open gate paused
+=? open gate duraklatıldı
+
+set E-Stabilization (Video) off
+=? E-Sabitleme (Video) kapatın
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? Kyt kalitesi 4K 24p veya 25p (MP4) seçin
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Kyt kalitesi 4K 24p / 25p / 30p (MP4) seçin
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: Kyt kalitesi 4K 25p veya 30p seçin
+
+Crop: 24p only
+=? Kırpma: yalnızca 24p
+
+use Full Sensor 2.3K or Auto
+=? Tam Sensör 2.3K veya Otomatik seçin
+
+Open gate: 4K Photo is on
+=? Open gate: 4K Foto açık
+
+Open gate: set E-Stab. off
+=? Open gate: E-Sabit. kapatın
+
+16:9 full width: set 4K 24/25p
+=? 16:9 tam genişlik: 4K 24/25p seçin
+
+Open gate: set 4K 24/25/30p
+=? Open gate: 4K 24/25/30p seçin
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: 4K 25/30p seçin
+
+Open gate Crop: 24p only
+=? Open gate Kırpma: yalnızca 24p
+
+Image Area: no effect with 16:9 full width
+=? Görüntü alanı: 16:9 tam genişlikte etkisiz
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Kyt kalitesi 4K 24p veya 25p (MP4) gerekir
+
+3:2 always records Crop
+=? 3:2 her zaman Kırpma kaydeder
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Kırpma: Kyt kalitesi 4K 24p (MP4) gerekir
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Kyt kalitesi 4K 24p / 25p / 30p (MP4) gerekir
+
+Paused while 4K Photo is on
+=? 4K Foto açıkken duraklatılır
+
+Needs E-Stabilization (Video) off
+=? E-Sabitleme (Video) kapalı olmalı

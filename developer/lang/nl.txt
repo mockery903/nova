@@ -3111,3 +3111,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Uitsnede: oversampled, 4K-detail. 4:3 Uitsnede vraagt 24p. 3:2 is altijd Uitsnede bij 24p, 25p of 30p. De rij toont de cropfactor voor de ingestelde Opn. kwaliteit. Hele sensor 2.3K (alleen 4:3): de hele sensor, elke 2e pixel, iets meer detail dan FHD, opgeschaald naar 4K. Auto: Uitsnede waar mogelijk, anders Hele sensor 2.3K. Geen effect als Open Gate op Uit of 16:9 staat
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = gestreept kader
+
+Not used: 16:9 full width always reads the whole width
+=? Niet gebruikt: 16:9 volle breedte leest altijd de hele breedte
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Hele sensor 2.3K is alleen 4:3. 3:2 neemt Uitsnede op
+
+4K Photo on
+=? 4K-foto aan
+
+open gate paused
+=? open gate gepauzeerd
+
+set E-Stabilization (Video) off
+=? zet E-stabilisatie (Video) uit
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? zet Opn. kwaliteit op 4K 24p of 25p (MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? zet Opn. kwaliteit op 4K 24p / 25p / 30p (MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: zet Opn. kwaliteit op 4K 25p of 30p
+
+Crop: 24p only
+=? Uitsnede: alleen 24p
+
+use Full Sensor 2.3K or Auto
+=? kies Hele sensor 2.3K of Auto
+
+Open gate: 4K Photo is on
+=? Open gate: 4K-foto staat aan
+
+Open gate: set E-Stab. off
+=? Open gate: zet E-stab. uit
+
+16:9 full width: set 4K 24/25p
+=? 16:9 volle breedte: kies 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open gate: kies 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: kies 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open gate Uitsnede: alleen 24p
+
+Image Area: no effect with 16:9 full width
+=? Beeldgebied: geen effect bij 16:9 volle breedte
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Vraagt Opn. kwaliteit 4K 24p of 25p (MP4)
+
+3:2 always records Crop
+=? 3:2 neemt altijd Uitsnede op
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Uitsnede: vraagt Opn. kwaliteit 4K 24p (MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Vraagt Opn. kwaliteit 4K 24p / 25p / 30p (MP4)
+
+Paused while 4K Photo is on
+=? Gepauzeerd zolang 4K-foto aan staat
+
+Needs E-Stabilization (Video) off
+=? Vraagt E-stabilisatie (Video) uit

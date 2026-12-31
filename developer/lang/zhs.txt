@@ -3292,3 +3292,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? 裁剪：超采样，4K细节。4:3裁剪需要24p。3:2在24p、25p或30p下始终裁剪。此行显示当前录制质量的裁剪系数。全传感器2.3K(仅4:3)：整个传感器，隔一个像素读取，细节略多于FHD，放大到4K。自动：尽量裁剪，否则全传感器2.3K。开闸为关或16:9时无效
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = 虚线框
+
+Not used: 16:9 full width always reads the whole width
+=? 不使用：16:9全宽始终读取整个宽度
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? 全传感器2.3K仅限4:3。3:2以裁剪录制
+
+4K Photo on
+=? 4K照片开
+
+open gate paused
+=? 开闸已暂停
+
+set E-Stabilization (Video) off
+=? 请关闭电子防抖(视频)
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? 请将录制质量设为4K 24p或25p(MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? 请将录制质量设为4K 24p / 25p / 30p(MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2：请将录制质量设为4K 25p或30p
+
+Crop: 24p only
+=? 裁剪：仅24p
+
+use Full Sensor 2.3K or Auto
+=? 请用全传感器2.3K或自动
+
+Open gate: 4K Photo is on
+=? 开闸：4K照片已开
+
+Open gate: set E-Stab. off
+=? 开闸：请关闭电子防抖
+
+16:9 full width: set 4K 24/25p
+=? 16:9全宽：请设为4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? 开闸：请设为4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? 开闸3:2：请设为4K 25/30p
+
+Open gate Crop: 24p only
+=? 开闸裁剪：仅24p
+
+Image Area: no effect with 16:9 full width
+=? 成像区域：16:9全宽时无效
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? 需要录制质量4K 24p或25p(MP4)
+
+3:2 always records Crop
+=? 3:2始终以裁剪录制
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? 裁剪：需要录制质量4K 24p(MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? 需要录制质量4K 24p / 25p / 30p(MP4)
+
+Paused while 4K Photo is on
+=? 4K照片开启时暂停
+
+Needs E-Stabilization (Video) off
+=? 需要关闭电子防抖(视频)

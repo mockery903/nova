@@ -3124,3 +3124,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? 크롭: 오버샘플링, 4K 디테일. 4:3 크롭은 24p 필요. 3:2는 24p, 25p, 30p에서 항상 크롭. 행에 설정된 화질의 크롭 배율이 표시됨. 풀 센서 2.3K (4:3 전용): 센서 전체, 2픽셀마다 1개, FHD보다 조금 더 높은 디테일, 4K로 업스케일. 자동: 가능하면 크롭, 아니면 풀 센서 2.3K. 오픈 게이트가 꺼짐 또는 16:9이면 효과 없음
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = 점선 상자
+
+Not used: 16:9 full width always reads the whole width
+=? 사용 안 함: 16:9 전체 폭은 항상 전체 폭을 읽음
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? 풀 센서 2.3K는 4:3 전용. 3:2는 크롭으로 기록
+
+4K Photo on
+=? 4K 포토 켜짐
+
+open gate paused
+=? 오픈 게이트 일시정지
+
+set E-Stabilization (Video) off
+=? 전자식 손떨림 보정(동영상) 끄기
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? 화질 4K 24p 또는 25p (MP4)로 설정
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? 화질 4K 24p / 25p / 30p (MP4)로 설정
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: 화질 4K 25p 또는 30p로 설정
+
+Crop: 24p only
+=? 크롭: 24p 전용
+
+use Full Sensor 2.3K or Auto
+=? 풀 센서 2.3K 또는 자동 사용
+
+Open gate: 4K Photo is on
+=? 오픈 게이트: 4K 포토 켜짐
+
+Open gate: set E-Stab. off
+=? 오픈 게이트: 전자식 보정 끄기
+
+16:9 full width: set 4K 24/25p
+=? 16:9 전체 폭: 4K 24/25p로 설정
+
+Open gate: set 4K 24/25/30p
+=? 오픈 게이트: 4K 24/25/30p로 설정
+
+Open gate 3:2: set 4K 25/30p
+=? 오픈 게이트 3:2: 4K 25/30p로 설정
+
+Open gate Crop: 24p only
+=? 오픈 게이트 크롭: 24p 전용
+
+Image Area: no effect with 16:9 full width
+=? 이미지 영역: 16:9 전체 폭에서는 효과 없음
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? 화질 4K 24p 또는 25p (MP4) 필요
+
+3:2 always records Crop
+=? 3:2는 항상 크롭으로 기록
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? 크롭: 화질 4K 24p (MP4) 필요
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? 화질 4K 24p / 25p / 30p (MP4) 필요
+
+Paused while 4K Photo is on
+=? 4K 포토가 켜진 동안 일시정지
+
+Needs E-Stabilization (Video) off
+=? 전자식 손떨림 보정(동영상) 꺼짐 필요

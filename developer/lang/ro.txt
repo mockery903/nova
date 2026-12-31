@@ -3090,3 +3090,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Decupat: supraeşantionat, detaliu 4K. 4:3 Decupat necesită 24p. 3:2 e mereu Decupat la 24p, 25p sau 30p. Rândul arată factorul de decupare pentru Calitate Înreg setată. Senzor complet 2.3K (doar 4:3): tot senzorul, fiecare al 2-lea pixel, puţin mai mult detaliu decât FHD, scalat la 4K. Auto: Decupat unde se poate, altfel Senzor complet 2.3K. Fără efect cât Open Gate e Oprit sau 16:9
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = cadru punctat
+
+Not used: 16:9 full width always reads the whole width
+=? Nefolosit: 16:9 lăţime completă citeşte mereu toată lăţimea
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Senzor complet 2.3K e doar 4:3. 3:2 înregistrează Decupat
+
+4K Photo on
+=? Foto 4K pornit
+
+open gate paused
+=? open gate în pauză
+
+set E-Stabilization (Video) off
+=? opriţi E-Stabilizare (Video)
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? setaţi Calitate Înreg 4K 24p sau 25p (MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? setaţi Calitate Înreg 4K 24p / 25p / 30p (MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: setaţi Calitate Înreg 4K 25p sau 30p
+
+Crop: 24p only
+=? Decupat: doar 24p
+
+use Full Sensor 2.3K or Auto
+=? alegeţi Senzor complet 2.3K sau Auto
+
+Open gate: 4K Photo is on
+=? Open gate: Foto 4K e pornit
+
+Open gate: set E-Stab. off
+=? Open gate: opriţi E-Stab.
+
+16:9 full width: set 4K 24/25p
+=? 16:9 lăţime completă: setaţi 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open gate: setaţi 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: setaţi 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open gate Decupat: doar 24p
+
+Image Area: no effect with 16:9 full width
+=? Zonă imagine: fără efect cu 16:9 lăţime completă
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Necesită Calitate Înreg 4K 24p sau 25p (MP4)
+
+3:2 always records Crop
+=? 3:2 înregistrează mereu Decupat
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Decupat: necesită Calitate Înreg 4K 24p (MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Necesită Calitate Înreg 4K 24p / 25p / 30p (MP4)
+
+Paused while 4K Photo is on
+=? În pauză cât Foto 4K e pornit
+
+Needs E-Stabilization (Video) off
+=? Necesită E-Stabilizare (Video) oprită

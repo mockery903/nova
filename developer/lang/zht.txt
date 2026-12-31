@@ -3292,3 +3292,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? 裁切：超取樣，4K 細節。4:3 裁切需要 24p。3:2 於 24p、25p 或 30p 一律裁切。此列顯示目前錄影畫質的裁切係數。全感應器 2.3K（僅 4:3）：整個感應器，每隔一個像素，細節略高於 FHD，放大至 4K。自動：可行時裁切，否則全感應器 2.3K。Open Gate 關閉或 16:9 時無效
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = 虛線框
+
+Not used: 16:9 full width always reads the whole width
+=? 不使用：16:9 全寬一律讀取整個寬度
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? 全感應器 2.3K 僅限 4:3。3:2 以裁切錄製
+
+4K Photo on
+=? 4K照片開啟
+
+open gate paused
+=? Open Gate 已暫停
+
+set E-Stabilization (Video) off
+=? 請關閉電子防震（影片）
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? 請設定錄影畫質 4K 24p 或 25p（MP4）
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? 請設定錄影畫質 4K 24p / 25p / 30p（MP4）
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2：請設定錄影畫質 4K 25p 或 30p
+
+Crop: 24p only
+=? 裁切：僅 24p
+
+use Full Sensor 2.3K or Auto
+=? 請用全感應器 2.3K 或自動
+
+Open gate: 4K Photo is on
+=? Open Gate：4K照片已開啟
+
+Open gate: set E-Stab. off
+=? Open Gate：請關閉電子防震
+
+16:9 full width: set 4K 24/25p
+=? 16:9 全寬：請設為 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open Gate：請設為 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open Gate 3:2：請設為 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open Gate 裁切：僅 24p
+
+Image Area: no effect with 16:9 full width
+=? 影像區域：16:9 全寬時無效
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? 需要錄影畫質 4K 24p 或 25p（MP4）
+
+3:2 always records Crop
+=? 3:2 一律以裁切錄製
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? 裁切：需要錄影畫質 4K 24p（MP4）
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? 需要錄影畫質 4K 24p / 25p / 30p（MP4）
+
+Paused while 4K Photo is on
+=? 4K照片開啟時暫停
+
+Needs E-Stabilization (Video) off
+=? 需要關閉電子防震（影片）

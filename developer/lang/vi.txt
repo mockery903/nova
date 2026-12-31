@@ -3124,3 +3124,76 @@ On: the preset sets Sharpening and Noise reduction as shown here
 
 Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
 =? Crop: lấy mẫu dư, chi tiết 4K. 4:3 Crop cần 24p. 3:2 luôn là Crop ở 24p, 25p hoặc 30p. Hàng hiển thị hệ số crop theo Chất lượng Ghi đã đặt. Toàn cảm biến 2.3K (chỉ 4:3): cả cảm biến, cách 1 điểm ảnh, chi tiết hơn FHD một chút, phóng lên 4K. Tự động: Crop khi có thể, nếu không Toàn cảm biến 2.3K. Không tác dụng khi Open Gate Tắt hoặc 16:9
+
+# 31 Dec 2026: open gate notes and messages (translated from now on)
+4K 16:9 = dashed box
+=? 4K 16:9 = khung nét đứt
+
+Not used: 16:9 full width always reads the whole width
+=? Không dùng: 16:9 toàn bề ngang luôn đọc cả chiều rộng
+
+Full Sensor 2.3K is 4:3 only. 3:2 records Crop
+=? Toàn cảm biến 2.3K chỉ có ở 4:3. 3:2 ghi Crop
+
+4K Photo on
+=? Ảnh 4K bật
+
+open gate paused
+=? open gate tạm dừng
+
+set E-Stabilization (Video) off
+=? tắt Ổn định điện tử (Video)
+
+set Rec Quality 4K 24p or 25p (MP4)
+=? đặt Chất lượng Ghi 4K 24p hoặc 25p (MP4)
+
+set Rec Quality 4K 24p / 25p / 30p (MP4)
+=? đặt Chất lượng Ghi 4K 24p / 25p / 30p (MP4)
+
+3:2: set Rec Quality 4K 25p or 30p
+=? 3:2: đặt Chất lượng Ghi 4K 25p hoặc 30p
+
+Crop: 24p only
+=? Crop: chỉ 24p
+
+use Full Sensor 2.3K or Auto
+=? dùng Toàn cảm biến 2.3K hoặc Tự động
+
+Open gate: 4K Photo is on
+=? Open gate: Ảnh 4K đang bật
+
+Open gate: set E-Stab. off
+=? Open gate: tắt Ổn định điện tử
+
+16:9 full width: set 4K 24/25p
+=? 16:9 toàn bề ngang: đặt 4K 24/25p
+
+Open gate: set 4K 24/25/30p
+=? Open gate: đặt 4K 24/25/30p
+
+Open gate 3:2: set 4K 25/30p
+=? Open gate 3:2: đặt 4K 25/30p
+
+Open gate Crop: 24p only
+=? Open gate Crop: chỉ 24p
+
+Image Area: no effect with 16:9 full width
+=? Vùng ảnh: không tác dụng với 16:9 toàn bề ngang
+
+Needs Rec Quality 4K 24p or 25p (MP4)
+=? Cần Chất lượng Ghi 4K 24p hoặc 25p (MP4)
+
+3:2 always records Crop
+=? 3:2 luôn ghi Crop
+
+Crop: needs Rec Quality 4K 24p (MP4)
+=? Crop: cần Chất lượng Ghi 4K 24p (MP4)
+
+Needs Rec Quality 4K 24p / 25p / 30p (MP4)
+=? Cần Chất lượng Ghi 4K 24p / 25p / 30p (MP4)
+
+Paused while 4K Photo is on
+=? Tạm dừng khi Ảnh 4K đang bật
+
+Needs E-Stabilization (Video) off
+=? Cần tắt Ổn định điện tử (Video)
