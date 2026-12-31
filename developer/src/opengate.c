@@ -705,12 +705,12 @@ static void np_tasks(int ent, int snap)
         if (last) break;
     }
 }
-/* natplay bit 64: call counts of the decode filter's 64 virtual methods (vtable 0x10307b8, slots 2 .. 65). While the
+/* natplay bit 64: call counts of the decode filter's first 64 virtual methods (vtable 0x10307b8, slots 0 .. 63). While the
  * camera is in playback each slot points to a stub here that counts and goes on to the method; the slots get their
  * own values back in recording live view (only a slot that still holds the stub). Written with the task snapshot
- * moments to A:\NC<entry><snapshot>.LOG: eight lines of eight counts (hex), slot 2 first. A method called in entry A
+ * moments to A:\NC<entry><snapshot>.LOG: eight lines of eight counts (hex), slot 0 first. A method called in entry A
  * (a clip that plays) and never in B names the step the 2304x1728 clip does not reach. */
-#define NP_VT GA(0x1030,0x7c0)
+#define NP_VT GA(0x1030,0x7b8)                            /* slot 0 (build 73718b43 had +8: the check refused, nothing was counted) */
 #define NP_VN 64
 u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
 #ifdef CUBE_HOST
@@ -727,7 +727,7 @@ static void np_vhook(int on)
 {
     u32 st = (u32)np_vstub & ~3u, i;
     if (on && !np_vin) {
-        if (p_peek32(NP_VT) != GA(0xe82,0x4f8) || p_peek32(NP_VT + 20) != GA(0xe81,0x6cc)) return;   /* slot 2 and the connect method: the 1.6 table */
+        if (p_peek32(NP_VT) != GA(0xe82,0x4f8) || p_peek32(NP_VT + 20) != GA(0xe81,0x6cc)) return;   /* slot 0 and the connect method (slot 5): the 1.6 table */
         for (i = 0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < 0x20000u || v >= 0x1030000u) return; }
         for (i = 0; i < NP_VN; i++) { np_vc[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
         for (i = 0; i < NP_VN; i++) p_poke32(NP_VT + 4 * i, st + 8 * i);

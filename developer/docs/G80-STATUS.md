@@ -807,12 +807,22 @@ in playback would change nothing. [disasm] A size-keyed step on the display side
 next probe is made to find where the flow stops instead of guessing the place.
 
 Probe `natplay` bit 64 (opengate.c `np_vhook`, NOT camera-tested): call counts of the decode filter's 64 virtual
-methods (vtable `0x10307b8`, slots 2 - 65). In playback each slot points to an 8-byte stub in NOVA that counts and
-goes on to the method; the slots get their values back in recording live view. Installed only when slot 2 and the
-connect slot hold the 1.6 values. Written at the task snapshot moments (5 s, 11 s) to `A:\NC<entry><snapshot>.LOG`,
-eight lines of eight counts (hex), slot 2 first. A method that is called in entry A (a clip that plays) and never in
+methods (vtable `0x10307b8`, slots 0 - 63). In playback each slot points to an 8-byte stub in NOVA that counts and
+goes on to the method; the slots get their values back in recording live view. Installed only when slot 0 and the
+connect slot (5) hold the 1.6 values. Written at the task snapshot moments (5 s, 11 s) to `A:\NC<entry><snapshot>.LOG`,
+eight lines of eight counts (hex), slot 0 first. A method that is called in entry A (a clip that plays) and never in
 entry B names the step the 2304x1728 clip does not reach (input, decode start, picture out, end of stream). For room
 this build is made with `-DNAT_PB_OLD=0`: natpb 2 - 6 (answered on the camera) are left out and act as natpb 0.
+
+Round on build 73718b43 (natplay 120): every `NC*.LOG` is zero. Cause: the table address in that build was 8 bytes
+too high (the vtable pointer `0x10307b8` is slot 0 itself), so the install check refused and no slot was changed;
+bit 64 did nothing in that round. [file] The task logs of that power-on (`nt_round2`): entries C, D, E show no codec
+pipeline threads and task 0x13 idle in its loop, entry F (the 2304x1728 clip) shows the six threads and task 0x13
+waiting as before. So the 3328x2496 Crop clip did not hang the player in that round; why the camera did not play it
+is open (its file was not kept; header mark and tag 0x9d to be checked on the next one). Fixed in the next build.
+Still untested in playback on a marked 2304x1728 clip: natplay bits 2 and 4 (`0xecd6a0`, `0xecea1c`; round B had bit
+1 only). `0xecea1c` gives class 6 for the 4K sizes and class 4 for an unknown size and sits in the module task 0x13
+waits in, so natplay 7 is a round of its own.
 
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
