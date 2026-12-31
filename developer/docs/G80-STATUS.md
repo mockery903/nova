@@ -643,6 +643,7 @@ unknown size only; default 1; NOT camera-tested):
 | 5 | marked, PANA size + video track header (tkhd) + sample entry (stsd avc1) rewritten to 3328x2496; SPS stays | plays = the freeze follows a container size |
 | 6 | marked, tkhd + avc1 rewritten, PANA left at 2304x1728 | with 5: which container field |
 | 7 | marked, maker-note size code (PANA +0x457c, tag 0x9d) 5 -> 0x0c | the size class stored in the file ("Native playback 3") |
+| 8 | marked, SPS with bitstream restriction (picture buffer 5 frames), 24p only | the picture buffer size from the level ("Native playback 5") |
 
 **Native playback 2, 31 Dec later (camera results + second desk study; cause still NOT found).** Camera, clips the
 camera recorded: natpb 1 (not marked) hidden, no freeze; natpb 2, 3 and 4 freeze. So the level is not the cause
@@ -756,6 +757,38 @@ parts of up to 6 KB). One power-on gives both sides of the compare: playback on 
 B1 and B2, is the stuck one; its code addresses name the function. The stack layout of a saved task was not checked
 on a camera (the dump's stacks are empty), so the chain is a scan of the first 192 stack words for values inside the
 firmware's code range and can hold a stray data word.
+
+**Native playback 5, 31 Dec night (task snapshot read; leading cause = picture buffer size from the level, NOT
+camera-tested).** Round on build ddb4cc0f, `developer/out/clips_20261231/nt_round1/` (A = a 3840x2160 clip, B = the
+2304x1728 clip, frozen). [camera] Read of B against A, addresses from the saved stacks: [disasm]
+
+- Task 0xd3 (application): inside a synchronous request `0x3141c0` (message to destination 1, waits for the reply on
+  data queue 0x20), from `0x222b2d` / `0x2da6fc`. Same run count in B1 and B2: it waits.
+- Task 0x13: in `0x996eb2` -> `0x996c5a` -> `0xd37c24` (postboot1 / postboot2, Thumb): sends message `0x2000000b` to
+  destination 4 (dispatcher task 0x12 `0xa0321` -> `0xed00fc` -> `0xd3d0a6`) and waits for the reply on data queue
+  0x24. Same run count in B1 and B2: it waits for the picture.
+- Task 0x14 (`0xd3cfd3`, the receiver of that message): back in its message loop, still running. It started the
+  work and waits for a completion that is reported later.
+- Tasks 0x8a - 0x8f (entry `0xef5acc`, thread wrapper `0xf13f84`): six filter threads of the codec pipeline, all in
+  their message loop `0xeb13ec` waiting for the next message (`0xf2670c`), run counts 0x23ca .. 0x22f2e and the same
+  in B1 and B2. Not in A at all (pipeline already closed there). So the pipeline was built, ran tens of thousands of
+  times within 5 s, then every thread went idle with nothing delivered and nothing reported.
+
+So the player is not refused: it starts decoding and the decoder never hands out a first picture. What differs in the
+stream for that: [file] the SPS (only in avcC, none in mdat) says level 5.1 and has no bitstream restriction, so a
+decoder takes its picture buffer size from the level: 184320 / (width x height in macroblocks). That is 5 frames for
+3840x2160, 3328x2496, 3504x2336 and 2880x2880, 4 for 1920x1080 at level 4.0, and 11 for 2304x1728 (144 x 108). A
+decoder that puts out the first picture when its buffer is full, or allocates the buffer from this number, behaves
+differently only for our size. That the camera's decoder does this is [inferred]. The level tests of 31 Dec did not
+cover it: level 5.0 gives 7 frames, and level 4.2 allows only 8704 macroblocks a frame (ours 15552), so both left the
+stream outside what the camera ever plays.
+
+Test `natpb 8` (expo.c `nat_pb_sps`): marked, and the SPS replaced by one of the same length (49 bytes) with a
+bitstream restriction, num_reorder_frames 2 and max_dec_frame_buffering 5; the room comes from coarser HRD scales (bit
+rate and buffer size the same to 0.01 %). Written only when the SPS is byte for byte the known 2304x1728 24p one. The
+picture stays 2304x1728 and no coded data changes. The same change made on the PC:
+`developer/out/clips_20261231/pc_sps/P1090659_nat47_sps5.MP4` (ffmpeg decodes it without a message; the stream is
+I B B P, so 2 reorder frames is right).
 
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a

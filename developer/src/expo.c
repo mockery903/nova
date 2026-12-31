@@ -236,6 +236,8 @@ static int nat_pb_known(void)
  *  7 marked, and the size code in the clip's Panasonic maker note (PANA box +0x457c: tag 0x009d, SHORT, count 1) rewritten
  *    5 -> 0x0c. The recorder writes the code of 0xd5add4 there: 0x0b 1920x1080, 0x0c every 4K-class size, 5 = 320x240 and
  *    any size it does not know. Every 2304x1728 clip of 31 Dec carries 5, every clip that plays 0x0c (file compare).
+ *  8 marked, and the SPS rewritten with a bitstream restriction (picture buffer 5 frames, as the camera's own 4K
+ *    sizes get from the level; nat_pb_sps). 24p only.
  * The level byte follows the profile's constraint byte 00 and 0x64 before it: no 00 00 pair arises, the SPS keeps its
  * length. The pictures carry no SPS of their own (P1090512: access unit delimiter, SEI, slices). */
 int natpb = 1;
@@ -274,6 +276,34 @@ static int nat_pb_sizes(void)                 /* tkhd + avc1 size 2304x1728 -> 3
     if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
     int r = g9r_io_seek(tk) == 0 && g9r_io_write(t, 8) == 8 && g9r_io_seek(av) == 0 && g9r_io_write(t, 1) == 1
          && g9r_io_seek(av + 2) == 0 && g9r_io_write(t + 4, 2) == 2 ? 1 : -6;
+    g9r_io_close();
+    return r;
+}
+/* natpb 8: the SPS of the 2304x1728 24p clip (49 bytes in avcC, the only copy in the file) has no bitstream
+ * restriction, so a decoder sizes its picture buffer from the level: 5.1 gives 184320 / (144 x 108) = 11 frames, where
+ * every size the camera records itself gets 5 (3840x2160, 3328x2496, 3504x2336, 2880x2880) or 4 (1920x1080, 4.0).
+ * The new SPS has the same length: both HRD records with coarser scales (same bit rate and buffer size to 0.01 %) and
+ * a bitstream restriction with num_reorder_frames 2, max_dec_frame_buffering 5. Only the 25 bytes after the common
+ * first 24 change; written only when all 49 bytes are the known 24p SPS. */
+static int nat_pb_sps(void)                   /* 1 written, 0 SPS not as expected, <0 error; the file is closed */
+{
+    static const u8 head[24] = { 0x67, 0x64, 0x00, 0x33, 0xac, 0xec, 0x02, 0x40, 0x0d, 0x9f, 0xf0, 0x16, 0xe0, 0x20, 0x20, 0x28, 0x00, 0x00, 0x1f, 0x40, 0x00, 0x05, 0xdc, 0x07 };
+    static const u8 old[25] = { 0x46, 0x00, 0x00, 0xc9, 0x6a, 0x80, 0x00, 0x5a, 0xa3, 0x50, 0xff, 0xf1, 0xa3, 0x00, 0x00, 0x64, 0xb5, 0x40, 0x00, 0x2d, 0x51, 0xa8, 0x7f, 0xf8, 0x50 };
+    static const u8 neu[25] = { 0x8a, 0x00, 0x0c, 0x96, 0x80, 0x05, 0xaa, 0x10, 0xff, 0xf1, 0xc5, 0x00, 0x06, 0x4b, 0x40, 0x02, 0xd5, 0x08, 0x7f, 0xf8, 0x76, 0x82, 0x21, 0x16, 0x68 };
+    u8 *b = (u8 *)nova_scratch; u32 at = 0;
+    if (p_fopen(c24_fix_path) != 0) return -2;
+    for (u32 off = 0; off < 0x2000u && !at; off += 496) {
+        if (rd_at(off, b, 576)) break;
+        for (u32 j = 0; j < 496 && !at; j++) {
+            if (b[j] != 'a' || b[j + 1] != 'v' || b[j + 2] != 'c' || b[j + 3] != 'C' || b[j + 10] != 0 || b[j + 11] != 49) continue;
+            u32 k; for (k = 0; k < 49 && b[j + 12 + k] == (k < 24 ? head[k] : old[k - 24]); k++) { }
+            if (k == 49) at = off + j;
+        }
+    }
+    p_fclose();
+    if (!at) return 0;
+    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+    int r = g9r_io_seek(at + 36) == 0 && g9r_io_write(neu, 25) == 25 ? 1 : -6;
     g9r_io_close();
     return r;
 }
@@ -442,7 +472,7 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     if (natpb >= 2 && !nat_pb_known()) {                       /* marked, with one change first (fresh clips only) */
         if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
         int r = 1;
-        if (natpb == 7) r = nat_pb_code(); else if (natpb >= 5) r = nat_pb_sizes();
+        if (natpb == 8) r = nat_pb_sps(); else if (natpb == 7) r = nat_pb_code(); else if (natpb >= 5) r = nat_pb_sizes();
         if (r > 0 && (natpb == 4 || natpb == 5)) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
             if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
             r = g9r_io_seek((u32)at + 1) == 0 && g9r_io_write(sz, 4) == 4 ? 1 : -6; g9r_io_close(); }
