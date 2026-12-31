@@ -621,6 +621,7 @@ static void nat_put(int on)                               /* the bits of nat_arm
  * 16 the log goes to A:\NATPLAY.LOG (text, one line per write; the whole text is rewritten at the start of playback,
  *    every second for 12 s and at each new report): after a freeze and a battery pull the PC shows every write that
  *    finished, the last line = the last moment NOVA's task could still write a file.
+ * 32 task snapshot to A:\NT*.LOG, see np_tasks below.
  * Every word is compared with its stock value first (a word nat bit 32 already holds is left alone); all go back when
  * the camera returns to recording live view. While bits 1 / 2 / 4 are in, a real 3328x2496 clip is the unknown size. */
 int natplay; static u32 np_in, np_own; static u8 np_ref;
@@ -663,6 +664,47 @@ static u32 np_val(const og_w *w)
     return v;
 }
 static char *np_hex(char *p, u32 v, int n) { while (n-- > 0) { *p++ = "0123456789abcdef"[v >> (4 * n) & 15]; } return p; }
+/* natplay bit 32: which firmware task is stuck. The tasks are ThreadX threads under a uITRON layer, one 0x144-byte
+ * block each from 0x1d204b4 (magic 'THRD'; fw.c task_alive uses the same table): +4 run count, +8 saved stack pointer,
+ * +0x30 ThreadX state, +0xd8 entry, +0xec uITRON state (2 ready, 4 waiting, 0x10 dormant), +0x100 wait factor (uITRON
+ * TTW: 1 sleep, 2 delay, 4 semaphore, 8 event flag, 0x10 / 0x20 data queue, 0x40 mailbox, 0x80 mutex), +0x104 the id of
+ * the object waited on, +0x108 its block (read in the 21 Dec RAM dump). In recording live view the run counts are
+ * noted once a second; 5 s and 11 s after playback starts every task that ran since, and is not dormant, is written:
+ *   <id> <ThreadX state> <uITRON state> <wait factor> <object id> <object> <run count> <entry> : <up to 8 words of
+ *   its saved stack that point into the firmware's code, top first = its call chain>
+ * to A:\NT<entry><snapshot><part>.LOG (entry A = the first time in playback since power-on, B the second, ...;
+ * snapshot 1 / 2; parts 0.. of up to 6 KB). A task stuck in a wait shows the same run count in both snapshots. */
+#define NP_TCB GA(0x1d20,0x4b4)
+#define NP_TN 224
+static u16 np_rc[NP_TN];
+static void np_tasks(int ent, int snap)
+{
+    extern char nova_scratch[];
+    static char fn[] = "a:\\NTA10.LOG";
+    char *p = nova_scratch; int part = 0;
+    for (u32 i = 0; i <= NP_TN; i++) {
+        u32 t = NP_TCB + i * 0x144u;
+        int last = i == NP_TN || p_peek32(t) != 0x54485244u;
+        if (!last) {
+            u32 rc = p_peek32(t + 4), sp = p_peek32(t + 8), k, c;
+            if ((u16)rc == np_rc[i] || p_peek32(t + 0xec) == 0x10) continue;
+            p = np_hex(p, i + 1, 2); *p++ = ' '; p = np_hex(p, p_peek32(t + 0x30), 1); *p++ = ' ';
+            p = np_hex(p, p_peek32(t + 0xec), 2); *p++ = ' '; p = np_hex(p, p_peek32(t + 0x100), 4); *p++ = ' ';
+            p = np_hex(p, p_peek32(t + 0x104), 4); *p++ = ' '; p = np_hex(p, p_peek32(t + 0x108), 8); *p++ = ' ';
+            p = np_hex(p, rc, 8); *p++ = ' '; p = np_hex(p, p_peek32(t + 0xd8), 8); *p++ = ' '; *p++ = ':';
+            u32 e = p_peek32(t + 0x10) + 1, nw = sp >= 0x02000000u && e < 0x04000000u && !(sp & 3) && sp < e ? (e - sp) / 4 : 0;
+            if (nw > 0xc0) nw = 0xc0;
+                for (k = 0, c = 0; k < nw && c < 8; k++) { u32 v = p_peek32(sp + 4 * k);
+                    if (v >= 0x20000u && v < 0x1030000u) { *p++ = ' '; p = np_hex(p, v, 7); c++; } }
+            *p++ = '\n';
+        }
+        if (last || p - nova_scratch > 6144 - 160 /* NOVA_SCRATCH (feat.h) */) {
+            fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap); fn[7] = (char)('0' + (part > 9 ? 9 : part));
+            p_file_write(fn, nova_scratch, (u32)(p - nova_scratch)); part++; p = nova_scratch;
+        }
+        if (last) break;
+    }
+}
 void natplay_tick(void)
 {
     extern int p_playback(void);
@@ -677,15 +719,23 @@ void natplay_tick(void)
             np_in = m; np_en = 0;
         } else if (m) np_in = m;                          /* refused: not tried again until the mode changes */
     }
+    if (natplay & 32) {
+        static u32 t_rc, t_pb; static u8 ent, snap, in;
+        u32 t = p_ticks();
+        if (!pb) { if (in) { in = 0; ent++; }
+            if (t - t_rc >= 1000) { t_rc = t; for (i = 0; i < NP_TN && p_peek32(NP_TCB + i * 0x144u) == 0x54485244u; i++) np_rc[i] = (u16)p_peek32(NP_TCB + i * 0x144u + 4); } }
+        else { if (!in) { in = 1; snap = 0; t_pb = t; }
+            if (snap < 2 && t - t_pb >= (snap ? 11000u : 5000u)) { snap++; np_tasks(ent, snap); } }
+    }
     if (!pb) { was = 0; return; }
     if (!(natplay & 16)) return;
     u32 now = p_ticks(), n = np_en;
     if (!was) { was = 1; seq = 0; t_log = now - 1000; seen = ~0u; }
     if ((seq < 12 && now - t_log >= 1000) || n != seen) {
-        static char lb[640]; static u32 ln; char *b, *p;
+        static char lb[640]; static u32 ln; char *p;
         if (!seq) ln = 0;
         if (ln > sizeof lb - 96) ln = sizeof lb - 96;       /* full: the last line is replaced */
-        b = p = lb + ln;
+        p = lb + ln;
         *p++ = 'N'; *p++ = 'P'; *p++ = ' '; p = np_hex(p, seq, 2); *p++ = ' '; p = np_hex(p, now, 8); *p++ = ' ';
         p = np_hex(p, np_ref ? 0xee : np_own, 2); *p++ = ' '; p = np_hex(p, n, 4);
         for (i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = np_hex(p, np_e[i][0], 8); *p++ = ':'; p = np_hex(p, np_e[i][1], 8); }

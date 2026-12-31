@@ -734,6 +734,29 @@ Tests for it, both keep the 2304x1728 picture:
 `natplay` bit 16 now keeps every line (the whole text is rewritten at each write, 640 bytes, the last line is replaced
 when full); the counters move before the write, so a write that never returns is not repeated.
 
+**Native playback 4, 31 Dec night (camera rounds on build 615b67bc; cause still NOT found).** `nat 47` + natpb 0: the
+clip carries 0x0c in tag 0x9d and is marked, and it freezes. So the size class in the file is not the cause. [camera]
+`nat 47` + natplay 24, 20 s wait: 12 log lines about 1.1 s apart, hooks in, no report. NOVA's task runs through the
+whole freeze and neither `0xe7b13c` nor `0xdfd9dc` is called: a firmware task waits for something that never comes;
+the system as a whole does not stop. [camera] Out so far: level, PANA size, tkhd / avc1 sizes, the three size lists in
+playback, the size code at record time.
+
+Probe for "which task waits, and where": `natplay` bit 32 (opengate.c `np_tasks`, NOT camera-tested). The tasks are
+ThreadX threads under a uITRON layer, one 0x144-byte block each from `0x1d204b4` (218 in the 21 Dec RAM dump): +4 run
+count, +8 saved stack pointer, +0x30 ThreadX state, +0xd8 entry, +0xec uITRON state (2 ready, 4 waiting, 0x10
+dormant), +0x100 wait factor (1 sleep, 2 delay, 4 semaphore, 8 event flag, 0x10 / 0x20 data queue, 0x40 mailbox,
+0x80 mutex), +0x104 object id, +0x108 object block. [dump] In recording live view NOVA notes every run count once a
+second; 5 s and 11 s after playback starts it writes every task that ran since and is not dormant:
+
+`<id> <ThreadX state> <uITRON state> <wait factor> <object id> <object> <run count> <entry> : <up to 8 code addresses from its saved stack, top first>`
+
+to `A:\NT<entry><snapshot><part>.LOG` (entry A = first time in playback since power-on, B = second; snapshot 1 / 2;
+parts of up to 6 KB). One power-on gives both sides of the compare: playback on a clip that plays (A), then on the
+2304x1728 clip (B). A task that is in B with a wait and call chain it does not have in A, with the same run count in
+B1 and B2, is the stuck one; its code addresses name the function. The stack layout of a saved task was not checked
+on a camera (the dump's stacks are empty), so the chain is a scan of the first 192 stack words for values inside the
+firmware's code range and can hold a stray data word.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
