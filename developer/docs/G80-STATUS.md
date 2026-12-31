@@ -992,6 +992,46 @@ Probe 13 + fix candidates (natplay now 0 - 511; NOT camera-tested):
 All words are compared with their stock values before the write and go back in recording live view. The picture in
 the file is not changed by any of this.
 
+**Native playback 14, 1 Jan (no freeze any more with the format fix; the height 1552 comes from a codec register;
+fix candidate for it built, NOT camera-tested).**
+
+Round of build `1888c2f9` (natplay 192 = probe + bit 128), logs and clip in
+`developer/out/clips_20261231/nt_round10/`:
+
+- Entry A (3840x2160 clip P1090653) plays. Entry B (new 2304x1728 clip P1090666, marked `48 00`): no freeze, the
+  thumbnail shows with the toast "This motion image cannot be played". [camera]
+- B gets the frame class now (slot 03 first caller `0xefd0a4`), the picture stage runs (interrupt sources 3: 7, 5: 2,
+  6: 10, 8: 2) and the decoder is opened twice. [camera]
+- `F` lines of B: the first format (source filter, chain `0xfed270` / `0xfed55c`) says 0x900 x 0x6c0, scan `0x100002`,
+  rate 0xbb5; so the height in the format was 1728 all along, only the scan was wrong. Fix count 1. A has scan
+  `0x100001`, rate 0x95d. [camera] Format + 0x50 is the frame rate x 100 (`0xfed0d8`): the camera takes the 2304x1728
+  clip for 29.97 with two fields a picture, the file's sequence header says 24p frames. [disasm][file] Who writes
+  that rate and scan into the stream record (player set-up `0xf90248`, record + 0x128 = rate code) is NOT found.
+- The method 15 record of B still says 0x900 x 0x610. [camera]
+
+Where 0x610 comes from [disasm]: unit method 19 (`0xef7ee4`) calls the library (`0x1a9f24` -> `0x1b03aa`), which reads
+the stream stage's registers (core 0 `0x7c068000`, core 1 `0x7c078000`): + 0x108 high byte = macroblock columns - 1,
+low byte = rows - 1; + 0x1ba bit 13 = two fields. Method 19 puts them in its result record (+ 0x48 scan, + 0x4c width,
++ 0x50 height). `0xe480cc` copies width and height of core 0's record to the decoder core (+ 0x24, + 0x28), and the
+frame class hands them to unit method 15 (`0xefcfc0`). So the register's low byte was 0x60 (97 rows) where the file
+says 108 rows (`avcC` sequence header read again by hand: 144 x 108 macroblocks, frames only; the first sample holds
+no second sequence header). [file] The order of calls in the log is 14 (stream set-up), 19, 15, and only later 16
+(stream start). The only code that writes register + 0x108 is the encoder's open (`0xd6e730` -> library `0x1a979c` ->
+`0x1b333a`, from the size it is opened with). [disasm] Two explanations are open: (a) the stream stage reads the
+sequence header itself and comes to 97 rows, (b) the register still holds what the encoder's open wrote for the
+recording before. NOT decided; the next round reads the registers and plays the 2304x1728 clip once before any
+recording of that power-on, which tells (a) from (b).
+
+Probe 14 + fix candidate (natplay now 0 - 1023; NOT camera-tested; the interrupt source counts are gone for room):
+
+| Bit | What |
+|---|---|
+| 64 | as probe 13 without the `I` lines, plus line `Q<core>` in the NE file: fix count, then register + 0x108 / + 0x1ba when method 14 returns, then when method 19 returns + 0x108 / + 0x1ba, + 0x06 / + 0x08, + 0x16 / + 0x13c, + 0x13e, the record's words 0, 1, 0x12 (scan), 0x13 (width), 0x14 (height as read), 0x15, and the record's address (two registers a word, the second in the high half) |
+| 512 (needs 64) | fix candidate: when method 19 returns, a record with width 0x900 and height 0x610 gets height 0x6c0; no other record is touched, so other clips play as stock |
+
+Nothing in firmware code is patched for bit 512 (it works in the method 19 stub of bit 64). The picture in the file
+is not changed by any of this.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
