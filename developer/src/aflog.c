@@ -14,9 +14,6 @@
 #define R32(a) (*(volatile u32 *)(a))
 int p_recording(void); void feat_note(const char *m, u32 ms);
 void afp_off(void);
-static volatile u8 fpr_run; static u8 fpr_st; static u32 fpr_c; static const char *fpr_w;   /* face log: 1 = the normal logger is off (the face log sampler owns the buffer); state (see fpr_tick); colour and word of the big text band (big_say) */
-#define FL_NV 46                                                   /* face log: halfwords a sample (groups FL_GN) */
-static const u8 FL_GN[8] = {4, 5, 8, 8, 8, 6, 6, 1}; static u16 fl_v[FL_NV];              /* box | ptr lo, ptr hi, count, flags lo, flags hi | entry 0 | entry 1 | entry 2 | 0x1d993b0.. | ..0x1d993c8 | lens */
 /* ---- BIG TEXT (AF test build, 2 Jan 2027). Owner at 1 m: the chip / toast text is too small, a colour alone is too much to
  * remember. big_say shows one to three short words in 5x7 block letters, each letter 50 x 77 px, centred on a 720 x 89
  * band of one colour across the middle of the screen (letters black on a light band, white on a dark one). ONE HUD
@@ -27,13 +24,13 @@ static const u8 FL_GN[8] = {4, 5, 8, 8, 8, 6, 6, 1}; static u16 fl_v[FL_NV];    
 #define BIG_SY 11                                                  /* px per font row */
 #define BIG_M  6                                                   /* band rows above / below the letters */
 #define BIG_H  (7 * BIG_SY + 2 * BIG_M)                            /* 89: 720 x 89 <= HUD_MAX_AREA */
-static const char BIG_L[] = "ABCDEFGHIKLNORSTUVW";
+static const char BIG_L[] = "ABCDEFGHIKLNORSTUVWP";
 static const u8 BIG_G[] = {                                        /* 5 columns a letter, bit 0 = top row */
     0x7e, 0x09, 0x09, 0x09, 0x7e, 0x7f, 0x49, 0x49, 0x49, 0x36, 0x3e, 0x41, 0x41, 0x41, 0x22, 0x7f, 0x41, 0x41, 0x41, 0x3e,
     0x7f, 0x49, 0x49, 0x49, 0x41, 0x7f, 0x09, 0x09, 0x09, 0x01, 0x3e, 0x41, 0x49, 0x49, 0x7a, 0x7f, 0x08, 0x08, 0x08, 0x7f,
     0x00, 0x41, 0x7f, 0x41, 0x00, 0x7f, 0x08, 0x14, 0x22, 0x41, 0x7f, 0x40, 0x40, 0x40, 0x40, 0x7f, 0x02, 0x04, 0x08, 0x7f,
     0x3e, 0x41, 0x41, 0x41, 0x3e, 0x7f, 0x09, 0x19, 0x29, 0x46, 0x46, 0x49, 0x49, 0x49, 0x31, 0x01, 0x01, 0x7f, 0x01, 0x01,
-    0x3f, 0x40, 0x40, 0x40, 0x3f, 0x1f, 0x20, 0x40, 0x20, 0x1f, 0x3f, 0x40, 0x38, 0x40, 0x3f };
+    0x3f, 0x40, 0x40, 0x40, 0x3f, 0x1f, 0x20, 0x40, 0x20, 0x1f, 0x3f, 0x40, 0x38, 0x40, 0x3f, 0x7f, 0x09, 0x09, 0x09, 0x06 };
 static hud_elem *big_e; static const char *volatile big_w = "";
 u32 big_row(u32 *d, int w, int r, u32 solid, u32 hsh, u32 *a)      /* compositor / NOVA's task (hud.c rows_write): one row of the band */
 {
@@ -73,7 +70,7 @@ void big_say(const char *w, u32 bg)                                /* NOVA's tas
  *   g <frames> <ms>              frames not logged
  *   ! search start|stop ...      with dfd <areas with a DFD value> <min> <max> <S+0x754>, stop adds pos and target S+0x4a
  *   p <peak>:<state> x 49        R+6 / R+0 of the 7x7 areas at search stop */
-#define AFL_CAP 0x5200u                                            /* 2 Jan: 0x5400 -> 0x5200 for big_say (face log: paced to fit 31 s of steps); before: 0x3c00 -> 0x5400 (the #7 code is out): about 40 s of recording at about 530 bytes a second (worst rc17log clips, AFLOG71 / 80); guided v3 clips are about 33 s (17.5 KB) */
+#define AFL_CAP 0x5000u                                            /* 3 Jan: 0x5200 -> 0x5000 for the face trigger test (a guided clip writes about 8 KB); 2 Jan: 0x5400 -> 0x5200 for big_say (face log: paced to fit 31 s of steps); before: 0x3c00 -> 0x5400 (the #7 code is out): about 40 s of recording at about 530 bytes a second (worst rc17log clips, AFLOG71 / 80); guided v3 clips are about 33 s (17.5 KB) */
 #define AFL_ROOM 480u
 #define AFL_W ((0x1dfd21u << 4) | 8)                               /* wobble work struct */
 #define AFL_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state */
@@ -149,57 +146,75 @@ static void afl_notes(void)
     for (int k = 0; k < 2; k++) if (afl_nt[k].pend && afl_len + AFL_ROOM + 16u <= AFL_CAP) {
         afl_nt[k].pend = 0; afl_cur = afl_len; afl_b(0xf8 + (u32)k); for (int i = 0; i < 12; i++) afl_b(afl_nt[k].d[i]); afl_len = afl_cur; }
 }
-/* ---- FACE LOG (test), 2 Jan 2027: step 2 of docs/AF-FACE-DISTANCE.md. NOT camera-tested. Replaces the Face probe (its
- * 2 MB RAM snapshots took about 6.9 s each; rc22 found the face box lead below). Reads only: no firmware word is written.
- * Row Face log (test) Off / On (Off at every power-on). With the menu closed NOVA shows ten steps in big letters (fpr_tick,
- * FL_SQ) with a toast, no recording. Steps 1..9 are logged: every lens-task frame (about 60 a second) may take a sample,
- * at most one per 30 ms (30 a second). Pacing: while the buffer is ahead of FL_USE * elapsed / FL_T a sample stores
- * only the box and the lens (0xfb, B line: the other groups are not compared, their values are stale), so the box keeps
- * its rate and 31 s of steps fit. If the lens task does not call for 150 ms, NOVA's task takes the samples instead
- * (one-way switch; S line sampler 2). A sample = FL_NV halfwords (fl_read); only changed halfwords are stored:
- *   0xfd step sampler tick(u32)                          step start; the next sample is stored whole
- *   0xfc / 0xfb dt gmask {hwmask changed-halfwords}..    dt = ms since the last stored record (255 = 255 or more);
- *                                                        gmask bit g = group g (FL_GN) follows; hwmask bit j = halfword j
- * A sample with no change is stored only 200 ms after the last record (gmask 0). Text (afl_write): S, L and B lines. */
-#define FL_BOX  ((0x1da29eu << 4) | 4)                             /* u16 x0 y0 x1 y1 (FFFF = none), rc22 face box lead */
-#define FL_PTR  ((0x1da29eu << 4) | 0xc)                           /* pointer to a list object (u16 count +0, flags +8, 188-byte entries from +0x10) */
-#define FL_REC  (0x1d993bu << 4)                                   /* 24 bytes 0x1d993b0..0x1d993c8 (weaker lead) */
-#define FL_LENS (RK_G + 0x192u)                                    /* 0x20bad4e: lens position under AF (23 Dec) */
-#define FL_T    31000u                                             /* ms of logged steps (FL_SQ 1..9) */
-#define FL_USE  (AFL_CAP - 1024u)
-static volatile u8 fl_step, fl_who = 1, fl_lt;                     /* logged step 1..9 (0 none); sampler 1 lens task / 2 NOVA's task; lens-task calls */
-static u8 fl_ls, fl_full; static u32 fl_t0, fl_lw, fl_st;
-static void fl_read(u16 *v)
+/* ---- FACE TRIGGER (test), 3 Jan 2027: stage B of docs/AF-FACE-DISTANCE.md. NOT camera-tested. Lens task (afl_frame),
+ * while recording, one sample a lens frame but at most one per 28 ms (30 a second at 60 AF frames, 25 at 50): eye
+ * distance d = |A.x - B.x| of the eye record FT_REC (six u32: 1, A.x, A.y, B.x, B.y, 1 on a ~256 grid; FFFFFFFF = no
+ * face; d < 10 = one eye = no sample). A dropout keeps the state, 1 s without a face resets it.
+ * d_ref = mean of the raw d while AF is settled: M+0 is 1 or 4 and the lens within FT_BAND of its anchor for 0.5 s (at
+ * least 8 samples), 1 s after the last trigger. Any search (M+0 == 3, ours or the camera's) drops d_ref.
+ * Trigger: the median of the last 3 samples FT_N times in a row more than 6 % (at least 3 units) above d_ref = nearer,
+ * or 9 % (at least 4) below = farther (Canon's 1.5x for a turning head); at d 35 that is 3 / 4 units against a still-face
+ * sd of about 1. With row Face trigger (test) On (and focus not MF) the video monitor's low-contrast count W+0x26 is then
+ * set to W+0x16 + 1 at each sample while M+0 == 1 and the mode word is 0x2004, until the search starts; 600 ms of
+ * monitor time (M+0 == 1) without a search = a failed try, d_ref stays, a new try after 1 s, d_ref again after 3 tries.
+ * Lever (disassembly): the monitor 0x169bca runs in 0x274cf6 (via 0x16c2a8 / 0x16a422 / 0x16a124), the function whose
+ * tail call 0x275416 is the Rack focus hook: same task, before this code, so no race. It adds 1 to W+0x26 when the
+ * contrast is under its lock level and zeroes it when not (0x169dc8 / 0x169dd0), then starts the full search (area state
+ * 7) when W+0x26 > W+0x16 (0x169f48): the forced value starts a search at the next low-contrast monitor pass; a sharp
+ * pass clears it. Direction stays the camera's.
+ * Record 0xfa dt d d_ref W+0x26 W+0x16 W+0x22 (M+0 | ev << 4) lens(u16); d = raw (0 = no face), W+0x26 read before
+ * NOVA's write (0 = cleared by the monitor, W16+1 = monitor not run since, W16+2 = counted); ev 1 / 2 trigger nearer /
+ * farther (forced), 7 / 8 the same with the row Off (logged only), 3 search started while forcing, 4 no search in 600 ms,
+ * 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref. */
+#define FT_REC  (0x1d993bu << 4)                                   /* eye points (face log round, rc23log) */
+#define FT_LENS (RK_G + 0x192u)                                    /* 0x20bad4e: lens position under AF (23 Dec) */
+#define FT_AREA (AFL_W - 0x88)                                     /* mode word 0x1dfd190: 0x2004 = video AF while recording */
+#define FT_N    3
+#define FT_BAND 150                                                /* lens units: wobble (about 100 peak to peak) is still "settled" */
+int ft_on;                                                         /* row Face trigger (test): 0 Off / 1 On (Off at power-on) */
+static volatile u8 ft_run;                                         /* guided test runs: the normal frame logger is off */
+static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt; static signed char ft_k; static u16 ft_anc, ft_sum; static u32 ft_st, ft_lw, ft_seen, ft_tr, ft_at;
+static int ft_med(void) { int a = ft_m[0], b = ft_m[1], c = ft_m[2], lo = a < b ? a : b, hi = a < b ? b : a; return hi < c ? hi : lo > c ? lo : c; }
+static void ft_frame(u32 now)                                      /* lens task, every frame */
 {
-    u32 p = R32(FL_PTR); int ok = p >= (0x100u << 16) && p < (0x3ffu << 16) && !(p & 3);   /* plausible RAM, 4-aligned */
-    for (int i = 0; i < 4; i++) v[i] = R16(FL_BOX + 2u * i);
-    v[4] = (u16)p; v[5] = (u16)(p >> 16);
-    v[6] = ok ? R16(p) : 0; v[7] = ok ? R16(p + 8) : 0; v[8] = ok ? R16(p + 10) : 0;
-    for (u32 e = 0; e < 3; e++) for (u32 j = 0; j < 8; j++) v[9 + e * 8 + j] = ok ? R16(p + 0x10 + e * 188u + 2u * j) : 0;
-    for (u32 i = 0; i < 12; i++) v[33 + i] = R16(FL_REC + 2u * i);
-    v[45] = R16(FL_LENS);
-}
-static void fl_sample(int who, u32 now)                            /* the sampler's task only (fl_who) */
-{
-    int s = fl_step; u16 v[FL_NV]; u32 gm = 0, dt;
-    if (!s || fl_who != who || afl_busy || afl_len + 112u > AFL_CAP) return;
-    if (s != fl_ls) { fl_ls = (u8)s; fl_full = 1; afl_cur = afl_len; afl_b(0xfd); afl_b((u32)s); afl_b((u32)who); afl_h(now); afl_h(now >> 16); afl_len = afl_cur; fl_lw = now; }
-    if (now - fl_st < 30u) return;
-    int lo = !fl_full && afl_len * FL_T > FL_USE * (now - fl_t0 + 500u);   /* ahead of the budget: box and lens only (B line) */
-    fl_st = now; fl_read(v); dt = now - fl_lw;
-    afl_cur = afl_len + 3;
-    for (int g = 0, i = 0; g < 8; i += FL_GN[g++]) {
-        u32 m = 0, at = afl_cur++;
-        for (int j = 0; j < FL_GN[g]; j++) if (fl_full || (!(lo && g % 7) && v[i + j] != fl_v[i + j])) { m |= 1u << j; fl_v[i + j] = v[i + j]; afl_h(v[i + j]); }
-        if (m) { afl_buf[at] = (u8)m; gm |= 1u << g; } else afl_cur = at; }
-    if (!gm && dt < 200u) return;
-    afl_buf[afl_len] = lo ? 0xfb : 0xfc; afl_buf[afl_len + 1] = (u8)(dt > 255u ? 255u : dt); afl_buf[afl_len + 2] = (u8)gm;
-    afl_len = afl_cur; fl_lw = now; fl_full = 0;
+    if (!p_recording()) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_force = 0; ft_try = 0; ft_at = now; ft_cnt = 0; ft_sum = 0; return; }
+    if (now - ft_st < 28u) return;
+    ft_st = now;
+    u32 ax = R32(FT_REC + 4), bx = R32(FT_REC + 12), w26 = R16(AFL_W + 0x26); int d = (int)(ax > bx ? ax - bx : bx - ax), ok = ax < 1024u && bx < 1024u && d >= 10;
+    int ms = R8(AFL_M), lens = R16(FT_LENS), w16 = R16(AFL_W + 0x16), ev = 0, dl = lens - ft_anc;
+    if (dl < 0) dl = -dl;
+    if ((ms != 1 && ms != 4) || dl > FT_BAND) { ft_anc = (u16)lens; ft_at = now; ft_cnt = 0; ft_sum = 0; }
+    if (ok) { ft_seen = now; ft_m[ft_mi] = (u8)(d > 255 ? 255 : d); ft_mi = ft_mi >= 2 ? 0 : ft_mi + 1; if (ft_n < 3) ft_n++; }
+    else if (now - ft_seen > 1000u && (ft_ref || ft_n)) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_try = 0; ev = 6; }
+    if (ms == 3) { if (ft_force) ev = 3; else if (ft_ref) ev = 9; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; }
+    else if (ft_force) {
+        if (!ft_on) ft_force = 0;
+        else if (ms != 1) ft_tr = now;                             /* 600 ms of monitor time (a hold M+0 == 4 can last 2-4 s) */
+        else if (now - ft_tr > 600u) { ft_force = 0; ev = 4; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; } }
+        else if (R16(FT_AREA) == 0x2004 && w16 && w16 < 250 && w26 <= (u32)w16) R16(AFL_W + 0x26) = (u16)(w16 + 1);
+    } else if (ok && ft_n == 3 && now - ft_tr >= 1000u) {
+        if (!ft_ref) { if (ft_cnt < 200) { ft_cnt++; ft_sum = (u16)(ft_sum + d); }
+            if (now - ft_at >= 500u && ft_cnt >= 8) { ft_ref = (u8)((ft_sum + ft_cnt / 2) / ft_cnt); ev = 5; } }
+        else { int df = ft_med() - ft_ref, tn = ft_ref * 6 / 100, tf = ft_ref * 9 / 100, s;
+            if (tn < 3) tn = 3; if (tf < 4) tf = 4;
+            s = df > tn ? 1 : df < -tf ? -1 : 0;
+            ft_k = (signed char)(!s ? 0 : (s > 0) == (ft_k > 0) && ft_k ? ft_k + s : s);
+            if (ft_k >= FT_N || ft_k <= -FT_N) { ev = ft_k > 0 ? 1 : 2; ft_k = 0; ft_tr = now;
+                if (ft_on && R8(RK_MODE) != 3) ft_force = 1; else { ev += 6; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; } } } }
+    }
+    if (!ft_run && !ft_on) return;                                 /* logged in the guided test and with the row On */
+    if (afl_busy || afl_len + AFL_ROOM > AFL_CAP) { if (!afl_busy) afl_full = 1; afl_drop++; return; }
+    afl_notes();
+    u32 dt = now - ft_lw, w22 = R16(AFL_W + 0x22); ft_lw = now; afl_cur = afl_len;
+    if (afl_tneed || dt > 255u) { afl_tneed = 0; afl_b(0xf5); afl_h(now); afl_h(now >> 16); dt = 0; }
+    afl_b(0xfa); afl_b(dt); afl_b(ok ? (u32)(d > 255 ? 255 : d) : 0); afl_b(ft_ref); afl_b(w26 > 255 ? 255 : w26); afl_b(w16 > 255 ? 255 : (u32)w16);
+    afl_b(w22 > 255 ? 255 : w22); afl_b((u32)(ms & 15) | (u32)ev << 4); afl_h((u32)lens);
+    afl_len = afl_cur; afl_last = now;
 }
 void afl_frame(void)                                              /* lens task, every frame (feat.c rack_lens_tick) */
 {
     u32 now = p_ticks(), dt = now - afl_pt; afl_pt = now;
-    if (fpr_run) { fl_lt++; fl_sample(1, now); afl_tneed = 1; return; }   /* face log: its samples only */
+    ft_frame(now); if (ft_run) return;                             /* guided face trigger test: its samples only */
     u32 ph = R32(RK_G + 0x660), rq = (R32(RK_G + 0x628) | R32(RK_G + 0x62c)) != 0, rec = p_recording() != 0;
     int pos = R16(RK_POS), ms = R8(AFL_M), sr = ms == 3 || rq, mv = pos - afl_ppos;   /* round 1: M+0 == 3 is the search; G+0x660 stayed 4 */
     if (mv < 0) mv = -mv;
@@ -250,13 +265,14 @@ static void afl_d(int v) { *afl_p++ = ' '; if (v < 0) { *afl_p++ = '-'; v = -v; 
 static void afl_x(u32 v, int n) { while (n-- > 0) *afl_p++ = "0123456789abcdef"[v >> (4 * n) & 15]; }
 static void afl_eol(void) { *afl_p++ = '\n'; if (afl_p - nova_scratch > NOVA_SCRATCH - 512) afl_fl(); }
 static void afl_k(u32 a, u32 n) { afl_s("K "); afl_x(a, 5); *afl_p++ = ':'; for (u32 i = 0; i < n; i++) { if (i && !(i & 31)) { afl_eol(); afl_s("  "); } *afl_p++ = ' '; afl_x(R16(a + 2 * i), 4); } afl_eol(); }
+static u8 ftg_st, ftg_clip;                                        /* guided face trigger test: state (ftg_tick), clip 0..3 */
 static int afl_write(const char *path, u32 len, u32 now)
 {
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 12 facelog t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# S step sampler ms | L/B dt box|ptr,count,flags|e0|e1|e2|1d993b0|1d993bc|lens (hex; see G80-STATUS)"); afl_eol();
+    afl_s("AFLOG 13 facetrig clip"); afl_d(ftg_st >= 2 && ftg_st < 6 ? ftg_clip + 1 : 0); afl_s("/4 trig"); afl_d(ft_on); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("# F dt d dref w26 w16 w22 M ev lens; G cue clip ms (see G80-STATUS)"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -283,10 +299,7 @@ static int afl_write(const char *path, u32 len, u32 now)
                                   *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 1]); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 4] | b[i + 5] << 8);
                                   *afl_p++ = ':'; afl_x(b[i + 6] | b[i + 7] << 8 | b[i + 8] << 16 | (u32)b[i + 9] << 24, 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 10] | b[i + 11] << 8);
                                   if (afl_p - nova_scratch > NOVA_SCRATCH - 512) afl_fl(); } }
-        else if (t == 0xfc || t == 0xfb) { u16 *fv = fl_v; u32 gm = b[i + 1]; afl_s(t == 0xfc ? "L" : "B"); afl_d(b[i]); i += 2;   /* face log sample: changed halfwords into fl_v (the sampler is idle; a step starts with a whole sample) */
-                              for (int g = 0, n = 0; g < 8; n += FL_GN[g++]) { u32 m = gm >> g & 1u ? b[i++] : 0; afl_s(" |");
-                                  for (int j = 0; j < FL_GN[g]; j++) { if (m >> j & 1u) { fv[n + j] = (u16)(b[i] | b[i + 1] << 8); i += 2; } *afl_p++ = ' '; afl_x(fv[n + j], 4); } } }
-        else if (t == 0xfd) { afl_s("S"); afl_d(b[i]); afl_d(b[i + 1]); afl_d((int)(b[i + 2] | b[i + 3] << 8 | b[i + 4] << 16 | (u32)b[i + 5] << 24)); i += 6; }
+        else if (t == 0xfa) { afl_s("F"); for (int k = 0; k < 6; k++) afl_d(b[i + k]); afl_d(b[i + 6] & 15); afl_d(b[i + 6] >> 4); afl_d(b[i + 7] | b[i + 8] << 8); i += 9; }   /* face trigger sample */
         else if (t == 0xf8) { afl_s("G"); afl_d(b[i]); afl_d(b[i + 1]); afl_d((int)(b[i + 2] | b[i + 3] << 8 | b[i + 4] << 16 | (u32)b[i + 5] << 24)); i += 12; }
         else if (t == 0xf9) { afl_s("T"); for (int k = 0; k < 12; k++) afl_d(b[i + k]); i += 12; }
         else if (t == 0xf6) { afl_s("k"); afl_d(b[i]); afl_d(b[i + 1] | b[i + 2] << 8); afl_d(b[i + 3] | b[i + 4] << 8); i += 5; }
@@ -299,11 +312,11 @@ static int afl_write(const char *path, u32 len, u32 now)
     return afl_err ? -1 : 0;
 }
 static void afl_fn(char *f, int n) { f[8] = (char)('0' + n / 100); f[9] = (char)('0' + n / 10 % 10); f[10] = (char)('0' + n % 10); }
-static void fpr_tick(u32 now); static u32 afl_tw;               /* last write try (fpr_tick delays the write at DONE) */
+static void ftg_tick(u32 now); static u32 ftg_c; static const char *ftg_w;   /* guided test; colour and word of the big text band */
 void afl_tick(void)                                               /* NOVA's task */
 {
-    fpr_tick(p_ticks());
-    big_say(fpr_st >= 2 ? fpr_w : 0, fpr_c);                        /* face log: big word on its colour band */
+    ftg_tick(p_ticks());
+    big_say(ftg_st >= 2 ? ftg_w : 0, ftg_c);                        /* guided test: big word on its colour band */
     static int no = -1, told; static char fn[] = "a:\\AFLOG000.TXT";   /* 3 digits (rc23log: with AFLOG00..98 on the card every file went to AFLOG99 and the next write overwrote the face log) */
     u32 now = p_ticks(), len = afl_len;
     if (afl_full && !told) { told = 1; feat_note("AF log full: stop recording", 3000); }
@@ -315,9 +328,8 @@ void afl_tick(void)                                               /* NOVA's task
         afl_fn(fn, pn);
         if (pn >= 999 || p_file_read(fn, &c, 1) < 1) no = pn; else pn++;
         return; }
-    if (fpr_run && fpr_st >= 2 && fpr_st < 11) return;              /* face log steps: its records stay in the buffer (written at DONE) */
-    if (now - afl_tw < 1000u) return;
-    if (!fpr_run && now - afl_last < 1500u && len < AFL_CAP * 3u / 4u) return;
+    static u32 afl_tw; if (now - afl_tw < 1000u) return;           /* last write try */
+    if (now - afl_last < 1500u && len < AFL_CAP * 3u / 4u) return;   /* 1.5 s after the last record (also after a clip: the camera finishes its file first) */
     afl_tw = now;
     if (!nova_fs_ok()) return;
     afl_fn(fn, no);
@@ -330,16 +342,15 @@ void afl_tick(void)                                               /* NOVA's task
       if (!r || !nf) feat_note(m, 2500);                           /* a failure is said once; the write is tried again every second */
       nf = r != 0; }
 }
-/* face log steps (NOVA's task): fpr_st 0 idle, 1 log flush, 2..10 steps 1..9 (logged), 11 DONE (the AFLOG file is written,
- * SAVING until then), then the row goes Off. A recording stops it. Words: 11 letters at most, letters of BIG_L. */
-static const u32 FL_COL[5] = { HUD_PX(0, 90, 255, 255), HUD_PX(255, 220, 0, 255), HUD_PX(255, 0, 200, 255), HUD_PX(255, 255, 255, 255), HUD_PX(0, 200, 0, 255) };   /* blue seated / sit back, yellow lean in, magenta slide, white face out, green done */
-static const struct { const char *w; u8 c, s; } FL_SQ[10] = {      /* big word, then after its 0 the toast; colour FL_COL; seconds */
-    {"SIT STILL\0Sit still, face the camera", 0, 4}, {"LEAN SLOW\0Lean in slowly over 4 s", 1, 4},
-    {"BACK SLOW\0Sit back slowly over 4 s", 0, 4}, {"LEAN FAST\0Lean in fast, then hold", 1, 3},
-    {"BACK FAST\0Sit back fast, then hold", 0, 3}, {"SLIDE LEFT\0Slide to your left", 2, 3},
-    {"SLIDE RIGHT\0Slide to your right", 2, 3}, {"LEAVE SEAT\0Leave the seat, out of view", 3, 4},
-    {"RETURN\0Come back and sit down", 0, 3}, {"DONE\0Face log done. Card to PC", 4, 20} };
-int fpr_on;                                                        /* row: 0 Off / 1 On */
+/* guided face trigger test (NOVA's task, afl_tick): row Guided face trigger On, menu closed. Four clips: 1 Off, 2 On,
+ * 3 Off, 4 On (row Face trigger (test) set by the test). ftg_st 0 idle, 1 old log written first, 2 PRESS REC, 3 recording
+ * (cues from the record start, G line each), 4 SAVING until this clip's AF log file is written, 5 DONE 20 s, then both
+ * rows Off. Words: 11 letters at most, letters of BIG_L; toasts 30 characters at most. */
+static const u32 FT_COL[6] = { HUD_PX(0, 90, 255, 255), HUD_PX(255, 220, 0, 255), HUD_PX(255, 0, 0, 255), HUD_PX(255, 255, 255, 255), HUD_PX(255, 0, 200, 255), HUD_PX(0, 200, 0, 255) };   /* blue sit back / still, yellow lean in, red stop, white press rec, magenta saving, green done */
+static const struct { const char *w; u8 c, s; } FT_CUE[5] = {      /* big word, then after its 0 the toast; colour FT_COL; cue ends at s seconds */
+    {"SIT BACK\0Sit back and hold still", 0, 3}, {"SIT STILL\0Sit still, face the camera", 0, 10}, {"LEAN IN\0Lean in now and hold", 1, 16},
+    {"SIT BACK\0Sit back now and hold", 0, 22}, {"STOP REC\0Stop recording now", 2, 255} };
+int ftg_on;                                                        /* row Guided face trigger: 0 Off / 1 On */
 static void fpr_say(const char *t, u32 now)                        /* feat_note refuses the same text within 5 s: every other send has a trailing space */
 {
     static u32 lt; static const char *lp; static u8 alt; char m[32]; int i = 0;
@@ -348,26 +359,27 @@ static void fpr_say(const char *t, u32 now)                        /* feat_note 
     while (t[i] && i < 30) { m[i] = t[i]; i++; } if (alt) m[i++] = ' '; m[i] = 0;
     feat_note(m, 3000);
 }
-static void fpr_tick(u32 now)                                      /* NOVA's task (afl_tick) */
+static void ftg_tick(u32 now)
 {
-    static u32 t0, lt; static u8 lk;
-    if (!fpr_on) { if (fpr_st) { fpr_st = 0; fpr_run = 0; fl_step = 0; } return; }
-    if (fpr_st && fpr_st < 11 && p_recording()) { fpr_st = 0; fpr_run = 0; fl_step = 0; fpr_on = 0; feat_note("Face log stopped: recording", 3000); return; }
-    if (!fpr_st) { if (menu_is_open() || p_recording()) return; fpr_st = 1; fpr_run = 1; t0 = now; return; }
-    if (fpr_st == 1) { if (afl_len && now - t0 < 5000u) return;   /* the log buffer is written first (afl_tick) */
-        fl_ls = 0; fl_who = 1; lk = fl_lt; fl_t0 = t0 = lt = now; fpr_st = 2; }
-    int k = fpr_st - 2, sv = k == 9 && afl_len;
-    if (k < 9) { fl_step = (u8)(k + 1);
-        if (fl_who == 2) fl_sample(2, now);
-        else if (fl_lt != lk) { lk = fl_lt; lt = now; } else if (now - lt >= 150u) fl_who = 2; }   /* the lens task is silent: NOVA's task samples */
-    else fl_step = 0;
-    const char *w = FL_SQ[k].w, *t = w; while (*t++) ;
-    fpr_c = sv ? HUD_PX(255, 0, 0, 255) : FL_COL[FL_SQ[k].c]; fpr_w = sv ? "SAVING" : w;
-    fpr_say(sv ? "Saving log, wait" : t, now);
-    if (now - t0 >= FL_SQ[k].s * 1000u) { t0 = now; if (++fpr_st == 11) { fl_step = 0; afl_tw = now; }   /* SAVING shows about 1 s before the write blocks this task */ if (fpr_st == 12) { fpr_st = 0; fpr_run = 0; fpr_on = 0; } }
+    static u32 t0; static u8 cue; static char pr[] = "Clip 1/4: press record";
+    const char *w, *t;
+    if (!ftg_on) { if (ftg_st) { ftg_st = 0; ft_run = 0; ft_on = 0; } return; }
+    if (!ftg_st) { if (menu_is_open() || p_recording()) return; ftg_st = 1; ft_run = 1; ftg_clip = 0; t0 = now; return; }
+    if (ftg_st == 1) { if (afl_len && now - t0 < 5000u) return; ftg_st = 2; }   /* the log buffer is written first (afl_tick) */
+    if (ftg_st == 2) { ft_on = ftg_clip & 1; if (p_recording()) { ftg_st = 3; t0 = now; cue = 0xff; } }
+    if (ftg_st == 3 && !p_recording()) { ftg_st = 4; t0 = now; }
+    if (ftg_st == 2) { pr[5] = (char)('1' + ftg_clip); w = "PRESS REC"; t = pr; ftg_c = FT_COL[3]; }
+    else if (ftg_st == 3) { u32 sec = (now - t0) / 1000u; int q = 0; while (q < 4 && sec >= FT_CUE[q].s) q++;
+        if (q != cue) { u8 d[12] = { (u8)q, (u8)(ftg_clip + 1), (u8)now, (u8)(now >> 8), (u8)(now >> 16), (u8)(now >> 24) }; cue = (u8)q; afl_note(0, d); }
+        w = FT_CUE[q].w; t = w; while (*t) t++; t++; ftg_c = FT_COL[FT_CUE[q].c]; }
+    else if (ftg_st == 4) { w = "SAVING"; t = "Saving log, wait"; ftg_c = FT_COL[4];
+        if (!afl_len && now - t0 >= 1500u) { if (++ftg_clip < 4) ftg_st = 2; else { ftg_st = 5; t0 = now; } } }
+    else { w = "DONE"; t = "Test done. Card to PC"; ftg_c = FT_COL[5];
+        if (now - t0 >= 20000u) { ftg_on = 0; ft_on = 0; ftg_st = 0; ft_run = 0; return; } }
+    ftg_w = w; fpr_say(t, now);
 }
 void afst_off(void);
-void afs_off(void) { fpr_on = 0; fpr_st = 0; fpr_run = 0; fl_step = 0; afp_off(); afst_off(); }   /* power-off screen (ovl.c off_tick) */
+void afs_off(void) { ftg_on = 0; ftg_st = 0; ft_run = 0; ft_on = 0; ft_force = 0; afp_off(); afst_off(); }   /* power-off screen (ovl.c off_tick) */
 /* ---- AF NEAR PICK: test rows and log (the Fn, the hook and the pick are feat.c afn_* / afp_*, default build) ----
  * Row AF Near pick (test) Off / Log only / On (On at every power-on, as the default build): feat.c reads afp_mode in
  * afp_pick and hooks the two picker calls only while AF Near acts and the row is not Off. Log only: the pick is computed

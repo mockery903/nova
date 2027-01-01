@@ -2175,6 +2175,50 @@ The default build is byte-identical to the build without these changes (checked 
     (limit 0x918000); test flavour 0x918f40 (limit 0x919000).
   - Owner set-up: camera on a tripod, screen facing the owner, AF mode Face/Eye Detection, photo live view, sit about
     60 cm away; NOVA menu > Focus > Face log (test) = On, close the menu, follow the big words.
+- 3 Jan, Face trigger (test) + guided face trigger test, AF_LOG build only (aflog.c / aflog.h; design, NOT
+  camera-tested; default build byte-identical, payload end 0x90fbb4). Stage B of docs/AF-FACE-DISTANCE.md, from the face
+  log round (rc23log) [log]: eye points at 0x1d993b0 = six u32 (1, A.x, A.y, B.x, B.y, 1) on a ~256 grid, FFFFFFFF with no
+  face; eye distance d = |A.x - B.x| about 32-42 at 60 cm and 54 at 35 cm, still-face sd about 1.05, about 30 updates a
+  second, no visible lag, dropouts up to about 0.8 s; d < 10 = one eye.
+  - Lever [disassembly]: the video monitor 0x169bca adds 1 to W+0x26 (W = 0x1dfd218) when the contrast is under its lock
+    level and zeroes it when not (0x169dc8 / 0x169dd0), then starts the full search (area state 7) when W+0x26 > W+0x16
+    (0x169f48). NOVA writes W+0x26 = W+0x16 + 1: the search starts at the next low-contrast monitor pass, a sharp pass
+    clears the value. Call chain 0x169bca <- 0x16a124 <- 0x16a422 <- 0x16c2a8 <- 0x274cf6 (three calls), and 0x274cf6 is
+    the function whose tail call 0x275416 is the Rack focus / AF log hook. So the monitor and NOVA's write run in the
+    same task, one after the other in each frame: no race. Worst cases: a write the monitor clears (no search, retried
+    at the next sample) or a search that was not needed; both are stock behaviour. Aligned halfword store, RAM only.
+    Not chosen: W+0x22 >= W+0x14 (directed path, area state 9 or 8 at 0x169fae / 0x169fbe from the camera's own
+    contrast comparison r6 / r5, no low-contrast condition). rc18log showed these as the ~1000-unit pulses. If the log
+    shows mostly failed tries with W+0x26 = 0, that path is the next one to study. No safe direction lever is known:
+    the direction stays the camera's.
+  - Rule (lens task, while recording; one sample a lens frame, at most one per 28 ms = 30 a second at 60 AF frames, 25
+    at 50): d_ref = mean of the raw d while AF is settled (M+0 1 or 4, lens within 150 units of its anchor for 0.5 s, at
+    least 8 samples, 1 s after the last trigger). Median of the last 3 samples; 3 medians in a row more than 6 % (at least
+    3 units) above d_ref = nearer, more than 9 % (at least 4) below = farther. Row Face trigger (test) On and focus not
+    MF: W+0x26 is forced at each sample while M+0 == 1 and the mode word 0x1dfd190 is 0x2004, until the search starts;
+    600 ms of monitor time without a search = a failed try (d_ref stays, a new try after 1 s, d_ref taken again after 3
+    tries). Any search (M+0 == 3, also the camera's own) drops d_ref. 1 s without a face resets everything; shorter
+    dropouts keep the state. Row Off: the same rule runs and is logged (ev 7 / 8), nothing is written.
+  - Rows (Focus page, Off at every power-on): "Face trigger (test)" Off / On; "Guided face trigger" Off / On. The Face
+    log (test) row, its sampler and its L / B / S records are gone (their job is done); big_say stays, with letter P.
+  - Guided test, four clips: 1 Off, 2 On, 3 Off, 4 On (the test sets Face trigger). Before a clip PRESS REC (white band)
+    with toast "Clip n/4: press record". From the record start: 0-3 s SIT BACK (blue) "Sit back and hold still", 3-10 s
+    SIT STILL (blue) "Sit still, face the camera", 10-16 s LEAN IN (yellow) "Lean in now and hold", 16-22 s SIT BACK
+    (blue) "Sit back now and hold", from 22 s STOP REC (red) "Stop recording now". After the stop SAVING (magenta)
+    "Saving log, wait" until the clip's AF log file is written (1.5 s after the last record), then the next clip. After
+    clip 4 DONE (green) "Test done. Card to PC" for 20 s, then both rows Off. The normal frame logger is off during the
+    guided test.
+  - Log AFLOG 13, header "AFLOG 13 facetrig clip n/4 trig <0/1> t .. bytes .. dropped ..". F line per sample: `F dt d
+    dref w26 w16 w22 M ev lens` (record 0xfa, 10 bytes): d raw (0 = no face), dref (0 = none), W+0x26 read before NOVA's
+    write (0 = cleared by the monitor, W16+1 = monitor not run since, W16+2 = counted), W+0x16, W+0x22, M+0, lens
+    0x20bad4e. ev: 1 / 2 trigger nearer / farther (forced), 7 / 8 the same with the row Off, 3 search started while
+    forcing, 4 no search in 600 ms, 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref. G lines `G cue clip ms` at
+    each cue (0 sit back, 1 sit still, 2 lean in, 3 sit back, 4 stop). About 8 KB a clip; log buffer 0x5200 -> 0x5000.
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (sha256 unchanged); AF_LOG release
+    0x917740 (limit 0x918000); test flavour 0x918f40 (limit 0x919000).
+  - Owner set-up: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus lever AFC,
+    AF Sensitivity 0, FHD 25p, Continuous AF on; NOVA menu > Focus > Guided face trigger = On, close the menu, record
+    the four clips as the big words say.
 
 ## Known issues (open)
 
