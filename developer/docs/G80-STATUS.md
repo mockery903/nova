@@ -1284,13 +1284,13 @@ Build `f09535285b4eb1d086ccc9a0c9206862086c0742976b4016fac6ca4ad934b0bb` (`devel
   frame duration 0xea6).
 - Default build unchanged: `c541027097a50682700817b828c490b6e81a73f8973d50dc77b92fd284b23ca1`.
 
-**Native playback: SOLVED for 2304x1728 at 24p / 25p / 30p and true 1:1 at 24p / 25p; true 1:1 30p open (1 Jan,
-owner's camera).** Camera state, `NATIVE_PROBE` test builds only:
+**Native playback: SOLVED for 2304x1728 and true 1:1 at 24p / 25p / 30p (1 Jan, owner's camera; true 1:1 30p once
+toasted in one order, see the table).** Camera state, `NATIVE_PROBE` test builds only:
 
 | Native form | 24p | 25p | 30p |
 |---|---|---|---|
 | 2304x1728 (`nat 47`, tag N2f; 0.35 % enlarged) | records, plays (P1090675, natfix1) | records, plays (P1090676, natfix1) | records, plays (P1090677, natfix1) |
-| true 1:1 2296x1722 (`nat 987`, tag N3db) | records, plays (P1090679, natfix2) | records, plays (P1090682, natfix2) | records; toast although marked (P1090683); probe natfix3 `72edd715` on the card |
+| true 1:1 2296x1722 (`nat 987`, tag N3db) | records, plays (P1090679, natfix2) | records, plays (P1090682, natfix2) | records; plays with natfix3 `72edd715` (P1090683, browsed after 25p / 24p clips, `E0000`); toasted once with natfix2 (played fresh after a 25p clip); natfix4 `1c9d8b22` to confirm that order |
 
 First 24p result (owner: the 2304x1728 clip plays to the end, speed right, no stutter): Round of probe build `f0953528` (natplay 2776), `developer/out/clips_20261231/nt_round19/`, clip
 P1090675: `E0000`, class fix counted (`P2`), rate fix counted twice (`F02`), scan fix not needed (count 0), every
@@ -1802,3 +1802,17 @@ detail on the same subject; the method's spread is about ±0.06 (stock 4K 24p sc
   P track record +0x11c..+0x148 before the fix + which changes acted (1 class/timing, 2 size), F format scan / width /
   height / rate before the fix (+ which changes), U time check count + step + first / last 8 (picture time, the word
   the check loads, kind | this+0x15c << 8), E decode filter error reports 0xe7b13c. Lean build without it: 5e9c85be.
+
+- natfix3 round (1 Jan, nt_round24): all three played, P1090683 (true 1:1 30p) included, in one playback entry
+  (browsing): `P3` (class and size fix acted), `F4` (rate 2997 replaced), steps seen 0xe10 (25p), 0xbbb (30p), 0xea6
+  (24p), `E0000`. [camera]
+- Why natfix2 toasted and natfix3 not [source + disasm]: natfix2's nf_ts took (this, time) only; the third register
+  natfix3's stub passes is not read by the lean code, so natfix2 had no register fault. The one order-dependent
+  value is the picture step: it was global and outlived the clip, so the format of the next clip got
+  9000000 / old step as rate (natfix2 round: 25p P1090682 played, then 30p P1090683 recorded and opened fresh ->
+  frame duration 3600 until the first picture). Not proven as the cause: natfix1's 2304x1728 30p (P1090677) played
+  after a 25p clip the same way. [inferred]
+- natfix4 (lean `1c9d8b22`, with log `77c5200d` via -DNATFIX_LOG=1): the step is per clip: cleared when a Native clip
+  is opened (0xf906b0) and when another decode filter takes a Native format; before the clip's first picture the rate
+  is 2400 (frame duration 3750, the longest Native step, at or above 25p 3600 / 30p 3003, the direction that passed in
+  every round). NOT camera-tested.

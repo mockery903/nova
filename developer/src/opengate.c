@@ -1005,7 +1005,7 @@ void natplay_tick(void)
 #define NF_PL GA(0xf90,0x6b0)
 #define NF_FM GA(0xe7e,0x180)
 #define NF_TS GA(0xe81,0x1f4)
-static u32 nf_this, nf_step; static u8 nf_in;
+static u32 nf_this, nf_step; static u8 nf_in;   /* filter, the picture step of the clip it plays */
 #define NF_SZ(w, h) (((w) == 2304 && (h) == 1728) || ((w) == 2296 && (h) == 1722) || ((w) == 2288 && (h) == 1712))   /* probe size; true 1:1 with the crop in the SPS (nat 987); true 1:1 cut to whole macroblocks (not built yet) */
 /* 1 Jan (owner's camera test, nat 987, P1090679): a true 1:1 clip (2296x1722 shown, 2304x1728 coded, crop in the SPS)
  * plays with 1-3 but its lower half (the second decoder core's stripe, rows 864..1727 coded) sits wrong on the camera's
@@ -1066,6 +1066,7 @@ void nf_pl(const u32 *ci)
     if (!NF_PTR(ci)) return;
     q = (u32 *)ci[0x13];
     if (!NF_PTR(q)) return;
+    if (NF_SZ(q[0x47] & 0xffff, q[0x47] >> 16)) nf_step = 0;   /* a clip being opened: no step carried over from the last one */
 #if NATFIX_LOG
     if (!nfl_pn++) { for (u32 i = 0; i < 12; i++) nfl_p[i] = q[0x47 + i]; nfl_px = 0; }
 #endif
@@ -1089,17 +1090,19 @@ void nf_fmt(const u32 *t, u32 pin, u32 *f)
     if (!nfl_fn++) { nfl_f[0] = f[11]; nfl_f[1] = f[15]; nfl_f[2] = f[16]; nfl_f[3] = f[20];
         nfl_fx = (f[15] == 2296) | (f[11] != 0x100001u) << 1 | (f[20] == 2997) << 2; }
 #endif
+    if ((u32)t != nf_this) nf_step = 0;                   /* another filter: no step carried over */
     nf_this = (u32)t;
     if (f[15] == 2296 && f[16] == 1722) { f[15] = 2304; f[16] = 1728; }
     if (f[11] != 0x100001u) f[11] = 0x100001u;
-    if (f[20] == 2997) f[20] = nf_step ? 9000000u / nf_step : 2400;
+    if (f[20] == 2997) f[20] = nf_step ? 9000000u / nf_step : 2400;   /* 2400: 3750, the longest Native step (>= 25p / 30p) */
 }
 void nf_ts(u32 *t, u32 pts, u32 r8)
 {
     const u8 *pic;
     if ((u32)t != nf_this || !nf_this) return;
     pic = (const u8 *)t[0x38];
-    if ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u && pic[0x7c] == 1 && pts >= 4000 && pts <= 10000) nf_step = pts >> 1;
+    if ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u && pic[0x7c] == 1 && pts >= 4000 && pts <= 10000) {
+        nf_step = pts >> 1; }
     if (nf_step) t[0x57] = nf_step;
 #if NATFIX_LOG
     { u32 n = nfl_un++, *e = nfl_u[n < 8 ? n : 8 + (n - 8) % 8];
@@ -1150,7 +1153,7 @@ void natfix_tick(void)
     for (i = 0; i < NF_NH; i++) to[i] = 0xea000000u | ((to[i] - (at[i] + 8)) >> 2 & 0xffffffu);
     if (pb) {
         for (i = 0; i < NF_NH; i++) if (p_peek32(at[i]) != st[i]) return;
-        nf_this = 0;
+        nf_this = 0; nf_step = 0;
 #if NATFIX_LOG
         nfl_pn = nfl_fn = nfl_un = nfl_en = 0; nfl_px = nfl_fx = 0; t_pb = p_ticks(); snap = 0;
 #endif
@@ -1158,7 +1161,7 @@ void natfix_tick(void)
         nf_in = 1;
     } else {
         for (i = 0; i < NF_NH; i++) if (p_peek32(at[i]) == to[i]) p_code_patch(at[i], (const u8 *)&st[i], 4);
-        nf_in = 0; nf_this = 0;
+        nf_in = 0; nf_this = 0; nf_step = 0;
 #if NATFIX_LOG
         ent++;
 #endif
