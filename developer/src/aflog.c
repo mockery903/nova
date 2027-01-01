@@ -34,7 +34,7 @@ extern int afst_trig, afst_full, step_preview;
  *   g <frames> <ms>              frames not logged
  *   ! search start|stop ...      with dfd <areas with a DFD value> <min> <max> <S+0x754>, stop adds pos and target S+0x4a
  *   p <peak>:<state> x 49        R+6 / R+0 of the 7x7 areas at search stop */
-#define AFL_CAP 0x4400u
+#define AFL_CAP 0x4000u
 #define AFL_ROOM 480u
 #define AFL_W ((0x1dfd21u << 4) | 8)                               /* wobble work struct */
 #define AFL_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state */
@@ -44,7 +44,7 @@ extern int afst_trig, afst_full, step_preview;
 #define AFL_LEVER (0x50a6u << 4)                                   /* near / far rule lever (feat.c AFF_LEVER) */
 #define AFST_SQ (0x1d8fbfu << 4)                                   /* AFS sequence 0xfc254: state byte, +1, +2 (0xfc20c zeroes +0 / +1) */
 #define AFST_MG ((0x1d9db7u << 4) | 8)                             /* request manager 0x19d3b6: +4 request, +0x14, +0x20 */
-#define AFPV_PAN 24                                                /* a pan word this far from its value at the pass: grey (rc11log: at rest the words stay within 7 of it; pan scale not seen yet) */
+#define AFPV_PAN 12                                                /* a pan word this far from its value at the pass: grey (rc11..13log: at rest the words stay within 7 of it; one sample during a pan was 25 away) */
 #define AFST_GATE ((0x50adu << 4) | 0xa)                           /* u16: summed weight of peaked areas that lets 0x280102 pick (stock 256) */
 typedef struct { u32 a; u8 sz; char nm[7]; } afl_wt;               /* sz 1 / 2 bytes; + 4: only while M+0 is 4 or 0 (hold) */
 static const afl_wt AFL_WT[] = {
@@ -102,11 +102,11 @@ static void afl_dfd(int kind, int pos)                            /* 0xf2 kind n
     afl_b(0xf3); for (int i = 0; i < 49; i++) { u32 r = AFL_R + (u32)i * 0x188u; afl_h(R16(r + 6)); afl_b(R8(r)); }
 }
 /* R (AF step), T (tag column) and Q (step preview) lines: 12 bytes each, left by NOVA's task in a slot, copied into the ring here */
-static struct { volatile u8 pend; u8 d[12]; } afl_nt[3];
+static struct { volatile u8 pend; u8 d[12]; } afl_nt[5];
 void afl_note(int k, const u8 *d) { for (int i = 0; i < 12; i++) afl_nt[k].d[i] = d[i]; afl_nt[k].pend = 1; }   /* NOVA's task; a newer note replaces an unread one */
 static void afl_notes(void)
 {
-    for (int k = 0; k < 3; k++) if (afl_nt[k].pend && afl_len + AFL_ROOM + 16u <= AFL_CAP) {
+    for (int k = 0; k < 5; k++) if (afl_nt[k].pend && afl_len + AFL_ROOM + 16u <= AFL_CAP) {
         afl_nt[k].pend = 0; afl_cur = afl_len; afl_b(0xf8 + (u32)k); for (int i = 0; i < 12; i++) afl_b(afl_nt[k].d[i]); afl_len = afl_cur; }
 }
 void afl_frame(void)                                              /* lens task, every frame (feat.c rack_lens_tick) */
@@ -164,7 +164,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
     afl_s("AFLOG 7 trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell from the A line, rc12log); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s, squares or not (peak and base belong to the last squares) | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
+    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell from the A line, rc12log); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s, squares or not (peak and base belong to the last squares) | Y keys keys-seen-since-last-Y NOVA-owned-buttons (hex; raw key mask of the key hook, 1 = half-press, Fn1 80000 Fn2 20000 Fn3 10 Fn4 80 Fn5 4000 Fn11 8000) | Z camera key state words 0 1 2 (hex) | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -187,6 +187,7 @@ static int afl_write(const char *path, u32 len, u32 now)
                                   *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 1]); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 4] | b[i + 5] << 8);
                                   *afl_p++ = ':'; afl_x(b[i + 6] | b[i + 7] << 8 | b[i + 8] << 16 | (u32)b[i + 9] << 24, 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 10] | b[i + 11] << 8);
                                   if (afl_p - nova_scratch > NOVA_SCRATCH - 512) afl_fl(); } }
+        else if (t == 0xfb || t == 0xfc) { afl_s(t == 0xfb ? "Y" : "Z"); for (int k = 0; k < 12; k += 4) { *afl_p++ = ' '; afl_x(b[i + k] | b[i + k + 1] << 8 | b[i + k + 2] << 16 | (u32)b[i + k + 3] << 24, 8); } i += 12; }
         else if (t >= 0xf8 && t <= 0xfa) { afl_s(t == 0xf8 ? "R" : t == 0xf9 ? "T" : "Q"); for (int k = 0; k < 12; k++) afl_d(b[i + k]); i += 12; }
         else if (t == 0xf6) { afl_s("k"); afl_d(b[i]); afl_d(b[i + 1] | b[i + 2] << 8); afl_d(b[i + 3] | b[i + 4] << 8); i += 5; }
         else if (t == 0xf3) { afl_s("p"); for (int k = 0; k < 49; k++, i += 3) { afl_d(b[i] | b[i + 1] << 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 2]); } }
@@ -274,31 +275,34 @@ int afst_trig, afst_full, step_preview;                            /* rows; step
 static volatile u8 afst_st, afst_req, afst_new, afst_seq;          /* st: 0 idle, 1 armed, 2 cycle runs, 3 preselected */
 static u8 afst_dir, afst_bypos, afst_end, afst_tgt, afst_gated, afst_picks, afst_lastw, afst_pre;
 static i16 afst_from, afst_pos1, afst_pp; static u32 afst_t0, afst_lp;
-static struct { u8 ng, cur, a[8], old[8]; i16 g[8]; u32 t; } afst_l;       /* groups of the last pass, nearest first: best area, its position */
+static struct { u8 ng, cur, a[8], a2[8][2], old[8]; i16 g[8]; u32 t; } afst_l;   /* a2: second and third best area (0xff none) */       /* groups of the last pass, nearest first: best area, its position */
 static int afst_near(const i16 *g, int n, int p) { int b = -1, bd = 0x7fffffff; for (int k = 0; k < n; k++) { int d = g[k] - p; if (d < 0) d = -d; if (d < bd) { bd = d; b = k; } } return b; }
-static int afst_groups(const u8 *ord, int m, int gap, i16 *g, u8 *ga)
+static int afst_groups(const u8 *ord, int m, int gap, i16 *g, u8 *ga, u8 (*a2)[2])
 {
     int n = 0;
     for (int a = 0; a < m && n < 8; ) {
         int b = a + 1, best = a; while (b < m && AFP_POS(ord[b - 1]) - AFP_POS(ord[b]) <= gap) b++;
         for (int q = a; q < b; q++) if (AFP_SCORE(ord[q]) > AFP_SCORE(ord[best])) best = q;
+        if (b - a >= 2 && a2) { int s1 = -1, s2 = -1;
+            for (int q = a; q < b; q++) { if (q == best) continue; if (s1 < 0 || AFP_SCORE(ord[q]) > AFP_SCORE(ord[s1])) { s2 = s1; s1 = q; } else if (s2 < 0 || AFP_SCORE(ord[q]) > AFP_SCORE(ord[s2])) s2 = q; }
+            a2[n][0] = s1 < 0 ? 0xff : (u8)AFP_AREA(ord[s1]); a2[n][1] = s2 < 0 ? 0xff : (u8)AFP_AREA(ord[s2]); }
         if (b - a >= 2) {                                          /* rc11log: areas 25..48 always score 0, so a score sum above 0 would drop every subject at the edge */ g[n] = (i16)AFP_POS(ord[best]); ga[n] = (u8)AFP_AREA(ord[best]); n++; }
         a = b; }
     return n;
 }
 static void afst_merge(const u8 *ord, int m, int gap)            /* AF task: this pick's groups into the list. Groups of earlier passes stay unless this pick's candidates span their position */
 {
-    i16 g[8]; u8 a[8]; int n = afst_groups(ord, m, gap, g, a), ng = afst_l.ng, w = 0;
+    i16 g[8]; u8 a[8], a2[8][2]; int n = afst_groups(ord, m, gap, g, a, a2), ng = afst_l.ng, w = 0;
     if (m) { int hi = AFP_POS(ord[0]) + gap, lo = AFP_POS(ord[m - 1]) - gap;
         for (int k = 0; k < ng; k++) { if (afst_l.old[k] && afst_l.g[k] >= lo && afst_l.g[k] <= hi) continue;
-            afst_l.g[w] = afst_l.g[k]; afst_l.a[w] = afst_l.a[k]; afst_l.old[w] = afst_l.old[k]; w++; }
+            afst_l.g[w] = afst_l.g[k]; afst_l.a[w] = afst_l.a[k]; afst_l.a2[w][0] = afst_l.a2[k][0]; afst_l.a2[w][1] = afst_l.a2[k][1]; afst_l.old[w] = afst_l.old[k]; w++; }
         ng = w; }
     for (int q = 0; q < n; q++) { int k, d;
         for (k = 0; k < ng; k++) { d = afst_l.g[k] - g[q]; if (d < 0) d = -d; if (d <= gap) break; }
         if (k == ng) { if (ng >= 8) continue;
-            for (k = ng; k > 0 && afst_l.g[k - 1] < g[q]; k--) { afst_l.g[k] = afst_l.g[k - 1]; afst_l.a[k] = afst_l.a[k - 1]; afst_l.old[k] = afst_l.old[k - 1]; }
+            for (k = ng; k > 0 && afst_l.g[k - 1] < g[q]; k--) { afst_l.g[k] = afst_l.g[k - 1]; afst_l.a[k] = afst_l.a[k - 1]; afst_l.a2[k][0] = afst_l.a2[k - 1][0]; afst_l.a2[k][1] = afst_l.a2[k - 1][1]; afst_l.old[k] = afst_l.old[k - 1]; }
             ng++; }
-        afst_l.g[k] = g[q]; afst_l.a[k] = a[q]; afst_l.old[k] = 0; }
+        afst_l.g[k] = g[q]; afst_l.a[k] = a[q]; afst_l.a2[k][0] = a2[q][0]; afst_l.a2[k][1] = a2[q][1]; afst_l.old[k] = 0; }
     afst_l.ng = (u8)ng;
 }
 int afst_pick(const u8 *ord, int m, int stock)                     /* AF task (feat.c afp_pick): area to pick, -1 = no step pick */
@@ -320,7 +324,7 @@ int afst_pick(const u8 *ord, int m, int stock)                     /* AF task (f
         if (!in) { afst_end = 4; afst_tgt = 0xff; return -1; }      /* the target is a group of an earlier pass that this scan did not reach */
         afst_tgt = (u8)t; afst_pos1 = afst_l.g[t]; return afst_l.a[t]; }
     if (run && afst_tgt != 0xff) {                                 /* fine pass: the group (else the area) closest to the target */
-        i16 g[8]; u8 a[8]; int n = afst_groups(ord, m, AFST_GAP, g, a), c, d; if (afst_picks < 255) afst_picks++;
+        i16 g[8]; u8 a[8]; int n = afst_groups(ord, m, AFST_GAP, g, a, 0), c, d; if (afst_picks < 255) afst_picks++;
         if (n) { c = afst_near(g, n, afst_pos1); d = g[c] - afst_pos1; if (d < 0) d = -d; if (d <= 3 * AFST_GAP) return a[c]; }
         for (c = -1, d = 3 * AFST_GAP + 1, n = 0; n < m; n++) { int e = AFP_POS(ord[n]) - afst_pos1; if (e < 0) e = -e; if (e < d) { d = e; c = n; } }
         if (c >= 0) return AFP_AREA(ord[c]); }
@@ -347,7 +351,6 @@ static void afst_stop(int why)
 {
     u32 dt = (p_ticks() - afst_t0) >> 4; int was = afst_st;
     u8 d[12] = { (u8)why, (u8)afst_trig, (u8)(afst_dir | (afst_bypos ? 4 : 0)), afst_l.ng, afst_l.cur, afst_tgt, afst_end, afst_picks, R8(RK_G + 0x62c), R8(RK_G + 0x628), (u8)(dt > 255 ? 255 : dt), (u8)afst_full };
-    if (afst_gated) { if (R16(AFST_GATE) == 0x7fff) p_poke16(AFST_GATE, 256); afst_gated = 0; }
     afst_st = 0; afst_pre = 0; afst_req = 0; afl_note(0, d);
     if (was == 2 && why == 1) { const char *t = !afst_picks ? "AF step: no new scan" : afst_end == 2 ? "Nearest subject" : afst_end == 1 ? "Farthest subject" : afst_end == 4 ? "AF step: no subject found" : 0; if (t) feat_note(t, 1500); }
 }
@@ -371,6 +374,11 @@ int afst_active(void)                                              /* NOVA's tas
 {
     u32 now = p_ticks(), c = R16(RK_G + 0x62c); int half = (nova_raw_keys() & K_HALF) != 0;
     { static u8 lc; if (c == 1 && (lc == 0 || lc == 2)) afst_new = 1; lc = (u8)c; }   /* a focus cycle starts: its first pick builds the group list */
+    { extern volatile u32 fnk_own; u32 p_keyw(int i); static u32 lk, ok, lz[3]; u32 k = nova_raw_keys(), z[3] = { p_keyw(0), p_keyw(1), p_keyw(2) }; ok |= k;   /* rc13log: no Fn press reached NOVA during a held half-press: log what the key hook and the camera see */
+      if (k != lk) { u32 w[3] = { k, ok, fnk_own }; lk = k; ok = k; afl_note(3, (const u8 *)w); }
+      if (z[0] != lz[0] || z[1] != lz[1] || z[2] != lz[2]) { lz[0] = z[0]; lz[1] = z[1]; lz[2] = z[2]; afl_note(4, (const u8 *)z); } }
+    if (afst_trig && afst_full && !afst_gated && R16(AFL_LEVER) == 0x0600 && R16(AFST_GATE) == 256) { p_poke16(AFST_GATE, 0x7fff); afst_gated = 1; }   /* rc13log: after AF Near the list had one group: the whole range is scanned whenever AF Near acts */
+    else if (afst_gated && (!afst_trig || !afst_full || (afst_st == 0 && R16(AFL_LEVER) != 0x0600))) { if (R16(AFST_GATE) == 0x7fff) p_poke16(AFST_GATE, 256); afst_gated = 0; }
     if (!afst_trig) { if (afst_st) afst_stop(9); afst_req = 0; return 0; }
     if (afst_st == 0) {
         u8 r = afst_req; afst_req = 0; if (!r) return 0;
@@ -397,6 +405,13 @@ void afst_off(void) { if (afst_st) afst_stop(8); if (afst_gated) { if (R16(AFST_
 /* ---- step preview: NOVA's task (ovl.c) ---- */
 void afst_hud_setup(void) { afst_tgt = 0xff; afst_trig = 1; afst_full = 1;   /* rc11log: both rows were left Off; this build starts with 62c and the full scan */
     pv_a[0] = pv_a[1] = 0xff; for (int i = 0; i < 8; i++) { pv_e[i] = hud_add_solid(40, (i & 2) ? 4 : 68, (i & 2) ? 48 : 4, AFPV_AMBER); if (pv_e[i]) { pv_e[i]->info = 1; pv_e[i]->force = 1; } }   /* force: rc12log video, with the half-press held only the bottom and right bar of a square showed */ }
+static int pv_area(int gi, int cur)                                /* the group's best area whose record does not now show the current subject (rc13log: the centre area carried the far peak at the first pick and the near one at the end) */
+{
+    for (int j = 0; j < 3; j++) { int ar = j ? afst_l.a2[gi][j - 1] : afst_l.a[gi]; if (ar >= 49) continue;
+        u32 r = AFL_R + (u32)ar * 0x188u; int d = (i16)R16(r + 6) - afst_l.g[cur]; if (d < 0) d = -d;
+        if (!(R8(r) == 1 && d <= 2 * AFST_GAP)) return ar; }
+    return afst_l.a[gi];
+}
 static void pv_bar(int i, int x, int y, int w, int h, u32 col) { hud_elem *e = pv_e[i]; if (!e) return; e->w = w; e->h = h; e->solid = col; hud_place(e, x, y); e->seq++; e->want = 1; }
 static void pv_box(int s, int area, u32 col, int heavy, u8 *xy)  /* s 0 nearer / 1 farther; heavy: nearer = thick bottom bar, farther = thick top bar */
 {
@@ -431,8 +446,8 @@ void afst_hud_tick(u32 now)
     { if (now - pv_qt >= 500u) { u8 q[12] = { 6, (u8)gx, (u8)(gx >> 8), (u8)gy, (u8)(gy >> 8), (u8)pv_peak, (u8)(pv_peak >> 8), (u8)pv_b[0], (u8)(pv_b[0] >> 8), (u8)pv_b[1], (u8)(pv_b[1] >> 8), 0 }; pv_qt = now; afl_note(2, q); } }
     int cur = afst_l.cur, ng = afst_l.ng, aN = 0xff, aF = 0xff;
     if (pv_on && cur < ng) {
-        if (cur > 0 && !(step_preview == 1 && !afst_lastw)) { aN = afst_l.a[cur - 1]; pv_gi[0] = (u8)(cur - 1); }
-        if (cur + 1 < ng && !(step_preview == 1 && afst_lastw)) { aF = afst_l.a[cur + 1]; pv_gi[1] = (u8)(cur + 1); } }
+        if (cur > 0 && !(step_preview == 1 && !afst_lastw)) { aN = pv_area(cur - 1, cur); pv_gi[0] = (u8)(cur - 1); }
+        if (cur + 1 < ng && !(step_preview == 1 && afst_lastw)) { aF = pv_area(cur + 1, cur); pv_gi[1] = (u8)(cur + 1); } }
     pv_a[0] = (u8)aN; pv_a[1] = (u8)aF;
     u32 sig = (u32)aN | (u32)aF << 8 | (u32)pv_grey << 16 | (u32)(afst_st == 3 ? afst_pre : 0) << 18 | (u32)step_preview << 20 | (u32)pv_on << 24;
     if (sig == pv_sig) return;

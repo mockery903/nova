@@ -1997,6 +1997,20 @@ The default build is byte-identical to the build without these changes (checked 
   Pan words: 4..8 and 34..37 in all 36 Q 6 lines, peak 5 at most: no pan while squares were on, scale still unknown.
 - 1 Jan, test build changes after rc12log (AF_LOG only, NOT camera-tested): area -> cell table from the A line; the 8
   bars have force = 1; Q 6 lines every 0.5 s with or without squares.
+- 1 Jan, rc13log camera round (93b5bfd; AFLOG54-58, owner video): no step ran. In three windows the half-press was
+  held 1.0 to 2.7 s after the cycle was done (half 1, rq628 2, rq62c 2; AFLOG55, 57, 58) and the owner tapped AF Near
+  (Fn11) in one of them: the lever stayed 512 and no R line came. A press that reaches NOVA (fnk_key -> afn_key) changes
+  the lever either way (step: AF Near for the cycle; no step: the normal hold), so the press did not reach NOVA's key
+  hook, or the hook's raw mask did not carry the Fn11 bit (0x8000) while half-press was down. Cause not found.
+  Area table confirmed in the video: the camera's green box (pick 1 = left of centre) sits directly left of the amber
+  square on area 0 (centre), same size, same row. Whole squares with force = 1, also with the half-press held.
+  Preselect not exercised: after the AF Near pass the list had one group (the near scan does not reach the far subject).
+  Pan words: rest 4..6 / 33..38, one sample during the pan 30 / 10.
+- 1 Jan, test build changes after rc13log (AF_LOG only, NOT camera-tested): Y line (raw key mask of the key hook, keys
+  seen since the last Y, NOVA-owned buttons) and Z line (camera key state words 0..2) on every change; the whole range
+  is scanned whenever AF Near acts and the full scan row is On (gate 0x50ada = 0x7fff while the lever is 0x0600); a
+  square goes on the group's best area whose record does not now show the current subject (second / third best kept);
+  AFPV_PAN 12; log buffer 0x4000 (test flavour payload end 0x918b40).
 
 ## Known issues (open)
 
