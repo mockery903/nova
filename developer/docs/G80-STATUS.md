@@ -1735,3 +1735,15 @@ detail on the same subject; the method's spread is about ±0.06 (stock 4K 24p sc
 - Full Sensor 2.3K: about 17 % more linear detail than FHD, at 42 % of 4K, with the widest view. FHD class, not 4K.
 - Panning (single frames, rough): all modes keep 72–77 % of their static detail; no open-gate-specific artefacts.
 - 4K bitrate is fixed at Camera on the G80 (feat.c br_apply, not ported).
+
+### Native playback: true 1:1 (nat 987), 1 Jan
+
+- Camera test (natfix1 ffaae157, nat=987, tag N3db, P1090679): records fine; file is exactly 2296x1722 (SPS crop of a
+  2304x1728 coded frame), plays clean on the PC. On the camera the clip plays, but its lower half (second decoder
+  core's stripe) sits wrong: shifted, colours off, a purple noise band.
+- File compare [file]: the recorder writes 2296x1722 into tkhd, avc1 and the PANA size after the rate byte
+  (`08 f8 06 ba`); 2304x1728 clips carry 2304x1728 there. PANA stripe table (+0xa990) identical: 2 stripes of 54 MB rows.
+- natfix2 (62d01f82): the player gets the coded size: track record +0x11c and decode filter format (+0x3c/+0x40)
+  2296x1722 -> 2304x1728, playback only. Reasoning [inferred]: player places the second stripe at 1722/2 = 861 rows
+  (chroma 430.5) instead of 864. File untouched: PC shows exactly 2296x1722; the camera screen shows the coded frame
+  (8 columns / 6 rows of encoder padding more). NOT camera-tested.

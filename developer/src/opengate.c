@@ -1007,6 +1007,15 @@ void natplay_tick(void)
 #define NF_TS GA(0xe81,0x1f4)
 static u32 nf_this, nf_step; static u8 nf_in;
 #define NF_SZ(w, h) (((w) == 2304 && (h) == 1728) || ((w) == 2296 && (h) == 1722) || ((w) == 2288 && (h) == 1712))   /* probe size; true 1:1 with the crop in the SPS (nat 987); true 1:1 cut to whole macroblocks (not built yet) */
+/* 1 Jan (owner's camera test, nat 987, P1090679): a true 1:1 clip (2296x1722 shown, 2304x1728 coded, crop in the SPS)
+ * plays with 1-3 but its lower half (the second decoder core's stripe, rows 864..1727 coded) sits wrong on the camera's
+ * screen: shifted, colours off, a noise band. The recorder writes 2296x1722 into tkhd, avc1 and the PANA size; the
+ * 2304x1728 clips carry 2304x1728 there and play clean. So the player is given the coded size: the track record and
+ * the decode filter format get 2304x1728 (inferred: the player places the second stripe at height / 2 = 861 rows
+ * instead of the coded 864 = 54 macroblock rows, and chroma at 430.5). The file is not touched: PC players keep the
+ * exact 2296x1722 (SPS crop); the camera's own screen shows the coded frame, 8 columns / 6 rows more. NOT camera-tested. */
+#define NF_CROP  (1722u << 16 | 2296u)
+#define NF_CODED (1728u << 16 | 2304u)
 #define NF_PTR(x) ((u32)(x) >= 0x00100000u && (u32)(x) < 0x30000000u && !((u32)(x) & 3))
 void nf_pl(const u32 *ci)
 {
@@ -1016,12 +1025,14 @@ void nf_pl(const u32 *ci)
     if (!NF_PTR(q)) return;
     if (NF_SZ(q[0x47] & 0xffff, q[0x47] >> 16) && q[0x49] == 5 && !q[0x4e]) {
         q[0x49] = 8; q[0x4b] = 1; q[0x4e] = 90000; q[0x4f] = (q[0x4f] & 0xffff0000u) | 3003u; }
+    if (q[0x47] == NF_CROP) q[0x47] = NF_CODED;
 }
 void nf_fmt(const u32 *t, u32 pin, u32 *f)
 {
     if (!NF_PTR(t) || !NF_PTR(f) || !pin || t[0x32] != pin) return;
     if (!NF_SZ(f[15], f[16])) { if ((u32)t == nf_this) nf_this = 0; return; }
     nf_this = (u32)t;
+    if (f[15] == 2296 && f[16] == 1722) { f[15] = 2304; f[16] = 1728; }
     if (f[11] != 0x100001u) f[11] = 0x100001u;
     if (f[20] == 2997) f[20] = nf_step ? 9000000u / nf_step : 2400;
 }
