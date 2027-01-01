@@ -2381,6 +2381,56 @@ The default build is byte-identical to the build without these changes (checked 
   - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
     focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
     the menu, then record the six clips as the big words say.
+- 5 Jan, facetrig round 3 camera results (guided face trigger v3, six clips Off / On / On + jump x 2) [log]:
+  - Directed nearer (W+0x22 = W+0x14 + 2 while W+0x71 == 1) went the right way in 3 of 3: the lens made 80 % of the
+    lean-in move in about 1.0 s (Off: 2.7-4.2 s). Kept.
+  - Directed farther (while W+0x71 == 2) started toward near in 2 of 3 and ran to the near end first (+2.3 s); round 2
+    was 2 of 2 right. The monitor's 8 / 9 comes from its own r7 / r6 contrast comparison in that pass (0x16acba area),
+    not from W+0x71, so W+0x71 is not a reliable gate.
+  - Face jump: the gate "4 samples within 2 units inside 400 ms" blocked every jump during real moves (d keeps changing
+    0.9-1.2 s after a trigger). The one jump sent (clip 6) was accepted (flags 6), the lens was at the target in about
+    0.2 s and held 1.4 s in M+0 = 1 with no fight and no search: cmd 0x1f works under AFC.
+  - p1 = lens_ref + 62700 (d - d_ref) / (d d_ref) missed the settled lens by a median of about 140 (100-290), more at
+    small d.
+  - No false triggers while still, but d_ref came late (9.4-9.7 s) or not at all: in clip 6 the M+0 = 1 wobble spanned
+    84 units (band 80) and d 25-31 noise broke the median band 4; after a camera search none came until 20.9 s.
+- 6 Jan, Face trigger (test) v4, AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build
+  byte-identical, payload end 0x90fbb4; feat.c unchanged).
+  - Monitor comparison, readable [disassembly]: 0x16af7e calls the monitor 0x16a76e with r0 = the area record of S+0x47
+    (0x1df6040 + k x 0x188) + 0x78. It sorts the wobble positions W+0x2e / 0x30 / 0x32 (0x1dfd246 / 48 / 4a, s16,
+    0x8000 = none) and takes the u16 contrasts at record + 0x4c + 2 i: r7 = at the lowest position, r6 = at the highest
+    (0x16a784..0x16a826). 0x16accc: r7 > r6 returns 9 (far), r6 > r7 8 (near), equal 7 (full search). record + 0x4a
+    holds the monitor's last state (4 near, 5 far, 6 peak in the middle, or its result 3 / 7..12). NOVA repeats the sort
+    (same tie rules) on the current contrasts: reads only, index bounded (k < 74). It is the current contrast set, one
+    pass ahead of the monitor's own comparison at the next pass.
+  - Farther: the jump gives the direction. At the trigger, without a stability wait, one cmd 0x1f to lens + 65 % of
+    (p1 - lens), p1 from the current median d (d still shrinks and p1 is off by about +-140, so it stops short). Gates as
+    rk_ok_afc (not MF, S+0x6cd == 0, G+0x4e3 == 1, lens not busy) plus recording, mode word 0x2004, M+0 1 / 4. A closed
+    gate or a refused send is tried again each sample for 400 ms. W+0x26 = W+0x22 = 0 during the move and 300 ms after.
+    Then, once the move is over, no search runs and d has settled (E kind 5, or the current median from 1.2 s after the
+    trigger), if |p1s - lens| > 150 one correction jump to lens + 85 % of (p1s - lens) (at most one; a camera search
+    after the first jump cancels it). If no first jump went out in 400 ms: the directed force W+0x22 = W+0x14 + 2 only on
+    samples where NOVA's comparison points far (else nothing, camera drift). p1 not at least 30 units farther than the
+    lens: no jump, that fallback at once (E kind 7).
+  - Nearer: the v3 directed force. With On + jump also the correction jump after the directed search has ended, under
+    the same rule (|p1s - lens| > 150, no search running).
+  - d_ref: lens band 80 -> 100; median band 5 while the smallest median in the window is below 32 or M+0 is 4 (else 4);
+    after a camera search that started while recording, d_ref after a 0.6 s settled window (the 1 s block after a search
+    end still holds for triggers).
+  - Row "Face trigger (test)" Off / On / On + jump: On = nearer directed + farther jump and correction; On + jump = also
+    the nearer correction. Guided test unchanged: six clips 1 Off, 2 On, 3 On + jump, 4 Off, 5 On, 6 On + jump.
+  - Log AFLOG 16, header "AFLOG 16 facetrig4 clip n/6 trig .. jump .. w14 .. w16 .. t .. bytes .. dropped ..".
+    F line (record 0xfa, 13 bytes): `F dt d dref w26 w20 w22 w71 M ev lens s6cd cmp mst`, new cmp (NOVA's comparison:
+    1 far, 2 near, 0 equal / none) and mst (record + 0x4a). ev 14 now = no farther first jump in 400 ms (comparison-gated
+    force from now), ev 15 = a jump was sent (first or correction). J line (record 0xfc, 9 bytes): `J kind aim target
+    lens flags d`, new kind (1 first, 2 correction) and aim (65 / 85 %). E line unchanged, new kinds: 6 = correction
+    check (p1 = p1s, d = the d used; path 0 not needed, 1 sent next, 2 dropped by a camera search after the farther jump,
+    3 4 s passed, 4 not sent in 400 ms), 7 = farther: p1 not farther than the lens, no first jump.
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (byte-identical); AF_LOG release
+    0x917740 (limit 0x918000); test flavour 0x918d40 (limit 0x919000); .data unchanged (20 bytes under its slot).
+  - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
+    focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
+    the menu, then record the six clips as the big words say.
 
 ## Known issues (open)
 
