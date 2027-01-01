@@ -1,6 +1,6 @@
 # G80 port: feature status
 
-Last updated: 2026-12-23. Latest release: `v1.0.12-g80-beta`; user-facing per-model list: [docs/cameras.md](../../docs/cameras.md). Earlier: 1.0.9 (Smooth ISO stutter with a frame guide fixed; 1.0.8: open gate 4:3 menu, in-camera playback, EVF scaling, EC wheel, clean-view readout, verified frame guide / safe area). Branch `port/signature-resolver`. Published at `github.com/mockery903/nova`. Open gate guide: https://mockery903.github.io/nova/g80-open-gate.html
+Last updated: 2027-01-01 (Full Sensor at the sensor's own size 2296x1722 with in-camera playback in the default build; 16:9 Full Sensor built; see "Release form"). Latest release: `v1.0.12-g80-beta`; user-facing per-model list: [docs/cameras.md](../../docs/cameras.md). Earlier: 1.0.9 (Smooth ISO stutter with a frame guide fixed; 1.0.8: open gate 4:3 menu, in-camera playback, EVF scaling, EC wheel, clean-view readout, verified frame guide / safe area). Branch `port/signature-resolver`. Published at `github.com/mockery903/nova`. Open gate guide: https://mockery903.github.io/nova/g80-open-gate.html
 
 ## Summary
 
@@ -441,8 +441,9 @@ a file larger than that is upscaled.
 | 4K Photo 4:3 30p | 3568x2676 | 3568x2676 | 3328x2496 | 1.29 | stock |
 | Stock 4K 16:9 24/30p | 4128x2322 | 4128x2322 (9.6 Mpx) | 3840x2160 | 1.11 | stock, measured (P1080278/279) |
 | Stock FHD 16:9 | ~4592x2583 (whole width) | ~1765x993 (reduced ~2.6x) | 1920x1080 (slightly upscaled) | ~1.00 | stock, estimated |
-| Full Sensor 4:3, 4K file | 4592x3444 (whole, 2x2) | 2296x1722 (4.0 Mpx) | 3328x2496 (upscaled 1.45x) | 1.00 | works 24/25/30p (P1080344..354) |
-| Full Sensor 4:3, Native | 4592x3444 (whole, 2x2) | 2296x1722 | ~2304x1728 (144x108 = 15,552 MB) | 1.00 | probe built 31 Dec (`NATIVE_PROBE`, NOVA.CFG `nat`), not camera-tested: rate controller size list + stripe records found |
+| Full Sensor 4:3, 4K file (up to 1.0.22; removed 1 Jan 2027) | 4592x3444 (whole, 2x2) | 2296x1722 (4.0 Mpx) | 3328x2496 (upscaled 1.45x) | 1.00 | worked 24/25/30p (P1080344..354); replaced by the row below |
+| Full Sensor 4:3 (default build since 1 Jan 2027) | 4592x3444 (whole, 2x2) | 2296x1722 | 2296x1722, not scaled (2304x1728 coded = 144x108 MB, crop in the SPS) | 1.00 | camera-tested 1 Jan: records and plays in the camera at 24p / 25p / 30p (P1090679 / 682 / 683) |
+| Full Sensor 16:9 (Open Gate 16:9 full width + Image Area Full Sensor 2.3K) | 4592x2584 (whole width, 2x2) | 2296x1292 | 2296x1292, not scaled (2304x1296 coded = 144x81 MB, crop in the SPS) | 1.00 | built 1 Jan 2027, NOT camera-tested |
 | Crop 4:3, Native | 4128x3096 | 4128x3096 (12.8 Mpx) | 4128x3096 (258x194 = 50,052 MB, 1.38x the ~36,300 MB limit) | 1.11 | parked with Full Sensor Native (same encoder blocker) |
 | Full 4:3, FHD file | 4592x3448 | ~1765x1324 | 1440x1080 (downscaled) | 1.00 | planned, least useful |
 | Full sensor, full detail 24p | 4592x3448 | 4592x3448 (380 Mpx/s) | - | 1.00 | tears (og15) |
@@ -578,6 +579,51 @@ stride is the remaining item: read the buffer descriptor the encoder filter gets
 +0x40 and its stride field). If it still hangs with no report in the log, hook the return of `0xdbae7c` (caller
 `0xeb7a64`) and the engine job's result instead of `0xeb2674`.
 
+**Release form (1 Jan 2027, default build, commits 2000f97 / 54ed27b / cf4427f).** Owner decisions: Image Area Full
+Sensor 2.3K records the true 1:1 file only; the 3328x2496 upscaled file and the 2304x1728 probe size are removed; no
+NOVA.CFG key. What is in `developer/src/opengate.c` now:
+
+- `P_NAT` + `nat_put(form)`: the words of `nat 987` without its log hook (resizer case 2296x1722, encoder size
+  2296x1722, rate controller entry answers for every size with the budget of 2304x1728, stripe records {54, 0}
+  {54, 7776}). They go in before a Full Sensor set and out after it. A word that is not stock refuses the set
+  (`og_apply` returns -1, `og_poll` tries again); nothing is written then. `P_FULL` points the YUV size index to the
+  640x480 case itself.
+- `natfix_tick` (natfix4, camera-proven in the order that toasted with natfix2: 25p played, fresh 30p recorded and
+  played, 24p control) runs in every G80 build. `-DNATFIX_LOG=1` still gives the `A:\NF*.LOG` probe.
+- Removed: `NATIVE_PROBE`, `NAT_PB`, `NAT_PB_OLD`, `NP_TASKS`, `NATIVE_PROBE_SLIM`, `OG_NATIVE_TEST`, the NOVA.CFG keys
+  `nat`, `natpb`, `natplay`, the natpb file changes in `expo.c`. The probe code is in git up to 86baeb1.
+- Firmware other than 1.6 (words differ): the playback hooks are not installed, and a marked Full Sensor clip then
+  gets no fix: the camera shows "This motion image cannot be played" or freezes on it (as the marked 2304x1728 clips
+  did on 31 Dec). The same holds for a camera without NOVA running that is given such a card. NOVA only runs on 1.6
+  (1.61 bodies are updated to 1.6 by the installer), so this is a note for other cameras and for a card used without
+  NOVA.
+- Tag: `OPEN GATE 4:3 · FULL SENSOR 2.3K · 24p` / `4592x3444 2x2 READ > 2296x1722 · NATIVE`, compact `4:3 2.3K`.
+- Sizes: default release payload `_end` 0x90e7b4 of 0x910000 (0x90dbb4 before). The linker limit of the G80 payload
+  is 0x918000 (journal); 0x910000 is where the webcam's `Ring.locate` stops looking for `hdr_mem` (0x90dc00 in this
+  build).
+
+**16:9 Full Sensor (1 Jan 2027, owner: on the roadmap of this release; NOT camera-tested).** Open Gate 16:9 full width
+with Image Area Full Sensor 2.3K. Three sets (24 / 25 / 30p) on the 4:3 Full Sensor chain: the same keys (0x96 /
+0x95), LVM 36 with sensor mode 4, the same rows and movie records, the 4:3 picture path (capture index, raw size
+picker) with the window 4592x2584. Second form of the Native words: height 1292 in the resizer case and the encoder
+size, budgets 0x111600 / 0x222c00 (2304x1296), stripe records {41, 0} {40, 5904}. [inferred from the camera's own
+3840x2160 entries, which hold {68, 0} {67, 16320} in the live dump: the first stripe takes the odd row] The playback
+fix accepts 2296x1292 and gives the player 2304x1296. Armed by `k4_poll` as an open gate set with `og_asp` 3; the
+oversampled 16:9 (3840x2160, 24 / 25p) stays for every other Image Area choice. Auto does not pick it.
+Open points for the camera: whether the encoder takes 81 macroblock rows with the 41 / 40 split; the picture shape on
+the LCD in standby and while recording (the movie aspect word and the LCD ratio word stay the camera's 16:9 by
+default; NOVA.CFG `og169` bit 1 sets the aspect word as in the 4:3 sets, bit 2 the LCD ratio; to be removed once one
+form is verified); whether the player places the second stripe right (40.5 rows is not whole, unlike 54).
+
+**Playable mark (1 Jan 2027, `expo.c` `c24_fix_poll`, NOT camera-tested).** Owner: clips stayed unmarked when he
+changed a setting or entered playback right after stopping. Found in the code: (1) a burst that found nothing to
+mark counted as failed, and three of them (the check at start is one) switched the fixer off until the next start;
+(2) a recording started within 2 s dropped the pending clip, and the next burst reached only two clips back; (3)
+nothing ran outside the plain shooting screen. Changes, G80 only: only open failures and refused writes count as
+failed; the first try of a burst also checks four clips further back; in a camera menu or playback the mark is
+written once the same screen has been up for 4 s and the recording stopped 5 s ago or more, without a toast. A clip
+the player has already listed as unplayable may need playback to be entered again.
+
 **Native recording + playback: what we learned (for other devs, 1 Jan).** Summary of "Native playback 2" to "21",
 "SOLVED" and "true 1:1" below; those sections hold the evidence.
 
@@ -605,8 +651,8 @@ Practical pitfalls:
 
 - The G80 hides every clip copied from a PC. Test only with clips the camera recorded.
 - NOVA's playable mark (PANA box +8 `91 07` -> `48 00`) is written 2 s or more after the recording stops, while the
-  camera stays on the recording screen. Leaving that screen earlier leaves the clip unmarked, and it shows the toast.
-  Wait 10 s before a test.
+  camera stays on the recording screen. Up to 86baeb1, leaving that screen earlier left the clip unmarked, and it
+  showed the toast (see "Playable mark" above for the change). Wait 10 s before a test.
 - Reading codec registers from NOVA crashed playback for every clip (natplay 16). Log only memory the firmware hands
   to a hook.
 - A NOVA.CFG value outside a key's range falls back to the key's default without a message. Check the range in
@@ -1285,7 +1331,8 @@ Build `f09535285b4eb1d086ccc9a0c9206862086c0742976b4016fac6ca4ad934b0bb` (`devel
 - Default build unchanged: `c541027097a50682700817b828c490b6e81a73f8973d50dc77b92fd284b23ca1`.
 
 **Native playback: SOLVED for 2304x1728 and true 1:1 at 24p / 25p / 30p (1 Jan, owner's camera; true 1:1 30p once
-toasted in one order, see the table).** Camera state, `NATIVE_PROBE` test builds only:
+toasted in one order, see the table; natfix4 passed that order on 1 Jan).** Camera state of the `NATIVE_PROBE` test
+builds (the default build records true 1:1 since 2000f97):
 
 | Native form | 24p | 25p | 30p |
 |---|---|---|---|
@@ -1421,8 +1468,9 @@ from the RAM dump only. `k94_ok()` checks id, class and mode on the camera; if t
 and none of its words is checked or written, so the other sets keep working. The Image Area Crop label and the tag
 show the factor of the set for the Rec Quality set. The frame guide follows the set's aspect (`og_asp_cur`).
 
-1:1 "no scaling" sets (31 Dec, owner-approved, built; opengate.c, switch `OG_11`, default 1; camera test so far:
-4:3 24p only, see below):
+1:1 "no scaling" sets (31 Dec, owner-approved, built; opengate.c, switch `OG_11`, default 1; camera-tested by the owner 31 Dec:
+4:3 at 24p, 25p and 30p (30p: a 34 s clip) and 3:2 at 24p; 3:2 25p / 30p 1:1 not camera-tested; since 1 Jan 2027
+Image Area Full Sensor 2.3K has an effect with 16:9 full width, see "16:9 Full Sensor" above):
 Image Area gets a fourth choice, "1:1" plus its crop factor against the sensor width (the same reference as the Crop
 label). The sensor window is the file size, so the resizer neither enlarges nor reduces. 4:3 and 3:2 only. With Open
 Gate 16:9 full width Image Area has no effect, 1:1 included (note "Image Area: no effect with 16:9 full width", empty

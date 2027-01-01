@@ -9,11 +9,22 @@ loader API level it requires.
 
 ### Added
 
+- G80 Full Sensor 2.3K records the sensor's own 2296x1722 picture at 24p, 25p and 30p. The file is not scaled. It
+  replaces the 3328x2496 file, which was the same picture enlarged 1.45x. Camera-tested.
+- G80 Full Sensor 2.3K clips play back in the camera at 24p, 25p and 30p. Camera-tested on firmware 1.6.
+- G80 open gate Image Area 1:1 for 4:3 (3328x2496) and 3:2 (3504x2336): the sensor area is the file size and is not
+  scaled. Camera-tested for 4:3 at 24p, 25p and 30p and for 3:2 at 24p.
+- G80 Open Gate 16:9 full width with Image Area Full Sensor 2.3K: the whole sensor width, every 2nd pixel, as a
+  2296x1292 file that is not scaled, at 24p, 25p and 30p. Not camera-tested yet.
 - G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
   set (mockery903/nova#13). Not camera-tested yet.
 
 ### Fixed
 
+- G80 open gate clips stayed unplayable in the camera when a setting was changed, a new recording was started or
+  playback was opened within 2 seconds after a recording stopped. The playable mark is now also written in a camera
+  menu and in playback, it covers the last six clips, and it no longer stops working after clips that need no mark.
+  Not camera-tested yet.
 - G80 presets on the mode dial: turning away from C1 / C2 no longer leaves their Photo Style, WB or Rec Quality in the
   other positions, and the camera swapping its custom set no longer counts as a hand change that ended the preset
   (mockery903/nova#14). Not camera-tested yet.
