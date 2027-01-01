@@ -2047,6 +2047,39 @@ The default build is byte-identical to the build without these changes (checked 
   camera's AF Sensitivity at its lowest), keeps the instruction on the screen, says when 15 s are over and goes on after
   the AF log file is written. AFLOG header carries "guided n/5". Log buffer 0x3c00 (test flavour ends 0x918f40, limit
   0x919000).
+- 2 Jan, rc17log camera round (guided test, five clips; the camera's AF Sensitivity was -2 for all five clips, so the
+  planned "lowest" comparison of clip 5 did not happen). Findings [log]:
+  - The mode word 0x1dfd190 ("area") is 0x2004 while recording. So the search threshold W+0x16 comes from 0x4eb04
+    (stock 60 -> W16 50 at 25p), not from 0x4eae8. 0x4eb04 is the recording threshold.
+  - W+0x26 climbs only about 10-12.5 a second, so stock already waits about 4-5 s of low contrast before a search (not
+    the 0.4 s / 1 s of the desk study, which assumed one count per AF frame).
+  - The directed path (W+0x22 >= W+0x14, 0x4eae0) fired once in the round.
+  - Smaller steps (0x4eaea / 0x4eaec / 0x4eafe halved) makes the wobble calmer but follows a distance change more
+    slowly (drift 100-135 units/s against about 300 at stock): longer blur, then a full search.
+  - The row "AF hold (test)" was mis-targeted: 1 s wrote 0x4eb04 = 60 = stock, so clips 2 and 4 ran the stock
+    recording threshold. Its guard only accepted 60 / 120 for 0x4eb04.
+  - The camera cuts toasts much shorter than NOVA's 78 characters: the guided texts were not fully readable.
+- 2 Jan, test build changes after rc17log (AF_LOG only, aflog.c / aflog.h; NOT camera-tested; default build unchanged,
+  payload end 0x90fbb4):
+  - Row "Rec restart (test)" Stock / Sooner / Soonest replaces "AF hold (test)": 0x4eb04 = 60 / 36 / 24 (W16 50 / 30 /
+    20 at 25p; at 10-12.5 counts a second about 4-5 s / 2.4-3 s / 1.6-2 s). 0x4eae8 stays stock and is not written.
+  - Row "AF steadiness (test)" Stock / Half-way / Smaller: 0x4eaea / 0x4eaec / 0x4eafe = 128 / 256 / 256, 96 / 192 / 192,
+    64 / 128 / 128. The guard accepts exactly these values (and 60 / 36 / 24 for 0x4eb04); otherwise nothing is written.
+    Both rows: RAM only, stock at power-on and at the power-off screen.
+  - Guided test v2 (row "Guided test (test)" Off / Face AF), five clips: 1 Stock / Stock, 2 Smaller + Soonest,
+    3 Half-way + Sooner, 4 Smaller + Stock restart, 5 Stock / Stock (repeatability). Every text is 30 characters at
+    most. Before a clip: "Clip n/5: press record". From the record start: 0-3 s "Sit back, still", 3-13 s "Sit still,
+    talk", 13 s "Lean in now", 17 s "Sit back now", 22 s "Stop recording". After clip 5: "Test done. Card to PC" for
+    30 s, rows Stock, row Off. The settings are not on the screen; the log header carries them.
+  - Log AFLOG 9: header "clip n/5 rr <0x4eb04> steady <0x4eaea>" (live words); "dropped" now counts per file. New G
+    line "G cue clip ms" when each cue starts (cue 0 sit back still, 1 talk, 2 lean in, 3 sit back, 4 stop).
+  - The parked #7 code (AF step, step preview, Y / Z / W key records, Q pan records) is compiled only with
+    -DAF_STEP=1; stubs keep feat.c / ovl.c unchanged. The room went to the log buffer: 0x3c00 -> 0x5400 (about 40 s of
+    recording at about 530 bytes a second, the worst rc17log clips). Short legend line. Toast "AF log full: stop recording".
+  - Sizes (agent worktree tree, size check only): AF_LOG release payload end 0x917540, test flavour 0x918f40 (limit
+    0x919000).
+  - Owner set-up: FHD 20M 25p, Continuous AF on, AF mode Face/Eye Detection, camera on a tripod, sit about 1 m away.
+    Leave AF Sensitivity at the same value for all five clips (it was -2 in rc17log).
 
 ## Known issues (open)
 
