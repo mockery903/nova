@@ -3019,3 +3019,16 @@ payload; `_end` 0x911fb4 / payload 0x90ffb4, `hdr_mem` 0x90f400. Default build o
 Default-build change, prepared and not in the source (`developer/out/hqpb2/default_mark.patch`): `hq_mark` with the
 `hqpb 2` values in every G80 build, no key, no log hooks. Test build `developer/out/hqpb2/default_mark/`
 (`4454beb8...`): + 216 bytes, payload end stays 0x90f3b4.
+
+- 2 Jan 2027, Face AF (test) v8 round 8 result (rc33log, 3 clips Off / Hold / Hold + follow, logs and clips in
+  developer/out/clips_20261231/faceaf_round8, scratchpad ft8s.py / vid26.py): NO GAIN, face AF PARKED (stop rule agreed with the owner).
+  - Face softer than 60 % of the still sharpness (fixed eye band, MP4): lean / sit-back part Off 9.3 s, Hold 10.4 s, Hold + follow
+    10.1 s; head turn Off 2.3 s, Hold 5.1 s, Hold + follow 3.6 s. One clip per mode.
+  - Hold: the clamps lowered a counter 0 times in the Hold clip and 2 times in the Hold + follow clip; the still part of the Hold clip
+    had no camera search, the Hold + follow clip had one (6.5 s). The turn gate (d / 2) fired on 2 of 2 sit-backs in both On clips
+    (sitting back shifts the eye midpoint sideways), so it held the clamps during real moves; in the Hold clip the delayed search ran
+    into the next lean-in the wrong way (1558 -> 1151 while d went 37 -> 61).
+  - Follow: right direction on all 4 moves, 2-18 steps, no camera search during any move (Off: 3 searches in 4 moves), but the time
+    to settle within 50 of the final lens was 2.5-3.5 s, not shorter than Off (1.8-3.8 s).
+  - What stays: the eye-distance record 0x1d993b0, the wobble / re-send findings, the reference and p1 error numbers (rounds 4-7),
+    the search-direction study (0x16690c wrapper, unbuilt) and the AF_LOG tools. Rounds 1-8 are the evidence if face AF is reopened.
