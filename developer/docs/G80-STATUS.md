@@ -2767,6 +2767,63 @@ The default build is byte-identical to the build without these changes (checked 
     IN / SIT BACK, the clamps held through short dropouts and released 1.5 s into LOOK BEHIND, J lines mostly during
     lean / sit-back in clip 3 (talking with a lot of head movement also moves m 3 or more: expect some in TALK).
 
+## Focus limiter (2 Jan 2027, default build, NOT camera-tested)
+
+Row *Focus limiter* in the Focus page after *Focus readout*: Off / Narrow / Medium / Wide (default Off). NOVA.CFG key
+`focus_limit` (0..3). AF-RESEARCH row 8. Code: `src/feat.c` `fl_frame` (lens task, in `rack_lens_tick`) and the hook
+management in `rack_tick`.
+
+**Desk study (reads only, program image base 0x20000).** S = 0x1df5840, G = 0x20babbc, M = 0x1d8fb4c.
+
+- Search set-up, in the pass that enters M+0 = 3: 0x27d93c(4) sets S+0 (1 = nearer, else farther); 0x27da1e(4)
+  writes the start S+0x24 (lens G+0x192 minus S+0 x step S+4, clamped to S+0x0c..S+0x0e) and the end: S+0 == 1 ->
+  S+0x26 = S+0x0e, S+0x28 = 0x7fff; else S+0x26 = S+0x0c, S+0x28 = 0x8000 (0x27dd1c..0x27dd38). Then 0x277f20 (called
+  right after, 0x27f262 / 0x27f308) checks |S+0x26 - S+0x24| / S+4 against [0x50ab8] = 4 (short range / start at an end).
+  Restart 0x27f078..0x27f088: S+0 = S+1 = r6, S+0x24 = S+0x0c, S+0x26 = S+0x0e (the whole range again).
+- The climb is S+0x6cd = 2 with S+0x6d8 = S+0x26 (0x167a68, 0x1686f6, 0x169138). The dispatcher 0x27444a case 2
+  (0x2744de) sends cmd 0x20 with speed S+6 (G+0x3f8). Its target G+0x3f0 is S+0x6d8 only when the W mode byte
+  0x1dfd1dc == 6 (plus G+0x93c / lens id 0x4ec); otherwise G+0x3f0 = 0x7fff / 0x8000 by S+0 = the lens end. The cmd 0x20
+  packet (0x273fca) carries G+0x3f0 and G+0x3f8; G+0x3ee is not sent. The AF logs (aflogs_all_0101) show W mode 0, 1, 2
+  and 4, never 6, so in video the climb is a run toward the lens end that lasts until the AF code sends something else.
+- The video search step (0x169412..0x169510) measures the steps left to S+0x26 (|S+0x26 - G+0x194| / S+4). With fewer
+  than fp (= [0x50ab8] = 4 in the usual arm) it enters the end phase: S+0x6a1 = 2, speed level 3 (0x277acc(3)), S+0x6cd =
+  2, still cmd 0x20 to the lens end (0x1694e8..0x16950c; stills twin 0x2810b6..0x281164). In S+0x6a1 = 2 this step does
+  nothing more (0x16943a). How the end phase ends was not traced: candidates are the lens status bits 0x202bc64 bits 8 /
+  9 / 13 (0x287652 / 0x287682 / 0x28765e) read at 0x1686ca / 0x168702, and the end flag G+0x4d1. **A clamp of S+0x26
+  alone therefore only moves the start of the end phase; the lens would still run to the lens end.**
+- S+0x28 is a stop position: 0x1693d8 stops the search (outcome M+0x17 = 3: S+0x210++, the next set-up searches the
+  other way, 0x27d93c case 4 with S+0x210 != 0: S+0 = -S+1) when S+0 x G+0x194 > S+0 x S+0x28. That test runs only while
+  G+0x3b4 != 0, G+0x6bc bit 0 is clear and 0x2808d4() - S+0x6f0 < S+0x6bc. G+0x3b4 is not logged, so whether it acts in
+  video is open. The only other S+0x28 reader found is the set-up itself.
+- Every AF lens command of S+0x6cd goes out through 0x27444a, whose only caller is the tail branch at 0x275416, which is
+  NOVA's lens hook (Rack focus). So the hook runs before every send, in the same pass.
+
+**What NOVA does** (only while recording: mode word 0x1dfd190 == 0x2004; not in MF: 0x1d8fbb0 != 3; lens limits valid as
+for Focus readout; M+0 in 0 / 3 / 4):
+
+- Window: when M+0 becomes 3 from 1 / 4 / 6, centre G+0x192, half width = (S+0x0e - S+0x0c) x 12 / 18 / 26 / 64 (Narrow /
+  Medium / Wide: about 40 / 55 / 80 % of the range; kit lens 0..5674: +-1064 / +-1596 / +-2305), at least 4 x S+4, cut to
+  S+0x0c..S+0x0e. It stays through restarts (M+0 = 0) and the hold (M+0 = 4). Why these sizes: a lean-in / sit-back at
+  60 cm is 300-900 units and a video search overshoots the peak by 420-800 (rc7log), so the window has to hold the move
+  plus the overshoot for the climb to pass the peak and see it.
+- Every lens frame of a window: S+0x24 and S+0x26 are clamped into the window, S+0x28 = the window edge in the search
+  direction S+0 (the camera's own stop test), S+0x6d8 of a plain move (S+0x6cd = 1) is clamped.
+- While M+0 = 3 and S+0x6cd = 2: once the lens G+0x4e6 reaches the edge, each such pass becomes a plain move to the edge
+  (S+0x6cd = 1, S+0x6d8 = edge). If M+0 is still 3 1.5 s later, NOVA gives cmd 0x20 back (S+0x6cd = 2 if it still holds
+  NOVA's move), puts S+0x28 back to 0x7fff / 0x8000 and leaves that search alone: the lens then runs to the lens end as
+  stock. No state is held longer than that, so a search cannot get stuck because of NOVA.
+- Off: nothing is written. The lens hook is installed while the row is not Off (and removed when it goes Off, unless
+  Rack focus installed it). Writes: S+0x24, S+0x26, S+0x28, S+0x6cd, S+0x6d8 only (AF engine RAM, no settings).
+
+**Risks / open:** whether the search ends cleanly at the edge (the camera's stop test needs G+0x3b4 != 0; otherwise the
+1.5 s give-back runs and the search ends as stock); whether a parked lens in the end phase makes the camera finish the
+search at the edge or wait for a lens-end status; W mode 6 cases (the clamped S+0x6d8 = S+0x26 is then the real target:
+a clean stop); stills / AFS are not touched (mode word).
+
+**Room:** .data was full in the AF_LOG build (20 bytes). Moved to .rodata on the G80 (macro `G80_RO`, menu.h): the
+read-only rows `ask_copy`, `ask_upd` (pages.c), `vl_confirm`, `lut_op_item` (menu.c), 4 x 52 bytes. The s9menu glyph
+buffer `gbuf` (3072 bytes, written before each read) moved from .bss to `.g80hi` on the G80. GX80 build byte-identical.
+
 ## Known issues (open)
 
 - **HDMI standby crop view in Full Sensor**: see "Picture shape on LCD / HDMI / EVF".

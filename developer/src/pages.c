@@ -26,14 +26,14 @@ static void act_prep(item *it) { (void)it; feat_keeper_prepare_request(); menu_c
 static const char *inf_prep(item *it) { (void)it; return feat_keeper_state(); }
 static void act_kcard(item *it) { (void)it; feat_keeper_card_request(); menu_close(); }
 static const char *inf_kcard(item *it) { (void)it; return feat_keeper_card_state(); }
-static item ask_copy = {"Copy NOVA to this card", IT_ACTION, FL_DANGER, IC_SD_CARD, 0, 0,0, 0,0,0,0, act_kcard, 0, "From memory: NOVA, your settings and the film and LUT that are on. Other films need Keep NOVA for swap/format", 0};
+static G80_RO item ask_copy = {"Copy NOVA to this card", IT_ACTION, FL_DANGER, IC_SD_CARD, 0, 0,0, 0,0,0,0, act_kcard, 0, "From memory: NOVA, your settings and the film and LUT that are on. Other films need Keep NOVA for swap/format", 0};
 #ifdef NOVA_G80
 #define KC_NEW 0                 /* 23 Dec (owner): no NEW badge on "NOVA on this card" */
 #else
 #define KC_NEW FL_NEW
 #endif
-static item ask_upd = {"Update NOVA on this card", IT_ACTION, FL_DANGER, IC_SD_CARD, 0, 0,0, 0,0,0,0, act_kcard, 0, "This card has an older NOVA. Replaces it with this one; the card keeps its settings and films", 0};
-void pages_keeper_ask(int older) { extern void nova_request_ask(void *); nova_request_ask(older ? &ask_upd : &ask_copy); }
+static G80_RO item ask_upd = {"Update NOVA on this card", IT_ACTION, FL_DANGER, IC_SD_CARD, 0, 0,0, 0,0,0,0, act_kcard, 0, "This card has an older NOVA. Replaces it with this one; the card keeps its settings and films", 0};
+void pages_keeper_ask(int older) { extern void nova_request_ask(void *); nova_request_ask((void *)(older ? &ask_upd : &ask_copy)); }
 #endif
 /* word-wrapped small text */
 static int wrap(const char *s, int x, int y, int w, u32 c)
@@ -500,7 +500,8 @@ extern int af_vs; void af_vs_apply(void);
 static const char *const AFVS[] = {"Slowest", "Slow", "Stock", "Fast", "Faster", "Fastest"};
 static void afvs_changed(item *it) { (void)it; af_vs_apply(); }
 extern int rack_time, rack_ease;
-extern int afr_on;
+extern int afr_on, fl_mode;
+static const char *const FLIM[] = {"Off", "Narrow", "Medium", "Wide"};
 #include "aflog.h"
 AFL_FOCUS_DEFS
 static const char *const RKT[] = {"0.5 s", "1 s", "2 s", "3 s", "5 s"};
@@ -511,6 +512,7 @@ static item it_focus[] = {
  {"AF speed (video)", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &af_vs, AFVS, N(AFVS), 0,0,0,0, afvs_changed, 0, "How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later", 0},
  AFL_FOCUS_ITEMS
  {"Focus readout", IT_TOGGLE, FL_EXP, IC_CENTER_FOCUS_STRONG, &afr_on, 0,0, 0,0,0,0, 0, 0, "Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change", 0},
+ {"Focus limiter", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &fl_mode, FLIM, N(FLIM), 0,0,0,0, 0, 0, "While recording with AF, a focus search stays near the distance where it starts. It does not run to infinity or the closest focus and back. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search", 0},
  {"Rack focus time", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_time, RKT, N(RKT), 0,0,0,0, 0, 0, "Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls", 0},
  {"Rack focus movement", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_ease, RKE, N(RKE), 0,0,0,0, 0, 0, "Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way", 0},
 #endif

@@ -149,7 +149,11 @@ static unsigned next_cp(const char **s)
     *s = (const char *)p; return c;
 }
 static int kern16(const font *f, int a, int b) { if (!f->kp) return 0; for (int i = f->ks[a]; i < f->ks[a + 1]; i++) if (f->kp[i].b == b) return f->kp[i].k; return 0; }
+#ifdef NOVA_G80
+static u8 gbuf[64 * 48] __attribute__((section(".g80hi")));   /* 2 Jan 2027: out of the image (NOLOAD, not zeroed: each glyph is decoded into it before it is read) */
+#else
 static u8 gbuf[64 * 48];
+#endif
 /* one glyph 1:1 (the F_S9* glyph data live in asset_blob_s9, not in gfx.c's asset_blob) */
 static void glyph_1x(const glyph *g, const u8 *blob, int x, int ytop, u32 c)
 {

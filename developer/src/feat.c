@@ -1754,12 +1754,12 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, rack_time, rack_ease, fnk_fn[11], k4_full;
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, fl_mode, rack_time, rack_ease, fnk_fn[11], k4_full;
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
 extern int osf_on;
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(focus_limit, fl_mode, 0, 3, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2355,6 +2355,7 @@ void rack_unstale(void) { if (p_stale_own(RK_SITE)) p_code_patch(RK_SITE, RK_ORI
 #define RK_G    ((0x20babbu << 4) | 0xc)                           /* lens glue */
 #define RK_MODE (0x1d8fbbu << 4)                                   /* focus mode byte: 3 MF */
 #define RK_POS  (RK_G + 0x4e6)                                     /* true lens position (lens reply) */
+#define AFR_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state struct */
 #define R8(a)  (*(volatile u8 *)(a))
 #define R16(a) (*(volatile u16 *)(a))
 #define R32(a) (*(volatile u32 *)(a))
@@ -2362,7 +2363,7 @@ u32 rack_next = (0x27444u << 4) | 0xb;                             /* 0x27444a, 
 static const u32 rk_send = (0x2743eu << 4) | 7;                    /* 0x2743e6(r0 = command id), Thumb */
 int rack_time = 2, rack_ease;                                      /* NOVA.CFG rack_time 0..4 = 0.5 / 1 / 2 / 3 / 5 s; rack_ease 0 Smooth, 1 Linear */
 static const u16 RK_MS[5] = {500, 1000, 2000, 3000, 5000};
-static int rk_hooked;
+static int rk_hooked, fl_inst;                                     /* fl_inst: the Focus limiter installed the hook (Rack focus did not ask for it) */
 static int rk_ok(void) { return R8(RK_MODE) == 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1 && !(R32(RK_G + 0x628) | R32(RK_G + 0x62c)); }
 static int rk_clamp(int t) { int lo = (i16)R16(RK_S + 0x4c), hi = (i16)R16(RK_S + 0x4e); if (hi <= lo) { lo = 0; hi = 2035; } return t < lo ? lo : t > hi ? hi : t; }   /* limits read 0 / 0 in MF (23 Dec) */
 static u32 rk_sent;
@@ -2443,6 +2444,51 @@ static void rk_probe(void)
 #if AF_LOG
 void afl_frame(void);                                              /* aflog.c */
 #endif
+/* 2 Jan 2027: FOCUS LIMITER (AF-RESEARCH row 8; desk study in G80-STATUS "Focus limiter"). While recording with AF a
+ * search may only travel inside a window around the lens position where it started. Video search (0x169xxx, reads only):
+ * the climb is cmd 0x20 (S+0x6cd = 2) and in video (W mode byte 0x1dfd1dc != 6) the dispatcher 0x27444a sends it to the
+ * lens END 0x7fff / 0x8000, not to S+0x6d8, so the lens runs until the AF code sends something else. S+0x26 (search end,
+ * written by 0x27da1e and the restart 0x27f084 / 0x27f088) only sets where the code switches to its end phase (fewer
+ * than [0x50ab8] = 4 steps left, 0x16944e / 0x1694b6 -> S+0x6a1 = 2, speed 3, still cmd 0x20 to the lens end); S+0x28
+ * (0x7fff / 0x8000 by 0x27dd24) is a stop position that 0x1693d8 tests (passed -> outcome 3 = search again the other way,
+ * S+0x210++) only while G+0x3b4 != 0. So NOVA (this hook runs right before the dispatcher, same pass): clamps S+0x24 /
+ * S+0x26 into the window, writes S+0x28 = the window edge in the search direction S+0 (1 = nearer), clamps S+0x6d8 of
+ * plain moves, and when the lens (G+0x4e6) reaches the edge while cmd 0x20 is set it turns that pass into a plain move to
+ * the edge (S+0x6cd = 1, S+0x6d8 = edge). If the search is still running 1.5 s later it gives cmd 0x20 back and leaves this
+ * search alone (the camera then runs to the lens end as stock): never a stuck search. How the end phase ends on its own is
+ * NOT proven (lens status bits 0x202bc64, 0x28765e / 0x287652 / 0x287682). Window: G+0x192 when M+0 becomes 3 from
+ * 1 / 4 / 6, half width = range x 12 / 18 / 26 / 64, at least 4 steps (S+4), kept through restarts (M+0 = 0) and the
+ * hold (M+0 = 4). Off, MF, no lens limits or not recording (mode word 0x2004): nothing is written. Lens task only.
+ * NOT camera-tested. */
+int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
+static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park; static u32 fl_pt;   /* fl_park: 1 parked at the edge, 2 given back */
+static void fl_frame(void)
+{
+    static const u8 K[3] = {12, 18, 26};
+    int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
+    if ((unsigned)(fl_mode - 1) > 2u || R16((0x1dfd19u << 4) | 0) != 0x2004 || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
+    if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
+        int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = (i16)R16(RK_G + 0x192);
+        if (st < hi - lo && h < st) h = st;
+        fl_lo = p - h < lo ? lo : p - h; fl_hi = p + h > hi ? hi : p + h; fl_act = 1; fl_park = 0;
+    }
+    if (!fl_act || fl_park == 2) return;
+    int dn = R8(RK_S) == 1, e = dn ? fl_hi : fl_lo, pos = R16(RK_POS); u8 c = R8(RK_S + 0x6cd);
+    for (int k = 0; k < 3; k++) {                                  /* S+0x24, S+0x26; S+0x6d8 of a plain move (cmd 1) */
+        u32 a = RK_S + (k == 2 ? 0x6d8 : 0x24 + 2 * k); int v = (i16)R16(a);
+        if (k == 2 && c != 1) break;
+        if (v < fl_lo) R16(a) = (u16)fl_lo; else if (v > fl_hi) R16(a) = (u16)fl_hi;
+    }
+    R16(RK_S + 0x28) = (u16)e;                                     /* the camera's own stop position (0x1693d8) */
+    if (m != 3) { fl_park = 0; return; }
+    if (!fl_park && c == 2 && (dn ? pos >= e : pos <= e)) { fl_park = 1; fl_pt = p_ticks(); }
+    if (fl_park) {
+        if (p_ticks() - fl_pt >= 1500u) {                          /* still searching: give the search back to the camera */
+            fl_park = 2; R16(RK_S + 0x28) = dn ? 0x7fff : 0x8000;
+            if (c == 1 && R16(RK_S + 0x6d8) == (u16)e) R8(RK_S + 0x6cd) = 2;
+        } else if (c == 2) { R8(RK_S + 0x6cd) = 1; R16(RK_S + 0x6d8) = (u16)e; }   /* a plain move to the edge instead of the run to the lens end */
+    }
+}
 void rack_lens_tick(void)                                          /* lens task, every frame (rack_tramp) */
 {
 #if AF_LOG
@@ -2457,6 +2503,7 @@ void rack_lens_tick(void)                                          /* lens task,
 #if RACK_PROBE
     rk_probe();
 #endif
+    fl_frame();
 }
 #ifndef CUBE_HOST
 __attribute__((naked)) void rack_tramp(void)
@@ -2474,7 +2521,7 @@ static int rack_hook(int on)                                       /* 1 = instal
         u32 s = (off >> 24) & 1, i1 = (off >> 23) & 1, i2 = (off >> 22) & 1; u8 b[4];
         u16 h1 = (u16)(0xf000 | (s << 10) | ((off >> 12) & 0x3ff)), h2 = (u16)(0x9000 | (((~(i1 ^ s)) & 1) << 13) | (((~(i2 ^ s)) & 1) << 11) | ((off >> 1) & 0x7ff));
         b[0] = (u8)h1; b[1] = (u8)(h1 >> 8); b[2] = (u8)h2; b[3] = (u8)(h2 >> 8); p_code_patch(RK_SITE, b, 4); rk_hooked = 1;
-    } else if (!AF_LOG && !on && rk_hooked && !rk_on) { p_code_patch(RK_SITE, RK_ORIG, 4); rk_hooked = 0; }   /* AF_LOG builds keep the hook */
+    } else if (!AF_LOG && !on && rk_hooked && !rk_on && !fl_mode) { p_code_patch(RK_SITE, RK_ORIG, 4); rk_hooked = 0; }   /* AF_LOG builds keep the hook */
     return rk_hooked;
 }
 /* ---- UI side: points, Fn button, HUD row ---- */
@@ -2531,7 +2578,7 @@ static void rk_tap_tick(void)                                      /* NOVA's tas
 {
     int n = rk_taps;
     if (!n || p_ticks() - rk_tap_t < 350u) return;
-    rk_taps = 0;
+    rk_taps = 0; fl_inst = 0;
     if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
     if (n >= 2 || rk_pt[0] < 0 || rk_pt[1] < 0) rk_store(); else rk_pull();
 }
@@ -2557,13 +2604,15 @@ void rack_tick(void)                                               /* NOVA's tas
 {
     if (rk_hooked) rk_guide();
     rk_tap_tick();
+    if (fl_mode && !rk_hooked) { static u8 bad; if (rack_hook(1)) fl_inst = 1; else if (!bad) { bad = 1; feat_note(tr("Focus limiter: lens code differs"), 2000); } }   /* Focus limiter: the lens hook while it is on */
+    else if (!fl_mode && fl_inst) { fl_inst = 0; rack_hook(0); }
     int e = rk_kev;
     if (!e) return;
-    rk_kev = 0;
+    rk_kev = 0; fl_inst = 0;
     if (!rack_hook(1)) { rk_note(tr("Rack focus: lens hook site differs"), -1); return; }
     if (e == 2) rk_store(); else rk_pull();
 }
-void rack_assigned(int on, int slot) { rack_own = on ? rack_slot_bit(slot) : 0; if (!on) rack_hook(0); else rack_hook(1); }
+void rack_assigned(int on, int slot) { rack_own = on ? rack_slot_bit(slot) : 0; if (!on) { rack_hook(0); if (fl_mode && rk_hooked) fl_inst = 1; } else { fl_inst = 0; rack_hook(1); } }
 /* 30 Dec 2026 (issue #10, docs/G80-AF-NEARFAR.md): AF FAR. The AF picker reads its near / far rule from the halfword at
  * 0x50a60 (through S+0x730); stock 0x0200 = nearest scored area, bit 11 set (0x0a00) = farthest scored area. Live USB test
  * 30 Dec: the write acts on the next half-press, no restart, and AFS then focused the background. A physical Fn button
@@ -2720,7 +2769,6 @@ void aff_off(void) { aff_release(); aff_tick(); }                  /* power-off 
  * quantised to AFR_STEPS with 3/4 step hysteresis, so the wobble of video AF (6 to 14 units) does not redraw the column.
  * Row text for feat_draw_tags: \x02, '0' + step, 'h' (searching) or '-', then the AF Far text if any. NOVA's task only.
  * Bar camera-tested 1 Jan (owner: shows); the amber rule of this build is NOT camera-tested. */
-#define AFR_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state struct */
 int afr_on;                                                        /* NOVA.CFG focus_readout */
 int afr_tag(char *b)
 {
@@ -2757,7 +2805,7 @@ void afr_draw(int x, int y, int q, int hunt)                       /* AFR_W x 20
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
 int rack_tag(char *p)
 {
-    if (!rk_hooked || (AF_LOG && !rack_own)) return 0;
+    if (!rk_hooked || fl_inst || (AF_LOG && !rack_own)) return 0;
     if (!rk_on) rk_dir = 0;
     char *q = p;
     *q++ = rk_pt[0] >= 0 ? 'A' : '-'; *q++ = rk_dir == 1 ? '>' : rk_dir == 2 ? '<' : '-'; *q++ = rk_pt[1] >= 0 ? 'B' : '-'; *q++ = ' '; *q = 0;

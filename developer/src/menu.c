@@ -485,7 +485,7 @@ static void pick_apply(int k)
     if (it && it->val && k >= 0 && k < it->nch && *it->val != k) { *it->val = k; if (it->changed) it->changed(it); }
 }
 static void lut_op_changed(item *it) { (void)it; lp_idx = -2; if (cfg.lut) feat_apply_engine(); }
-static item lut_op_item = { "Opacity", IT_INT, 0, IC_LAYERS, &ui_lut_strength, 0, 0, 0, 100, 10, "%", lut_op_changed, 0, "0% = the base only (camera style, or plain V-Log L), 100% = the full LUT", 0 };
+static G80_RO item lut_op_item = { "Opacity", IT_INT, 0, IC_LAYERS, &ui_lut_strength, 0, 0, 0, 100, 10, "%", lut_op_changed, 0, "0% = the base only (camera style, or plain V-Log L), 100% = the full LUT", 0 };
 static int rep_mult = 1;
 static void set_int(item *it, int v)
 {
@@ -517,12 +517,12 @@ static void activate(item *it, int from_touch_x)
 #ifdef NOVA_G80
 static int vl_pend;                                       /* V-Log L film waiting for the confirm */
 static void vl_load(item *it) { (void)it; if (vl_pend) { feat_load_vlog_film(vl_pend); lp_idx = -2; menu_toast("V-Log L loaded: curve and colour", 1600); } vl_pend = 0; }
-static item vl_confirm = { "Load the V-Log L film", IT_ACTION, 0, IC_LAYERS, 0, 0, 0, 0, 0, 0, 0, vl_load, 0, "V-Log L needs its own curve. This replaces the film that is loaded now.", 0 };
+static G80_RO item vl_confirm = { "Load the V-Log L film", IT_ACTION, 0, IC_LAYERS, 0, 0, 0, 0, 0, 0, 0, vl_load, 0, "V-Log L needs its own curve. This replaces the film that is loaded now.", 0 };
 int menu_lut_vlog(int idx)                               /* a built-in V-Log table picked: load its film (ask first if it replaces one); 1 = handled */
 {
     int lk = feat_lut_vlog_film(idx + 1); if (!lk) return 0;
     vl_pend = lk;
-    if (feat_lut_vlog_asks(idx + 1)) { confirm = &vl_confirm; conf_focus = 1; } else vl_load(0);
+    if (feat_lut_vlog_asks(idx + 1)) { confirm = (item *)&vl_confirm; conf_focus = 1; } else vl_load(0);
     return 1;
 }
 #endif
@@ -811,7 +811,7 @@ static void fire(int id, int x, int y)
     case T_ROW:
         if (s == SC_PAGE && i < nvr) { item *it = vr[i].it; L.sel = i; help_t0 = now; activate(it, x); }
         else if (s == SC_LUT && i < nlr) { L.sel = i; help_t0 = now;
-            if (lr_kind[i] == LR_STRENGTH) open_adjust(&lut_op_item); else if (lr_kind[i] == LR_MODE && lut_mode_item) open_picker(lut_mode_item); else lut_activate(i, lr_kind[i] == LR_BASE ? 1 : 0); }
+            if (lr_kind[i] == LR_STRENGTH) open_adjust((item *)&lut_op_item); else if (lr_kind[i] == LR_MODE && lut_mode_item) open_picker(lut_mode_item); else lut_activate(i, lr_kind[i] == LR_BASE ? 1 : 0); }
         break;
     case T_TILE: L.sel = i; home_ft = 0; open_section(i); break;
     case T_CARD: L.sel = 0; home_ft = 0; open_section(0); break;
@@ -855,7 +855,7 @@ static item *scrub_item(void)
 {
     int r = tc.id & 0xfff, s = stk[sp].scr;
     if (s == SC_PAGE && r < nvr && vr[r].it->type == IT_INT && vr[r].it->val) return vr[r].it;
-    if (s == SC_LUT && r < nlr && lr_kind[r] == LR_STRENGTH) return &lut_op_item;
+    if (s == SC_LUT && r < nlr && lr_kind[r] == LR_STRENGTH) return (item *)&lut_op_item;
     return 0;
 }
 int menu_touch_on = 1;

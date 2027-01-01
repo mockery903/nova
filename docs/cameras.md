@@ -99,6 +99,7 @@ What the words mean:
 | AF Far (NOVA Fn: hold while half-pressing, double tap locks, hold while locked gives the normal choice back, touch Fn toggles; AF tag shows Far; picks the farthest subject the camera's AF finds) | Not on this model | Yes, camera-tested (AFS, AFC, video) |
 | AF Near (NOVA Fn: hold while half-pressing, double tap locks, hold while locked gives the normal choice back, touch Fn toggles; AF tag shows Near; picks the nearest subject that covers two or more AF areas; photo AFS with 49-Area) | Not on this model | Yes, camera-tested in a test build 1 Jan (AFS 49-Area); default build not yet camera-tested |
 | Focus readout (AF tag shows a bar with the focus position between closest and infinity; the AF tag and the marker turn amber while autofocus searches) | Not on this model | Yes, not camera-tested yet |
+| Focus limiter (Focus page: Off / Narrow / Medium / Wide; while recording with AF a focus search stays in a window around the distance where it starts) | Not on this model | Yes, not camera-tested yet |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested) |
 | False colour (NOVA Fn; G80: it is recorded into the clip, so a note at the start of a recording; with HUD style Native-like also a blinking LUT tag while recording; the button does not switch during a recording) | Not on this model | Yes, camera-tested |
