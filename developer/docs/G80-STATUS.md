@@ -1941,6 +1941,7 @@ The default build is byte-identical to the build without these changes (checked 
   Size (compile check in a throwaway tree, not a card build): default payload 477924 -> 479388 bytes (+1464), payload
   end 0x90f5b4 -> 0x90f9b4, limit 0x910000 (1612 bytes left). RAM: about 40 bytes of .bss.
   Not tested: the default build on the camera, patching at press / release, AFC, video, 1-Area, face / tracking, other lenses.
+- 1 Jan, **AF step (roadmap #7) PARKED by the owner** after the rc14log round: preselect works on the camera (tap AF Far without half-press -> white square -> the next half-press focuses there, green box on the square); full scan on AF Near gives the whole subject list; the squares sit on the right cells (AF area order = spiral from the centre, decoded from record words +0x15c / +0x160). Not reachable: a tap while the shutter is half-pressed (the firmware drops new Fn presses before NOVA's key hook). The pan words 0x1dae356 / 0x1dae358 do not react to panning. Cost in the default build about 3 KB against 1.1 KB free, for a rarely used gesture: parked. All code stays in the AF_LOG test build (aflog.c); AF Near / AF Far stay in the default build.
 - 1 Jan, **AF step + step preview test build** (roadmap #7; AF_LOG only, aflog.c / aflog.h, hooks in feat.c / ovl.c;
   NOT camera-tested). Step: with the shutter half-pressed and the AFS cycle done (G+0x62c == 2) a press of AF Near /
   AF Far starts a new cycle as AF Near. Row AF step trigger (test) Off / 62c / 628 + 62c / 62c + state picks how
