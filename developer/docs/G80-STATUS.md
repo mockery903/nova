@@ -2576,6 +2576,99 @@ The default build is byte-identical to the build without these changes (checked 
     record 9 bytes (kind 1 new target, 3 the same again).
   - Sizes: default payload end 0x90fbb4; AF_LOG test 0x918940, release 0x917140; .data unchanged (0x1fec).
 
+- 9 Jan, Face trigger (test) v7, AF_LOG build only (aflog.c; design, NOT camera-tested; default build byte-identical,
+  payload end 0x90fbb4; aflog.h unchanged).
+  - Round 6 (v6) [log + owner's clips, developer/out/clips_20261231/facetrig_round6, AFLOG034..037 = clips 1 Off, 2 On,
+    3 Off, 4 On]:
+
+    | Item | Off (clips 1, 3) | On (clips 2, 4) |
+    |---|---|---|
+    | Lean in, video sharp after the cue | about 2.16 s | 1.20-1.44 s when NOVA acted |
+    | Sit back, video sharp after the cue | 2.6-3.4 s | 1.68 s when NOVA acted |
+    | NOVA acted (trigger from a reference) | - | 6 of 12 lean-in / sit-back segments |
+    | Move end | - | E kind 4 path 1 every time, 130-250 units short in 5 of 5 moves from a good reference |
+    | Finish after the move | - | the camera's drift, right direction, no search |
+    | Wrong reference | - | 1: clip 2 at 23.81 s, path 1, lens 1200 at d 54, after a search ended on an unsharp hold |
+    | Still part | no extra searches | no false triggers |
+    | Head turn | - | clean, no action |
+
+    Moves from a good reference (lens at E kind 4 / final lens of the segment): clip 2 lean 1 1878 / 2011, clip 4 lean 1
+    1977 / 2136, lean 2 1834 / 2084, lean 3 1818 / 2048, sit back 3 1532 / 1288. The previous good reference predicted
+    about 1780 at the wrong one (clip 2, 23.81 s); from it the next sit-back moved to 754 against a final 1313, 470 units
+    the wrong way and worse than Off.
+    Why only 6 of 12: no reference can be confirmed between NOVA's own move and the next cue. Path 2 needs 1.5 s without
+    a NOVA move plus 1 s of still drift, so at least 2.5 s after E kind 4, which comes 1.7-1.9 s into the segment (lean
+    in 3 s, sit back 4 s). A trigger also drops the reference.
+    Guard (clip 4): it lowered a counter on every record from 10.51 to 11.55 s; its 1 s pause began at 11.55 s and a
+    camera search started 0.12 s later (visible blur).
+  - Path 3 reference after NOVA's own move: armed by E kind 4 path 1 or 2, up to 2 s after it. After the 300 ms hold,
+    a window of at least 400 ms in M+0 1 or 4 with the lens range <= FT_LB3 and the m band as before gives the reference
+    (E kind 5 path 3), without the 1.5 s no-move wait. The settled window now also restarts on every sample of a move or
+    its hold. A search, a face loss or a midpoint jump disarms path 3.
+    FT_LB3 = 80, not the 40 of the request: in the round 6 logs the 400 ms lens range after a move came under 40 only
+    1.5-2.8 s after E kind 4 (after the next cue), so path 3 at 40 added no reference before a face move (replay below).
+    Window end after E kind 4 (hold included) by band:
+
+    | Move (clip, E kind 4) | next cue after | range <= 100 | <= 80 | <= 60 | <= 40 |
+    |---|---|---|---|---|---|
+    | 2, 16.77 s | 1.25 s | 0.72 s | 1.24 s | 1.32 s | 2.84 s |
+    | 2, 27.17 s | 1.85 s | 1.16 s | 1.28 s | 1.28 s | 2.36 s |
+    | 4, 16.71 s | 1.30 s | 0.88 s | 1.28 s | 1.96 s | 2.84 s |
+    | 4, 23.87 s | 1.14 s | 0.84 s | 1.20 s | 1.48 s | 1.52 s |
+    | 4, 30.91 s | 1.11 s | 0.84 s | 1.20 s | 1.52 s | 2.20 s |
+    | 4, 33.79 s | 2.21 s | 0.72 s | 0.76 s | 1.16 s | 2.20 s |
+
+    The steady drift runs about 17 units a 40 ms sample (about 170 in 400 ms), so 80 still rejects it. The path 3
+    references at 80 in the replay landed within about 70 units of the segment's final lens (2028 / 2011, 1347 / 1313,
+    2203 / 2136, 2067 / 2084, 2035 / 2048, 1267 / 1288).
+  - Sanity check on every path: lens_ref / dl stay the last good reference (through triggers, searches and face loss;
+    cleared only when recording stops). When a new reference would be taken, pg = p1 of the good reference at the
+    current m. |new lens_ref - pg| > FT_REFX (250) refuses it while the good one is younger than 20 s (no good one yet or
+    an older one: accepted). A refusal logs ev 12 and E kind 5 with path + 8 (9 / 10 / 11) and E p1 = pg; d_ref is set
+    back to the good dl and the trigger baseline becomes pg, so a trigger needs the face to move 80 units of p1 from
+    there, and the move then goes from the lens to p1 whatever the trigger's sign. The still-face guard stays off after a
+    refusal until a reference is accepted, so the camera may search and repair an unsharp hold.
+  - Aim FT_AIM 85 -> 100 %, 1.2 s cap kept. This changes the speed more than the end point: E kind 4 path 1 already ends
+    within 40 of p1. The shortfall comes mostly from p1 itself [log]: consecutive good references give the curve
+    constant B = (l2 - l1) x d1 x d2 / (d2 - d1) of 84 500 (44 / 1516 -> 60 / 2028), 84 900 (43 / 1515 -> 66 / 2203),
+    86 900 (65 / 2067 -> 41 / 1284), 86 600 (62 / 2035 -> 40 / 1267) and 74 000 (39 / 1308 -> 65 / 2067), against FT_B
+    62 700: the model covers about 75 % of a move, about 150-200 units short on 600-780. FT_B not changed; about 80 000-
+    85 000 is the candidate for the next round.
+  - Guard pause: after 5 s of guarding, the 1 s pause starts only once the guard has lowered no counter for 500 ms; while
+    it keeps lowering it keeps clamping, at the latest 15 s after the guard began it pauses anyway (a truly soft face).
+  - Unchanged: trigger 80 units / 250 ms, 2-D d, midpoint reset, move end paths, contrast finish, guided test (4 clips
+    Off / On / Off / On, same cues).
+  - Desk replay of the reference rules on the round 6 F lines (scratch script; v6 lens motion and E kind 4 times from the
+    log; the v6 mode reproduces the logged E kind 5 and trigger times within one sample). Face onset = the first sample after the cue where the
+    median of 5 d differs by 3 or more from the last 300 ms before the cue. Reference active at face onset, of 12 lean-in
+    / sit-back segments:
+
+    | Rules | On (clips 2, 4) | Off (clips 1, 3) | Refused |
+    |---|---|---|---|
+    | v6 | 6 | 6 | - |
+    | v7, FT_LB3 40, FT_REFX 250 | 5 | 6 | 2 / 23.81, 3 / 22.59, 3 / 26.90, 4 / 46.98 |
+    | v7 as built, FT_LB3 80, FT_REFX 250 | 10 (8 new, 2 kept after a refusal) | 6 (4 new, 2 kept) | 2 / 23.81, 3 / 22.59, 3 / 26.90, 4 / 29.07, 4 / 34.67, 4 / 46.98 |
+    | v7, FT_LB3 80, FT_REFX 350 | 10 | 6 | 2 / 23.81, 3 / 26.90, 4 / 46.98 |
+
+    On misses as built: clip 2 lean 2 and sit back 3. The clip 2 reference at 23.81 s is refused (lens 1200, pg 1933 from
+    the path 3 reference 2028 / d 60 at 18.13 s); from the kept reference the sit-back trigger at 26.41 s aims at p1 1680
+    (final 1313) in place of 754. The wrong references are far outside 250: clip 2 23.81 s (733), clip 3 26.90 s (474,
+    lens 2014 at d 41 after a search overshoot), clip 4 46.98 s (lens 661 at d 38, after the last cue). At 250 three
+    correct ones are also refused by 1-7 units: clip 3 22.59 s (257), clip 4 29.07 s (255), clip 4 34.67 s (251); each then
+    keeps the older reference and its trigger baseline pg. FT_REFX 350 refuses only the three wrong ones. Limits: the
+    lens motion is v6's (85 %); with v7 moves the E kind 4 times and the drift after them shift.
+  - Log AFLOG 19, header "AFLOG 19 facetrig7 clip n/4 ...". Records unchanged in layout. New: ev 12 = new reference
+    refused; E kind 5 path 3 = after NOVA's move, 9 / 10 / 11 = path 1 / 2 / 3 refused. Legend "... E kind dref d lref dl
+    p1 sdir scur path(5: 1 search 2 drift 3 after move, +8 refused); ...".
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (GX80LDR_nova.BIN byte-identical); AF_LOG
+    release 0x917340 (limit 0x918000, was 0x917140); test flavour 0x918940 (limit 0x919000, unchanged; payload file +368
+    bytes); .data unchanged (0x1fec).
+  - Owner test, unchanged: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus
+    lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close the
+    menu, then record the four clips as the big words say (1 Off, 2 On, 3 Off, 4 On). Watch for: E kind 5 path 3 lines
+    after moves and a trigger in most On segments, refusals (path 9-11) only after an unsharp hold, no search right
+    after a guard pause while the guard was still lowering.
+
 ## Known issues (open)
 
 - **HDMI standby crop view in Full Sensor**: see "Picture shape on LCD / HDMI / EVF".
