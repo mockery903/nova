@@ -1216,8 +1216,10 @@ short; fix candidate rate 2400 built, NOT camera-tested).**
 Round of build `197ef5ca` (natplay 2776), `developer/out/clips_20261231/nt_round18/`: A = P1090664 plays; B = new
 2304x1728 clip P1090674: toast, `E0001 ab010003:000006ed`, rate fix counted once (`F01`). [camera]
 
-- Both files carry the same times: time scale 360000, every picture 15000 (= 3750 at 90000, 24.00 pictures a
-  second), first picture shifted by 45000, edit list start 15000. [file] The player gives the 3328x2496 clip other
+- The 2304x1728 clips (P1090673 - P1090675) and a 24p 3328x2496 clip (P1090663) carry the same times: time scale
+  360000, every picture 15000 (= 3750 at 90000, 24.00 pictures a second), first picture shifted by 45000, edit list
+  start 15000. [file] (`P1090664_r120.MP4` in the clips folder is a 2304x1728 clip of an earlier numbering, not the
+  3328x2496 clip of the rounds; that one was not copied.) The player gives the 3328x2496 clip other
   picture times (0x1d52 = 7506, 0xea8 = 3752, 0x4950 = 18768, 0x3aa6 = 15014: steps near 3753.75) and the 2304x1728
   clip the file's own times (0x1d4c = 7500, 0xea6 = 3750). [camera]
 - `0xe8162c` - `0xe811ec`: when segment start (`r6 + 8`) <= picture time and segment start + `this + 0x15c` >
@@ -1242,6 +1244,52 @@ Build `f09535285b4eb1d086ccc9a0c9206862086c0742976b4016fac6ca4ad934b0bb` (`devel
   time, kept time, picture kind in the low byte with `this + 0x15c` of that call above it (`000ea603` = kind 3,
   frame duration 0xea6).
 - Default build unchanged: `c541027097a50682700817b828c490b6e81a73f8973d50dc77b92fd284b23ca1`.
+
+**Native playback: SOLVED for 24p (1 Jan, owner's camera: the 2304x1728 clip plays to the end, speed right, no
+stutter).** Round of probe build `f0953528` (natplay 2776), `developer/out/clips_20261231/nt_round19/`, clip
+P1090675: `E0000`, class fix counted (`P2`), rate fix counted twice (`F02`), scan fix not needed (count 0), every
+kind 3 picture has kept time = picture time with frame duration 0xea6. [camera]
+
+The chain of causes, in the order the player meets them:
+
+1. The recorder and the player know a picture size by a code (`0xd5add4`); 2304x1728 has none (code 5). The player's
+   track record of such a clip is format class 5 with no time values; class 5 is decoded as two fields. The camera
+   freezes or shows "This motion image cannot be played". [disasm] + [camera]
+2. With the record set to class 8 (frames) the format reaches the decode filter as frames, and the filter's time
+   check reports error `0xab010003` (source lines 0x6ed and 0x2072): the format's rate is 2997, so the frame duration
+   `this + 0x15c` is 3003, while the pictures of a class 5 clip carry the file's own times (24p: 3750 a picture). The
+   first picture after the key picture must lie inside one frame duration of the segment start, and every next one
+   within 15 of last picture time + frame duration. [disasm] + [camera]
+3. With the frame duration equal to the clip's picture step the check passes and the clip plays. [camera, 24p]
+
+Fix in the source (`developer/src/opengate.c`, block `NATIVE_PROBE && !NAT_PB`, tick `natfix_tick`; no NOVA.CFG key,
+no log): three code hooks, in only while the camera is in playback, stock words checked first (firmware 1.6 words;
+on another version nothing is written), put back on leaving playback.
+
+| Hook | Change for a 2304x1728, 2296x1722 or 2288x1712 clip |
+|---|---|
+| `0xf906b0` player clip set-up | track record class 5 with + 0x138 = 0 gets class 8, + 0x12c 1, + 0x138 90000, + 0x13c low half 3003 |
+| `0xe7e180` decode filter format set-up | scan `0x100001` if it is not (kept for safety: with the record change it arrives so in two rounds); rate 2997 becomes 9000000 / picture step, 2400 before a step is known |
+| `0xe811f4` time check | the first picture of a clip (kind 1, time 4000 - 10000) gives the picture step = half its time; the step goes into `this + 0x15c` of that filter at every call |
+
+- Rate from the clip: in every 24p, 25p and 30p file of this encoder the first picture's time is two picture steps
+  (ctts 3 steps, edit list 1 step: P1090512 15000 / 360000, P1090515 3600 / 90000, P1090516 3003 / 90000). [file] So
+  24p gives 3750, 25p 3600, 30p 3003. 25p and 30p Native: NOT camera-tested.
+- The record's time values stay 90000 / 3003 for every rate: the camera's own record of a 24p 3328x2496 clip holds
+  the same 3003, so the record does not follow the clip's rate in stock either. [camera, `P` lines]
+- Sizes: the build without `NATIVE_PROBE` has no Native recording and no fix; its release is unchanged
+  (`c541027097a50682700817b828c490b6e81a73f8973d50dc77b92fd284b23ca1`, 479984 B NOVA.BIN, payload end 0x90dbb4).
+  `NATIVE_PROBE` build with the fix (`developer/out/natfix1c/`,
+  `ffaae1576577f764b16fdfdd427e11648fa621f830118ecc2712e9fa154f1d43`): 483520 B NOVA.BIN, 475280 B payload, payload
+  end 0x90e9b4 of 0x910000. The probe (`NAT_PB=1`, natplay bits) still builds and is unchanged (`f0953528`).
+- Without `NAT_PB` a fresh clip gets the playable mark of every open gate clip (`48 00`, as natpb 0).
+
+Still to check: the thumbnail grid and the calendar view with a Native clip, fast forward / rewind / frame step /
+slow play, a clip resumed in the middle (the step is only measured at a clip's first picture; until then the last
+measured step or 2400 acts), delete and protect from playback, HDMI playback, firmware 1.61 (words not compared), and
+true 1:1: `nat 987` (2296x1722 picture, crop in the SPS) records with this build if the encoder accepts the width;
+which size its track record carries is not known, the fix accepts 2304x1728 and 2296x1722. The cut to whole
+macroblocks (2288x1712, no scaling) is not built: it needs its own resizer, encoder and stripe values.
 
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a

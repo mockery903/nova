@@ -984,6 +984,93 @@ void natplay_tick(void)
     }
 }
 #endif
+#if NATIVE_PROBE && !NAT_PB
+/* Native playback fix (docs/G80-STATUS.md, "Native playback: SOLVED", 1 Jan; 24p camera-proven with the probe build
+ * f0953528, natplay 2776). The camera's player shows "This motion image cannot be played" on a 2304x1728 clip for
+ * three reasons in a row; each gets its own change, in only while the camera is in playback, every firmware word
+ * checked against stock first and put back on leaving:
+ *  1. player clip set-up 0xf906b0: the track record ([clip + 0x4c]) of a size the player has no code for is format
+ *     class 5 (two fields by + 0x134) with no time values. It gets the values of a 3328x2496 clip: class 8 (frames),
+ *     + 0x12c 1, + 0x138 90000, + 0x13c low half 3003 (the camera's own 24p 3328x2496 record holds 3003 too).
+ *  2. decode filter format set-up 0xe7e180 (this, pin, format): scan (+ 0x2c) must be 0x100001 (frames); with 1 it
+ *     arrives so, the line stays for an order in which it does not.
+ *  3. the same function makes the frame duration this + 0x15c = 90000 x 100 / format + 0x50. The format says 2997
+ *     (3003), the pictures carry the file's own times (24p 3750, 25p 3600). The time check at 0xe811f4 (and 0xe7cf30)
+ *     reports error 0xab010003 when a kind 3 picture is more than 15 away from the kept time (last picture time +
+ *     frame duration). The frame duration is taken from the clip: the first picture of a clip (kind 1) has the time
+ *     of two pictures (ctts 3 pictures - edit list 1 picture, in every 24p / 25p / 30p file of this encoder), so half
+ *     of it is the picture step. It goes into this + 0x15c at every call of the check for that filter, and into the
+ *     format's rate (9000000 / step) the next time; before the first picture of the first clip the rate is 2400.
+ * 25p and 30p: NOT camera-tested. Firmware 1.6 words only (another version: nothing is written). */
+#define NF_PL GA(0xf90,0x6b0)
+#define NF_FM GA(0xe7e,0x180)
+#define NF_TS GA(0xe81,0x1f4)
+static u32 nf_this, nf_step; static u8 nf_in;
+#define NF_SZ(w, h) (((w) == 2304 && (h) == 1728) || ((w) == 2296 && (h) == 1722) || ((w) == 2288 && (h) == 1712))   /* probe size; true 1:1 with the crop in the SPS (nat 987); true 1:1 cut to whole macroblocks (not built yet) */
+#define NF_PTR(x) ((u32)(x) >= 0x00100000u && (u32)(x) < 0x30000000u && !((u32)(x) & 3))
+void nf_pl(const u32 *ci)
+{
+    u32 *q;
+    if (!NF_PTR(ci)) return;
+    q = (u32 *)ci[0x13];
+    if (!NF_PTR(q)) return;
+    if (NF_SZ(q[0x47] & 0xffff, q[0x47] >> 16) && q[0x49] == 5 && !q[0x4e]) {
+        q[0x49] = 8; q[0x4b] = 1; q[0x4e] = 90000; q[0x4f] = (q[0x4f] & 0xffff0000u) | 3003u; }
+}
+void nf_fmt(const u32 *t, u32 pin, u32 *f)
+{
+    if (!NF_PTR(t) || !NF_PTR(f) || !pin || t[0x32] != pin) return;
+    if (!NF_SZ(f[15], f[16])) { if ((u32)t == nf_this) nf_this = 0; return; }
+    nf_this = (u32)t;
+    if (f[11] != 0x100001u) f[11] = 0x100001u;
+    if (f[20] == 2997) f[20] = nf_step ? 9000000u / nf_step : 2400;
+}
+void nf_ts(u32 *t, u32 pts)
+{
+    const u8 *pic;
+    if ((u32)t != nf_this || !nf_this) return;
+    pic = (const u8 *)t[0x38];
+    if ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u && pic[0x7c] == 1 && pts >= 4000 && pts <= 10000) nf_step = pts >> 1;
+    if (nf_step) t[0x57] = nf_step;
+}
+#ifdef CUBE_HOST
+static void nf_plh(void) { }
+static void nf_tsh(void) { }
+static void nf_fmh(void) { }
+#else
+__attribute__((naked, target("arm"))) static void nf_tsh(void)
+{
+    __asm__ volatile("push {r0-r3, r12, lr}\n mov r0, r4\n mov r1, r7\n bl nf_ts\n pop {r0-r3, r12, lr}\n"
+                     " ldr r3, [r4, r8, lsl #2]\n ldr pc, =0xe811f8\n .ltorg\n");
+}
+__attribute__((naked, target("arm"))) static void nf_plh(void)
+{
+    __asm__ volatile("push {r0-r3, r12, lr}\n mov r0, r2\n bl nf_pl\n pop {r0-r3, r12, lr}\n push {r4, r5, r6, lr}\n ldr pc, =0xf906b4\n .ltorg\n");
+}
+__attribute__((naked, target("arm"))) static void nf_fmh(void)
+{
+    __asm__ volatile("push {r0-r3, r12, lr}\n bl nf_fmt\n pop {r0-r3, r12, lr}\n push {r4-r11, lr}\n ldr pc, =0xe7e184\n .ltorg\n");
+}
+#endif
+void natfix_tick(void)
+{
+    extern int p_playback(void);
+    static const u32 at[3] = { NF_PL, NF_FM, NF_TS }, st[3] = { 0xe92d4070u, 0xe92d4ff0u, 0xe7943108u };
+    u32 to[3] = { (u32)nf_plh & ~3u, (u32)nf_fmh & ~3u, (u32)nf_tsh & ~3u }, i;
+    int pb = p_playback();
+    if ((pb != 0) == nf_in) return;
+    for (i = 0; i < 3; i++) to[i] = 0xea000000u | ((to[i] - (at[i] + 8)) >> 2 & 0xffffffu);
+    if (pb) {
+        for (i = 0; i < 3; i++) if (p_peek32(at[i]) != st[i]) return;
+        nf_this = 0;
+        for (i = 3; i--; ) p_code_patch(at[i], (const u8 *)&to[i], 4);
+        nf_in = 1;
+    } else {
+        for (i = 0; i < 3; i++) if (p_peek32(at[i]) == to[i]) p_code_patch(at[i], (const u8 *)&st[i], 4);
+        nf_in = 0; nf_this = 0;
+    }
+}
+#endif
 static int og_apply(int r)
 {
     if (applied) return 0;

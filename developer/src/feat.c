@@ -2742,6 +2742,8 @@ void feat_tick(u32 now, int open)
 #ifdef NOVA_G80
 #if NAT_PB
         { extern void natplay_tick(void); natplay_tick(); }
+#elif NATIVE_PROBE
+        { extern void natfix_tick(void); natfix_tick(); }
 #endif
         fc_poll(); { extern void pre_tick(void); pre_tick(); } va_tick(open && !menu_compact()); { extern void fr_poll(void); fr_poll(); }   /* 24 Dec (owner): View Assist shows in Peek (DISP) */
         sscan_warn_poll(); { extern void sg_poll(void); extern void sg_set_max(i32 g); int i = cfg.g9_isohiv;
