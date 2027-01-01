@@ -2676,6 +2676,80 @@ The default build is byte-identical to the build without these changes (checked 
     42-44 units a sample during the clip 2 lean, near the 40-unit end rule): compare d at E kind 4 with the settled d.
     Replay: no trigger in the still part or in the head turn with the v7 rules.
 
+- 10 Jan, Face AF (test) v8, AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build
+  byte-identical, payload end 0x90fbb4). Replaces the Face trigger v7 logic.
+  - Round 7 (v7) [owner's clips, developer/out/clips_20261231/facetrig_round7, AFLOG040..043 = clips 1 Off, 2 On, 3 Off,
+    4 On]: no net gain. The eye distance gave the direction of a move right in 12 of 12 segments but not its size
+    (0.44x-1.69x of the lens move). The visible failures were big excursions: needless still-face searches, wrong-way
+    searches, searches after a face loss and NOVA's own jumps on head turns. After two independent advisor reviews v8
+    drops absolute lens targets, lens references, the sanity check and the 80-unit / 250 ms trigger. Kept: m (median of
+    5 of the 2-D d), the midpoint jump reset, face present / lost.
+  - Row "Face AF (test)" (was Face trigger): Off / Hold / Hold + follow. Off computes and logs everything and writes
+    nothing. Row "Guided face AF" (was Guided face trigger).
+  - Baseline b: m when it first exists; while |m - b| < 3 it follows m by 1/32 of the difference a sample, so a drift
+    below about 2.5 units a second is followed and a lean is not.
+  - Hold, still clamps: every lens frame with M+0 = 1, while a baseline stands, no move, no follow, no re-arm wait and
+    2 s after the record start: W+0x22 <= W+0x14 - 2 always; W+0x26 <= W+0x16 - 2 for at most 3 s while the counter
+    stays at or above W+0x16 - 2, then free until a search starts or the counter drops by itself, then armed again.
+    Writes only while W+0x14 / W+0x16 are > 2 and < 250.
+  - Face loss: the clamps stay for 1.5 s without a face sample, then the hold ends (E kind 5) and a re-arm wait starts
+    (the next face gets its baseline, then the clamps wait for a camera search after it or 3 s).
+  - Head-turn gate, before the move rule: the eye midpoint moves sideways by more than d / 8 against the sample 8
+    samples (about 300 ms) earlier while m shrinks (or grows while a turn hold stands: looking back). It saves the
+    baseline and holds 1 s after the last such sample, then while m stays at or below the saved baseline + 2, at most
+    4 s. During the turn hold the baseline is the saved one, no release, no follow, the clamps stay.
+  - Move: |m - b| >= 3 releases the clamps at once and starts a re-arm wait. Settled when m stays within 1 of an anchor
+    for 300 ms (b = m, E kind 3). The clamps come back once a camera search that started after the release has ended,
+    or 3 s after the settle (FT_REARM), or 1 s after a follow, or at the settle when m stayed within 4 (FT_SMALL) of
+    the last armed baseline through the whole wait. Without the re-arm wait the clamps would come back while the lens
+    still sits at the old distance and block the search that refocuses; without FT_SMALL talking releases the hold
+    most of the still part (replay below). In Hold NOVA never moves the lens.
+  - Follow (Hold + follow): during a move, no turn hold, M+0 != 3 and mode word 0x2004, when m differs from d_prev in
+    the move's direction: step = 40000 x (m - d_prev) / (d_prev x m) (50 % of FT_B 80000 x (1 / d_prev - 1 / m); larger
+    d = nearer = higher lens), at most +-60, target = lens + step within the lens limits, cmd 0x1f (rk_jump_afc). d_prev
+    starts at the baseline and moves only on an accepted send, so a refused step goes out again with the next sample.
+    While following W+0x26 = W+0x22 = 0 every lens frame. The follow stops at the settle, a search, a turn, a face loss
+    or a row change (E kind 7); 1 s without clamps, then Hold is armed again.
+  - Next step, not built: big-miss rescue.
+  - Log AFLOG 20, header "AFLOG 20 faceaf8 clip n/3 mode ...". F (12 bytes): dt d(median) base w26 w22 M ev lens s6cd
+    flags midx; flags 1 still clamps armed (with the row Off: what Hold would clamp), 2 a counter was lowered, 4
+    face-loss hold, 8 turn hold, 16 following; midx = eye midpoint x (added so the turn gate can be replayed; round 7 F
+    lines had no midpoint). E (8 bytes): kind d base lens sdir scur; kinds 1 search start, 2 search end, 3 baseline set,
+    4 turn, 5 face lost, 6 follow start, 7 follow stop, 8 midpoint jump. J (6 bytes): target lens flags, one a follow
+    step (255 = gate closed, 8 = refused). Log buffer 0x4000 -> 0x4600 (round 7 clip 1 wrote 14.9 KB of 16 KB).
+  - Guided test, 3 clips (1 Off, 2 Hold, 3 Hold + follow, about 41 s each): SIT STILL 3 s, TALK 12 s, 2 x (LEAN IN 3 s,
+    SIT BACK 4 s), TURN HEAD 3 s, LOOK BACK 3 s, LOOK BEHIND 3 s (head fully away, face lost; toast "Turn away and count
+    to 3"), LOOK BACK 3 s, STOP REC. "LOOK AWAY" / "FACE AWAY" need a Y, which the big font does not have.
+  - Desk replay on the round 7 F lines (scratch script, raw d from the log, v8 Hold rules without the turn gate):
+    - Still part: clip 3 (Off) search at 8.95 s came from W+0x26 (51 > W+0x16 50; W+0x22 14 < W+0x14 18). W+0x26 rose
+      one a frame from 6.99 s and reached 48 at 8.83 s; the hold was armed, so the clamp holds it at 48 and the search
+      does not start. If the contrast stayed low, the 3 s cap frees it at about 11.9 s (TALK runs to 15 s). Clip 2's
+      search at 3.41 s (TALK) is blocked the same way.
+    - No search after a real lean / sit-back would have been blocked: all 10 such searches in the four clips start
+      while the clamps are released. With FT_SMALL but without the excursion rule two would have been (clip 1 22.29 s,
+      the refocus after the first sit-back, lens 2042 -> 1885; clip 2 35.89 s).
+    - Still part (2-15 s) armed: clip 1 104 / 325 samples (talking moved m by 3-8), clip 2 295, clip 3 311, clip 4 325.
+    - Head-turn gate: not verifiable on round 7: its F lines have no midpoint. The d part: m fell 3-8 below the
+      baseline in all four TURN segments, so without the gate the move rule releases there and Follow would send
+      86-230 units farther. Two clips lost the face during TURN (clip 3 38.74 s, clip 4 38.90 s). Round 8 logs midx.
+    - Follow direction (steps summed per segment, no lens feedback): 23 of 24 lean / sit-back segments in the right
+      direction; clip 1 second sit-back +23 (small move). The sums are 116-361 units against lens changes of 300-870:
+      about 30-50 %, as meant (contrast finishes). Single steps against the segment's direction (0-3 a segment) come
+      from the previous cue's late movement.
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (GX80LDR_nova.BIN byte-identical);
+    AF_LOG release 0x917740 (limit 0x918000), test 0x918d40 (limit 0x919000); .data unchanged (0x1fec).
+  - Default-build estimate for Hold alone (no logger, no follow; ft_frame compiled alone with the build flags): about
+    1.2 KB code + 86 bytes bss with the turn gate, about 1.0 KB + 53 bytes without it; plus the row, its texts in the
+    language files, and the lens-task hook kept in while the row is on (feat.c rack_hook removes it when Rack focus is
+    off). Against about 1.1 KB free that does not fit with the gate. Separate blocker: a new menu row needs .data, which
+    is 20 bytes under its 8 KiB slot.
+  - Owner test: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus lever AFC,
+    AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face AF = On, close the menu, then record
+    the three clips as the big words say. Watch for: no search in the still part of clips 2 / 3 (flag 1 on, flag 2
+    when the clamp acts), searches still allowed after LEAN IN / SIT BACK, E kind 4 at TURN HEAD and none during LEAN
+    IN / SIT BACK, the clamps held through short dropouts and released 1.5 s into LOOK BEHIND, J lines only during lean
+    / sit-back in clip 3.
+
 ## Known issues (open)
 
 - **HDMI standby crop view in Full Sensor**: see "Picture shape on LCD / HDMI / EVF".
