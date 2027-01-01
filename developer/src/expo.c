@@ -378,6 +378,35 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     g9r_io_close();
     return r;
 }
+#ifndef HQ_PB
+#define HQ_PB 0                               /* 1: probe, XCF=-DHQ_PB=1 (G80-STATUS "Hidden quality playback") */
+#endif
+#if HQ_PB
+/* Hidden quality playback probe. The camera's MP4 reader refuses a file whose PANA box starts with 0x91 (0xfcfe14:
+ * 0xd4ef9c answers 0 for every 0x91xx word, and the moov scan 0xe5b164 then fails the file); a Hidden quality clip
+ * carries `91 11` (P1090703, tag `02 'AM' 00`) and fix_fhd leaves it (b38). With NOVA.CFG hqpb the repaired clip gets
+ * the open gate mark: 1 = PANA +8 `48 00` only, 2 = + tag `03 'QSD'` (the pair every playing open gate clip carries),
+ * 3 = + tag `03 'FHD'` (the tag of the camera's own FHD clips); 0 = no mark. Only a 1920x1080 clip with a 0x91
+ * header is written; the video, the audio and the sample tables stay as recorded. */
+int hq_pb = 2;
+static int hq_mark(void)                      /* c24_fix_path set: 1 marked, 2 marked already, 0 not a Hidden quality clip / off, <0 error */
+{
+    static const u8 h2[2] = { 0x48, 0x00 }, qsd[4] = { 3, 'Q', 'S', 'D' }, fhd[4] = { 3, 'F', 'H', 'D' };
+    u32 v = 0; u8 sz[4]; int at, r;
+    if (hq_pb < 1 || hq_pb > 3) return 0;
+    if (p_fopen(c24_fix_path) != 0) return -2;
+    at = find_rate_byte(&v);
+    if (at >= 0 && rd_at((u32)at + 1, sz, 4)) at = -1;
+    p_fclose();
+    if (at < 0 || sz[0] != 0x07 || sz[1] != 0x80 || sz[2] != 0x04 || sz[3] != 0x38) return 0;
+    if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
+    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
+    r = g9r_io_seek(pana_at + 8) == 0 && g9r_io_write(h2, 2) == 2
+     && (hq_pb < 2 || (g9r_io_seek((u32)at - 9) == 0 && g9r_io_write(hq_pb == 3 ? fhd : qsd, 4) == 4)) ? 1 : -6;
+    g9r_io_close();
+    return r;
+}
+#endif
 #ifdef NOVA_G80
 #define FIX_WIDE 4                            /* 1 Jan 2027: the first try of a burst also looks 4 clips further back (see c24_fix_poll) */
 #else
@@ -400,7 +429,11 @@ static int c24_fix_file(int wide)
         if (k < sizeof try_d) file = (int)(id & 0xffff) + try_d[k]; else { folder++; file = (int)(k - sizeof try_d) + 1; }
         if (file < 1 || file > 9999 || folder > 999) continue;
         if (g9_rating_dcf_path(c24_fix_path, sizeof c24_fix_path, folder, suf, file, "MP4") < 0) continue;
-        int fhd = fhd_rec_id || c24_fix_extra; c24_fix_fhd = fhd; int r = fhd ? fix_fhd() : fix_one(); NOVA_DBG(if (k < 5) c24_fix_dbg[1 + k] = r; if (fhd) fhd_fix_dbg[2] = r;) if (r != -2) opened = 1;
+        int fhd = fhd_rec_id || c24_fix_extra; c24_fix_fhd = fhd; int r = fhd ? fix_fhd() : fix_one();
+#if HQ_PB
+        if (fhd && r == 2) { int m = hq_mark(); if (m == 1 || m == -5 || m == -6) r = m; }   /* after the repair: the playable mark */
+#endif
+        NOVA_DBG(if (k < 5) c24_fix_dbg[1 + k] = r; if (fhd) fhd_fix_dbg[2] = r;) if (r != -2) opened = 1;
         if (r == 1) { res = 1; for (u32 j = 0; j < sizeof c24_fixed; j++) c24_fixed[j] = c24_fix_path[j]; }
         else if ((r == -5 || r == -6) && res != 1) res = r;
     }

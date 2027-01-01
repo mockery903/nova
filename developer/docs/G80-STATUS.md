@@ -1803,7 +1803,7 @@ NOVA's frame guides and the darkening outside them are now drawn by the camera's
 |---|---|
 | Cinelike D / V in Photo Style (row hidden) | The G80 already has Cinelike D / V built in, and NOVA's rewrite would hit G80 firmware data. |
 | Lumix grain type | On the G80, grain never passes through the blend call that Lumix grain replaces, so the G80 offers Rough grain only. A new hook point might work (2–4 h, uncertain). |
-| Playing Hidden quality clips back in the camera | Tested: LPCM audio fails the camera's playback check, and ALL-I clips without audio pass the check but crash the decoder. The clips play on a computer. Not tried yet: patching the check for long-GOP Hidden clips only. |
+| Playing Hidden quality clips back in the camera | Tested: LPCM audio fails the camera's playback check, and ALL-I clips without audio pass the check but crash the decoder. The clips play on a computer. Not tried yet: patching the check for long-GOP Hidden clips only. Re-examined 1 Jan: the repo holds no record of those tests, and the reader refuses the clips earlier, at the `PANA` header (see "Hidden quality playback"; probe built, not camera-tested). |
 
 ## Upstream pull requests reviewed (2026-12-14)
 
@@ -1920,3 +1920,91 @@ over the limit now (payload 0x9103b4; rc1 0x90fdb4).
 Camera test: FHD 25p and 24p, Standard against Oversampled: framing, detail on a fine pattern, record start (25p: the
 view changes readout), 45 s clips from a cold boot, playback in the camera; FHD 30p / 50p must stay unchanged; Open
 Gate, 4K Photo and E-Stabilization must take it out; a preset with the FHD row.
+
+### Hidden quality playback (desk study + probe `HQ_PB`, 1 Jan; NOT camera-tested)
+
+Goal: clips recorded in a Hidden quality play in the camera. The row under "Not possible" says "LPCM audio fails the
+camera's playback check, ALL-I clips without audio crash the decoder". That row came in with the first status file
+(14 Dec, d8f7d3a); the repo holds no test record, clip or log for it, and it predates the Native playback work.
+
+Test clip: `developer/out/clips_20261231/nt_round28/P1090703.MP4` (Hidden FHD 60p ALL-I, camera-recorded, repaired by
+`fix_fhd`: box tree consistent) against P1090701 (stock FHD 25p, plays) and the open gate clips.
+
+| Point | P1090703 (Hidden) | Clips that play | Tag |
+|---|---|---|---|
+| `PANA` box + 8 | `91 11` | `44 00` (stock FHD), `48 00` (4K and marked open gate) | [data] |
+| `PANA` layout | long (`10` at + 10, offsets 0x78 / 0x407c, box 0x1fff8), as 4K and open gate | stock FHD: short | [data] |
+| Tag record | `02 'AM' 00` | `03 'FHD'`, `03 'Q23'`, `03 'QSD'` | [data] |
+| Video word | `32 72` (rate 7 = 59.94, 16:9) | `32 32` (25p) | [data] |
+| Audio word | `22 4e` (2 = LPCM) | `12 45` (1 = AAC) | [data] + [disasm] writer `0xfd146c` |
+| Audio sample entry | `twos` 48 kHz, 2 channels, 16 bit | `mp4a` | [data] |
+| Maker note size code (box + 0x457c) | 0x0b | 0x0b (stock FHD) | [data] |
+| Sample tables | `co64`, no `ctts`, no `stss`, no `sdtp` | `stco`, `ctts`, `stss`, `sdtp` | [data] |
+| H.264 | High, level 5.1, CAVLC, every picture IDR, 2 slices a picture (MB 0 and 4080), scaling lists in the PPS | High, level 4.0, CABAC, 1 slice, long GOP | [data] |
+| Stripe record (box + 0xa989) | 2 stripes {34 rows, MB 0, 1 slice} {34 rows, MB 4080, 1 slice} | stock FHD: none; 4K / open gate: 2 stripes of 4 slices | [data] |
+| Rate | 127 Mbps in this clip (265 KB a picture at 59.94) | 21 Mbps | [data] |
+
+Read in the firmware (postboot2, firmware 1.6): [disasm]
+
+- The MP4 reader scans `moov` / `udta` at `0xe5b13c`; for the `PANA` (or `LEIC`) box it calls `0xfcfe14`, and any
+  answer other than 0 fails the file (`0xe5b164` -> `0xe5b324`).
+- `0xfcfe14` passes the two bytes at box + 8 as one word to `0xd4ef9c` and answers 0xf when that returns 0.
+- `0xd4ef9c`: 0x4000, 0x4300, 0x4400, 0x4800, 0x4d00 return 5; 0x4600, 0x4e00 and seven 0x5x00 words return 1; a
+  0x91xx word is looked up in a one-row table (`0x102d9a0`: sub id 0x2c, flags 0), so every 0x91xx word returns 0.
+  This is the gate the open gate mark `91 07` -> `48 00` passes (19 Dec, found then by trial on the camera). A Hidden
+  quality clip carries `91 11`, and `fix_fhd` leaves the header as recorded (b38), so the reader refuses every
+  Hidden quality clip before it looks at audio or video. On the camera this should show as an unsupported file or the
+  toast, with no freeze. [inference from the open gate clips before 19 Dec; the symptom of P1090703 is not known yet]
+- The player's sample entry reader accepts `twos`: `0xfc9040` - `0xfc9080` sets the audio kind `this + 0x208` to 0x84
+  for `mp4a` and 0x80 for `twos`, any other entry fails. The player's audio set-up `0xf90074` switches on the track
+  record's + 0x158 with five cases (decoder kinds 7, 0, a virtual call, 6, 5). Which case LPCM takes and whether its
+  decoder runs on this body is NOT found.
+- The writer of the box (`0xfd1148`) and its own check (`0xfd0d80`) gave the field layout above. `0xfd0d80` is not the
+  player's gate: it has no 4K size.
+- The quality table (`0x5363e0`, 0x40 bytes a row, tag at + 0x0c) lists the tags: `AM` is the row of mode key 0x9c.
+  The tags of the other seven Hidden qualities are not known (no clips yet).
+
+What can still stop a Hidden clip once the header gate is passed: [inference]
+
+1. The tag `AM`: no compare of tag texts was found in postboot2 (the texts exist only in the recorder's table). Open
+   gate clips were only tested with header and tag `QSD` changed together.
+2. LPCM audio: see above, open.
+3. ALL-I only: two slices a picture with a stripe record, in a 1920x1080 clip. The player may set up a FHD clip for
+   one decoder core (the Native chain: a wrong decoder class froze the camera). CAVLC and level 5.1 with FHD are also
+   new to this player. The five long-GOP Hidden qualities have no clip yet:
+   their slice count, entropy coding and level are not known.
+4. Data rate: up to 200 Mbps is twice the camera's highest stock rate.
+5. The time check of the decode filter (Native chain, step 3): a 59.94 clip with 180000 time scale is stock, so this
+   is unlikely. The log shows it.
+
+Hidden qualities (G80 ids, `feat.c` `VQ_ID`): 0x2f / 0x32 / 0x39 = FHD 60p / 30p / 24p ALL-I, 0x30 / 0x33 / 0x3a =
+FHD 60p / 30p / 24p long GOP ~100M, 0x31 / 0x34 = FHD 60p / 30p ~50M. All eight record LPCM and need the muxer
+repair. All eight fail at the header gate [disasm + inference: only the 60p ALL-I header was read in a file].
+
+Probe `HQ_PB` (`XCF=-DHQ_PB=1`; default 0: the default build is byte-identical, `286db903...`, checked):
+
+- `expo.c` `hq_mark`, NOVA.CFG `hqpb` (default 2): after the muxer repair a 1920x1080 clip with a 0x91 header gets
+  the mark. 0 = none, 1 = `48 00` only, 2 = `48 00` + tag `03 'QSD'`, 3 = `48 00` + tag `03 'FHD'`. Video, audio and
+  sample tables stay as recorded. The toast "Clip audio repaired" also shows for the mark.
+- `opengate.c`: the Native fix hooks also log (no player word changes for a clip that is not a Native size).
+  `A:\HQ<visit>.LOG`, written 3 s after the camera is back on the shooting screen: `N` = clip set-ups in the visit,
+  then for each of the first six: `R` = track record + 0x11c .. + 0x168 (size, file format, class + 0x124, rate code
+  + 0x128, time values, audio part), `F` = count and first decode filter format (scan, width, height, rate,
+  `this + 0x158`), `U` = time check count and first 4 / last 4 calls (picture time, kept time, kind |
+  `this + 0x15c` << 8), `E` = decode filter error reports (count, first 3: error, source line). The timed
+  `A:\NF<visit><1|2>.LOG` (5 s and 11 s into playback, first clip only) stays for a visit that ends in a freeze.
+- Build `developer/out/hqpb1/probe/GX80LDR_nova.BIN`, sha256
+  `c981312c07812d7221b797ab337dd97435eb427938aec07443548df6263e9973`; release: 486728 B NOVA.BIN, 478488 B payload;
+  `_end` 0x911fb4 / payload 0x90ffb4 (limit 0x910000; 76 bytes left below it, `hdr_mem` 0x90f400), `.g80hi` end
+  0xd1f2a0.
+
+Reading the round:
+
+| Result for the Hidden clip | Meaning | Next |
+|---|---|---|
+| Plays with sound | header (+ tag) was the only gate | `hqpb 1` to see whether the tag matters; the other seven qualities; then the mark goes into the default build |
+| Plays without sound, or sound wrong | LPCM path | `R` audio words against the control; the audio case of `0xf90074` |
+| Toast, `N` counts no set-up for it | the reader still refuses the file | `hqpb 3`, then the reader's next checks after `0xfcfe14` |
+| Toast with `E` lines | decode filter error: code and line name the check | as Native playback 19 - 21 |
+| Freeze, or toast after a few pictures with no `E` | decoder class for the two-slice FHD stream | `R` class against a 4K clip; class / stripe change in `nf_pl` for a FHD clip with a stripe record |
+| Stutter, picture breaks up | data rate | the 30p and 24p ALL-I qualities (half and 3/8 of the rate) |

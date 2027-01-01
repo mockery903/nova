@@ -512,6 +512,13 @@ static u32 nf_this, nf_step; static u8 nf_in;   /* filter, the picture step of t
 #define NF_CROP2  (1292u << 16 | 2296u)                   /* 16:9 Full Sensor */
 #define NF_CODED2 (1296u << 16 | 2304u)
 #define NF_PTR(x) ((u32)(x) >= 0x00100000u && (u32)(x) < 0x30000000u && !((u32)(x) & 3))
+#ifndef HQ_PB
+#define HQ_PB 0                                           /* 1: probe, XCF=-DHQ_PB=1: Hidden quality clips in the camera's player (G80-STATUS "Hidden quality playback"); brings NATFIX_LOG */
+#endif
+#if HQ_PB
+#undef NATFIX_LOG
+#define NATFIX_LOG 1
+#endif
 #ifndef NATFIX_LOG
 #define NATFIX_LOG 0                                      /* 1: probe of the fix, XCF=-DNATFIX_LOG=1: A:\NF<entry><snap>.LOG in playback */
 #endif
@@ -523,9 +530,17 @@ static u32 nf_this, nf_step; static u8 nf_in;   /* filter, the picture step of t
  * 8 and last 8 calls: picture time, kept time, kind | this+0x15c << 8), E the decode filter's error reports 0xe7b13c. */
 static u32 nfl_p[12], nfl_pn, nfl_px, nfl_f[4], nfl_fn, nfl_fx, nfl_un, nfl_u[16][3], nfl_en, nfl_e[4][2];
 static char *nfl_hex(char *p, u32 v, int n) { while (n-- > 0) *p++ = "0123456789abcdef"[v >> (4 * n) & 15]; return p; }
+#if HQ_PB
+#define HQL_NC 6
+static struct { u32 rec[20], fmt[5], u[8][3], e[3][2]; u16 nf, nu, ne, pad; } hql[HQL_NC];
+static u32 hql_n;
+#endif
 u32 nfl_err(u32 err, u32 line)
 {
     u32 n = nfl_en; if (n < 4) { nfl_e[n][0] = err; nfl_e[n][1] = line; } nfl_en = n + 1;
+#if HQ_PB
+    if (hql_n && hql_n <= HQL_NC) { n = hql[hql_n - 1].ne; if (n < 3) { hql[hql_n - 1].e[n][0] = err; hql[hql_n - 1].e[n][1] = line; } if (n < 0xffff) hql[hql_n - 1].ne = (u16)(n + 1); }
+#endif
     return GA(0xe7b,0x140);
 }
 #ifdef CUBE_HOST
@@ -555,6 +570,37 @@ static void nfl_write(int ent, int snap)
     p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
 }
 #endif
+#if HQ_PB
+/* Hidden quality playback probe (log only; no word of the player is changed for a clip that is not a Native size).
+ * One record per clip set-up (0xf906b0) of a playback visit, the first HQL_NC kept: R = track record + 0x11c .. + 0x168
+ * (size, file format, class, rate code, time values, then the audio part + 0x140 .. + 0x160 that 0xf29e1c fills:
+ * + 0x144 = 0 for AAC and 3 for any other audio), F = the first decode filter format after it (scan, width, height,
+ * rate, this + 0x158) with its count, U = the time check (count; first 4 and last 4 calls: picture time, kept time,
+ * kind | this + 0x15c << 8), E = the decode filter's error reports (count; first 3: error, source line). Written as
+ * A:\HQ<visit>.LOG 3 s after the camera is back on the plain shooting screen (a write at the mode change is not safe,
+ * expo.c b20); the timed NF<visit><snap>.LOG of NATFIX_LOG stays for a visit that ends in a freeze. */
+static void hql_write(int ent)
+{
+    extern char nova_scratch[];
+    static char fn[] = "a:\\HQA.LOG";
+    char *p = nova_scratch; u32 c, i, j, n;
+    *p++ = 'N'; p = nfl_hex(p, hql_n, 4); *p++ = '\n';
+    for (c = 0; c < HQL_NC && c < hql_n; c++) {
+        *p++ = 'R'; p = nfl_hex(p, c, 1);
+        for (i = 0; i < 20; i++) { *p++ = ' '; p = nfl_hex(p, hql[c].rec[i], 8); } *p++ = '\n';
+        *p++ = 'F'; p = nfl_hex(p, c, 1); *p++ = ' '; p = nfl_hex(p, hql[c].nf, 4);
+        for (i = 0; i < 5; i++) { *p++ = ' '; p = nfl_hex(p, hql[c].fmt[i], 8); } *p++ = '\n';
+        n = hql[c].nu; *p++ = 'U'; p = nfl_hex(p, c, 1); *p++ = ' '; p = nfl_hex(p, n, 4); *p++ = '\n';
+        for (i = 0; i < 8 && i < n; i++) { const u32 *e = hql[c].u[i < 4 || n <= 8 ? i : 4 + (n - 4 + (i - 4)) % 4];
+            *p++ = 'U'; *p++ = i < 4 ? 'f' : 'l'; for (j = 0; j < 3; j++) { *p++ = ' '; p = nfl_hex(p, e[j], 8); } *p++ = '\n'; }
+        n = hql[c].ne; *p++ = 'E'; p = nfl_hex(p, c, 1); *p++ = ' '; p = nfl_hex(p, n, 4);
+        for (i = 0; i < 3 && i < n; i++) { *p++ = ' '; p = nfl_hex(p, hql[c].e[i][0], 8); *p++ = ':'; p = nfl_hex(p, hql[c].e[i][1], 8); } *p++ = '\n';
+    }
+    fn[5] = (char)('A' + (ent > 25 ? 25 : ent));
+    p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
+}
+#define HQL_CUR (hql_n ? &hql[(hql_n > HQL_NC ? HQL_NC : hql_n) - 1] : 0)
+#endif
 void nf_pl(const u32 *ci)
 {
     u32 *q;
@@ -564,6 +610,11 @@ void nf_pl(const u32 *ci)
     if (NF_SZ(q[0x47] & 0xffff, q[0x47] >> 16)) nf_step = 0;   /* a clip being opened: no step carried over from the last one */
 #if NATFIX_LOG
     if (!nfl_pn++) { for (u32 i = 0; i < 12; i++) nfl_p[i] = q[0x47 + i]; nfl_px = 0; }
+#endif
+#if HQ_PB
+    if (hql_n < HQL_NC) { u32 i; for (i = 0; i < 20; i++) hql[hql_n].rec[i] = q[0x47 + i];
+        hql[hql_n].nf = hql[hql_n].nu = hql[hql_n].ne = 0; }
+    if (hql_n < 0xffff) hql_n++;
 #endif
     if (NF_SZ(q[0x47] & 0xffff, q[0x47] >> 16) && q[0x49] == 5 && !q[0x4e]) {
         q[0x49] = 8; q[0x4b] = 1; q[0x4e] = 90000; q[0x4f] = (q[0x4f] & 0xffff0000u) | 3003u;
@@ -580,6 +631,10 @@ void nf_pl(const u32 *ci)
 void nf_fmt(const u32 *t, u32 pin, u32 *f)
 {
     if (!NF_PTR(t) || !NF_PTR(f) || !pin || t[0x32] != pin) return;
+#if HQ_PB
+    if (HQL_CUR) { if (!HQL_CUR->nf) { HQL_CUR->fmt[0] = f[11]; HQL_CUR->fmt[1] = f[15]; HQL_CUR->fmt[2] = f[16]; HQL_CUR->fmt[3] = f[20]; HQL_CUR->fmt[4] = t[0x56]; }
+        if (HQL_CUR->nf < 0xffff) HQL_CUR->nf++; }
+#endif
     if (!NF_SZ(f[15], f[16])) { if ((u32)t == nf_this) nf_this = 0; return; }
 #if NATFIX_LOG
     if (!nfl_fn++) { nfl_f[0] = f[11]; nfl_f[1] = f[15]; nfl_f[2] = f[16]; nfl_f[3] = f[20];
@@ -595,6 +650,13 @@ void nf_fmt(const u32 *t, u32 pin, u32 *f)
 void nf_ts(u32 *t, u32 pts, u32 r8)
 {
     const u8 *pic;
+#if HQ_PB
+    if (NF_PTR(t) && HQL_CUR) { u32 n = HQL_CUR->nu, *e = HQL_CUR->u[n < 4 ? n : 4 + (n - 4) % 4];
+        pic = (const u8 *)t[0x38];
+        e[0] = pts; e[1] = r8 < 0x200u ? t[r8] : 0xeeeeeeeeu;
+        e[2] = ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u ? pic[0x7c] : 0xffu) | t[0x57] << 8;
+        if (n < 0xffff) HQL_CUR->nu = (u16)(n + 1); }
+#endif
     if ((u32)t != nf_this || !nf_this) return;
     pic = (const u8 *)t[0x38];
     if ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u && pic[0x7c] == 1 && pts >= 4000 && pts <= 10000) {
@@ -642,6 +704,14 @@ void natfix_tick(void)
     u32 to[NF_NH] = { (u32)nf_plh & ~3u, (u32)nf_fmh & ~3u, (u32)nf_tsh & ~3u }, i;
 #endif
     int pb = p_playback();
+#if HQ_PB
+    { extern int p_plain_shooting(void); extern int p_recording(void); static u32 t_out; static u8 hq_ent, hq_due;
+      if (pb) { hq_due = 1; t_out = 0; }
+      else if (hq_due && !nf_in) {
+          if (!p_plain_shooting() || p_recording()) t_out = 0;
+          else if (!t_out) t_out = p_ticks() | 1;
+          else if (p_ticks() - t_out >= 3000u) { hq_due = 0; t_out = 0; if (hql_n) hql_write(hq_ent); hq_ent++; hql_n = 0; } } }
+#endif
 #if NATFIX_LOG
     if (pb && nf_in && snap < 2 && p_ticks() - t_pb >= (snap ? 11000u : 5000u)) { snap++; nfl_write(ent, snap); }
 #endif

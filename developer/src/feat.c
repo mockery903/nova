@@ -1758,7 +1758,16 @@ extern int osf_on;
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
-#define EXTRA_ITEMS(X) X(touch_ctl, menu_touch_on, 0, 1, 1) X(og_uv, og_uv, 0, 1, 0) X(webcam_hud, ucam_hud_on, 0, 1, 0) \
+#ifndef HQ_PB
+#define HQ_PB 0
+#endif
+#if HQ_PB
+extern int hq_pb;                                        /* probe: playable mark on Hidden quality clips (expo.c hq_mark) */
+#define HQ_PB_ITEMS(X) X(hqpb, hq_pb, 0, 3, 2)
+#else
+#define HQ_PB_ITEMS(X)
+#endif
+#define EXTRA_ITEMS(X) HQ_PB_ITEMS(X) X(touch_ctl, menu_touch_on, 0, 1, 1) X(og_uv, og_uv, 0, 1, 0) X(webcam_hud, ucam_hud_on, 0, 1, 0) \
     X(film_wb, film_wb_on, 0, 1, 1) X(wb_ab, wb_shift_ab, -12, 12, 0) X(wb_gm, wb_shift_gm, -12, 12, 0) G80_EXTRA_ITEMS(X)
 static config cfg_def;                                    /* the defaults, for out-of-range values */
 int feat_open_gate(void) { return cfg.open_gate; }            /* 24 Dec: opengate.c (16:9 full width) */
