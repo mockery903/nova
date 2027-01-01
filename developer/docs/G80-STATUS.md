@@ -1210,6 +1210,39 @@ Changes (natplay now 0 - 4095; NOT camera-tested; `S` line gone for room):
 | 1024 (needs 64) | diagnostic: now turns both branches of the time check (`0xe81220`, `0xe7cf30`) |
 | 2048 (needs 64) | fix candidate: in the format hook a 2304 x 1728 format with + 0x50 = 2997 gets 3000 before `0xe7e1d0` reads it, so `this + 0x15c` = 3750, the clip's own step; no other format is touched. `F` line: second digit = count |
 
+**Native playback 21, 1 Jan (the first picture must lie inside one frame duration; rate 3000 made the duration too
+short; fix candidate rate 2400 built, NOT camera-tested).**
+
+Round of build `197ef5ca` (natplay 2776), `developer/out/clips_20261231/nt_round18/`: A = P1090664 plays; B = new
+2304x1728 clip P1090674: toast, `E0001 ab010003:000006ed`, rate fix counted once (`F01`). [camera]
+
+- Both files carry the same times: time scale 360000, every picture 15000 (= 3750 at 90000, 24.00 pictures a
+  second), first picture shifted by 45000, edit list start 15000. [file] The player gives the 3328x2496 clip other
+  picture times (0x1d52 = 7506, 0xea8 = 3752, 0x4950 = 18768, 0x3aa6 = 15014: steps near 3753.75) and the 2304x1728
+  clip the file's own times (0x1d4c = 7500, 0xea6 = 3750). [camera]
+- `0xe8162c` - `0xe811ec`: when segment start (`r6 + 8`) <= picture time and segment start + `this + 0x15c` >
+  picture time, the kept time becomes the picture time. Only then the check at `0xe811f4` - `0xe81220` runs. [disasm]
+- 3328x2496 clip: kept time = picture time 0xea8 at the first kind 3 picture, so `this + 0x15c` was above 3752
+  there (3754 in the `U` header). 2304x1728 clip: kept time 0xbb8 = 3000 against picture time 3750, so
+  `this + 0x15c` was 3000 (= 90000 x 100 / 3000, the rate the fix of build `197ef5ca` wrote), the kept time was
+  not replaced and the check reported. [camera] + [inferred]
+- `this + 0x15c` has a second writer: `0xe7dda0` (stores at `0xe7ddf0`) reads the format of the input pin
+  (`this + 0xc8`, through `0xe7d9d0`) and uses the same formula. That is where 0xeaa = 3754 (rate 2397) in the `U`
+  header of both clips comes from; the format hook at `0xe7e180` sees rate 2997 in both clips. [disasm] + [camera]
+  Which writer acts last before the first kind 3 picture is not measured yet.
+- Every picture inside the 15 limit sets kept time = picture time + `this + 0x15c` (`0xe7cdd4` - `0xe7cdf0`), so a
+  frame duration of 3750 or 3754 both stay inside the limit for picture steps of 3750. [disasm]
+
+Build `f09535285b4eb1d086ccc9a0c9206862086c0742976b4016fac6ca4ad934b0bb` (`developer/out/natplay23c/`):
+
+- natplay bit 2048 now writes rate 2400 (was 3000) into a 2304x1728 format with rate 2997: 90000 x 100 / 2400 =
+  3750 = the clip's own picture step. The value is fixed for 24p; other frame rates of the Native probe need their
+  own rate.
+- `U` header: calls, `this + 0x15c`, `this + 0x158`, segment start (all of the last call). `Uf`/`Ul` rows: picture
+  time, kept time, picture kind in the low byte with `this + 0x15c` of that call above it (`000ea603` = kind 3,
+  frame duration 0xea6).
+- Default build unchanged: `c541027097a50682700817b828c490b6e81a73f8973d50dc77b92fd284b23ca1`.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is

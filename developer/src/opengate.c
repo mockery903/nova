@@ -830,9 +830,10 @@ void np_ts(const u32 *t, u32 idx, u32 pts, const u32 *seg)
     u32 n = np_un++, *e = np_ur[n < 8 ? n : 8 + n % 8], k = 0xff;
     const u8 *pic = (const u8 *)t[0x38];
     if ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u) k = pic[0x7c];
-    e[0] = pts; e[1] = idx < 0x400 ? t[idx] : 0; e[2] = k | idx << 8;
+    e[0] = pts; e[1] = idx < 0x400 ? t[idx] : 0; e[2] = k | t[0x57] << 8;
     np_ug[0] = t[0x57];
-    if ((u32)seg >= 0x00100000u && (u32)seg < 0x30000000u && !((u32)seg & 3)) { np_ug[1] = seg[2]; np_ug[2] = seg[3]; }
+    if ((u32)seg >= 0x00100000u && (u32)seg < 0x30000000u && !((u32)seg & 3)) np_ug[2] = seg[2];
+    np_ug[1] = t[0x56];
 }
 void np_pl(const u32 *ci)
 {
@@ -851,7 +852,7 @@ void np_fmt(u32 *f, u32 lr, const u32 *sp)
     (void)lr; (void)sp;
     if (!n) { np_fn = 1; np_fc[0] = f[11]; np_fc[1] = f[15]; np_fc[2] = f[16]; np_fc[3] = f[20]; }
     if ((natplay & 128) && f[15] == 2304 && (f[16] == 1552 || f[16] == 1728) && f[11] != 0x100001u) { f[11] = 0x100001u; f[16] = 1728; np_fx++; }
-    if ((natplay & 2048) && f[15] == 2304 && f[16] == 1728 && f[20] == 2997) { f[20] = 3000; np_rx++; }
+    if ((natplay & 2048) && f[15] == 2304 && f[16] == 1728 && f[20] == 2997) { f[20] = 2400; np_rx++; }   /* 90000 x 100 / 2400 = 3750 = the clip's own picture step */
 }
 #ifdef CUBE_HOST
 static void np_vstub(void) { }
