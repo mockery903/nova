@@ -2400,8 +2400,8 @@ static void rk_ramp_tick(void)
  * is full; not busy: immediate list at 0x202bdac + 0x64. rk_ok_afc sends only when not busy. "MF only" is rk_ok's own
  * rule, which stays for Rack focus. The video wobble is relative (cmd
  * 0x22 with step W+0xe), so it goes on around the new position. 0x202bc64 bit 7 is not used: it is a constant lens-info
- * flag (23 Dec), not a busy bit. The caller checks recording, mode word 0x2004 and M+0 1 / 4. Lens task only. */
-static int rk_ok_afc(void) { return R8(RK_MODE) != 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1 && !(R8(RK_G + 0x43d) & 1) && !R8(RK_G + 0xa00); }   /* + lens not busy: the busy test of 0x2726d0 */
+ * flag (23 Dec), not a busy bit. The caller checks recording, mode word 0x2004 and M+0 1 / 4. Lens task only. S+0x6cd is 3 throughout M+0 = 1 (wobble, round 3 logs) and 0 in holds; 0x2743e6 does not test it, so the AFC jump accepts 0 or 3 (Rack focus keeps rk_ok, which needs 0). */
+static int rk_ok_afc(void) { u8 s6 = R8(RK_S + 0x6cd); return R8(RK_MODE) != 3 && (s6 == 0 || s6 == 3) && R8(RK_G + 0x4e3) == 1 && !(R8(RK_G + 0x43d) & 1) && !R8(RK_G + 0xa00); }   /* + lens not busy: the busy test of 0x2726d0 */
 int rk_jump_afc(int t)                                             /* -1 = gate closed; else 1 = G+0x6be bit 0x200 set before, 2 = set after, 4 = [0x1d9ba98] == 1, 8 = refused */
 {
     if (!rk_ok_afc()) return -1;

@@ -2405,7 +2405,7 @@ The default build is byte-identical to the build without these changes (checked 
     pass ahead of the monitor's own comparison at the next pass.
   - Farther: the jump gives the direction. At the trigger, without a stability wait, one cmd 0x1f to lens + 65 % of
     (p1 - lens), p1 from the current median d (d still shrinks and p1 is off by about +-140, so it stops short). Gates as
-    rk_ok_afc (not MF, S+0x6cd == 0, G+0x4e3 == 1, lens not busy) plus recording, mode word 0x2004, M+0 1 / 4. A closed
+    rk_ok_afc (not MF, S+0x6cd 0 or 3, G+0x4e3 == 1, lens not busy) plus recording, mode word 0x2004, M+0 1 / 4. A closed
     gate or a refused send is tried again each sample for 400 ms. W+0x26 = W+0x22 = 0 at the send, during the move and
     300 ms after; a jump also ends the directed force.
     Then, once the move is over, no search runs and d has settled (E kind 5, or the current median from 1.2 s after the
@@ -2414,13 +2414,12 @@ The default build is byte-identical to the build without these changes (checked 
     samples where NOVA's comparison points far (else nothing, camera drift); when it stops pointing far, a forced W+0x22
     is set back to 0. The comparison can still flip inside the monitor's own next pass. p1 not at least 30 units farther
     than the lens: no send on that sample (E kind 7, once), tried again until the 400 ms are over.
-  - Open risk [round 3 logs, F line s6cd]: S+0x6cd was 3 in every M+0 = 1 sample of all six clips (208-576 samples a
-    clip) and 0 in M+0 = 4 (hold). The jump gate (S+0x6cd == 0, rk_ok_afc, unchanged) opens only in holds: after the
-    three farther triggers it first opened 2.0-3.0 s later, after the camera's own search. The one accepted jump of round
-    3 was sent in a hold. So a farther trigger in M+0 = 1 will mostly fall back to the comparison-gated force, and the
-    farther correction (armed only by a sent first jump) will rarely run. The nearer correction (On + jump) runs after the
-    directed search, when the camera is in a hold, so it can fire. A jump in M+0 = 1 needs the S+0x6cd condition of
-    rk_ok_afc relaxed for the AFC jump (feat.c; the wobble sends relative cmd 0x22 moves while S+0x6cd = 3); not done.
+  - Gate change [round 3 logs, F line s6cd]: S+0x6cd was 3 in every M+0 = 1 sample of all six clips (208-576 samples a
+    clip) and 0 in M+0 = 4 (hold). With S+0x6cd == 0 the jump gate opened only in holds (after the three farther triggers
+    first 2.0-3.0 s later, after the camera's own search). The firmware's cmd 0x1f path 0x2743e6 -> 0x27273e tests only
+    the busy gate 0x2726d0, so rk_ok_afc now accepts S+0x6cd 0 or 3 (rk_ok for Rack focus still needs 0). Risk to watch:
+    a jump in the middle of the wobble (relative cmd 0x22 moves) can leave the monitor comparing contrasts from before and
+    after the jump; a busy lens refuses the send (flag 8) and it is retried. NOT camera-tested.
   - Nearer: the v3 directed force. With On + jump also the correction jump after the directed search has ended, under
     the same rule (|p1s - lens| > 150, no search running).
   - d_ref: lens band 80 -> 100 (a replay of round 2 with 90 took d_ref during the first refocus; a false farther trigger

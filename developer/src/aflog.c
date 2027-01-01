@@ -168,14 +168,14 @@ static void afl_notes(void)
  * (E kind 5: FT_DS samples in a row within 3 units, first and second half means within 1, at most 4 s after the trigger),
  * with lens_ref / dl as they were at the trigger. Lens values: larger = nearer.
  * Row Face trigger (test) On / On + jump (focus not MF), while recording with the mode word 0x2004:
- *   farther: at once (no stability wait) ONE cmd 0x1f (rk_jump_afc: not MF, S+0x6cd == 0, G+0x4e3 == 1, lens not busy;
+ *   farther: at once (no stability wait) ONE cmd 0x1f (rk_jump_afc: not MF, S+0x6cd 0 or 3, G+0x4e3 == 1, lens not busy;
  *            here also M+0 1 / 4) to lens + FT_AIM1 % of (p1 - lens), p1 from the current median d (d still shrinks and p1
  *            is off by about +-140, so the jump stops short). A gate closed / refused send is tried again each sample for
  *            400 ms; then (ev 14) the directed force W+0x22 = W+0x14 + 2 is written only on samples where the monitor's
  *            own comparison points far (ft_cmp, see below); when it stops pointing far a forced W+0x22 is set back to 0.
  *            p1 not at least 30 units farther than the lens: no send on that sample (E kind 7 once), tried again.
- *            Round 3 logs: S+0x6cd is 3 in every M+0 == 1 sample and 0 in M+0 == 4, so this gate opens in holds only;
- *            a farther trigger in M+0 == 1 will mostly end in the fallback.
+ *            Round 3 logs: S+0x6cd is 3 in every M+0 == 1 sample and 0 in M+0 == 4; rk_ok_afc accepts 3 as well (the
+ *            firmware's cmd 0x1f path 0x2743e6 does not test it), so the jump can go out in M+0 == 1.
  *   nearer:  the v3 directed force: W+0x22 = W+0x14 + 2 while W+0x71 == 1; no W+0x71 == 1 in the first 300 ms of
  *            M+0 == 1 time: W+0x26 = W+0x16 + 1 (ev 12). A try ends after 600 ms of M+0 == 1, or when the median is back
  *            inside the band at the first M+0 == 1 sample after a hold.
