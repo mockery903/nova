@@ -14,7 +14,7 @@
 #define R32(a) (*(volatile u32 *)(a))
 int p_recording(void); void feat_note(const char *m, u32 ms);
 void afp_off(void);
-static volatile u8 fpr_run; static u8 fpr_st;                     /* face probe: 1 = the lens task logs nothing (NOVA's task owns the buffer); state (see fpr_tick) */
+static volatile u8 fpr_run; static u8 fpr_st; static hud_elem *fpr_band; static u32 fpr_c;   /* face probe: 1 = the lens task logs nothing (NOVA's task owns the buffer); state (see fpr_tick); colour band readable from 1 m (owner 1 Jan: the chip text is too small at 1 m) and its colour, 0 = hidden */
 /* 1 Jan 2027 (af_ideas idea 1, first step): AF LOGGER, test builds only (XCF=-DAF_LOG=1). The lens-task hook of Rack focus
  * (feat.c rack_tramp, every frame) is always installed and calls afl_frame, which appends to a bounded buffer: one frame record
  * (time step, true lens position, wobble step G+0x3f4, phase / drive state / AF request / recording) and a change record
@@ -215,6 +215,7 @@ static void fpr_tick(u32 now);
 void afl_tick(void)                                               /* NOVA's task */
 {
     fpr_tick(p_ticks());
+    { hud_elem *e = fpr_band; u32 c = fpr_st ? fpr_c : 0; if (e) { if (!c) { if (e->want) hud_show(e, 0); } else { if (e->solid != c) { e->solid = c; e->seq++; } if (!e->want) { hud_place(e, 0, 208); hud_show(e, 1); } } } }
     static u32 tw; static int no = -1, told; static char fn[] = "a:\\AFLOG00.TXT";
     u32 now = p_ticks(), len = afl_len;
     if (afl_full && !told) { told = 1; feat_note("AF log full: stop recording", 3000); }
@@ -261,6 +262,7 @@ static const u32 FPR_RG[4][2] = {                                  /* start, len
     {0x20au << 16, 2u << 16} };                                        /* lens glue G 0x20babbc..+0x2a2a */
 int fpr_on;                                                        /* row: 0 Off / 1 On */
 /* fpr_st: 0 idle, 1 log flush, 2..7 pose 1..6, 8 closing text */
+static const u32 FPR_COL[6] = { HUD_PX(0, 90, 255, 255), HUD_PX(255, 220, 0, 255), HUD_PX(0, 90, 255, 255), HUD_PX(255, 220, 0, 255), HUD_PX(255, 0, 200, 255), HUD_PX(255, 255, 255, 255) };   /* blue sit back, yellow lean in, magenta turn head, white cover face */
 static const char *const FPR_CUE[6] = { "Sit back, hold still", "Lean in, hold still", "Sit back, hold still", "Lean in, hold still", "Turn head left a bit", "Cover face with hand" };
 static void fpr_say(const char *t, u32 now)                        /* feat_note refuses the same text within 5 s: every other send has a trailing space */
 {
@@ -297,14 +299,16 @@ static int fpr_snap(int k, u32 now)                                /* NOVA's tas
 static void fpr_tick(u32 now)                                      /* NOVA's task (afl_tick) */
 {
     static u32 t0, ts;
-    if (!fpr_on) { if (fpr_st) { fpr_st = 0; fpr_run = 0; } return; }
+    if (!fpr_on) { if (fpr_st) { fpr_st = 0; fpr_run = 0; } fpr_c = 0; return; }
     if (fpr_st && fpr_st < 8 && p_recording()) { fpr_st = 0; fpr_run = 0; fpr_on = 0; feat_note("Probe stopped: recording", 3000); return; }
     if (!fpr_st) { if (menu_is_open() || p_recording()) return; fpr_st = 1; fpr_run = 1; t0 = now; return; }
     if (fpr_st == 1) { if (afl_len && now - t0 < 5000u) return; fpr_st = 2; t0 = ts = now; }   /* the log buffer is written first (afl_tick) */
-    if (fpr_st == 8) { if (now - t0 >= 30000u) { fpr_st = 0; fpr_on = 0; } else fpr_say("Probe done. Card to PC", now); return; }
+    if (fpr_st == 8) { fpr_c = HUD_PX(0, 200, 0, 255); if (now - t0 >= 30000u) { fpr_st = 0; fpr_on = 0; } else fpr_say("Probe done. Card to PC", now); return; }   /* green = done */
     int k = fpr_st - 2;
     if (now - ts >= 100u) { ts = now; fpr_rec(k + 1, now); }
+    fpr_c = FPR_COL[k];
     if (now - t0 < FPR_POSE_MS) { fpr_say(FPR_CUE[k], now); return; }
+    fpr_c = HUD_PX(255, 0, 0, 255);                                /* red = saving, hold still */
     if (now - t0 < FPR_POSE_MS + 400u) { fpr_say("Saving #/6, hold still", now); return; }   /* 0.4 s for the chip to show it before the write blocks this task */
     fpr_rec(k + 1, now);
     int r = fpr_snap(k + 1, now); u32 t1 = p_ticks(), dt = t1 - now;
@@ -547,7 +551,7 @@ void afst_single(int w) { (void)w; }
 int afst_active(void) { return 0; }
 int afst_far(void) { return 0; }
 void afst_off(void) {}
-void afst_hud_setup(void) {}
+void afst_hud_setup(void) { fpr_band = hud_add_solid(40, 720, 64, 0xffu); if (fpr_band) { fpr_band->info = 1; fpr_band->force = 1; } }   /* face probe colour band */
 void afst_hud_tick(u32 now) { (void)now; }
 #endif
 void afl_pick_arm(void) { if (!afp_live) { afp_snap.pend = 0; afp_snap.calls = 0; afp_live = 1; } }   /* NOVA's task, before the hook goes in */
