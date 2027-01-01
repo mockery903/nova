@@ -1161,6 +1161,28 @@ report `0xe7b13c`: error, source line; failed open of the decode mode `0xdfd9dc`
 needs the card log of bit 16. A clip that plays also closes and opens the decoder several times, so the round needs
 one entry with such a clip to compare the chains.
 
+**Native playback 19, 1 Jan (first error code: the decode filter's time check for pictures of kind 3; probe and
+bypass built, NOT camera-tested).**
+
+Round of build `fb4e9814` (natplay 712), `developer/out/clips_20261231/nt_round16/`: A = P1090664 (3328x2496) plays
+with bit 8 in; B = new 2304x1728 clip P1090672: toast, and one report of the decode filter: error `0xab010003`,
+source line 0x6ed. The close chains (`K`) of A and B are the same stop path. [camera]
+
+Line 0x6ed is the call at `0xe81234` in the decode filter's per-picture function [disasm]: r7 = the picture's time
+(picture record + 0x18), r6 = a segment record (+ 8 start, + 0xc end, + 0x10 mode), `this[r8 + 0x58]` = a kept time
+(set to the picture's time while kept + `this + 0x15c` is above it; set to 0 on a picture of kind 1). For a picture
+of kind 3 (record + 0x7c) with a kept time that is not 0, the difference between kept time and picture time must be
+15 or less (`0xe81210` - `0xe81220`), else the report. So the 2304x1728 clip fails a check on picture times, not on
+picture data. Which unit the times have and where the clip's times come from (the track record's + 0x138 / + 0x13c
+were 0 before the class fix, which sets them late, at the player's set-up) is NOT found yet.
+
+Probe 18 + diagnostic (natplay now 0 - 2047; NOT camera-tested; `T` and `K` lines gone for room):
+
+| Bit | What |
+|---|---|
+| 64 | the word at `0xe811f4` goes to a hook: picture time, kept time and kind (+ index << 8) of the first 8 and the last 8 calls, with `this + 0x15c` and the segment's start / end; lines `U` (count and the three values), `Uf` (first), `Ul` (last) in the NE file |
+| 1024 (needs 64) | diagnostic: `0xe81220` `bls` -> `b`, the time check never reports; for every clip in playback |
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
