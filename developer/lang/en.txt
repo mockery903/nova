@@ -543,16 +543,16 @@ Format
 Open Gate
 
 # pages.c:385
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
 
 # pages.c:386
 Image Area
 
 # pages.c:388
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a 2296x1722 file that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
 
 # pages.c:390
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a 2296x1722 file that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
 
 # pages.c:392
 Open gate tag
@@ -2529,7 +2529,7 @@ Limit check not as expected: left alone
 29:59 limit restored
 
 # feat.c:485
-16:9 full width (Image Area: 4:3 / 3:2 only)
+16:9 full width (Image Area: Full Sensor 2.3K or none)
 
 # feat.c:485
 Open gate off
@@ -3068,76 +3068,76 @@ mcr p15, 0, %0, c7, c10, 1
 # natmenu.c:198
  ALL-I
 
-# opengate.c:929
+# opengate.c:963
 4K 16:9 = dashed box
 
-# opengate.c:931
+# opengate.c:965
 Not used: 16:9 full width always reads the whole width
 
-# opengate.c:932
+# opengate.c:966
 Full Sensor 2.3K is 4:3 only. 3:2 records Crop
 
-# opengate.c:936
+# opengate.c:970
 4K Photo on
 
-# opengate.c:936
+# opengate.c:970
 open gate paused
 
-# opengate.c:937
+# opengate.c:971
 set E-Stabilization (Video) off
 
-# opengate.c:938
+# opengate.c:972
 set Rec Quality 4K 24p or 25p (MP4)
 
-# opengate.c:938
+# opengate.c:972
 set Rec Quality 4K 24p / 25p / 30p (MP4)
 
-# opengate.c:939
+# opengate.c:973
 3:2: set Rec Quality 4K 25p or 30p
 
-# opengate.c:940
+# opengate.c:974
 Crop: 24p only
 
-# opengate.c:940
+# opengate.c:974
 use Full Sensor 2.3K or Auto
 
-# opengate.c:976
+# opengate.c:1010
 Open gate: 4K Photo is on
 
-# opengate.c:977
+# opengate.c:1011
 Open gate: set E-Stab. off
 
-# opengate.c:978
+# opengate.c:1012
 16:9 full width: set 4K 24/25p
 
-# opengate.c:978
+# opengate.c:1012
 Open gate: set 4K 24/25/30p
 
-# opengate.c:979
+# opengate.c:1013
 Open gate 3:2: set 4K 25/30p
 
-# opengate.c:980
+# opengate.c:1014
 Open gate Crop: 24p only
 
-# opengate.c:990
-Image Area: no effect with 16:9 full width
+# opengate.c:1024
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
 
-# opengate.c:991
+# opengate.c:1025
 Needs Rec Quality 4K 24p or 25p (MP4)
 
-# opengate.c:1000
+# opengate.c:1034
 3:2 always records Crop
 
-# opengate.c:1002
+# opengate.c:1036
 Crop: needs Rec Quality 4K 24p (MP4)
 
-# opengate.c:1002
+# opengate.c:1036
 Needs Rec Quality 4K 24p / 25p / 30p (MP4)
 
-# opengate.c:1006
+# opengate.c:1040
 Paused while 4K Photo is on
 
-# opengate.c:1007
+# opengate.c:1041
 Needs E-Stabilization (Video) off
 
 # lutgroups.h:2
