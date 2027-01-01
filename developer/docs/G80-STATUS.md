@@ -1875,6 +1875,12 @@ The default build is byte-identical to the build without these changes (checked 
 - **Logger:** file header `AFLOG 2 steadiness <n>`; new fields `lever`, `Bstep` (0x4eaec), `Blow` (0x4eae8), `s6ac`,
   `g67c`, `s718`, `s71a`, and `M02`..`M2e` (only while M+0 is 4 or 0). Buffer 26 KB.
 - Test texts are in `src/aflog.h` / `aflog.c`, outside the translation list.
+- **aft1log did not come up on the camera (1 Jan):** LED as at a normal start, no NOVA on screen, camera works as stock.
+  Cause not proven. Emulator, test flavour: the start-up reaches stage 4 and then 5 (ready), with the same hook state
+  and breadcrumbs as the default build of e0861e1 run the same way. The release flavour cannot run in the emulator.
+  Not ruled out: the crash-loop breaker skipping one start (NOVA.RUN), the release layout (.bss ended at
+  0x9107b4; the AF_LOG build that booted ended at 0x9101b4), a fault the emulator does not reach. Build aft2a: same
+  features, `spr_rec` moved to `.g80afl`, .bss ends at 0x90fdb4. Build aft2b: e0861e1 with AF_LOG only (.bss 0x9101b4).
 
 ## Known issues (open)
 

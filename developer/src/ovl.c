@@ -91,7 +91,11 @@ int sscan_locked(void); int sscan_cv(void);
 #else
 static u32 spr_chip[CHIP_W * CHIP_H] __attribute__((aligned(64)));
 #endif
+#if AF_LOG                                                         /* AF test build: out of .bss (filled in ovl_init before use), so .bss ends where the first AF_LOG build that booted ended */
+static u32 spr_rec[576] __attribute__((aligned(64), section(".g80afl")));
+#else
 static u32 spr_rec[576] __attribute__((aligned(64)));
+#endif
 static u32 spr_gh[72 * 2] __attribute__((aligned(16))), spr_gvl[4 * 60] __attribute__((aligned(16))), spr_gvr[4 * 60] __attribute__((aligned(16)));
 static hud_elem *e_chip, *e_rec[NREC], *e_guide[NGUIDE], *e_dim[NDIM], *e_safe[NSAFE];
 static int d_key = -1, s_key = -1;
