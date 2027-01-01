@@ -1881,6 +1881,16 @@ The default build is byte-identical to the build without these changes (checked 
   Not ruled out: the crash-loop breaker skipping one start (NOVA.RUN), the release layout (.bss ended at
   0x9107b4; the AF_LOG build that booted ended at 0x9101b4), a fault the emulator does not reach. Build aft2a: same
   features, `spr_rec` moved to `.g80afl`, .bss ends at 0x90fdb4. Build aft2b: e0861e1 with AF_LOG only (.bss 0x9101b4).
+- 1 Jan, card evidence (clips_20261231/aft1_noboot, aft2a_noboot): aft2a shows the same fault, so the layout is not the
+  cause. NOVA's task runs in both builds: each start wrote AFLOGnn.TXT about 6.3 s after power-on, later ones up to
+  14.7 s, and aft2a wrote NOVA.RUN = ready. Suspected cause (not proven on the camera): the logger searched the first free
+  file number by reading every AFLOGnn.TXT in one tick. The card held 15 files when aft1log first ran (24 now). While
+  that search runs NOVA's task does not answer; after 150 key scans the key-task watchdog (fw.c key_after) calls
+  hud_suspend(1), and only the start-up clears that flag. The HUD and the menu then stay hidden until the next start,
+  which repeats it. The earlier logger builds ran with 0..14 files. The emulator's file calls take no time, so it
+  cannot show this. Build aft3: one file per tick in the number search, hud_suspend(0) after each log write, no log
+  record for the first lens-task call after the start. General weakness, open: any stall of NOVA's task longer than
+  the watchdog hides the HUD for the rest of the session, in every build.
 
 ## Known issues (open)
 
