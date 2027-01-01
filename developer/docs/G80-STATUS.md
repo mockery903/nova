@@ -1747,3 +1747,12 @@ detail on the same subject; the method's spread is about ±0.06 (stock 4K 24p sc
   2296x1722 -> 2304x1728, playback only. Reasoning [inferred]: player places the second stripe at 1722/2 = 861 rows
   (chroma 430.5) instead of 864. File untouched: PC shows exactly 2296x1722; the camera screen shows the coded frame
   (8 columns / 6 rows of encoder padding more). NOT camera-tested.
+- natfix2 camera round (1 Jan, nat=987): 24p (P1090679) clean, 25p (P1090682) plays, 30p (P1090683, 2296x1722,
+  marked 48 00) shows the toast; 2304x1728 30p (P1090677) plays with the same fix. File compare 683 vs 677 [file]:
+  stts 3003, ctts, elst (3003), mdhd 90000, PANA rate byte 0x41, stripe table, SPS/PPS all the same apart from size,
+  SPS crop and timing; maker-note size code tag 0x9d = 5 in 683 (nat 987 has no bit 32) vs 0x0c in 677 (nat 47).
+  682 (25p) has 5 too and plays, so the tag alone does not explain it. Not decidable from files.
+- natfix3 probe (XCF -DNATFIX_LOG=1, 72edd715): A:\NF<entry><snap>.LOG at 5 s / 11 s of each playback entry:
+  P track record +0x11c..+0x148 before the fix + which changes acted (1 class/timing, 2 size), F format scan / width /
+  height / rate before the fix (+ which changes), U time check count + step + first / last 8 (picture time, the word
+  the check loads, kind | this+0x15c << 8), E decode filter error reports 0xe7b13c. Lean build without it: 5e9c85be.

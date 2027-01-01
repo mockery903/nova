@@ -1017,32 +1017,95 @@ static u32 nf_this, nf_step; static u8 nf_in;
 #define NF_CROP  (1722u << 16 | 2296u)
 #define NF_CODED (1728u << 16 | 2304u)
 #define NF_PTR(x) ((u32)(x) >= 0x00100000u && (u32)(x) < 0x30000000u && !((u32)(x) & 3))
+#ifndef NATFIX_LOG
+#define NATFIX_LOG 0                                      /* 1: probe of the fix, XCF=-DNATFIX_LOG=1: A:\NF<entry><snap>.LOG in playback */
+#endif
+#if NATFIX_LOG
+/* 1 Jan (owner's camera test of natfix2): true 1:1 2296x1722 plays at 24p and 25p, 30p (P1090683) shows the toast;
+ * a 2304x1728 30p clip plays with the same fix. The files differ only in size, SPS crop and maker-note size code
+ * (tag 0x9d 5 vs 0x0c). This log shows what the fix saw and did: P track record +0x11c..+0x148 before the fix and
+ * which changes acted, F the format (scan, width, height, rate) before the fix, U the time check (count, step, first
+ * 8 and last 8 calls: picture time, kept time, kind | this+0x15c << 8), E the decode filter's error reports 0xe7b13c. */
+static u32 nfl_p[12], nfl_pn, nfl_px, nfl_f[4], nfl_fn, nfl_fx, nfl_un, nfl_u[16][3], nfl_en, nfl_e[4][2];
+static char *nfl_hex(char *p, u32 v, int n) { while (n-- > 0) *p++ = "0123456789abcdef"[v >> (4 * n) & 15]; return p; }
+u32 nfl_err(u32 err, u32 line)
+{
+    u32 n = nfl_en; if (n < 4) { nfl_e[n][0] = err; nfl_e[n][1] = line; } nfl_en = n + 1;
+    return GA(0xe7b,0x140);
+}
+#ifdef CUBE_HOST
+static void nfl_eh(void) { }
+#else
+__attribute__((naked, target("arm"))) static void nfl_eh(void)
+{
+    __asm__ volatile("push {r0-r4, lr}\n mov r0, r1\n mov r1, r2\n bl nfl_err\n mov r12, r0\n pop {r0-r4, lr}\n"
+                     " push {r4, r5, r6, lr}\n bx r12\n");
+}
+#endif
+static void nfl_write(int ent, int snap)
+{
+    extern char nova_scratch[];
+    static char fn[] = "a:\\NFA1.LOG";
+    char *p = nova_scratch; u32 i, j, n;
+    *p++ = 'P'; p = nfl_hex(p, nfl_px, 1); *p++ = ' '; p = nfl_hex(p, nfl_pn, 4);
+    for (i = 0; i < 12; i++) { *p++ = ' '; p = nfl_hex(p, nfl_p[i], 8); } *p++ = '\n';
+    *p++ = 'F'; p = nfl_hex(p, nfl_fx, 1); *p++ = ' '; p = nfl_hex(p, nfl_fn, 4);
+    for (i = 0; i < 4; i++) { *p++ = ' '; p = nfl_hex(p, nfl_f[i], 8); } *p++ = '\n';
+    n = nfl_un; *p++ = 'U'; p = nfl_hex(p, n, 4); *p++ = ' '; p = nfl_hex(p, nf_step, 8); *p++ = '\n';
+    for (i = 0; i < 16 && i < n; i++) { const u32 *e = nfl_u[i < 8 || n <= 16 ? i : 8 + (n - 8 + (i - 8)) % 8];
+        *p++ = 'U'; *p++ = i < 8 ? 'f' : 'l'; for (j = 0; j < 3; j++) { *p++ = ' '; p = nfl_hex(p, e[j], 8); } *p++ = '\n'; }
+    n = nfl_en; *p++ = 'E'; p = nfl_hex(p, n, 4);
+    for (i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = nfl_hex(p, nfl_e[i][0], 8); *p++ = ':'; p = nfl_hex(p, nfl_e[i][1], 8); } *p++ = '\n';
+    fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap);
+    p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
+}
+#endif
 void nf_pl(const u32 *ci)
 {
     u32 *q;
     if (!NF_PTR(ci)) return;
     q = (u32 *)ci[0x13];
     if (!NF_PTR(q)) return;
+#if NATFIX_LOG
+    if (!nfl_pn++) { for (u32 i = 0; i < 12; i++) nfl_p[i] = q[0x47 + i]; nfl_px = 0; }
+#endif
     if (NF_SZ(q[0x47] & 0xffff, q[0x47] >> 16) && q[0x49] == 5 && !q[0x4e]) {
-        q[0x49] = 8; q[0x4b] = 1; q[0x4e] = 90000; q[0x4f] = (q[0x4f] & 0xffff0000u) | 3003u; }
-    if (q[0x47] == NF_CROP) q[0x47] = NF_CODED;
+        q[0x49] = 8; q[0x4b] = 1; q[0x4e] = 90000; q[0x4f] = (q[0x4f] & 0xffff0000u) | 3003u;
+#if NATFIX_LOG
+        nfl_px |= 1;
+#endif
+    }
+    if (q[0x47] == NF_CROP) { q[0x47] = NF_CODED;
+#if NATFIX_LOG
+        nfl_px |= 2;
+#endif
+    }
 }
 void nf_fmt(const u32 *t, u32 pin, u32 *f)
 {
     if (!NF_PTR(t) || !NF_PTR(f) || !pin || t[0x32] != pin) return;
     if (!NF_SZ(f[15], f[16])) { if ((u32)t == nf_this) nf_this = 0; return; }
+#if NATFIX_LOG
+    if (!nfl_fn++) { nfl_f[0] = f[11]; nfl_f[1] = f[15]; nfl_f[2] = f[16]; nfl_f[3] = f[20];
+        nfl_fx = (f[15] == 2296) | (f[11] != 0x100001u) << 1 | (f[20] == 2997) << 2; }
+#endif
     nf_this = (u32)t;
     if (f[15] == 2296 && f[16] == 1722) { f[15] = 2304; f[16] = 1728; }
     if (f[11] != 0x100001u) f[11] = 0x100001u;
     if (f[20] == 2997) f[20] = nf_step ? 9000000u / nf_step : 2400;
 }
-void nf_ts(u32 *t, u32 pts)
+void nf_ts(u32 *t, u32 pts, u32 r8)
 {
     const u8 *pic;
     if ((u32)t != nf_this || !nf_this) return;
     pic = (const u8 *)t[0x38];
     if ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u && pic[0x7c] == 1 && pts >= 4000 && pts <= 10000) nf_step = pts >> 1;
     if (nf_step) t[0x57] = nf_step;
+#if NATFIX_LOG
+    { u32 n = nfl_un++, *e = nfl_u[n < 8 ? n : 8 + (n - 8) % 8];
+      e[0] = pts; e[1] = r8 < 0x200u ? t[r8] : 0xeeeeeeeeu;   /* the word the check loads: ldr r3, [r4, r8, lsl #2] */
+      e[2] = ((u32)pic >= 0x00100000u && (u32)pic < 0x30000000u ? pic[0x7c] : 0xffu) | t[0x57] << 8; }
+#endif
 }
 #ifdef CUBE_HOST
 static void nf_plh(void) { }
@@ -1051,7 +1114,7 @@ static void nf_fmh(void) { }
 #else
 __attribute__((naked, target("arm"))) static void nf_tsh(void)
 {
-    __asm__ volatile("push {r0-r3, r12, lr}\n mov r0, r4\n mov r1, r7\n bl nf_ts\n pop {r0-r3, r12, lr}\n"
+    __asm__ volatile("push {r0-r3, r12, lr}\n mov r0, r4\n mov r1, r7\n mov r2, r8\n bl nf_ts\n pop {r0-r3, r12, lr}\n"
                      " ldr r3, [r4, r8, lsl #2]\n ldr pc, =0xe811f8\n .ltorg\n");
 }
 __attribute__((naked, target("arm"))) static void nf_plh(void)
@@ -1063,22 +1126,42 @@ __attribute__((naked, target("arm"))) static void nf_fmh(void)
     __asm__ volatile("push {r0-r3, r12, lr}\n bl nf_fmt\n pop {r0-r3, r12, lr}\n push {r4-r11, lr}\n ldr pc, =0xe7e184\n .ltorg\n");
 }
 #endif
+#if NATFIX_LOG
+#define NF_NH 4
+#else
+#define NF_NH 3
+#endif
 void natfix_tick(void)
 {
     extern int p_playback(void);
-    static const u32 at[3] = { NF_PL, NF_FM, NF_TS }, st[3] = { 0xe92d4070u, 0xe92d4ff0u, 0xe7943108u };
-    u32 to[3] = { (u32)nf_plh & ~3u, (u32)nf_fmh & ~3u, (u32)nf_tsh & ~3u }, i;
+#if NATFIX_LOG
+    static const u32 at[NF_NH] = { NF_PL, NF_FM, NF_TS, GA(0xe7b,0x13c) }, st[NF_NH] = { 0xe92d4070u, 0xe92d4ff0u, 0xe7943108u, 0xe92d4070u };
+    u32 to[NF_NH] = { (u32)nf_plh & ~3u, (u32)nf_fmh & ~3u, (u32)nf_tsh & ~3u, (u32)nfl_eh & ~3u }, i;
+    static u32 t_pb; static u8 ent, snap;
+#else
+    static const u32 at[NF_NH] = { NF_PL, NF_FM, NF_TS }, st[NF_NH] = { 0xe92d4070u, 0xe92d4ff0u, 0xe7943108u };
+    u32 to[NF_NH] = { (u32)nf_plh & ~3u, (u32)nf_fmh & ~3u, (u32)nf_tsh & ~3u }, i;
+#endif
     int pb = p_playback();
+#if NATFIX_LOG
+    if (pb && nf_in && snap < 2 && p_ticks() - t_pb >= (snap ? 11000u : 5000u)) { snap++; nfl_write(ent, snap); }
+#endif
     if ((pb != 0) == nf_in) return;
-    for (i = 0; i < 3; i++) to[i] = 0xea000000u | ((to[i] - (at[i] + 8)) >> 2 & 0xffffffu);
+    for (i = 0; i < NF_NH; i++) to[i] = 0xea000000u | ((to[i] - (at[i] + 8)) >> 2 & 0xffffffu);
     if (pb) {
-        for (i = 0; i < 3; i++) if (p_peek32(at[i]) != st[i]) return;
+        for (i = 0; i < NF_NH; i++) if (p_peek32(at[i]) != st[i]) return;
         nf_this = 0;
-        for (i = 3; i--; ) p_code_patch(at[i], (const u8 *)&to[i], 4);
+#if NATFIX_LOG
+        nfl_pn = nfl_fn = nfl_un = nfl_en = 0; nfl_px = nfl_fx = 0; t_pb = p_ticks(); snap = 0;
+#endif
+        for (i = NF_NH; i--; ) p_code_patch(at[i], (const u8 *)&to[i], 4);
         nf_in = 1;
     } else {
-        for (i = 0; i < 3; i++) if (p_peek32(at[i]) == to[i]) p_code_patch(at[i], (const u8 *)&st[i], 4);
+        for (i = 0; i < NF_NH; i++) if (p_peek32(at[i]) == to[i]) p_code_patch(at[i], (const u8 *)&st[i], 4);
         nf_in = 0; nf_this = 0;
+#if NATFIX_LOG
+        ent++;
+#endif
     }
 }
 #endif
