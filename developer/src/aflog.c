@@ -153,10 +153,10 @@ static void afl_notes(void)
  * Lens task (afl_frame), while recording, one sample a lens frame but at most one per 28 ms (30 a second at 60 AF frames,
  * 25 at 50): eye distance d = |A.x - B.x| of the eye record FT_REC (six u32: 1, A.x, A.y, B.x, B.y, 1 on a ~256 grid;
  * FFFFFFFF = no face; d < 10 = one eye = no sample). A dropout keeps the state, 1 s without a face resets it.
- * Settled window: M+0 1 or 4 and the lens (FT_LENS) within FT_LBAND from lowest to highest (+-30 around the middle: the
- * M+0 == 1 wobble is about 35 units peak to peak); it restarts when the lens leaves that range or M+0 is not 1 / 4. A
- * window is settled after 0.5 s in M+0 == 1 (0.3 s if M+0 is 4 at that moment) with at least 8 face samples; before the
- * first search that ends after the record start it needs 2 s (a refocus or a drift moves the lens out of the range).
+ * Settled window: M+0 1 or 4, the lens (FT_LENS) within FT_LBAND from lowest to highest (+-40 around the middle) and
+ * the median of d within FT_MBAND; it restarts when either leaves its range or M+0 is not 1 / 4. A window is settled
+ * after 1 s in M+0 == 1 (0.3 s if M+0 is 4 at that moment) with at least 8 face samples; until a search that started
+ * while recording has ended it needs 2 s (a search already running at the record start does not count).
  * Not within 1 s of a trigger or of the end of a search. d_ref = mean of the raw d over a settled window, lens_ref = the
  * middle of the window's lens range, dl = d_ref. While d_ref stands, every later settled window with the median inside
  * the band and no trigger building refreshes lens_ref and dl (ev 13), so the (lens, d) pair of the model is never stale.
@@ -172,7 +172,8 @@ static void afl_notes(void)
  * M+0 == 1 sample after a hold):
  *   farther: W+0x22 = W+0x14 + 2 while the drift goes far (W+0x71 == 2), as v2 (path 1, directed);
  *   nearer:  W+0x22 = W+0x14 + 2 while the drift goes near (W+0x71 == 1) (path 1). If W+0x71 was never 1 while forcing
- *            in the first 300 ms of M+0 == 1 time, W+0x26 = W+0x16 + 1 instead (path 2, full search, ev 12).
+ *            in the first 300 ms of M+0 == 1 time, W+0x26 = W+0x16 + 1 instead (path 2, full search, ev 12; the try's
+ *            600 ms start again there).
  * Levers (disassembly): M+0 == 1 runs 0x16b05e -> 0x16ae1a -> monitor 0x16a76e. W+0x22 >= W+0x14 (0x16acba) makes the
  * monitor return 9 (r7 > r6, far) or 8 (near) with no lock-level condition; W+0x26 > W+0x16 (0x16ac76) returns 7 (full
  * search). The drift: result 4 sets W+0x71 = 1 (+step, near), 5 sets 2 (far), 6 sets 0 (0x16b42a..0x16b43a).
@@ -198,7 +199,8 @@ static void afl_notes(void)
 #define FT_LENS (RK_G + 0x192u)                                    /* 0x20bad4e: lens position under AF (23 Dec) */
 #define FT_AREA (AFL_W - 0x88)                                     /* mode word 0x1dfd190: 0x2004 = video AF while recording */
 #define FT_N    3
-#define FT_LBAND 60                                                /* lens units, lowest to highest in a settled window (round 2: M+0 == 1 wobble 1163 / 1180 / 1197) */
+#define FT_LBAND 80                                                /* lens units, lowest to highest in a settled window (round 2: M+0 == 1 wobble 35 units, up to about 80 in clip 1; replay: 60 missed clip 1's lean-in, 90 took d_ref during the first refocus) */
+#define FT_MBAND 4                                                 /* median of d, lowest to highest in a settled window (a still lens with d changing is not settled) */
 #define FT_DS   12                                                 /* p1 settled: 12 samples in a row (0.4-0.5 s) within 3 units, first and second half means within 1 (replay of round 2: 4 samples in 2 units fired during the move) */
 #define FT_JMAX 1200                                               /* face jump: largest move, lens units */
 #define FT_B    62700                                              /* facetrig round 1: settled lens ~ a - 62700 / d (d 33 -> 1170, 48 -> ~1750, 55 -> ~1930) */
@@ -206,7 +208,7 @@ int ft_on;                                                         /* row Face t
 #define ft_jmp (ft_on == 2)
 int rk_jump_afc(int t);                                            /* feat.c: one cmd 0x1f under Continuous AF */
 static volatile u8 ft_run;                                         /* guided test runs: the normal frame logger is off */
-static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt, ft_ok0, ft_pms, ft_path, ft_wd, ft_dl, ft_p1w, ft_pdl, ft_dn, ft_di, ft_dr[FT_DS], ft_js; static signed char ft_k;
+static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt, ft_ok0, ft_pms, ft_path, ft_wd, ft_dl, ft_p1w, ft_pdl, ft_dn, ft_di, ft_dr[FT_DS], ft_js, ft_sr, ft_mmin, ft_mmax; static signed char ft_k;
 static u16 ft_lmin, ft_lmax, ft_sum, ft_lref, ft_plr, ft_w14, ft_w16; static u16 ft_jto; static u32 ft_st, ft_lw, ft_seen, ft_tr, ft_at, ft_p1t, ft_jt;
 static int ft_med(void) { int a = ft_m[0], b = ft_m[1], c = ft_m[2], lo = a < b ? a : b, hi = a < b ? b : a; return hi < c ? hi : lo > c ? lo : c; }
 static int ft_p1(int lr, int dl, int d)                            /* lens = a - FT_B / d through (lr, dl), clamped to the lens limits */
@@ -220,29 +222,31 @@ static int ft_p1(int lr, int dl, int d)                            /* lens = a -
 static void ft_frame(u32 now)                                      /* lens task, every frame */
 {
     if (!p_recording()) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_force = 0; ft_try = 0; ft_at = now; ft_cnt = 0; ft_sum = 0; ft_ok0 = 0; ft_pms = 0;
-        ft_lmin = 0xffff; ft_lmax = 0; ft_wd = 0; ft_dl = 0; ft_p1w = 0; ft_js = 0; return; }
+        ft_lmin = 0xffff; ft_lmax = 0; ft_mmin = 255; ft_mmax = 0; ft_wd = 0; ft_dl = 0; ft_p1w = 0; ft_js = 0; ft_sr = 0; return; }
     if (ft_js >= 2) {                                              /* jump sent: every frame, hold the monitor's counters at 0 while the lens moves and 300 ms after */
         int dp = (int)R16(RK_POS) - (int)ft_jto; if (dp < 0) dp = -dp;
         if (R8(AFL_M) == 3) ft_js = 0;
         else { R16(AFL_W + 0x26) = 0; R16(AFL_W + 0x22) = 0; ft_tr = now;
-            if (ft_js == 2 && (dp <= 8 || now - ft_jt > 1200u)) { ft_js = 3; ft_jt = now; }
+            if (ft_js == 2 && (dp <= 30 || now - ft_jt > 1200u)) { ft_js = 3; ft_jt = now; }
             else if (ft_js == 3 && now - ft_jt > 300u) ft_js = 0; } }
     if (now - ft_st < 28u) return;
     ft_st = now;
     u32 ax = R32(FT_REC + 4), bx = R32(FT_REC + 12), w26 = R16(AFL_W + 0x26), w22 = R16(AFL_W + 0x22), w14 = R16(AFL_W + 0x14); int d = (int)(ax > bx ? ax - bx : bx - ax), ok = ax < 1024u && bx < 1024u && d >= 10;
     int ms = R8(AFL_M), lens = R16(FT_LENS), w16 = R16(AFL_W + 0x16), w71 = R8(AFL_W + 0x71), ev = 0, ek = 0, p1 = 0, s = 0, ed = 0, pth = 0, jr = -2, jd = 0, jg = 0;
     if (R16(FT_AREA) == 0x2004) { ft_w14 = (u16)w14; ft_w16 = (u16)w16; }   /* header: the recording values */
-    { int lo = lens < ft_lmin ? lens : ft_lmin, hi = lens > ft_lmax ? lens : ft_lmax;   /* settled window */
-      if ((ms != 1 && ms != 4) || hi - lo > FT_LBAND) { ft_lmin = ft_lmax = (u16)lens; ft_at = now; ft_cnt = 0; ft_sum = 0; ft_wd = 0; }
-      else { ft_lmin = (u16)lo; ft_lmax = (u16)hi; } }
     if (ok) { ft_seen = now; ft_m[ft_mi] = (u8)(d > 255 ? 255 : d); ft_mi = ft_mi >= 2 ? 0 : ft_mi + 1; if (ft_n < 3) ft_n++; }
     else if (now - ft_seen > 1000u && (ft_ref || ft_n)) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; ev = 6; }
+    { int lo = lens < ft_lmin ? lens : ft_lmin, hi = lens > ft_lmax ? lens : ft_lmax, m = ft_n == 3 ? ft_med() : -1,   /* settled window */
+          mlo = m >= 0 && m < ft_mmin ? m : ft_mmin, mhi = m > ft_mmax ? m : ft_mmax;
+      if ((ms != 1 && ms != 4) || hi - lo > FT_LBAND || (m >= 0 && mhi - mlo > FT_MBAND)) { ft_lmin = ft_lmax = (u16)lens; ft_at = now; ft_cnt = 0; ft_sum = 0; ft_wd = 0;
+          ft_mmin = m >= 0 ? (u8)m : 255; ft_mmax = m >= 0 ? (u8)m : 0; }
+      else { ft_lmin = (u16)lo; ft_lmax = (u16)hi; ft_mmin = (u8)mlo; ft_mmax = (u8)mhi; } }
     if (ft_ref && ft_n == 3) { int df = ft_med() - ft_ref, tn = ft_ref * 6 / 100, tf = ft_ref * 12 / 100;
         if (tn < 3) tn = 3; if (tf < 4) tf = 4;
         s = df >= tn ? 1 : df <= -tf ? -1 : 0; }
-    if (ms == 3) { if (ft_pms != 3) { ek = ft_force ? 3 : 4; pth = ft_force ? ft_path : 0; }
+    if (ms == 3) { if (ft_pms != 3) { ek = ft_force ? 3 : 4; pth = ft_force ? ft_path : 0; if (ft_pms) ft_sr = 1; }   /* ft_pms 0: the search ran at the record start */
         if (ft_force) ev = 3; else if (ft_ref) ev = 9; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; ft_js = 0; }
-    else if (ft_pms == 3) { ev = 10; ft_ok0 = 1; ft_tr = now; }  /* a search ended: no trigger, no d_ref for 1 s */
+    else if (ft_pms == 3) { ev = 10; ft_ok0 |= ft_sr; ft_sr = 0; ft_tr = now; }  /* a search ended: no trigger, no d_ref for 1 s; the 2 s rule ends only after a search that started while recording */
     else if (ft_force) {
         if (!ft_on) { ft_force = 0; ft_js = 0; }
         else if (ft_js == 1) { ft_tr = now; if (now - ft_jt > 400u) { ft_js = 0; ev = 14; } }   /* jump wait: no directed force; none sent in 400 ms: the v3 force */
@@ -251,12 +255,12 @@ static void ft_frame(u32 now)                                      /* lens task,
             if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } }
         else if (R16(FT_AREA) == 0x2004) {
             if (ft_force == 1 && (ft_path == 2 || (ft_path == 0 && w71 != 1 && now - ft_tr >= 300u))) {   /* nearer: no near drift in 300 ms: full search */
-                if (ft_path != 2) { ft_path = 2; ev = 12; }
+                if (ft_path != 2) { ft_path = 2; ev = 12; ft_tr = now; }   /* round 1: W+0x26 needs 320-360 ms to start the search: a full 600 ms try from here */
                 if (w16 && w16 < 250 && w26 <= (u32)w16) R16(AFL_W + 0x26) = (u16)(w16 + 1); }
             else if (w71 == (ft_force == 1 ? 1 : 2) && w14 && w14 < 250u && w22 <= w14) { R16(AFL_W + 0x22) = (u16)(w14 + 2); ft_path = 1; } }
     } else if (ok && ft_n == 3 && now - ft_tr >= 1000u) {
         if (ft_cnt < 200) { ft_cnt++; ft_sum = (u16)(ft_sum + d); }
-        int set = !ft_wd && ft_cnt >= 8 && now - ft_at >= (!ft_ok0 ? 2000u : ms == 4 ? 300u : 500u), mean = (ft_sum + ft_cnt / 2) / ft_cnt;
+        int set = !ft_wd && ft_cnt >= 8 && now - ft_at >= (!ft_ok0 ? 2000u : ms == 4 ? 300u : 1000u), mean = (ft_sum + ft_cnt / 2) / ft_cnt;
         if (!ft_ref) { if (set) { ft_ref = (u8)mean; ft_dl = ft_ref; ft_lref = (u16)((ft_lmin + ft_lmax + 1) / 2); ev = 5; ft_wd = 1; } }
         else {
             if (set && !s && !ft_k) { ft_dl = (u8)mean; ft_lref = (u16)((ft_lmin + ft_lmax + 1) / 2); ev = 13; ft_wd = 1; }   /* refresh the model pair */
@@ -281,7 +285,7 @@ static void ft_frame(u32 now)                                      /* lens task,
         if (hi - lo <= 2 && (ms == 1 || ms == 4) && R16(FT_AREA) == 0x2004) {
             int t; jd = (sm + 2) / 4; t = ft_p1(ft_plr, ft_pdl, jd);
             if (t > lens + FT_JMAX) t = lens + FT_JMAX; if (t < lens - FT_JMAX) t = lens - FT_JMAX;
-            if ((jr = rk_jump_afc(t)) >= 0) { ft_js = 2; ft_jt = now; ft_jto = (u16)t; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; ev = 15; jg = t; } } }
+            if ((jr = rk_jump_afc(t)) >= 0 && !(jr & 8)) { ft_js = 2; ft_jt = now; ft_jto = (u16)t; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; ev = 15; jg = t; } } }
     ft_pms = (u8)ms;
     if (!ft_run && !ft_on) return;                                 /* logged in the guided test and with the row On */
     if (afl_busy || afl_len + AFL_ROOM > AFL_CAP) { if (!afl_busy) afl_full = 1; afl_drop++; return; }

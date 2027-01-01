@@ -2322,13 +2322,19 @@ The default build is byte-identical to the build without these changes (checked 
     the direction, and for result 7 it is overwritten with S+0x758 in the same pass.
   - Nearer now uses the directed path too: W+0x22 = W+0x14 + 2 while W+0x71 == 1 (drift toward near; the monitor then
     returns 8 = near search). Only if W+0x71 was never 1 while forcing in the first 300 ms of M+0 = 1 time, NOVA writes
-    W+0x26 = W+0x16 + 1 as before (ev 12). The E line at the search start gives the path used (1 W+0x22, 2 W+0x26).
+    W+0x26 = W+0x16 + 1 as before (ev 12), and the try's 600 ms start again there (round 1: W+0x26 needs 320-360 ms).
+    The E line at the search start gives the path used (1 W+0x22, 2 W+0x26).
     Farther is unchanged from v2.
-  - d_ref and lens_ref only when settled: a settled window is M+0 1 or 4 with the lens (0x20bad4e) within 60 units from
-    lowest to highest (+-30 around the middle; the M+0 = 1 wobble is about 35 units peak to peak, round 2). It is settled
-    after 0.5 s in M+0 = 1 or 0.3 s if M+0 = 4 at that moment, with at least 8 face samples. Before the first search that
-    ends after the record start it needs 2 s of such a window, so a refocus or drift cannot give d_ref. Not within 1 s of a
-    trigger or of a search end. lens_ref = the middle of the window's lens range. While d_ref stands, each later settled
+  - d_ref and lens_ref only when settled: a settled window is M+0 1 or 4, the lens (0x20bad4e) within 80 units from
+    lowest to highest (+-40 around the middle) and the median of d within 4 units. It is settled after 1 s in M+0 = 1
+    or 0.3 s if M+0 = 4 at that moment, with at least 8 face samples. Until a search that started while recording has
+    ended it needs 2 s (a search already running at the record start does not count). Not within 1 s of a trigger or of
+    a search end. Replay of the round 2 logs (host script): the v2-style rules took d_ref during the start drift
+    (clip 2, lens_ref 1411 while the lens went to about 1170), during a slow drift (clip 3, lens_ref 1560 at d 32) and
+    during a lean-in (clip 1, d still rising); with these rules those are gone and the good ones stay. The band is +-40,
+    not +-30: the M+0 = 1 wobble spans 35 units in most clips but about 80 in clip 1, where +-30 gave no d_ref before
+    the lean-in; +-45 took d_ref during the first refocus. Limit: a lens that stands still out of focus (row Off, camera
+    slow) still counts as settled (clip 3 at 19.3 s). lens_ref = the middle of the window's lens range. While d_ref stands, each later settled
     window with the median inside the band refreshes lens_ref and dl (the d at lens_ref) (ev 13), so the model pair
     cannot go stale. A search drops d_ref but keeps lens_ref / dl.
   - p1 is logged at the trigger (E kind 1 / 2) and again when d has settled after it (E kind 5): the first 12 samples in
@@ -2338,17 +2344,26 @@ The default build is byte-identical to the build without these changes (checked 
   - Face jump [desk study + this build]: command 0x1f (the Rack focus plain move) has no focus-mode check in firmware; the
     send path 0x2743e6 -> 0x27273e only checks the lens busy gate and sets / clears G+0x6be bit 0x200 by its result. The
     video wobble is relative (cmd 0x22 with step W+0xe), so it goes on around the new position. Rack focus keeps its MF
-    gate rk_ok(); the jump uses a separate gate rk_ok_afc() in feat.c: focus not MF, S+0x6cd == 0, G+0x4e3 == 1. The
-    suggested busy test 0x202bc64 bit 7 is not used: it is a constant lens-info flag (0x80, 23 Dec), not a busy bit.
+    gate rk_ok(); the jump uses a separate gate rk_ok_afc() in feat.c: focus not MF, S+0x6cd == 0, G+0x4e3 == 1 and the
+    lens not busy. Busy [disassembly]: 0x27273e calls 0x2726d0, which is 1 for cmd 0x1f while G+0x43d bit 0 or G+0xa00
+    is set; then the command goes to a deferred queue (0x1d9bc48) and 0x27273e returns 1 (refused) only if that queue is
+    full. Not busy: immediate list at 0x202bdac + 0x64 (10 entries), return 0. 0x2743e6 clears G+0x6be bit 0x200 on
+    refusal and sets it on acceptance only while [0x1d9ba98] == 1. The suggested busy test 0x202bc64 bit 7 is not used:
+    it is a constant lens-info flag (0x80, 23 Dec) and would block every jump.
     Row Face trigger (test) now has Off / On / On + jump (a separate row did not fit: .data is 20 bytes under its 8 KiB
     slot and a menu row is larger). With On + jump, after a trigger in either direction NOVA waits for the last 4 face
     samples to be within 2 units, computes p1 from that d and the lens_ref / dl of the trigger, clamps it to S+0x0c /
     S+0x0e and to at most 1200 units from the lens, and sends one cmd 0x1f to p1 from the lens hook. Conditions at the
-    send: recording, mode word 0x1dfd190 == 0x2004, M+0 1 or 4, and rk_ok_afc(). While the lens moves (until it is within
-    8 units of p1, at most 1.2 s) and 300 ms after, NOVA writes W+0x26 = 0 and W+0x22 = 0 every lens frame; a camera
+    send: recording, mode word 0x1dfd190 == 0x2004, M+0 1 or 4, and rk_ok_afc(). A refused send (flag 8) is logged and
+    tried again until the 400 ms are over. While the lens moves (until it is within 30 units of p1, at most 1.2 s) and
+    300 ms after, NOVA writes W+0x26 = 0 and W+0x22 = 0 every lens frame; a camera
     search (M+0 = 3) ends this at once. The jump drops d_ref (a new one is taken when settled). If no jump was sent within
     400 ms of the trigger, the v3 directed force runs instead (ev 14). Lens units: 0x20bad4e (lens under AF, the unit of
     p1) and G+0x4e6 (the cmd 0x1f unit) read the same in the face probe log (AFLOG 11).
+    Replay of the jump rule on the round 2 logs: the last 4 samples within 2 units often come while the face still
+    moves (d stands still for a few samples mid-move), so the target lands short: clip 2 sit back jumps to about 1450
+    (lens settled at 1166), clip 4 lean-in to 1451 (settled about 1880). 5 samples gave the same targets. After a jump
+    d_ref is dropped, so no new trigger follows for at least 1-2 s; the camera's own AF has to finish the move.
   - Log AFLOG 15, header "AFLOG 15 facetrig3 clip n/6 trig <0/1> jump <0/1> w14 .. w16 .. t .. bytes .. dropped ..".
     F line (record 0xfa, now 12 bytes): `F dt d dref w26 w20 w22 w71 M ev lens s6cd`; new at the end: S+0x6cd. New ev
     values: 12 nearer falls back to W+0x26, 13 lens_ref / dl refreshed, 14 no jump within 400 ms (directed force from
@@ -2356,13 +2371,13 @@ The default build is byte-identical to the build without these changes (checked 
     at lens_ref), sdir = S+1 (start direction, replaces S+2), scur = S+0 (current direction), path (kind 3: 1 W+0x22
     was written, 2 W+0x26, 0 none); new kind 5 = p1 with the settled d (d = mean of the 12 samples). For kind 1 / 2 / 5
     lref / dl are the pair taken at the trigger. New J line (record 0xfc) `J target lens flags d` at each jump: target
-    p1 after the clamps, lens before the send, flags 1 = G+0x6be bit 0x200 set before the send, 2 = set after (which
-    value means queued is read from the clip), d = the settled d used. Log buffer 0x4800 -> 0x4000 (round 2 clips
+    p1 after the clamps, lens before the send, flags 1 = G+0x6be bit 0x200 set before the send, 2 = set after, 4 =
+    [0x1d9ba98] == 1 (then flag 2 is exact), 8 = refused (flag 4 and bit clear after), d = the settled d used. Log buffer 0x4800 -> 0x4000 (round 2 clips
     wrote 7.1-7.3 KB).
   - Guided test: six clips, same cues and big words. Row Face trigger (test) per clip: 1 Off, 2 On, 3 On + jump, 4 Off,
     5 On, 6 On + jump. Toast "Clip n/6: press record".
   - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (byte-identical); AF_LOG release
-    0x917140 (limit 0x918000); test flavour 0x918940 (limit 0x919000).
+    0x917340 (limit 0x918000); test flavour 0x918940 (limit 0x919000).
   - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
     focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
     the menu, then record the six clips as the big words say.

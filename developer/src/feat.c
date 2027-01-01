@@ -2395,17 +2395,20 @@ static void rk_ramp_tick(void)
 }
 #if AF_LOG
 /* 5 Jan 2027: FACE JUMP (test, aflog.c ft_frame): one plain move (command 0x1f) while Continuous AF runs. Desk study: the
- * send path 0x2743e6 -> 0x27273e has no focus-mode check, only the lens busy gate (0x2743e6 sets or clears G+0x6be bit
- * 0x200 by its result); "MF only" is rk_ok's own rule, which stays for Rack focus. The video wobble is relative (cmd
+ * send path 0x2743e6 -> 0x27273e has no focus-mode check. 0x27273e: while the lens is busy (0x2726d0: G+0x43d bit 0 or
+ * G+0xa00, for cmd 0x1f) the command goes to a deferred queue (0x1d9bc48), and it returns 1 = refused only when that
+ * is full; not busy: immediate list at 0x202bdac + 0x64. rk_ok_afc sends only when not busy. "MF only" is rk_ok's own
+ * rule, which stays for Rack focus. The video wobble is relative (cmd
  * 0x22 with step W+0xe), so it goes on around the new position. 0x202bc64 bit 7 is not used: it is a constant lens-info
  * flag (23 Dec), not a busy bit. The caller checks recording, mode word 0x2004 and M+0 1 / 4. Lens task only. */
-static int rk_ok_afc(void) { return R8(RK_MODE) != 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1; }
-int rk_jump_afc(int t)                                             /* -1 = gate closed; else 1 = G+0x6be bit 0x200 set before the send, 2 = set after */
+static int rk_ok_afc(void) { return R8(RK_MODE) != 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1 && !(R8(RK_G + 0x43d) & 1) && !R8(RK_G + 0xa00); }   /* + lens not busy: the busy test of 0x2726d0 */
+int rk_jump_afc(int t)                                             /* -1 = gate closed; else 1 = G+0x6be bit 0x200 set before, 2 = set after, 4 = [0x1d9ba98] == 1, 8 = refused */
 {
     if (!rk_ok_afc()) return -1;
-    int b = (R16(RK_G + 0x6be) & 0x200) != 0;
+    int b = (R16(RK_G + 0x6be) & 0x200) != 0, q = R32((0x1d9ba9u << 4) | 8) == 1;
     rk_move(0x1f, t, 0);
-    return b | ((R16(RK_G + 0x6be) & 0x200) ? 2 : 0);
+    int a = (R16(RK_G + 0x6be) & 0x200) != 0;
+    return b | a << 1 | q << 2 | (q && !a) << 3;                   /* 0x2743e6: refused (0x27273e = 1) clears the bit; accepted sets it only while [0x1d9ba98] == 1 */
 }
 #endif
 #if RACK_PROBE
