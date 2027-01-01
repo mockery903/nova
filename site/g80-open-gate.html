@@ -81,6 +81,8 @@ figure h2{font-size:18px;margin:4px 0 8px}
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);margin-top:10px}
 @media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
 .no.top{margin-top:0;border-top:0;padding-top:0}
+#verw{margin:12px 0 6px}
+[data-ver][hidden]{display:none}
 details{margin-top:14px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
@@ -124,7 +126,45 @@ summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 <body>
 <main>
 <h1>NOVA G80 / G81 / G85 open gate guide</h1>
-<div class="intro">
+<div class="seg sm" id="verw" role="radiogroup" aria-label="NOVA version">
+ <span class="cw">NOVA version</span>
+ <label><input type="radio" name="ver" id="ver-new" value="new" checked><span>1.0.23 and newer</span></label>
+ <label><input type="radio" name="ver" id="ver-old" value="old"><span>1.0.22 and older</span></label>
+</div>
+<p class="mute" data-ver="new">This page shows NOVA 1.0.23 and newer. Full Sensor now records a 2296×1722 file without upscaling. Image Area has a new choice, 1:1. 3:2 Crop also records at 24p and 25p.</p>
+<p class="mute" data-ver="old" hidden>This page shows NOVA 1.0.22 and older. Full Sensor records a 3328×2496 file, upscaled 1.45×.</p>
+<div class="intro" data-ver="new">
+<section class="no top">
+ <h2>Implementation</h2>
+ <ul>
+  <li><b>Native 4K:</b> The G80's own 4K reads 4128 of the sensor's 4592 pixels across: a 1.11× crop.</li>
+  <li><b>Native FHD:</b> Uses the full sensor width, read at reduced resolution and scaled down to 1920×1080. The widest 16:9 view possible on the sensor, with less detail than native 4K.</li>
+  <li><b>NOVA Crop:</b> Reads every pixel of the largest area the sensor can deliver in time. The limit is the sensor's readout speed, about 300 million pixels a second. At 24p that is 4128×3096: as wide as native 4K and a third taller, with 4K detail.</li>
+  <li><b>NOVA 3:2 Crop:</b> 30p reads 3792×2528 and writes a 3504×2336 file. New in 1.0.23: 25p (reads 3792×2528) and 24p (reads 3888×2592). 24p and 25p are not camera-tested yet.</li>
+  <li><b>NOVA 16:9 full width:</b> Native 4K 24p and 25p, but the camera reads 4592×2584 instead of 4128×2322: the whole sensor width at every pixel, scaled down to 3840×2160. About 11 % wider and taller than native 4K, the same view as native FHD.</li>
+  <li><b>NOVA Full Sensor 2.3K:</b> Reads the whole sensor, but only every 2nd pixel in each direction: 4592×3444 becomes 2296×1722 real pixels. From 1.0.23 the file is 2296×1722 as well, so nothing is scaled. Up to 1.0.22 the picture was upscaled 1.45× to a 3328×2496 file. It records at 24p, 25p and 30p, and the clips play in the camera and on a computer. Detail is the same as before, a little better than FHD. It is the full sensor in 4:3, but not true open gate: that would mean reading every pixel of the whole sensor, which is more than the sensor can read in video.</li>
+  <li><b>Full Sensor file size:</b> Video is coded in blocks of 16 pixels, so the coded frame is 2304×1728. The file marks the extra 8 columns and 6 rows as cropped. A player shows 2296×1722, and every pixel shown is a pixel the sensor read.</li>
+  <li><b>NOVA 1:1 (new in 1.0.23):</b> Image Area 1:1 reads a sensor window of exactly the file size, so nothing is scaled. 4:3 reads and writes 3328×2496, a 1.38× crop. 3:2 reads and writes 3504×2336, a 1.31× crop. Both record at 24p, 25p and 30p. Camera-tested: 4:3 at 24p, 25p and 30p, and 3:2 at 24p. 3:2 at 25p and 30p is not camera-tested yet.</li>
+ </ul>
+</section>
+<section class="no top">
+ <h2>Limitations</h2>
+ <ul>
+  <li>Every pixel of the whole sensor: the sensor is too slow, the picture tears.</li>
+  <li>Open gate in FHD, 50p or 60p: the G80 records 4K up to 30p only.</li>
+  <li>16:9 full width at 30p: the picture breaks up (tested), so it is not offered.</li>
+  <li>1:1 with 16:9 full width: not offered. A 3840×2160 window is narrower than the camera's own 4K and adds no detail.</li>
+  <li>4:3 Crop at 25p or 30p: the sensor cannot read 4128×3096 that fast. Use Full Sensor 2.3K, 1:1 or Auto.</li>
+  <li>Full Sensor with 3:2: not offered. 3:2 records Crop or 1:1.</li>
+  <li>Open gate and 16:9 full width with 4K Photo or E-Stabilization (Video): NOVA pauses them and the tag turns amber.</li>
+  <li>A higher bitrate: all 4K-sized modes record at about 94 Mbps.</li>
+  <li>Moire in Full Sensor clips: fine repeating detail can show moire. It comes from the 2×2 read, and the G80 has no low-pass filter. The file size does not change it.</li>
+  <li>Full Sensor clips in the camera's playback: tested on firmware 1.6 only.</li>
+  <li>HDMI plugged in at power-on with Full Sensor 2.3K 30p: standby shows a narrower view until the first recording. Plug HDMI in after power-on.</li>
+ </ul>
+</section>
+</div>
+<div class="intro" data-ver="old" hidden>
 <section class="no top">
  <h2>Implementation</h2>
  <ul>
@@ -155,7 +195,8 @@ summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
   <fieldset><legend>Open Gate (NOVA)</legend><div class="seg" id="g"></div><p class="why" id="why-g"></p></fieldset>
   <fieldset><legend>Image Area (NOVA)</legend><div class="seg" id="a"></div>
    <p class="why" id="why-a"></p>
-   <p class="hint">Auto takes Crop where it exists, else Full Sensor 2.3K. 3:2 is always Crop.</p></fieldset>
+   <p class="hint" data-ver="new">Auto takes Crop where it exists, else Full Sensor 2.3K. 3:2 records Crop or 1:1.</p>
+   <p class="hint" data-ver="old" hidden>Auto takes Crop where it exists, else Full Sensor 2.3K. 3:2 is always Crop.</p></fieldset>
  </form>
 
   <div class="out" aria-live="polite">
@@ -208,13 +249,15 @@ summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
   <span><i class="sw" style="background:light-dark(#8a5a00,#ffb020)"></i>Output file</span>
  </div>
  <div class="tbl" id="s2frows"></div>
- <p class="mute" style="font-size:14px;margin-top:14px">Full Sensor reads every 2nd pixel (2&times;2), so it covers the whole frame but with a quarter of the detail, then upscales to the size the camera can write.</p>
+ <p class="mute" data-ver="new" style="font-size:14px;margin-top:14px">Full Sensor reads every 2nd pixel in each direction (2&times;2), so it covers the whole frame with a quarter of the pixels. From 1.0.23 the file has the size of the read and nothing is upscaled. 1:1 reads a window of the file size.</p>
+ <p class="mute" data-ver="old" hidden style="font-size:14px;margin-top:14px">Full Sensor reads every 2nd pixel (2&times;2), so it covers the whole frame but with a quarter of the detail, then upscales to the size the camera can write.</p>
 </section>
 
 <section class="no">
  <details>
   <summary>How this was measured</summary>
   <p>Lumix G80, 15 mm, f/2, ISO 800, 1/30, tripod, one static scene, 10 s per mode. Each clip was averaged over 60 frames, aligned to native 4K 30p, and the 4K frame was blurred until it matched each mode best (SSIM). Detail: native 4K = 100. View: the whole sensor = 100. Detail is relative to native 4K; two native 4K clips scored 100 and 92, so values within about 6 points are the same. View is the share of the whole sensor's picture.</p>
+  <p data-ver="new">The test was made before 1.0.23. Full Sensor has the same sensor read in 1.0.23, so its detail value and close-up are kept. 1:1 and 3:2 Crop at 24p were not part of the test. The 3:2 Crop value was measured at 30p.</p>
  </details>
 </section>
 </main>
@@ -224,9 +267,12 @@ summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 const $=id=>document.getElementById(id);
 const Q=[['4k30','4K 30p'],['4k25','4K 25p'],['4k24','4K 24p'],['fhd','FHD (any)']];
 const G=[['off','Off'],['43','4:3'],['32','3:2'],['169','16:9 full width']];
-const A=[['auto','Auto'],['crop','Crop'],['full','Full Sensor 2.3K']];
+/* two versions of the page: NEW = 1.0.23 and newer, OLD = 1.0.22 and older (the released state, kept as it was) */
+const T_OK='New in 1.0.23. Camera-tested.',T_NO='New in 1.0.23. Not camera-tested yet.';
 /* measured: view = sensor share (w,h), detail vs native 4K */
-const MODE={
+const OLD={q32:'set Rec Quality 4K 30p (MP4)',
+ A:[['auto','Auto'],['crop','Crop'],['full','Full Sensor 2.3K']],
+ MODE:{
  std:{name:'Native 4K 16:9',w:.898,h:.673,det:100,img:'4k',file:'3840×2160',read:'4128×2322',crop:'1.11×'},
  fhd:{name:'Native FHD 16:9',w:1,h:.749,det:36,img:'fhd',file:'1920×1080',read:'whole width, reduced',crop:'1.00×'},
  c43:{name:'Open gate 4:3 · Crop',w:.899,h:.898,det:98,img:'crop43',file:'3328×2496 (oversampled)',read:'4128×3096',crop:'1.11×',
@@ -236,27 +282,92 @@ const MODE={
  w169:{name:'16:9 full width',w:1,h:.749,det:null,img:null,file:'3840×2160 (oversampled)',read:'4592×2584',crop:'1.00×',
       tag:['OPEN GATE 16:9  ·  FULL WIDTH  ·  FPS','4592×2584 › 3840×2160  ·  OVERSAMPLED']},
  f43:{name:'Open gate 4:3 · Full Sensor 2.3K',w:.999,h:.998,det:42,img:'full',file:'3328×2496 (upscaled)',read:'4592×3444, every 2nd pixel',crop:'1.00×',
-      tag:['OPEN GATE 4:3  ·  FULL SENSOR 2.3K › 4K  ·  FPS','2×2 READ 2296×1722 › 3328×2496  ·  UPSCALED']}};
+      tag:['OPEN GATE 4:3  ·  FULL SENSOR 2.3K › 4K  ·  FPS','2×2 READ 2296×1722 › 3328×2496  ·  UPSCALED']}},
+ pick(fps,base,P){
+  const crop=s.g==='43'?(fps===24?'c43':null):(fps===30?'c32':null), full=s.g==='43'?'f43':null;
+  let m=s.a==='crop'?crop:s.a==='full'?full:(crop||full);
+  if(m){const M=MODE[m],t=M.tag.map(x=>x.replace('FPS',fps+'p'));
+   if(s.a==='auto'){t[0]=t[0].replace('·  CROP','·  AUTO › CROP').replace('·  FULL SENSOR 2.3K › 4K','·  AUTO › FULL SENSOR 2.3K')}
+   return{m,tag:t,amber:false,fps}}
+  let why;
+  if(s.g==='32')why=fps===30?'3:2: Crop 30p only  ·  set Image Area Crop or Auto':'3:2: Crop 30p only  ·  set Rec Quality 4K 30p';
+  else why='Crop: 24p only  ·  use Full Sensor 2.3K or Auto';
+  return{m:base,amber:true,fps,tag:[P,why]};
+ },
+ gray(fhd,lo,dis){let wg='',wa='';
+  if(fhd){dis['g-43']=dis['g-32']=dis['g-169']=1;wg='Needs Rec Quality 4K. In FHD the camera records normal FHD.'}
+  else if(lo){dis['g-32']=1;wg='3:2: 30p only.'}
+  else {dis['g-169']=1;wg='16:9 full width: 24p and 25p only.'}
+  if(fhd||s.g==='off'||s.g==='169'){dis['a-auto']=dis['a-crop']=dis['a-full']=1;if(!fhd)wa=s.g==='169'?'Not used: 16:9 full width always reads the whole width.':'Only with Open Gate 4:3 or 3:2.'}
+  else if(s.g==='43'&&(s.q==='4k25'||s.q==='4k30')){dis['a-crop']=1;wa='Crop 4:3: 24p only.'}
+  else if(s.g==='32'){dis['a-full']=1;wa='3:2: Crop only.'}
+  return[wg,wa]}};
+const NEW={q32:'set Rec Quality 4K 24p / 25p / 30p (MP4)',
+ A:[['auto','Auto'],['crop','Crop'],['full','Full Sensor 2.3K'],['11','1:1']],
+ MODE:{
+ std:OLD.MODE.std,fhd:OLD.MODE.fhd,c43:OLD.MODE.c43,
+ c32:{name:'Open gate 3:2 · Crop',w:.826,h:.733,det:92,img:'crop32',file:'3504×2336 (oversampled)',read:'3792×2528',crop:'1.21×',
+      tag:['OPEN GATE 3:2  ·  CROP 1.21×  ·  FPS','3792×2528 › 3504×2336  ·  OVERSAMPLED']},
+ c32b:{name:'Open gate 3:2 · Crop',w:.847,h:.752,det:null,img:null,file:'3504×2336 (oversampled)',read:'3888×2592',crop:'1.18×',
+      note:'No close-up yet: 3:2 Crop at 24p is new in 1.0.23 and was not part of the detail test.',
+      tag:['OPEN GATE 3:2  ·  CROP 1.18×  ·  FPS','3888×2592 › 3504×2336  ·  OVERSAMPLED']},
+ w169:OLD.MODE.w169,
+ f43:{name:'Open gate 4:3 · Full Sensor 2.3K',w:.999,h:.998,det:42,img:'full',file:'2296×1722 (native, no scaling)',read:'4592×3444, every 2nd pixel',crop:'1.00×',
+      tag:['OPEN GATE 4:3  ·  FULL SENSOR 2.3K  ·  FPS','2×2 READ 2296×1722 › 2296×1722  ·  NATIVE']},
+ n43:{name:'Open gate 4:3 · 1:1',w:.725,h:.724,det:null,img:null,file:'3328×2496 (native, no scaling)',read:'3328×2496',crop:'1.38×',
+      note:'No close-up yet: 1:1 is new in 1.0.23 and was not part of the detail test. It reads every pixel of its window and does not scale.',
+      tag:['OPEN GATE 4:3  ·  1:1 1.38×  ·  FPS','3328×2496 › 3328×2496  ·  NATIVE']},
+ n32:{name:'Open gate 3:2 · 1:1',w:.763,h:.677,det:null,img:null,file:'3504×2336 (native, no scaling)',read:'3504×2336',crop:'1.31×',
+      note:'No close-up yet: 1:1 is new in 1.0.23 and was not part of the detail test. It reads every pixel of its window and does not scale.',
+      tag:['OPEN GATE 3:2  ·  1:1 1.31×  ·  FPS','3504×2336 › 3504×2336  ·  NATIVE']}},
+ pick(fps,base,P){         /* opengate.c og_pick_q with Image Area 1:1: 3:2 records Crop unless 1:1 is chosen */
+  let m,st='';
+  if(s.g==='43'){
+   if(s.a==='11'){m='n43';st=T_OK}
+   else if(s.a==='full'||(s.a==='auto'&&fps!==24))m='f43';
+   else if(fps===24)m='c43';
+   else return{m:base,amber:true,fps,tag:[P,'Crop: 24p only  ·  use Full Sensor 2.3K or Auto']};
+  }else if(s.a==='11'){m='n32';st=fps===24?T_OK:T_NO}
+  else{m=fps===24?'c32b':'c32';st=fps===30?'':T_NO}
+  const t=MODE[m].tag.map(x=>x.replace('FPS',fps+'p'));
+  if(s.a==='auto')t[0]=t[0].replace('·  CROP','·  AUTO › CROP').replace('·  FULL SENSOR 2.3K','·  AUTO › FULL SENSOR 2.3K');
+  return{m,tag:t,amber:false,fps,st};
+ },
+ gray(fhd,lo,dis){let wg='',wa='';
+  if(fhd){dis['g-43']=dis['g-32']=dis['g-169']=1;wg='Needs Rec Quality 4K. In FHD the camera records normal FHD.'}
+  else if(!lo){dis['g-169']=1;wg='16:9 full width: 24p and 25p only.'}
+  if(fhd||s.g==='off'||s.g==='169'){dis['a-auto']=dis['a-crop']=dis['a-full']=dis['a-11']=1;if(!fhd)wa=s.g==='169'?'Not used: 16:9 full width always reads the whole width.':'Only with Open Gate 4:3 or 3:2.'}
+  else if(s.g==='43'&&(s.q==='4k25'||s.q==='4k30')){dis['a-crop']=1;wa='Crop 4:3: 24p only.'}
+  else if(s.g==='32'){dis['a-full']=1;wa='3:2: Crop or 1:1. Full Sensor records Crop here.'}
+  return[wg,wa]}};
+/* the version: the switch, or a link: #v1.0.22 / ?v=1.0.22 (any version up to 1.0.22, or "old") shows the older page */
+const verOf=()=>{const q=(location.hash||'')+' '+(new URLSearchParams(location.search).get('v')||''),m=q.match(/(\d+)\.(\d+)\.(\d+)/);
+ if(m)return(+m[1]*1e6+ +m[2]*1e3+ +m[3])<=1000022?'old':'new';return/\bold\b/.test(q)?'old':'new'};
+let ver=verOf(),V=ver==='old'?OLD:NEW,MODE=V.MODE;
 const s={q:'4k24',g:'43',a:'auto'};
-const seg=(id,list,key)=>{$(id).innerHTML=list.map(([v,t])=>`<label id="L-${key}-${v}"><input type="radio" name="${key}" id="${key}-${v}" value="${v}"${s[key]===v?' checked':''}><span>${t}</span></label>`).join('');
+const fill=(id,list,key)=>{$(id).innerHTML=list.map(([v,t])=>`<label id="L-${key}-${v}"><input type="radio" name="${key}" id="${key}-${v}" value="${v}"${s[key]===v?' checked':''}><span>${t}</span></label>`).join('')};
+const seg=(id,list,key)=>{fill(id,list,key);
  $(id).addEventListener('change',e=>{s[key]=e.target.value;draw()})};
-seg('q',Q,'q');seg('g',G,'g');seg('a',A,'a');
+seg('q',Q,'q');seg('g',G,'g');seg('a',V.A,'a');
+function setver(v,link){     /* texts marked data-ver, the Image Area choices and both tables follow the version */
+ ver=v;V=v==='old'?OLD:NEW;MODE=V.MODE;document.documentElement.dataset.ogv=v;
+ $('ver-'+v).checked=true;
+ for(const el of document.querySelectorAll('[data-ver]'))el.hidden=el.dataset.ver!==v;
+ if(!V.A.some(([x])=>x===s.a))s.a='auto';
+ fill('a',V.A,'a');
+ if(link)try{history.replaceState(null,'',location.pathname+'#v'+(v==='old'?'1.0.22':'1.0.23'))}catch(e){}
+ document.dispatchEvent(new Event('ogv'));
+}
+$('verw').addEventListener('change',e=>{setver(e.target.value,1);draw()});
+addEventListener('hashchange',()=>{const v=verOf();if(v!==ver){setver(v);draw()}});
 
 function pick(){            /* mirrors NOVA's open gate logic (opengate.c og_pick_q / og_text) */
  const fps=s.q==='4k30'?30:s.q==='4k25'?25:24, base=s.q==='fhd'?'fhd':'std';
  if(s.g==='off')return{m:base,tag:['OPEN GATE OFF','camera records normal 16:9'],amber:false,fps};
  const asp=s.g==='43'?'4:3':s.g==='32'?'3:2':'16:9', P='OPEN GATE '+asp+'  ·  PAUSED';
- if(s.q==='fhd'||(s.g==='169'&&fps===30))return{m:base,amber:true,fps,tag:[P,s.g==='169'?'set Rec Quality 4K 24p or 25p (MP4)':s.g==='32'?'set Rec Quality 4K 30p (MP4)':'set Rec Quality 4K 24p / 25p / 30p (MP4)']};
+ if(s.q==='fhd'||(s.g==='169'&&fps===30))return{m:base,amber:true,fps,tag:[P,s.g==='169'?'set Rec Quality 4K 24p or 25p (MP4)':s.g==='32'?V.q32:'set Rec Quality 4K 24p / 25p / 30p (MP4)']};
  if(s.g==='169')return{m:'w169',tag:MODE.w169.tag.map(x=>x.replace('FPS',fps+'p')),amber:false,fps};
- const crop=s.g==='43'?(fps===24?'c43':null):(fps===30?'c32':null), full=s.g==='43'?'f43':null;
- let m=s.a==='crop'?crop:s.a==='full'?full:(crop||full);
- if(m){const M=MODE[m],t=M.tag.map(x=>x.replace('FPS',fps+'p'));
-  if(s.a==='auto'){t[0]=t[0].replace('·  CROP','·  AUTO › CROP').replace('·  FULL SENSOR 2.3K › 4K','·  AUTO › FULL SENSOR 2.3K')}
-  return{m,tag:t,amber:false,fps}}
- let why;
- if(s.g==='32')why=fps===30?'3:2: Crop 30p only  ·  set Image Area Crop or Auto':'3:2: Crop 30p only  ·  set Rec Quality 4K 30p';
- else why='Crop: 24p only  ·  use Full Sensor 2.3K or Auto';
- return{m:base,amber:true,fps,tag:[P,why]};
+ return V.pick(fps,base,P);
 }
 /* close-up: side by side (native 4K left, fixed) or one large overlay that swaps between the two (owner 19 Dec) */
 const C={mode:'side',show:'mine',one:false,mine:null,ref:'std'};
@@ -294,7 +405,7 @@ function draw(){
  const off=r.m==='std'||r.m==='fhd';
  $('head').textContent=(r.amber?'Paused: records ':'Records ')+M.name+(off?'':', '+r.fps+'p');
  const view=Math.round(M.w*M.h*100);
- $('facts').innerHTML=[['File',M.file],['Sensor read',M.read],['Crop',M.crop],['View',`${Math.round(M.w*100)} % wide, ${Math.round(M.h*100)} % high`]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ $('facts').innerHTML=[['File',M.file],['Sensor read',M.read],['Crop',M.crop],['View',`${Math.round(M.w*100)} % wide, ${Math.round(M.h*100)} % high`],...(r.st?[['Status',r.st]]:[])].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  $('bars').innerHTML=[['Detail',M.det??0,[['FHD',36],['4K',100]]],['View',view,[['4K',60],['FHD',75]]]].map(([k,v,mk])=>`<div><span>${k}</span><span class="bar"><i style="width:${v}%"></i>${mk.map(([n,x])=>`<b style="left:${x}%"></b><u style="left:${x}%">${n}</u>`).join('')}</span><span>${k==='Detail'&&M.det==null?'–':v}</span></div>`).join('');
  const R=MODE[C.ref],one=r.m===C.ref||!M.img;
  if(M.img){$('det').src='assets/g80-open-gate/d_'+M.img+'.jpg';$('det').alt='Close-up: '+M.name;}$('pair').className='pair'+(one?' one':'');
@@ -304,17 +415,11 @@ function draw(){
  $('lab1').textContent=C.mine.lab;
  mini('m0',R);mini('m1',M);
  { const ratio=(M.w*M.h)/(R.w*R.h),d=Math.round(M.det/R.det*100),short=M.name;
-   $('trade').textContent=!M.img?'No close-up yet: 16:9 full width was not part of the detail test. It reads every pixel, like native 4K, so detail should be about the same.':one?'':`${short}: ${ratio.toFixed(1)}× the picture of ${RN[C.ref]}, `+(Math.abs(d-100)<=6?'about the same detail.':`${d} % of its detail.`); }
+   $('trade').textContent=!M.img?M.note||'No close-up yet: 16:9 full width was not part of the detail test. It reads every pixel, like native 4K, so detail should be about the same.':one?'':`${short}: ${ratio.toFixed(1)}× the picture of ${RN[C.ref]}, `+(Math.abs(d-100)<=6?'about the same detail.':`${d} % of its detail.`); }
  $('cmpw').hidden=one; C.one=one; C.same=r.m===C.ref; C.show='mine'; cview();
  /* impossible choices: greyed, still clickable (they show the camera's amber tag) */
  const fhd=s.q==='fhd',lo=s.q==='4k24'||s.q==='4k25',dis={};
- let wg='',wa='';
- if(fhd){dis['g-43']=dis['g-32']=dis['g-169']=1;wg='Needs Rec Quality 4K. In FHD the camera records normal FHD.'}
- else if(lo){dis['g-32']=1;wg='3:2: 30p only.'}
- else {dis['g-169']=1;wg='16:9 full width: 24p and 25p only.'}
- if(fhd||s.g==='off'||s.g==='169'){dis['a-auto']=dis['a-crop']=dis['a-full']=1;if(!fhd)wa=s.g==='169'?'Not used: 16:9 full width always reads the whole width.':'Only with Open Gate 4:3 or 3:2.'}
- else if(s.g==='43'&&(s.q==='4k25'||s.q==='4k30')){dis['a-crop']=1;wa='Crop 4:3: 24p only.'}
- else if(s.g==='32'){dis['a-full']=1;wa='3:2: Crop only.'}
+ const [wg,wa]=V.gray(fhd,lo,dis);
  for(const el of document.querySelectorAll('.seg label')){const k=el.id.slice(2),g=k[0]==='g';
   el.classList.toggle('off',!!dis[k]);el.title=dis[k]?(g?wg:wa||'Needs Rec Quality 4K.'):''}
  /* warn only when the chosen option is impossible (Image Area with Open Gate Off is harmless) */
@@ -322,20 +427,33 @@ function draw(){
  $('why-a').textContent=dis['a-'+s.a]&&s.g!=='off'&&!fhd?wa:'';
  if(s.g==='169'&&!fhd)$('why-a').textContent=wa;
 }
-draw();
+setver(ver);draw();
 }
 </script>
 <script>
 {
 const SW=4592,SH=3448;
-const M=[
+/* the rows per version (the first script sets data-ogv on <html> and sends 'ogv' when it changes) */
+const MV={
+ new:[
+ {n:'Native 4K',s:'16:9',tl:'Full detail. 16:9 only.',im:'d_4k',cap:[4128,2322],rd:[4128,2322],mp:'9.6 MP',out:'3840×2160',op:[3840,2160],scc:'bd',scl:'downscaled',cn:'16:9, 1.11× crop'},
+ {n:'Native FHD',s:'16:9',tl:'Full width, lowest detail.',im:'d_fhd',cap:[4592,2583],capt:'~4592×2583',rd:[1920,1080],mp:'2.1 MP',rdnote:'2.1 MP, sub-sampled',out:'1920×1080',op:[1920,1080],scc:'bm',scl:'no rescale',cn:'16:9, whole width',bn:1},
+ {n:'Open gate 4:3',s:'24p',tl:'Taller frame, keeps 4K detail.',im:'d_crop43',cap:[4128,3096],rd:[4128,3096],mp:'12.8 MP',out:'3328×2496',op:[3328,2496],scc:'bd',scl:'downscaled',cn:'1.11× crop'},
+ {n:'16:9 full width',s:'24p / 25p',tl:'Native 4K, whole width.',im:'',cap:[4592,2584],rd:[4592,2584],mp:'11.9 MP',out:'3840×2160',op:[3840,2160],scc:'bd',scl:'downscaled',cn:'16:9, whole width'},
+ {n:'Full Sensor 4:3',s:'24p / 25p / 30p',tl:'Widest view. About FHD detail. File at the read size.',im:'d_full',cap:[4592,3444],rd:[2296,1722],mp:'4.0 MP',out:'2296×1722',op:[2296,1722],scc:'bm',scl:'none (1:1)',cn:'whole sensor, every 2nd pixel',bn:1},
+ {n:'3:2 Crop',s:'25p / 30p',tl:'Between the two. 25p is new and not camera-tested yet.',im:'d_crop32',cap:[3792,2528],rd:[3792,2528],mp:'9.6 MP',out:'3504×2336',op:[3504,2336],scc:'bd',scl:'downscaled',cn:'1.21× crop'},
+ {n:'3:2 Crop',s:'24p',tl:'New. Not camera-tested yet.',im:'',cap:[3888,2592],rd:[3888,2592],mp:'10.1 MP',out:'3504×2336',op:[3504,2336],scc:'bd',scl:'downscaled',cn:'1.18× crop'},
+ {n:'1:1 4:3',s:'24p / 25p / 30p',tl:'New. No scaling.',im:'',cap:[3328,2496],rd:[3328,2496],mp:'8.3 MP',out:'3328×2496',op:[3328,2496],scc:'bm',scl:'none (1:1)',cn:'1.38× crop'},
+ {n:'1:1 3:2',s:'24p / 25p / 30p',tl:'New. No scaling. 25p and 30p are not camera-tested yet.',im:'',cap:[3504,2336],rd:[3504,2336],mp:'8.2 MP',out:'3504×2336',op:[3504,2336],scc:'bm',scl:'none (1:1)',cn:'1.31× crop'}
+ ],
+ old:[
  {n:'Native 4K',s:'16:9',tl:'Full detail. 16:9 only.',im:'d_4k',cap:[4128,2322],rd:[4128,2322],mp:'9.6 MP',out:'3840×2160',op:[3840,2160],scc:'bd',scl:'downscaled',cn:'16:9, 1.11× crop'},
  {n:'Native FHD',s:'16:9',tl:'Full width, lowest detail.',im:'d_fhd',cap:[4592,2583],capt:'~4592×2583',rd:[1920,1080],mp:'2.1 MP',rdnote:'2.1 MP, sub-sampled',out:'1920×1080',op:[1920,1080],scc:'bm',scl:'no rescale',cn:'16:9, whole width',bn:1},
  {n:'Open gate 4:3',s:'24p',tl:'Taller frame, keeps 4K detail.',im:'d_crop43',cap:[4128,3096],rd:[4128,3096],mp:'12.8 MP',out:'3328×2496',op:[3328,2496],scc:'bd',scl:'downscaled',cn:'1.11× crop'},
  {n:'16:9 full width',s:'24p / 25p',tl:'Native 4K, whole width.',im:'',cap:[4592,2584],rd:[4592,2584],mp:'11.9 MP',out:'3840×2160',op:[3840,2160],scc:'bd',scl:'downscaled',cn:'16:9, whole width'},
  {n:'Full Sensor 4:3',s:'25p / 30p',tl:'Widest view. About FHD detail.',im:'d_full',cap:[4592,3444],rd:[2296,1722],mp:'4.0 MP',out:'3328×2496',op:[3328,2496],scc:'bu',scl:'upscaled 1.45×',cn:'whole sensor, every 2nd pixel',bn:1},
  {n:'3:2 Crop',s:'30p',tl:'Between the two.',im:'d_crop32',cap:[3792,2528],rd:[3792,2528],mp:'9.6 MP',out:'3504×2336',op:[3504,2336],scc:'bd',scl:'downscaled',cn:'1.21× crop'}
-];
+ ]};
 const bg=m=>'<span class="bg '+m.scc+'">'+m.scl+'</span>';
 const nn=x=>''+x;
 const el=document.getElementById('s2frows');
@@ -345,7 +463,7 @@ function render(){
  const box=(cls,w,inner)=>'<div class="fr"><div class="rc '+cls+'" style="width:'+w[0]+'px;height:'+w[1]+'px">'+(inner||'')+'</div></div>';
  let h='<div class="hd sp"></div><div class="hd">Sensor capture</div><div class="hd">Recorded (read)</div><div class="hd">Output file</div>'+
   '<div class="hx sp"></div><div class="hx">The part of the sensor used</div><div class="hx">How much it can read at that frame rate</div><div class="hx">Snapped to a size the encoder can write</div>';
- M.forEach(m=>{
+ MV[document.documentElement.dataset.ogv==='old'?'old':'new'].forEach(m=>{
   const se=px([SW,SH]),c=px(m.cap),r=px(m.rd),o=px(m.op);
   const inner='<div class="ub'+(m.bn?' bn':'')+'" style="width:'+c[0]+'px;height:'+c[1]+'px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>';
   h+='<div class="row">'+
@@ -357,7 +475,7 @@ function render(){
  });
  el.innerHTML=h;
 }
-render();
+render();document.addEventListener('ogv',render);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150);});
 }
 </script>
