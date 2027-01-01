@@ -1786,6 +1786,44 @@ NOVA's frame guides and the darkening outside them are now drawn by the camera's
   NOVA menu is closed. Tested: shows at once, nothing else blinks.
   - The LV full repaint itself is pb1 0x9e7e26, reached from the GUI state handler 0xa0ebd8 (case 4).
 
+## Focus readout and AF logger (1 Jan 2027, NOT camera-tested)
+
+**Focus readout** (default build). Row *Focus readout* Off / On (default Off) in the Focus page, after *AF speed (video)*.
+NOVA.CFG key `focus_readout`. Needs the on-screen tags (HUD) on.
+
+- The AF row of the tag column shows a bar: closest focus on the left, infinity at the mountain on the right, a marker
+  at the lens position. With AF Far acting the word Far follows the bar.
+- The marker is amber while AF searches (phase G+0x660 == 4 or S+0x6fc == 1), held 0.4 s.
+- Read only, NOVA's task: true lens position G+0x4e6 (0x20bb0a2), lens limits S+0x0c (infinity) / S+0x0e (closest).
+  No row when the limits are missing (no lens, or a lens without contacts).
+- The position is quantised to 48 steps with 3/4 step hysteresis. The video AF wobble (6 to 14 lens units of about 980)
+  does not redraw the column. Nothing in the recorded file changes.
+- The AF row is the first row the column drops when its sprite is full (340 x 96 px).
+- HDMI: the bar is part of the tag column, which HUD_TV draws into the HDMI screen.
+- Open: that S+0x0c / S+0x0e are valid in every focus mode and with every lens; that the two search flags also show an
+  AFS half-press scan; which side a user expects for "near".
+
+**AF logger** (test builds only, `XCF="-DAF_LOG=1"`, `src/aflog.c`). First step of the "AF steadiness" idea and the
+measuring tool for AF Near. Replaces the USB sampler, which hangs the link.
+
+- The Rack focus lens hook (0x275416, lens task, every frame) is always installed in these builds and calls `afl_frame`.
+- Frames are logged while recording, while AF searches and 0.5 s after, and while the lens moves outside the video
+  monitor phase. Other frames are counted.
+- The buffer is 28 KB (`.g80afl`, after .bss). NOVA's task writes it as text to `a:\AFLOGnn.TXT` (first free number)
+  when the camera is not recording and 1.5 s passed without a record, or the buffer is 3/4 full. At most one write a
+  second. Nothing is written while recording, so one clip must fit the buffer: about 25 s at 60 AF frames a second. A
+  full buffer stops logging until the next write and a message says so.
+- A message names each file that was saved.
+- Lines: `K` constants (0x4ea60..0x4eb1f with the twin blocks A 0x4eaa0 / B 0x4eae0, 0x50a60..0x50b9f with the lever
+  and the speed table 0x50aa0, DFD gate 0x54c02); `t` absolute ms; `f dt pos step phase drive req rec` one lens-task
+  frame; `c name value` a watched field changed; `g frames ms` frames not logged; `! search start / stop dfd n min max
+  S+0x754 pos target`; `p peak:state` of the 49 grid areas at search stop.
+- Watched fields: M+0 / +1 / +0x1e / +0x20, W+4 / +8 / +0xc / +0x10..+0x16 / +0x1c..+0x26 / +0x70 / +0x72, the flags
+  0x1dfd20c.., S+0x4a target, S+0x211 rule, S+0x6fc, S+0x212, AF frame rate S+0x6d4 (0x1df5f14), limits S+0x0c / S+0x0e,
+  wobble period G+0x3f2, G+0x3f0, G+0x43c, G+0x192, scene metric G+0x265, 0x20bd5e6 / 588 / 58a, focus mode byte.
+- What the first log answers: block A or B in video (W+0x14 = 18 means B); AF frame rate against the file frame rate in
+  FHD 24p / 30p (`affps`, `per` and the `dt` of the frames); whether the DFD map is filled during video (`dfd n`).
+
 ## Known issues (open)
 
 - **HDMI standby crop view in Full Sensor**: see "Picture shape on LCD / HDMI / EVF".

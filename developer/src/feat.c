@@ -1556,9 +1556,12 @@ void feat_draw_tags(int w, const char *b, int hol)
     for (int r = 0; r < 10 && *b; r++) {                                              /* row 5 RACK, hollow = bit 6 (23 Dec); row 6 VIEW, bit 7 (24 Dec) */
         char nm[64]; int n = 0; while (*b && *b != '\x01') { if (n < 63) nm[n++] = *b; b++; } nm[n] = 0; if (*b) b++;
         if (!n) continue;
+        const char *t = nm; int bx = 0;
+        if (n >= 3 && nm[0] == '\x02') { void afr_draw(int x, int y, int q, int hunt); afr_draw(tw + 6, y, nm[1] - '0', nm[2] == 'h'); t = nm + 3; bx = AFR_W + 6; }   /* 1 Jan: focus readout bar */
         feat_draw_tag(0, y, tw, 20, tg[r == 9 ? 10 : r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
-        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + dx, y + 17 + dy, nm, RGB(8, 8, 8), 0, w - tw - 8);
-        g_textb_fit(&F_MD, tw + 6, y + 17, nm, RGB(245, 245, 245), 0, w - tw - 8); y += 24;
+        if (*t) { for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + bx + dx, y + 17 + dy, t, RGB(8, 8, 8), 0, w - tw - 8 - bx);
+                  g_textb_fit(&F_MD, tw + 6 + bx, y + 17, t, RGB(245, 245, 245), 0, w - tw - 8 - bx); }
+        y += 24;
     }
 }
 void feat_draw_tag(int x, int y, int w, int h, const char *t, int hollow)   /* hollow: on but not acting (greyed, like Lumix) */
@@ -1749,12 +1752,12 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, rack_time, rack_ease, fnk_fn[11], k4_full;
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, rack_time, rack_ease, fnk_fn[11], k4_full;
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
 extern int osf_on;
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2417,8 +2420,14 @@ static void rk_probe(void)
     rk_on = 0; rk_move(cmd, t, rack_in.speed);
 }
 #endif
+#if AF_LOG
+void afl_frame(void);                                              /* aflog.c */
+#endif
 void rack_lens_tick(void)                                          /* lens task, every frame (rack_tramp) */
 {
+#if AF_LOG
+    afl_frame();
+#endif
     if (rq_seq != rk_seen) {
         rk_seen = rq_seq;
         if (rq_to < 0) rk_on = 0;                                  /* stop */
@@ -2445,7 +2454,7 @@ static int rack_hook(int on)                                       /* 1 = instal
         u32 s = (off >> 24) & 1, i1 = (off >> 23) & 1, i2 = (off >> 22) & 1; u8 b[4];
         u16 h1 = (u16)(0xf000 | (s << 10) | ((off >> 12) & 0x3ff)), h2 = (u16)(0x9000 | (((~(i1 ^ s)) & 1) << 13) | (((~(i2 ^ s)) & 1) << 11) | ((off >> 1) & 0x7ff));
         b[0] = (u8)h1; b[1] = (u8)(h1 >> 8); b[2] = (u8)h2; b[3] = (u8)(h2 >> 8); p_code_patch(RK_SITE, b, 4); rk_hooked = 1;
-    } else if (!on && rk_hooked && !rk_on) { p_code_patch(RK_SITE, RK_ORIG, 4); rk_hooked = 0; }
+    } else if (!AF_LOG && !on && rk_hooked && !rk_on) { p_code_patch(RK_SITE, RK_ORIG, 4); rk_hooked = 0; }   /* AF_LOG builds keep the hook */
     return rk_hooked;
 }
 /* ---- UI side: points, Fn button, HUD row ---- */
@@ -2564,10 +2573,48 @@ void aff_tick(void)                                               /* NOVA's task
     p_poke16(AFF_LEVER, want ? 0x0a00 : 0x0200); aff_cur = want;
 }
 void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
+/* 1 Jan 2027 (af_ideas idea 7): FOCUS READOUT. The AF row of the tag column shows where the lens is focused: a bar from
+ * closest (left) to infinity (right, mountain) with a marker. Read only: true lens position G+0x4e6, lens limits
+ * S+0x0c (infinity) / S+0x0e (closest; larger = nearer, live 30 Dec: 584 / 1563), search phase G+0x660 == 4 or S+0x6fc == 1
+ * (23 Dec video logs). The marker is amber while AF searches (held 0.4 s so a short search shows). The position is
+ * quantised to AFR_STEPS with 3/4 step hysteresis, so the wobble of video AF (6 to 14 units) does not redraw the column.
+ * Row text for feat_draw_tags: \x02, '0' + step, 'h' (searching) or '-', then the AF Far text if any. NOVA's task only.
+ * NOT camera-tested. */
+int afr_on;                                                        /* NOVA.CFG focus_readout */
+int afr_tag(char *b)
+{
+    static int q = -1; static u32 hunt_t;
+    b[0] = 0;
+    if (!afr_on || !cfg.hud) return 0;
+    int lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e), pos = R16(RK_POS);
+    if (lo < 0 || hi - lo < 96 || hi > 8000) { q = -1; return 0; }   /* no lens, or a lens without limits */
+    if (pos < lo) pos = lo;
+    if (pos > hi) pos = hi;
+    int span = hi - lo, v = (hi - pos) * AFR_STEPS, d = q < 0 ? span : v - q * span;   /* step 0 = closest */
+    if (d < 0) d = -d;
+    if (d * 4 > span * 3) q = (v + span / 2) / span;
+    u32 now = p_ticks();
+    if (R32(RK_G + 0x660) == 4 || R8(RK_S + 0x6fc) == 1) hunt_t = now ? now : 1;
+    if (hunt_t && now - hunt_t >= 400u) hunt_t = 0;
+    b[0] = '\x02'; b[1] = (char)('0' + q); b[2] = hunt_t ? 'h' : '-'; b[3] = 0;
+    return 1;
+}
+void afr_draw(int x, int y, int q, int hunt)                       /* AFR_W x 20 px at the row's name position */
+{
+    const u32 dk = RGB(8, 8, 8), wh = RGB(245, 245, 245); int yc = y + 10, tr0 = x + 3, mx = x + 3 + AFR_TRACK + 3;
+    if (q < 0) q = 0;
+    if (q > AFR_STEPS) q = AFR_STEPS;
+    g_fill(x, y + 4, 4, 13, dk); g_fill(tr0, yc - 2, AFR_TRACK + 1, 4, dk);
+    for (int i = 0; i < 7; i++) g_fill(mx + 5 - i, yc - 4 + i, 3 + 2 * i, 3, dk);
+    g_fill(x + 1, y + 5, 2, 11, wh); g_fill(tr0, yc - 1, AFR_TRACK, 2, wh);
+    for (int i = 0; i < 7; i++) g_fill(mx + 6 - i, yc - 3 + i, 1 + 2 * i, 1, wh);   /* infinity end: a mountain */
+    int m = tr0 + q * (AFR_TRACK - 5) / AFR_STEPS;
+    g_fill(m - 1, y + 2, 7, 17, dk); g_fill(m, y + 3, 5, 15, hunt ? RGB(255, 196, 0) : wh);
+}
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
 int rack_tag(char *p)
 {
-    if (!rk_hooked) return 0;
+    if (!rk_hooked || (AF_LOG && !rack_own)) return 0;
     if (!rk_on) rk_dir = 0;
     char *q = p;
     *q++ = rk_pt[0] >= 0 ? 'A' : '-'; *q++ = rk_dir == 1 ? '>' : rk_dir == 2 ? '<' : '-'; *q++ = rk_pt[1] >= 0 ? 'B' : '-'; *q++ = ' '; *q = 0;
@@ -2617,7 +2664,7 @@ void feat_boot_apply(void)
 #ifdef NOVA_G80
     if (af_vs != 2) af_vs_apply();
     rack_unstale();
-#if RACK_PROBE
+#if RACK_PROBE || AF_LOG
     rack_hook(1);
 #endif
 #endif

@@ -141,6 +141,12 @@ int p_file_write(const char *path, const void *src, u32 len)
     fs_file f; if (fs_open(&f, path, 1, 1)) return -1;
     int n = fs_write(&f, src, len); fs_close(&f); S.heartbeat = 0; return n;
 }
+#if AF_LOG                                            /* AF logger (feat.c afl_write): one file written in several parts */
+static fs_file afw_f;
+int p_fw_open(const char *path) { if (!nova_fs_ok()) return -1; S.heartbeat = 0; disp_alive(); return fs_open(&afw_f, path, 1, 1) ? -1 : 0; }
+int p_fw_put(const void *src, u32 n) { S.heartbeat = 0; disp_alive(); return fs_write(&afw_f, src, n) == (int)n ? 0 : -1; }
+void p_fw_close(void) { fs_close(&afw_f); S.heartbeat = 0; }
+#endif
 int p_file_remove(const char *path) { if (!nova_fs_ok()) return -1; return ((int (*)(const char *))(0x2da8a6u | 1))(path) == 0 ? 0 : -1; }   /* fs_remove (map/system-api.md 4.3) */
 int p_fopen(const char *path) { if (!nova_fs_ok()) return -1; if (g_stream_open) { fs_close(&g_stream); g_stream_open = 0; } if (fs_open(&g_stream, path, 2, 0)) return -1; g_stream_open = 1; return 0; }
 int p_fread(void *dst, u32 len) { S.heartbeat = 0; disp_alive(); return g_stream_open ? fs_read(&g_stream, dst, len) : -1; }   /* long reads must not look like a dead task to the key hook */

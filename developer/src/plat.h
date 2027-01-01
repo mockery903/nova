@@ -10,6 +10,9 @@ typedef unsigned int u32; typedef unsigned short u16; typedef unsigned char u8; 
 #ifndef AF_PROBE
 #define AF_PROBE 0                           /* 23 Dec 2026 AF logger (ovl.c af_probe, G80): 1 = test build only */
 #endif
+#ifndef AF_LOG
+#define AF_LOG 0                             /* 1 Jan 2027 AF logger to a:\AFLOGnn.TXT (feat.c afl_*, G80): 1 = test build only */
+#endif
 #ifndef MK_PROBE
 #define MK_PROBE 0                           /* 21 Dec 2026 folder-create probe (feat.c mk_probe, G80): 1 = test build only */
 #endif

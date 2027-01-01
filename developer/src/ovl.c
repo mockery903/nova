@@ -608,6 +608,9 @@ void ovl_tick(u32 now)
 #ifdef NOVA_G80
     { void rack_tick(void); rack_tick(); }                       /* 23 Dec: Rack focus button hold / release */
     { void aff_tick(void); aff_tick(); }                         /* 30 Dec: AF Far (issue #10) */
+#if AF_LOG
+    { void afl_tick(void); afl_tick(); }                         /* 1 Jan: AF logger (test builds) */
+#endif
 #ifdef NOVA_G80
     iso_tick(now);
 #endif
@@ -792,13 +795,13 @@ void ovl_tick(u32 now)
                           while (sep < 8) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
               char *afp = 0;
-              { extern int aff_tag(char *b); char x[8]; int as = pbm ? 0 : aff_tag(x);                           /* 30 Dec (owner): AF row, AF Far acting */
+              { extern int aff_tag(char *b); extern int afr_tag(char *b); char x[40]; int fs = pbm ? 0 : afr_tag(x), as = pbm ? 0 : aff_tag(fs ? x + 3 : x) | fs;   /* 30 Dec (owner): AF row, AF Far acting; 1 Jan: focus readout bar first */
                 if (as && p < c + 148) { afp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
                           while (sep < 9) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
               for (const char *r = c; ; ) { const char *e0 = r; while (*r && *r != '\x01') r++;   /* rows, and the widest name: the box */
                   if (r > e0) { char nm[64]; int n = (int)(r - e0) < 63 ? (int)(r - e0) : 63; for (int i = 0; i < n; i++) nm[i] = e0[i]; nm[n] = 0;
-                                rows++; int a = g_text_w(&F_MD, nm); if (a > cw) cw = a; }                       /* is only as wide as the text */
+                                rows++; int a = nm[0] == '\x02' && n >= 3 ? AFR_W + (nm[3] ? 6 + g_text_w(&F_MD, nm + 3) : 0) : g_text_w(&F_MD, nm); if (a > cw) cw = a; }                       /* is only as wide as the text */
                   if (!*r) break; r++; }
               { static const char *const tg[11] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE", "AF" }; int tw = 0; for (int i = 0; i < 11; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;
               if (afp && rows * 24 * cw > COL_W * COL_H) { *afp = 0; rows--; }

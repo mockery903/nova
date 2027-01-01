@@ -10,7 +10,9 @@ SECTIONS { . = 0x822000;
   .data ALIGN(__data_load + SIZEOF(.data), 64) : AT(__data_load) { __data_start = .; *(.data*) . = ALIGN(4); KEEP(*(.nver)) __data_end = .; }
   ASSERT(__data_end - nova_ver_trailer == 16, "G80: the version trailer (fw.c nova_ver_trailer) must be the last 16 bytes of the file")
   ASSERT(__data_end - __data_start <= 0x2000, ".data grew past its 8 KiB slot: raise the gap in the linker scripts")
-  . = ALIGN(4); __bss_start = .; .bss : { *(.bss*) *(COMMON) } . = ALIGN(4); __bss_end = .; _end = .;
+  . = ALIGN(4); __bss_start = .; .bss : { *(.bss*) *(COMMON) } . = ALIGN(4); __bss_end = .;
+  /* 1 Jan 2027: the AF logger's buffer (feat.c afl_buf, AF_LOG builds only; empty otherwise), not zeroed, above every other object */
+  .g80afl (NOLOAD) : { *(.g80afl) } . = ALIGN(4); _end = .;
   /* NJ_LIMIT = the journal start (src/unhook.h NJ_AT): 0x918000; the emulator-only test flavour links with
    * --defsym=NJ_LIMIT=0x919000 and moves its journal there (mkg80.py G80_LAYOUT: its test entry points do not fit below 0x918000) */
   ASSERT(_end <= (DEFINED(NJ_LIMIT) ? NJ_LIMIT : 0x918000), "G80: NOVA overlaps its unhook journal (src/unhook.h NJ_AT; breadcrumbs 0x91f000)")
