@@ -2011,6 +2011,23 @@ The default build is byte-identical to the build without these changes (checked 
   is scanned whenever AF Near acts and the full scan row is On (gate 0x50ada = 0x7fff while the lever is 0x0600); a
   square goes on the group's best area whose record does not now show the current subject (second / third best kept);
   AFPV_PAN 12; log buffer 0x4000 (test flavour payload end 0x918b40).
+- 1 Jan, rc14log camera round (ab8fb86; AFLOG59-67, owner video, camera on a tripod):
+  **Preselect works** (AFLOG61, the one R line `R 1 1 5 2 0 0 0 4 2 1 83 1`: done, farther + preselected, 4 picks,
+  1.3 s): AF Near had focused the can (lens 2539), the amber square was on the cup (area 1); one tap on AF Far (Fn1)
+  turned it white; the next half-press ran a full scan (P site 2, lens 5674, 29 candidates), picked area 1 and the
+  lens ended at 2242. Video: the green box lands where the white square was, the cup is sharp.
+  **Full scan on AF Near works**: gate 32767 while the lever is 1536, picks at site 2 only, three groups in the list
+  (about 2550 can, 2220 cup, 765 cabinet), farther square after every AF Near pass. AF Near picks the can (areas
+  41..46, outer ring, score 0).
+  **No Fn press during a held half-press reaches the key hook**: in 7 windows with the half-press held after the cycle
+  (AFLOG65, 67) the Y line (raw mask at the top of key_after) never gains an Fn bit (Fn11 0x8000, Fn1 0x80000); a
+  press before the half-press shows (Y 00008001 / 00080001) and a release during it shows too. The Z words never carry
+  NOVA's buttons (the hook hides them). The 62c trigger is therefore still untested.
+  Pan words: 97 samples, largest deviation 7, no grey by pan, although the owner panned on the tripod: the words
+  0x1dae356 / 0x1dae358 are not a usable pan signal so far.
+  Size of the step / preview code in the test build (nova.sym): about 4.1 KB of code, 0.25 KB of data.
+- 1 Jan, test build change after rc14log (AF_LOG only): W line = a changed camera key state word 3..11 (index, value,
+  previous value), to see which controls (dials, other buttons) pass while the half-press is held.
 
 ## Known issues (open)
 

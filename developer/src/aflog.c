@@ -102,11 +102,11 @@ static void afl_dfd(int kind, int pos)                            /* 0xf2 kind n
     afl_b(0xf3); for (int i = 0; i < 49; i++) { u32 r = AFL_R + (u32)i * 0x188u; afl_h(R16(r + 6)); afl_b(R8(r)); }
 }
 /* R (AF step), T (tag column) and Q (step preview) lines: 12 bytes each, left by NOVA's task in a slot, copied into the ring here */
-static struct { volatile u8 pend; u8 d[12]; } afl_nt[5];
+static struct { volatile u8 pend; u8 d[12]; } afl_nt[6];
 void afl_note(int k, const u8 *d) { for (int i = 0; i < 12; i++) afl_nt[k].d[i] = d[i]; afl_nt[k].pend = 1; }   /* NOVA's task; a newer note replaces an unread one */
 static void afl_notes(void)
 {
-    for (int k = 0; k < 5; k++) if (afl_nt[k].pend && afl_len + AFL_ROOM + 16u <= AFL_CAP) {
+    for (int k = 0; k < 6; k++) if (afl_nt[k].pend && afl_len + AFL_ROOM + 16u <= AFL_CAP) {
         afl_nt[k].pend = 0; afl_cur = afl_len; afl_b(0xf8 + (u32)k); for (int i = 0; i < 12; i++) afl_b(afl_nt[k].d[i]); afl_len = afl_cur; }
 }
 void afl_frame(void)                                              /* lens task, every frame (feat.c rack_lens_tick) */
@@ -164,7 +164,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
     afl_s("AFLOG 7 trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell from the A line, rc12log); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s, squares or not (peak and base belong to the last squares) | Y keys keys-seen-since-last-Y NOVA-owned-buttons (hex; raw key mask of the key hook, 1 = half-press, Fn1 80000 Fn2 20000 Fn3 10 Fn4 80 Fn5 4000 Fn11 8000) | Z camera key state words 0 1 2 (hex) | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
+    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell from the A line, rc12log); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s, squares or not (peak and base belong to the last squares) | Y keys keys-seen-since-last-Y NOVA-owned-buttons (hex; raw key mask of the key hook, 1 = half-press, Fn1 80000 Fn2 20000 Fn3 10 Fn4 80 Fn5 4000 Fn11 8000) | Z camera key state words 0 1 2 (hex) | W index value previous-value of a changed camera key state word 3..11 (hex; 10 / 11 = rear / front dial steps) | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -187,7 +187,7 @@ static int afl_write(const char *path, u32 len, u32 now)
                                   *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 1]); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 4] | b[i + 5] << 8);
                                   *afl_p++ = ':'; afl_x(b[i + 6] | b[i + 7] << 8 | b[i + 8] << 16 | (u32)b[i + 9] << 24, 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 10] | b[i + 11] << 8);
                                   if (afl_p - nova_scratch > NOVA_SCRATCH - 512) afl_fl(); } }
-        else if (t == 0xfb || t == 0xfc) { afl_s(t == 0xfb ? "Y" : "Z"); for (int k = 0; k < 12; k += 4) { *afl_p++ = ' '; afl_x(b[i + k] | b[i + k + 1] << 8 | b[i + k + 2] << 16 | (u32)b[i + k + 3] << 24, 8); } i += 12; }
+        else if (t >= 0xfb && t <= 0xfd) { afl_s(t == 0xfb ? "Y" : t == 0xfc ? "Z" : "W"); for (int k = 0; k < 12; k += 4) { *afl_p++ = ' '; afl_x(b[i + k] | b[i + k + 1] << 8 | b[i + k + 2] << 16 | (u32)b[i + k + 3] << 24, 8); } i += 12; }
         else if (t >= 0xf8 && t <= 0xfa) { afl_s(t == 0xf8 ? "R" : t == 0xf9 ? "T" : "Q"); for (int k = 0; k < 12; k++) afl_d(b[i + k]); i += 12; }
         else if (t == 0xf6) { afl_s("k"); afl_d(b[i]); afl_d(b[i + 1] | b[i + 2] << 8); afl_d(b[i + 3] | b[i + 4] << 8); i += 5; }
         else if (t == 0xf3) { afl_s("p"); for (int k = 0; k < 49; k++, i += 3) { afl_d(b[i] | b[i + 1] << 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 2]); } }
@@ -376,7 +376,8 @@ int afst_active(void)                                              /* NOVA's tas
     { static u8 lc; if (c == 1 && (lc == 0 || lc == 2)) afst_new = 1; lc = (u8)c; }   /* a focus cycle starts: its first pick builds the group list */
     { extern volatile u32 fnk_own; u32 p_keyw(int i); static u32 lk, ok, lz[3]; u32 k = nova_raw_keys(), z[3] = { p_keyw(0), p_keyw(1), p_keyw(2) }; ok |= k;   /* rc13log: no Fn press reached NOVA during a held half-press: log what the key hook and the camera see */
       if (k != lk) { u32 w[3] = { k, ok, fnk_own }; lk = k; ok = k; afl_note(3, (const u8 *)w); }
-      if (z[0] != lz[0] || z[1] != lz[1] || z[2] != lz[2]) { lz[0] = z[0]; lz[1] = z[1]; lz[2] = z[2]; afl_note(4, (const u8 *)z); } }
+      if (z[0] != lz[0] || z[1] != lz[1] || z[2] != lz[2]) { lz[0] = z[0]; lz[1] = z[1]; lz[2] = z[2]; afl_note(4, (const u8 *)z); }
+      { static u32 lw[9]; for (int i = 3; i < 12; i++) { u32 v = p_keyw(i); if (v != lw[i - 3]) { u32 w[3] = { (u32)i, v, lw[i - 3] }; lw[i - 3] = v; afl_note(5, (const u8 *)w); break; } } } }   /* rc14log: which controls reach the camera while the half-press is held (dials, other buttons) */
     if (afst_trig && afst_full && !afst_gated && R16(AFL_LEVER) == 0x0600 && R16(AFST_GATE) == 256) { p_poke16(AFST_GATE, 0x7fff); afst_gated = 1; }   /* rc13log: after AF Near the list had one group: the whole range is scanned whenever AF Near acts */
     else if (afst_gated && (!afst_trig || !afst_full || (afst_st == 0 && R16(AFL_LEVER) != 0x0600))) { if (R16(AFST_GATE) == 0x7fff) p_poke16(AFST_GATE, 256); afst_gated = 0; }
     if (!afst_trig) { if (afst_st) afst_stop(9); afst_req = 0; return 0; }
