@@ -1,6 +1,6 @@
 # G80 port: feature status
 
-Last updated: 2027-01-01 (Full Sensor at the sensor's own size 2296x1722 with in-camera playback in the default build; 16:9 Full Sensor built; see "Release form"). Latest release: `v1.0.12-g80-beta`; user-facing per-model list: [docs/cameras.md](../../docs/cameras.md). Earlier: 1.0.9 (Smooth ISO stutter with a frame guide fixed; 1.0.8: open gate 4:3 menu, in-camera playback, EVF scaling, EC wheel, clean-view readout, verified frame guide / safe area). Branch `port/signature-resolver`. Published at `github.com/mockery903/nova`. Open gate guide: https://mockery903.github.io/nova/g80-open-gate.html
+Last updated: 2027-01-01 (Full Sensor at the sensor's own size 2296x1722 with in-camera playback in the default build; 16:9 Full Sensor built; see "Release form"). Latest release: `v1.0.12-g80-beta`; user-facing per-model list: [docs/cameras.md](../../docs/cameras.md). Earlier: 1.0.9 (Smooth ISO stutter with a frame guide fixed; 1.0.8: open gate 4:3 menu, in-camera playback, EVF scaling, EC wheel, clean-view readout, verified frame guide / safe area). Branch `port/signature-resolver`. Published at `github.com/mockery903/nova-compat`. Open gate guide: https://mockery903.github.io/nova/g80-open-gate.html
 
 ## Summary
 

@@ -22,13 +22,13 @@ loader API level it requires.
   2296x1292 file that is not scaled, at 24p, 25p and 30p. Not camera-tested yet.
 - G80 Video row *FHD* with Standard and Oversampled. Oversampled records FHD 24p and 25p MP4 from the whole sensor
   width read at full resolution and scaled down to 1920x1080, for finer detail and less moire. FHD 30p, 50p and 60p
-  stay Standard. Presets have an FHD row for it (mockery903/nova#13). Camera-tested at 25p. 24p is not camera-tested
+  stay Standard. Presets have an FHD row for it (mockery903/nova-compat#13). Camera-tested at 25p. 24p is not camera-tested
   yet.
 - G80 row *Focus readout* (Focus page, default Off): the AF row of the on-screen tags shows a bar with the focus
   position between closest and infinity. The AF tag and the marker turn amber while autofocus searches. The recorded file does not
   change. Not camera-tested yet.
 - G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
-  set (mockery903/nova#13). Not camera-tested yet.
+  set (mockery903/nova-compat#13). Not camera-tested yet.
 
 ### Fixed
 
@@ -38,21 +38,21 @@ loader API level it requires.
   Not camera-tested yet.
 - G80 presets on the mode dial: turning away from C1 / C2 no longer leaves their Photo Style, WB or Rec Quality in the
   other positions, and the camera swapping its custom set no longer counts as a hand change that ended the preset
-  (mockery903/nova#14). Not camera-tested yet.
+  (mockery903/nova-compat#14). Not camera-tested yet.
 - G80 with an HDMI monitor and HDMI Info Display on: NOVA's tags, readout, messages and recording frame are drawn
-  into the camera's HDMI screen next to the camera's own icons (mockery903/nova#12). With HDMI Info Display off the
+  into the camera's HDMI screen next to the camera's own icons (mockery903/nova-compat#12). With HDMI Info Display off the
   HDMI picture stays clean. Not camera-tested yet.
 - G80 presets: a preset with an AVCHD Rec Quality is no longer refused while the camera is on MP4 (or the other way
-  round). The camera's quality setter switches the Rec Format with it (mockery903/nova#14). Not camera-tested yet.
+  round). The camera's quality setter switches the Rec Format with it (mockery903/nova-compat#14). Not camera-tested yet.
 
 ### Changed
 
 - G80 Detail row replaced by two rows: Sharpening (Off / Camera / +1 / +2 / +3) and Noise reduction (Camera / Lower /
   Lowest). Every combination works, so sharpening can be off while noise reduction is at its lowest. Old settings and
   presets carry over (Soft becomes Off + Camera, Finest becomes +3 + Lowest). An older NOVA reads the new values as
-  Camera (mockery903/nova#13). Not camera-tested yet.
+  Camera (mockery903/nova-compat#13). Not camera-tested yet.
 - G80 Hidden quality: the ALL-Intra rows now read "up to" 200M / 100M / 75M. ALL-Intra reaches that rate only on
-  detailed scenes. A simple or still scene records far less (mockery903/nova#12). Help text and 23 languages updated.
+  detailed scenes. A simple or still scene records far less (mockery903/nova-compat#12). Help text and 23 languages updated.
 
 ## [1.0.22-g80-beta] - 2026-12-30
 
@@ -66,7 +66,7 @@ Archive: `NOVA-1.0.22-g80-beta.zip`, SHA-256 `5d6987baeae99a06d7828f3cbcb9c8b7da
   instead of its normal choice. Hold the button while you half-press. A double tap locks AF Far on and a second double tap
   unlocks it. While it is locked, holding the button gives the camera's normal choice back. On a touch Fn button a tap
   turns it on or off. The AF tag shows Far while it acts. It uses the camera's own autofocus and changes only which
-  subject it picks (mockery903/nova#10).
+  subject it picks (mockery903/nova-compat#10).
 
 ### Translations
 
@@ -85,7 +85,7 @@ Archive: `NOVA-1.0.21-g80-beta.zip`, SHA-256 `65d6e587086c86bd458152d16123a3fef7
   Rec Quality, Hidden quality, Open Gate and AF speed (video). A switch per part says what a preset applies. A NOVA Fn button
   recalls a preset, and a second press brings back the settings from before. Cycle A and Cycle B step through up
   to six presets on one button. Names are set in NOVA.CFG with lines such as `preset1_name=Interview`. The PRE tag
-  shows the active preset. Presets are refused during a recording (mockery903/nova#9).
+  shows the active preset. Presets are refused during a recording (mockery903/nova-compat#9).
 - G80 presets on the mode dial (NOVA Fn / Presets > Mode dial): C1, C2, Creative Video and all other positions can
   each recall a preset when the dial is turned there. None goes back to the settings from before. Changes by hand
   last until the dial moves. Presets can also store Smooth ISO, Detail, 4K bitrate, Tone tuner and Colour mixer, and
@@ -121,11 +121,11 @@ Archive: `NOVA-1.0.21-g80-beta.zip`, SHA-256 `65d6e587086c86bd458152d16123a3fef7
 - G80 help box (DISP.): the Flicker-safe and Smooth ISO help showed in English in every language, and long help
   texts were cut off after 8 lines. The box now shows the whole text: it widens and the text gets smaller when
   needed. Chinese and Japanese lines no longer start with closing punctuation or end with an opening bracket.
-  Reported in mockery903/nova#5.
+  Reported in mockery903/nova-compat#5.
 
 - Installer, factory firmware 1.61: the last step now uses the firmware the camera reports after the cold start
   (G80 1.6), and the final message names it, instead of "G80 1.61 (experimental)". Contributed by jeffreygaoo
-  (mockery903/nova#8).
+  (mockery903/nova-compat#8).
 
 ### Translations
 
@@ -151,7 +151,7 @@ Archive: `NOVA-1.0.20-g80-beta.zip`, SHA-256 `ecb9eb3a803518286726a4bc03b96577ad
 ### Fixed
 
 - G80: the S9-style help box (DISP.) wraps Chinese and Japanese text, grows with long texts instead of running out of
-  the box, and long help texts (View Assist) are shown translated. Reported in mockery903/nova#5.
+  the box, and long help texts (View Assist) are shown translated. Reported in mockery903/nova-compat#5.
 - Installer, factory firmware 1.61: the last step ("clean up the card") refused to copy NOVA because it still treated
   the camera as 1.61. It now copies the NOVA for G80 1.6, the firmware the camera was moved to.
 
@@ -170,10 +170,10 @@ Archive: `NOVA-1.0.18-g80-beta.zip` (card files unchanged; About still shows 1.0
 - **macOS: firmware update not offered.** On a Mac, macOS writes hidden `._` files next to the files the installer
   puts on the card. One of them could sit ahead of the update file, and pressing PLAYBACK then opened photo playback
   instead of the update. The installer now removes these `._` files from the top level of the card before ejecting
-  it (never in `DCIM` or other folders). Contributed by FFEI6221 (mockery903/nova#6).
+  it (never in `DCIM` or other folders). Contributed by FFEI6221 (mockery903/nova-compat#6).
 - **Firmware 1.61: check after Update 1.** If the camera refused Update 1 and stayed on 1.61, the installer still
   reported "Update 1 checked: OK" and went on to Update 2. It now checks that the camera really moved to firmware 1.6
-  and stops with a clear message if it did not. Contributed by FFEI6221 (mockery903/nova#7).
+  and stops with a clear message if it did not. Contributed by FFEI6221 (mockery903/nova-compat#7).
 
 ## [1.0.18-g80-beta] - 2026-12-29
 
@@ -259,10 +259,10 @@ Archive: `NOVA-1.0.13-g80-alpha.zip` (card files unchanged; About still shows 1.
 - **Reconnect after a firmware update.** If the computer could not find the camera after an update, the installer
   told the user to switch the camera off and on, even though it might still be writing its firmware. It now says to
   look at the camera first, wait while a progress bar is showing or the screen is busy, and only switch off and on
-  once the camera has been on its normal screen for a while. Reported by FFEI6221 (mockery903/nova#1).
+  once the camera has been on its normal screen for a while. Reported by FFEI6221 (mockery903/nova-compat#1).
 - **Update and Remove confirm screens.** They promised that the camera keeps its old firmware if the progress bar
   stops early. That is only known for an error before the bar starts. They now say so, and tell the user not to
-  switch the camera off once the bar is moving, even if it seems stuck. Reported by FFEI6221 (mockery903/nova#1).
+  switch the camera off once the bar is moving, even if it seems stuck. Reported by FFEI6221 (mockery903/nova-compat#1).
 
 ## [1.0.14-g80-alpha] - 2026-12-23
 
@@ -275,10 +275,10 @@ Archive: `NOVA-1.0.13-g80-alpha.zip` (card files unchanged; About still shows 1.
   public-key offsets, so on a 1.61 body the installer stopped safely at the camera check and never wrote anything.
   It now uses the real 1.61 values: version block `0xa0000`, hook block `0x2c9c00`, and the update-verify public
   key at offsets `0x24e` / `0x34e` (shifted +0x80 from 1.60). Checked against read-only captures from two 1.61
-  G85 bodies. Contributed by FFEI6221 (mockery903/nova#3).
+  G85 bodies. Contributed by FFEI6221 (mockery903/nova-compat#3).
 - **Calibration backup check.** The installer skipped the calibration backup whenever the `.bin.json` sidecar
   existed. It now also requires `eep_area20.bin` itself at its full size (49,152 bytes). Contributed by
-  FFEI6221 (mockery903/nova#2).
+  FFEI6221 (mockery903/nova-compat#2).
 
 The 1.61 install is still experimental and has not been done on any 1.61 body.
 

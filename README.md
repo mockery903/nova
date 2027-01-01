@@ -8,6 +8,8 @@
 
 <h3 align="center">Film looks, Real-Time LUTs and cinema video for the Lumix GX80 / GX85 / GX7 Mark II and G80 / G85 / G81 / G8</h3>
 
+<p align="center">Fork of <a href="https://github.com/frxncyyy/nova">frxncyyy/nova</a> that adds support for more Panasonic bodies (now the G80 / G85 / G81 / G8). GX80 support comes from the original.</p>
+
 <p align="center">
   <img alt="Cameras: DMC-GX80, GX85, GX7 Mark II" src="https://img.shields.io/badge/cameras-GX80%20%7C%20GX85%20%7C%20GX7%20Mk%20II-FEB518?style=flat-square">
   <img alt="Cameras: DMC-G80, G85, G81, G8 (beta)" src="https://img.shields.io/badge/beta-G80%20%7C%20G85%20%7C%20G81%20%7C%20G8-FEB518?style=flat-square">
@@ -40,7 +42,7 @@ into the camera's own memory.
 > in an emulator, in the PC simulator, and fully on my own **Lumix GX80 (region EG)** running firmware **1.2 and 1.3**
 > (including the Windows and Linux installers, Remove NOVA, all camera features, and the 1080p USB webcam).
 > The G80 family build is in beta. It was tested on a DMC-G80 with firmware 1.6. Download the
-> **[latest G80 release](https://github.com/mockery903/nova/releases/latest)** and install it with the **[G80 beta guide](docs/beta-g80.md)**.
+> **[latest G80 release](https://github.com/mockery903/nova-compat/releases/latest)** and install it with the **[G80 beta guide](docs/beta-g80.md)**.
 > Read [Safety and limitations](#safety-and-limitations) before you use it.
 
 ## Supported cameras
@@ -54,9 +56,9 @@ Most features work on both families. Some exist on only one, because the cameras
 been ported yet: **[features per camera](docs/cameras.md)**.
 
 > [!NOTE]
-> **Lumix G80 / G85 / G81 / G8 (firmware 1.6):** download the [latest G80 release](https://github.com/mockery903/nova/releases/latest) and follow the
+> **Lumix G80 / G85 / G81 / G8 (firmware 1.6):** download the [latest G80 release](https://github.com/mockery903/nova-compat/releases/latest) and follow the
 > [G80 beta guide](docs/beta-g80.md) to install it. Report G80-family problems at
-> [mockery903/nova/issues](https://github.com/mockery903/nova/issues).
+> [mockery903/nova-compat/issues](https://github.com/mockery903/nova-compat/issues).
 > Two illustrated guides explain G80 features in detail:
 > the **[open gate guide](https://mockery903.github.io/nova/g80-open-gate.html)** and the **[View Assist guide](https://mockery903.github.io/nova/g80-view-assist.html)**.
 
@@ -286,10 +288,10 @@ Download **[NOVA 1.0.0](https://github.com/frxncyyy/nova/releases/tag/v1.0.0)** 
 `…-macos-x64.zip` for Intel Macs, `…-linux-x64.tar.gz`) and the standalone **NOVA Webcam** app
 (`NOVA-Webcam-1.0.0-…`), each with its SHA-256 in `NOVA-1.0.0.zip.sha256`, `SHA256SUMS` and `SHA256SUMS-webcam`.
 
-**G80 / G85 / G81 / G8:** download the **[latest G80 release](https://github.com/mockery903/nova/releases/latest)**. It has `NOVA-<version>.zip` for
+**G80 / G85 / G81 / G8:** download the **[latest G80 release](https://github.com/mockery903/nova-compat/releases/latest)**. It has `NOVA-<version>.zip` for
 updates and the NOVA Installer for Windows, macOS (Apple Silicon and Intel) and Linux. The installer already
 contains NOVA. Install it with the **[G80 beta guide](docs/beta-g80.md)**. Older versions are on the
-[releases page](https://github.com/mockery903/nova/releases).
+[releases page](https://github.com/mockery903/nova-compat/releases).
 
 ## Safety and limitations
 

@@ -23,7 +23,7 @@ tell me how it goes.
 
 ## Get the installer
 
-1. Go to the [latest release](https://github.com/mockery903/nova/releases/latest).
+1. Go to the [latest release](https://github.com/mockery903/nova-compat/releases/latest).
 2. Under **Assets**, download the installer for your computer:
    - Windows: `NOVA-Installer-...-windows-x64.zip`
    - Mac with Apple Silicon (M1 and later): `...-macos-arm64.zip`; Intel Mac: `...-macos-x64.zip` (untested)
