@@ -253,12 +253,12 @@ void afl_tick(void)                                               /* NOVA's task
  * positions) and an S record per snapshot (write time). After pose 6 the normal logger resumes and writes the AFLOG
  * file. A recording stops the probe. Offline: tools/af/fprobe_diff.py. */
 #define FPR_POSE_MS 5000u
-#define FPR_LENS 0x20bad4eu                                        /* lens position under AF (23 Dec) */
-static const u32 FPR_RG[4][2] = {                                  /* start, length: the busy parts of 0x1d00000..0x20c0000 (live dump 21 Dec) */
-    {0x1d00000u, 0x140000u},                                       /* AF sequence 0x1d8fb4c, lens shadow 0x1dae300, S 0x1df5840, areas, W 0x1dfd218, list 0x1dfd2a0 */
-    {0x1f60000u, 0x40000u},                                        /* settings / UI structs (focus mode 0x1f8b69d) */
-    {0x2010000u, 0x50000u},
-    {0x20a0000u, 0x20000u} };                                      /* lens glue G 0x20babbc..+0x2a2a */
+#define FPR_LENS (RK_G + 0x192u)                                   /* 0x20bad4e: lens position under AF (23 Dec) */
+static const u32 FPR_RG[4][2] = {                                  /* start, length: the busy parts of 0x1d00000..0x20c0000 (live dump 21 Dec). Shift form: mkg80 must not relocate them */
+    {0x1d0u << 16, 0x14u << 16},                                       /* AF sequence 0x1d8fb4c, lens shadow 0x1dae300, S 0x1df5840, areas, W 0x1dfd218, list 0x1dfd2a0 */
+    {0x1f6u << 16, 4u << 16},                                          /* settings / UI structs (focus mode 0x1f8b69d) */
+    {0x201u << 16, 5u << 16},
+    {0x20au << 16, 2u << 16} };                                        /* lens glue G 0x20babbc..+0x2a2a */
 int fpr_on;                                                        /* row: 0 Off / 1 On */
 /* fpr_st: 0 idle, 1 log flush, 2..7 pose 1..6, 8 closing text */
 static const char *const FPR_CUE[6] = { "Sit back, hold still", "Lean in, hold still", "Sit back, hold still", "Lean in, hold still", "Turn head left a bit", "Cover face with hand" };
@@ -305,7 +305,7 @@ static void fpr_tick(u32 now)                                      /* NOVA's tas
     int k = fpr_st - 2;
     if (now - ts >= 100u) { ts = now; fpr_rec(k + 1, now); }
     if (now - t0 < FPR_POSE_MS) { fpr_say(FPR_CUE[k], now); return; }
-    fpr_say("Saving #/6, hold still", now);
+    if (now - t0 < FPR_POSE_MS + 400u) { fpr_say("Saving #/6, hold still", now); return; }   /* 0.4 s for the chip to show it before the write blocks this task */
     fpr_rec(k + 1, now);
     int r = fpr_snap(k + 1, now); u32 t1 = p_ticks(), dt = t1 - now;
     { void hud_suspend(int on); hud_suspend(0); }

@@ -2116,13 +2116,13 @@ The default build is byte-identical to the build without these changes (checked 
   - Row "Face probe (test)" Off / On. With the menu closed: six poses of 5 s, no recording. Cues (30 characters at
     most, sent again every 2.5 s): "Sit back, hold still" -> snapshot 1, "Lean in, hold still" -> 2, "Sit back, hold
     still" -> 3, "Lean in, hold still" -> 4, "Turn head left a bit" -> 5, "Cover face with hand" -> 6 (face lost);
-    "Saving n/6, hold still" during each write; then "Probe done. Card to PC" for 30 s and the row goes Off. A
+    "Saving n/6, hold still" for 0.4 s before each write (whether the chip stays during the write is not known); then "Probe done. Card to PC" for 30 s and the row goes Off. A
     recording stops the probe ("Probe stopped: recording").
   - Each snapshot: a:\FPRB01.BIN .. FPRB06.BIN (overwritten by the next run), 64-byte header (snapshot, tick, lens
     0x20bad4e, G+0x4e6, M+0, G+0x660, G+0x62c, focus mode, S+0x44, S+0x4a, window table) and the same RAM windows in
     every file: 0x1d00000..0x1e40000, 0x1f60000..0x1fa0000, 0x2010000..0x2060000, 0x20a0000..0x20c0000 (the busy parts
     of the 21 Dec live dump of 0x1d00000..0x20c0000; AF sequence, lens shadow, S, area records, W, candidate list,
-    settings / UI structs, lens glue G). 2,031,680 bytes a file, copied through nova_scratch in 4 KB pieces. Write time
+    settings / UI structs, lens glue G; written in shift form so mkg80 does not relocate them). 2,031,680 bytes a file, copied through nova_scratch in 4 KB pieces. Write time
     not measured yet: the S line of the log gives it.
   - Log AFLOG 11: while the poses run the lens task logs nothing; NOVA's task adds an F line every 100 ms (pose, tick,
     lens 0x20bad4e, G+0x4e6, M+0, G+0x660, and the A line's words +0x158 / +0x15c / +0x160 of AF area records 0..3)
