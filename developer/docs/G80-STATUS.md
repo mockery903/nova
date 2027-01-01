@@ -2134,6 +2134,16 @@ The default build is byte-identical to the build without these changes (checked 
   - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (unchanged); AF_LOG release 0x917540;
     test flavour 0x918f40 (limit 0x919000).
   - Owner set-up: AF mode Face/Eye Detection, camera on a tripod, screen facing the owner, about 1 m, live view.
+- 2 Jan, big text for guided tests (AF_LOG build only; NOT camera-tested; default build unchanged, payload end 0x90fbb4).
+  The chip text is too small at 1 m and a colour alone is too much to remember. `big_say(word, colour)` (aflog.c) shows
+  one to three words in 5x7 block letters of 50 x 77 px on a 720 x 89 band of the given colour across the middle of the
+  screen (y 195..283); black letters on yellow / white / green, white on blue / magenta / red. One solid HUD element, no
+  sprite memory: a solid colour with alpha 1 makes hud.c rows_write call big_row, which computes each row from the text
+  (the ownership hash covers the letters); force on, so it is drawn over the camera's face frame. Letters
+  A B C D E F G H I K L N O R S T U V only (others are gaps), 11 characters at most. The face probe band shows SIT BACK /
+  LEAN IN / SIT BACK / LEAN IN / TURN HEAD / COVER FACE on blue / yellow / blue / yellow / magenta / white, SAVING on red,
+  DONE on green; the chip toasts stay. Log buffer 0x5400 -> 0x5200 to make room (a face probe run writes about
+  19.9 KB). Sizes (agent worktree tree, size check only): AF_LOG release 0x917740, test flavour 0x918f40 (limit 0x919000).
 
 ## Known issues (open)
 

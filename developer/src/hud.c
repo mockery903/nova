@@ -243,6 +243,11 @@ static u32 rect_hash(u32 fb, int x, int y, int w, int h, int *zero)
     }
     *zero = any == 0; return hsh;
 }
+#if AF_LOG && defined(NOVA_G80)
+/* AF test build: a solid element whose colour has alpha 1 is aflog.c's big text: big_row fills one row (opaque backing =
+ * the colour with alpha 0xff, letters black or white) and returns the running hash of the words it wrote */
+u32 big_row(u32 *d, int w, int r, u32 solid, u32 hsh, u32 *a);
+#endif
 /* copy rows r0..r1 of a sprite (NULL = transparent) into the rect; returns the running hash of the words actually
  * written (same order as rect_hash), and ORs them into *any, so a torn one-buffer sprite still hashes correctly */
 static u32 rows_write(u32 fb, int x, int y, int w, int r0, int r1, const u32 *src, u32 hsh, u32 *any, u32 solid)
@@ -271,6 +276,9 @@ static u32 rows_write(u32 fb, int x, int y, int w, int r0, int r1, const u32 *sr
         for (int r = r0; r < r1; r++) {
             u32 *d = evrow;
             if (src) { const u32 *s = src + r * w; for (int i = 0; i < w; i++) { u32 v = s[i]; d[i] = v; a |= v; hsh = (hsh ^ v) * 0x01000193u; } }
+#if AF_LOG
+            else if ((solid & 0xffu) == 1u) hsh = big_row(d, w, r, solid, hsh, &a);
+#endif
             else if (solid) { for (int i = 0; i < w; i++) { d[i] = solid; hsh = (hsh ^ solid) * 0x01000193u; } a |= solid; }
             else for (int i = 0; i < w; i++) d[i] = 0;
             ev_put(fb, x, y + r, w, d);
@@ -282,6 +290,9 @@ static u32 rows_write(u32 fb, int x, int y, int w, int r0, int r1, const u32 *sr
     for (int r = r0; r < r1; r++) {
         u32 *d = (u32 *)(fb + (u32)(y + r) * OSD_STRIDE + (u32)x * 4);
         if (src) { const u32 *s = src + r * w; for (int i = 0; i < w; i++) { u32 v = s[i]; d[i] = v; a |= v; hsh = (hsh ^ v) * 0x01000193u; } }
+#if AF_LOG && defined(NOVA_G80)
+        else if ((solid & 0xffu) == 1u) hsh = big_row(d, w, r, solid, hsh, &a);   /* AF test build: big text (aflog.c big_say) */
+#endif
         else if (solid) { for (int i = 0; i < w; i++) { d[i] = solid; hsh = (hsh ^ solid) * 0x01000193u; } a |= solid; }   /* build 2: solid element (no sprite memory) */
         else for (int i = 0; i < w; i++) d[i] = 0;
         dcache_clean(d, (u32)w * 4);
