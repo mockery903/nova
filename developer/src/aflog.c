@@ -14,7 +14,7 @@
 #define R32(a) (*(volatile u32 *)(a))
 int p_recording(void); void feat_note(const char *m, u32 ms);
 void afp_off(void);
-extern int afst_trig, afst_full, step_preview;
+extern int afst_trig, afst_full, step_preview, afh_mode, afs_mode;
 /* 1 Jan 2027 (af_ideas idea 1, first step): AF LOGGER, test builds only (XCF=-DAF_LOG=1). The lens-task hook of Rack focus
  * (feat.c rack_tramp, every frame) is always installed and calls afl_frame, which appends to a bounded buffer: one frame record
  * (time step, true lens position, wobble step G+0x3f4, phase / drive state / AF request / recording) and a change record
@@ -52,12 +52,12 @@ static const afl_wt AFL_WT[] = {
     {AFL_W + 4, 2, "Wstep"}, {AFL_W + 8, 2, "W08"}, {AFL_W + 0xc, 2, "Wper"}, {AFL_W + 0x10, 2, "W10"}, {AFL_W + 0x12, 2, "W12"},
     {AFL_W + 0x14, 2, "W14"}, {AFL_W + 0x16, 2, "W16"}, {AFL_W + 0x1c, 2, "W1c"}, {AFL_W + 0x1e, 2, "W1e"}, {AFL_W + 0x20, 2, "W20"},
     {AFL_W + 0x22, 2, "W22"}, {AFL_W + 0x24, 2, "W24"}, {AFL_W + 0x26, 2, "W26"}, {AFL_W + 0x70, 2, "W70"}, {AFL_W + 0x72, 2, "W72"},
-    {AFL_W - 0xc, 2, "flg0"}, {AFL_W - 0xa, 2, "flg2"}, {AFL_W - 8, 2, "flg4"}, {AFL_W - 0x3c, 1, "Wmode"}, {AFL_W - 0x88, 2, "area"},
+    {AFL_W - 0xc, 2, "flg0"}, {AFL_W - 0xa, 2, "flg2"}, {AFL_W - 8, 2, "flg4"}, {AFL_W - 0x3c, 1, "Wmode"}, {AFL_W - 0x88, 2, "area"},   /* "area" = mode word 0x1dfd190: 0x2004 selects the block variants 0x4eac4 / 0x4eb04 (loader 0x166466 / 0x166580) */
     {RK_S + 0x4a, 2, "tgt"}, {RK_S + 0x211, 1, "rule"}, {RK_S + 0x6fc, 1, "srch"}, {RK_S + 0x212, 2, "tmo"},
     {RK_S + 0x6d4, 2, "affps"}, {RK_S + 0x6d6, 2, "affp2"}, {RK_S + 0x0c, 2, "lim0"}, {RK_S + 0x0e, 2, "lim1"},
     {RK_G + 0x3f2, 2, "per"}, {RK_G + 0x3f0, 2, "cmdt"}, {RK_G + 0x43c, 1, "fmode"}, {RK_G + 0x265, 1, "scene"},
     {RK_G + 0x660, 2, "phase"}, {RK_G + 0x662, 2, "phas2"}, {AFL_LEVER, 2, "lever"}, {AFL_B + 0xc, 2, "Bstep"}, {AFL_B + 8, 2, "Blow"}, {RK_G + 0x67c, 2, "g67c"},
-    {RK_S + 0x718, 2, "s718"}, {RK_S + 0x71a, 2, "s71a"},
+    {RK_S + 0x718, 2, "s718"}, {RK_S + 0x71a, 2, "s71a"}, {RK_S + 0x44, 2, "sel"}, {AFL_B + 0x24, 2, "Blow2"},   /* S+0x44: chosen area (photo picker result; in video / face AF unproven); 0x4eb04 */
     {AFL_M + 2, 6, "M02"}, {AFL_M + 4, 6, "M04"}, {AFL_M + 6, 6, "M06"}, {AFL_M + 8, 6, "M08"}, {AFL_M + 0xa, 6, "M0a"}, {AFL_M + 0xc, 6, "M0c"}, {AFL_M + 0xe, 6, "M0e"},
     {AFL_M + 0x10, 6, "M10"}, {AFL_M + 0x12, 6, "M12"}, {AFL_M + 0x14, 6, "M14"}, {AFL_M + 0x16, 6, "M16"}, {AFL_M + 0x18, 6, "M18"}, {AFL_M + 0x1a, 6, "M1a"}, {AFL_M + 0x1c, 6, "M1c"},
     {AFL_M + 0x22, 6, "M22"}, {AFL_M + 0x24, 6, "M24"}, {AFL_M + 0x26, 6, "M26"}, {AFL_M + 0x28, 6, "M28"}, {AFL_M + 0x2a, 6, "M2a"}, {AFL_M + 0x2c, 6, "M2c"}, {AFL_M + 0x2e, 6, "M2e"},
@@ -73,6 +73,7 @@ static volatile u32 afl_len, afl_busy, afl_drop, afl_last, afl_full;
 static u16 afl_wv[sizeof AFL_WT / sizeof AFL_WT[0] + 1]; static u8 afl_wk;   /* + 1: virtual value AFL_NW = shutter half-press */
 static u32 afl_lw; static u16 afl_c6[3];                          /* last written frame; last contrast record */
 static u32 afl_pt, afl_hold, afl_gap_n, afl_gap_t; static u16 afl_ppos; static u8 afl_psr, afl_tneed = 1;
+static u16 afl_fs, afl_fpos; static u8 afl_ff, afl_fk;                       /* last full frame record: wobble step, flags; 1 = a full one is in the buffer */
 static u32 afl_cur;                                               /* lens task's write position; afl_len follows when a frame is complete */
 static void afl_b(u32 v) { afl_buf[afl_cur++] = (u8)v; }
 static void afl_h(u32 v) { afl_b(v); afl_b(v >> 8); }
@@ -136,8 +137,12 @@ void afl_frame(void)                                              /* lens task, 
     afl_cur = afl_len;
     if (afl_gap_n) { afl_b(0xf1); afl_h(afl_gap_n > 0xffffu ? 0xffffu : afl_gap_n); afl_h(afl_gap_t > 0xffffu ? 0xffffu : afl_gap_t); afl_gap_n = 0; afl_gap_t = 0; afl_tneed = 1; }
     if (afl_tneed || dt > 250u) { afl_tneed = 0; afl_b(0xf5); afl_h(now); afl_h(now >> 16); dt = 0; }
-    afl_b(0xf0); afl_b(dt); afl_h((u32)pos); afl_h(R16(RK_G + 0x3f4));
-    afl_b((ph & 7u) | (R8(RK_S + 0x6cd) & 7u) << 3 | rq << 6 | rec << 7);
+    { u16 st = R16(RK_G + 0x3f4); u8 fl = (u8)((ph & 7u) | (R8(RK_S + 0x6cd) & 7u) << 3 | rq << 6 | rec << 7); int dp = pos - (int)afl_fpos;
+      /* 2 Jan (AF hold build): a 20 s clip must fit. Step and flags unchanged and the position within +-127 of the last
+       * logged one (afl_fpos): 3 bytes (0xef dt delta) instead of 7. */
+      if (afl_fk && st == afl_fs && fl == afl_ff && dp >= -127 && dp <= 127) { afl_b(0xef); afl_b(dt); afl_b((u32)dp); }
+      else { afl_b(0xf0); afl_b(dt); afl_h((u32)pos); afl_h(st); afl_b(fl); afl_fs = st; afl_ff = fl; afl_fk = 1; }
+      afl_fpos = (u16)pos; }
     for (int i = 0; i < AFL_NW; i++) { if ((AFL_WT[i].sz & 4) && ms != 4 && ms != 0 && !sr) continue;   /* M fields: hold and search */
         u16 v = (AFL_WT[i].sz & 3) == 1 ? R8(AFL_WT[i].a) : R16(AFL_WT[i].a);
         if (afl_wk && v == afl_wv[i]) continue;
@@ -163,15 +168,19 @@ static int afl_write(const char *path, u32 len, u32 now)
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 7 trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("AFLOG 8 hold"); afl_d(afh_mode); afl_s(" steady"); afl_d(afs_mode); afl_s(" trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
     afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell from the A line, rc12log); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s, squares or not (peak and base belong to the last squares) | Y keys keys-seen-since-last-Y NOVA-owned-buttons (hex; raw key mask of the key hook, 1 = half-press, Fn1 80000 Fn2 20000 Fn3 10 Fn4 80 Fn5 4000 Fn11 8000) | Z camera key state words 0 1 2 (hex) | W index value previous-value of a changed camera key state word 3..11 (hex; 10 / 11 = rear / front dial steps) | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
         u32 t = b[i++];
         if (p_recording()) { afl_err = 2; break; }                /* a recording started: stop writing */
-        if (t == 0xf0) { afl_s("f"); afl_d(b[i]); afl_d(b[i + 1] | b[i + 2] << 8); afl_d((i16)(b[i + 3] | b[i + 4] << 8));
-                         u32 f = b[i + 5]; afl_d((int)(f & 7)); afl_d((int)(f >> 3 & 7)); afl_d((int)(f >> 6 & 1)); afl_d((int)(f >> 7)); i += 6; }
+        if (t == 0xf0 || t == 0xef) { static int fp, fst; static u32 f;
+                         afl_s("f"); afl_d(b[i]);
+                         if (t == 0xf0) { fp = b[i + 1] | b[i + 2] << 8; fst = (i16)(b[i + 3] | b[i + 4] << 8); f = b[i + 5]; i += 6; }
+                         else { fp += (signed char)b[i + 1]; i += 2; }
+                         afl_d(fp); afl_d(fst);
+                         afl_d((int)(f & 7)); afl_d((int)(f >> 3 & 7)); afl_d((int)(f >> 6 & 1)); afl_d((int)(f >> 7)); }
         else if (t == 0xf1) { afl_s("g"); afl_d(b[i] | b[i + 1] << 8); afl_d(b[i + 2] | b[i + 3] << 8); i += 4; }
         else if (t == 0xf5) { afl_s("t"); afl_d((int)(b[i] | b[i + 1] << 8 | b[i + 2] << 16 | (u32)b[i + 3] << 24)); i += 4; }
         else if (t == 0xf2) { afl_s(b[i] == 1 ? "! search start dfd" : "! search stop dfd"); afl_d(b[i + 1]);
@@ -218,16 +227,41 @@ void afl_tick(void)                                               /* NOVA's task
     fn[8] = (char)('0' + no / 10); fn[9] = (char)('0' + no % 10);
     afl_busy = 1; len = afl_len;
     int r = afl_write(fn, len, now);
-    if (!r) { afl_len = 0; afl_wk = 0; afl_tneed = 1; afl_full = 0; told = 0; if (no < 99) no++; }
+    if (!r) { afl_len = 0; afl_wk = 0; afl_fk = 0; afl_tneed = 1; afl_full = 0; told = 0; if (no < 99) no++; }
     afl_busy = 0;
     { void hud_suspend(int on); hud_suspend(0); }                   /* a slow card write must not leave the HUD hidden (NOVA's task is alive here) */
     { static int nf; char m[40]; m[0] = 0; s_cat(s_cat(m, r ? "AF log NOT saved: " : "AF log saved: "), fn + 3);
       if (!r || !nf) feat_note(m, 2500);                           /* a failure is said once; the write is tried again every second */
       nf = r != 0; }
 }
-/* The AF steadiness rows (block B 0x4eae0) are gone: rounds rc7log 1 / 2 showed no setting calmer than Stock (G80-STATUS). */
+/* ---- AF HOLD (test) + AF STEADINESS (test), roadmap #6, 2 Jan 2027. NOT camera-tested. ----
+ * Video monitor block B (0x4eae0), RAM only, stock at power-on and at the power-off screen. Aim: less hunting / pulsing
+ * of video continuous AF on a face.
+ * AF hold: the low-contrast time that starts a search. Monitor 0x169dac counts W+0x26 while the contrast stays under
+ * the level kept at the last lock, 0x169f48 starts a search when it passes W+0x16; the loader (0x166466 / 0x166580)
+ * sets W+0x16 = word * AF frame rate / 60 from 0x4eae8 (stock 24 = 0.4 s) or, when the mode word 0x1dfd190 is 0x2004,
+ * from 0x4eb04 (stock 60 = 1 s; which AF mode gives 0x2004 is not known). Stock / 1 s / 2 s = 24 / 60 / 120 and 60 / 60 / 120.
+ * AF steadiness Smaller steps: 0x4eaea 128 -> 64, 0x4eaec 256 -> 128, 0x4eafe 256 -> 128 (as rc7log; there a still
+ * scene looked no calmer and pans had one failed search). "Search later" of rc7log (0x4eae8 = 48) is gone: AF hold owns
+ * that word, so the two rows write different words.
+ * Every word is written only while all five hold a value this code knows; otherwise nothing is written. Values are
+ * loaded into W when the monitor (re)starts: they act from the next refocus. */
+int afh_mode, afs_mode;                                            /* rows: 0 Stock / 1 = 1 s / 2 = 2 s; 0 Stock / 1 Smaller steps */
+static const u8 AFSH_OFF[5] = {0xa, 0xc, 0x1e, 8, 0x24};
+static const u16 AFSH_V[3][5] = {{128, 256, 256, 24, 60}, {64, 128, 128, 60, 60}, {64, 128, 128, 120, 120}};
+static int afsh_guard(void)
+{
+    for (int i = 0; i < 5; i++) { u16 v = R16(AFL_B + AFSH_OFF[i]); if (v != AFSH_V[0][i] && v != AFSH_V[1][i] && v != AFSH_V[2][i]) return 0; }
+    return 1;
+}
+void afsh_apply(void)
+{
+    if (!afsh_guard()) { afh_mode = 0; afs_mode = 0; feat_note("AF hold: AF data differs, nothing written", 3000); return; }
+    for (int i = 0; i < 5; i++) { u16 v = AFSH_V[i < 3 ? (afs_mode ? 1 : 0) : afh_mode][i];
+        if (R16(AFL_B + AFSH_OFF[i]) != v) p_poke16(AFL_B + AFSH_OFF[i], v); }
+}
 void afst_off(void);
-void afs_off(void) { afp_off(); afst_off(); }                      /* power-off screen (ovl.c off_tick) */
+void afs_off(void) { afp_off(); afst_off(); if ((afh_mode || afs_mode) && afsh_guard()) { afh_mode = 0; afs_mode = 0; afsh_apply(); } }                      /* power-off screen (ovl.c off_tick) */
 /* ---- AF NEAR PICK: test rows and log (the Fn, the hook and the pick are feat.c afn_* / afp_*, default build) ----
  * Row AF Near pick (test) Off / Log only / On (On at every power-on, as the default build): feat.c reads afp_mode in
  * afp_pick and hooks the two picker calls only while AF Near acts and the row is not Off. Log only: the pick is computed
@@ -404,7 +438,7 @@ int afst_active(void)                                              /* NOVA's tas
 int afst_far(void) { return step_preview != 2; }                   /* feat.c: hook the picker calls while AF Far acts too (group list for the preview, no pick change) */
 void afst_off(void) { if (afst_st) afst_stop(8); if (afst_gated) { if (R16(AFST_GATE) == 0x7fff) p_poke16(AFST_GATE, 256); afst_gated = 0; } }
 /* ---- step preview: NOVA's task (ovl.c) ---- */
-void afst_hud_setup(void) { afst_tgt = 0xff; afst_trig = 1; afst_full = 1;   /* rc11log: both rows were left Off; this build starts with 62c and the full scan */
+void afst_hud_setup(void) { afst_tgt = 0xff; afst_trig = 0; afst_full = 0; step_preview = 2;   /* 2 Jan: #7 parked, its three rows are gone; trigger Off, full scan Off, preview Off = the step code does nothing */
     pv_a[0] = pv_a[1] = 0xff; for (int i = 0; i < 8; i++) { pv_e[i] = hud_add_solid(40, (i & 2) ? 4 : 68, (i & 2) ? 48 : 4, AFPV_AMBER); if (pv_e[i]) { pv_e[i]->info = 1; pv_e[i]->force = 1; } }   /* force: rc12log video, with the half-press held only the bottom and right bar of a square showed */ }
 static int pv_area(int gi, int cur)                                /* the group's best area whose record does not now show the current subject (rc13log: the centre area carried the far peak at the first pick and the near one at the end) */
 {

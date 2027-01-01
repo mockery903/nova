@@ -2029,6 +2029,19 @@ The default build is byte-identical to the build without these changes (checked 
   Size of the step / preview code in the test build (nova.sym): about 4.1 KB of code, 0.25 KB of data.
 - 1 Jan, test build change after rc14log (AF_LOG only): W line = a changed camera key state word 3..11 (index, value,
   previous value), to see which controls (dials, other buttons) pass while the half-press is held.
+- 2 Jan, roadmap #6 AF stickiness (less hunting / pulsing of video continuous AF), desk study + AF_LOG test build.
+  NOT camera-tested. [disassembly, partial] Video monitor 0x169bca..0x169fce (W = 0x1dfd218): W+0x26 counts AF frames
+  while the contrast stays under the level kept at the last lock (0x169dac..0x169dd0; reference = area record +0x16
+  copied to +0x60 at 0x16a3ac), a search starts when W+0x26 > W+0x16 (0x169f48). Loader 0x166466 / 0x166580:
+  W+0x16 = word * AF frame rate / 60, word = 0x4eae8 (24 = 0.4 s) or 0x4eb04 (60 = 1 s) when the mode word 0x1dfd190
+  is 0x2004 (logged so far: 1, 0x2001, 0x8001; which AF mode gives 0x2004 is not known). Second path: W+0x22 >= W+0x14
+  (0x4eae0 = 18) = directed move; third: W+0x20 >= W+0x10 (0x4eae2 low byte 5). The camera has [AF Sensitivity] in the
+  Custom menu (manual P211, AFF / AFC; minus side waits before refocusing); its RAM place and its effect on video AF are
+  not known. Test build: rows "AF hold (test)" Stock / 1 s / 2 s (0x4eae8 = 24 / 60 / 120, 0x4eb04 = 60 / 60 / 120) and
+  "AF steadiness (test)" Stock / Smaller steps (0x4eaea 64, 0x4eaec 128, 0x4eafe 128); "Search later" dropped (AF hold
+  owns 0x4eae8). The three #7 test rows are removed, the #7 code stays with trigger Off / full scan Off / preview Off.
+  Log AFLOG 8: header hold / steady; new fields sel (S+0x44) and Blow2 (0x4eb04); the field named "area" is the mode
+  word 0x1dfd190; frame records 3 bytes when only the position changed (a 20 s clip fits 0x4000).
 
 ## Known issues (open)
 
