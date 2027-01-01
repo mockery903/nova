@@ -2652,10 +2652,10 @@ int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ?
 void aff_tick(void)                                               /* NOVA's task */
 {
     int t = aff_tap;
-    if (t) { aff_tap = 0; if (t & 1) { aff_tog ^= 1; feat_note(aff_tog ? tr("AF Far locked") : tr("AF Far unlocked"), 1500); } }
+    if (t) { aff_tap = 0; if (t & 1) { aff_tog ^= 1; if (aff_tog) afn_tog = 0; feat_note(aff_tog ? tr("AF Far locked") : tr("AF Far unlocked"), 1500); } }
     t = afn_tap;
-    if (t) { afn_tap = 0; if (t & 1 && !afn_bad) { afn_tog ^= 1; feat_note(afn_tog ? tr("AF Near locked") : tr("AF Near unlocked"), 1500); } }
-    int want = !afn_bad && afn_hold != afn_tog ? 2 : aff_hold != aff_tog;   /* a hold flips the locked state for as long as it lasts; Near goes before Far */
+    if (t) { afn_tap = 0; if (t & 1 && !afn_bad) { afn_tog ^= 1; if (afn_tog) aff_tog = 0; feat_note(afn_tog ? tr("AF Near locked") : tr("AF Near unlocked"), 1500); } }
+    int want = !afn_bad && afn_hold != afn_tog ? 2 : aff_hold != aff_tog;   /* 1 Jan (owner): locking one unlocks the other. A hold flips the locked state for as long as it lasts; Near goes before Far */
     if (want != aff_cur) {
         u16 v = p_peek16(AFF_LEVER);
         if (v != 0x0200 && v != 0x0a00 && v != 0x0600) { if (!aff_bad) { aff_bad = 1; feat_note(tr("AF Far: AF data differs"), 2000); } aff_tog = afn_tog = 0; return; }
