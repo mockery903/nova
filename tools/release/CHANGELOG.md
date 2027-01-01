@@ -16,6 +16,10 @@ loader API level it requires.
   scaled. Camera-tested for 4:3 at 24p, 25p and 30p and for 3:2 at 24p.
 - G80 Open Gate 16:9 full width with Image Area Full Sensor 2.3K: the whole sensor width, every 2nd pixel, as a
   2296x1292 file that is not scaled, at 24p, 25p and 30p. Not camera-tested yet.
+- G80 Video row *FHD* with Standard and Oversampled. Oversampled records FHD 24p and 25p MP4 from the whole sensor
+  width read at full resolution and scaled down to 1920x1080, for finer detail and less moire. FHD 30p, 50p and 60p
+  stay Standard. Presets have an FHD row for it (mockery903/nova#13). Camera-tested at 25p. 24p is not camera-tested
+  yet.
 - G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
   set (mockery903/nova#13). Not camera-tested yet.
 

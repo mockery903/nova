@@ -265,6 +265,10 @@ values, not traced. og30m4j's second row 0x6f8468 was HD 30p, not FHD.
    is 24p-only. The 60 / 50 Hz standby rows are shared by 30 and 60p (25 and 50p): leave them stock for B3 and move
    only the record rows, as og30m4j did; then no gate failure can give 50 / 60p a 4K readout.
 
+1 Jan: the probe became the Video row "FHD" (Standard / Oversampled = the `osfhd=1` form, 24p / 25p) in the default
+build; `OSFHD_PROBE`, the `osfhd` key and the `P_OSF25` / `P_OSF30` parts are gone (G80-STATUS "FHD row"). The text
+below describes the probe as it was.
+
 B1 probe (`OSFHD_PROBE`, default 0 = not compiled; build with `XCF=-DOSFHD_PROBE=1`): opengate.c `P_OSF` / `osf_poll`,
 NOVA.CFG key `osfhd` (0 off; 1 = LVM 28 -> 24 on both 24p rows; 2 = also the 4K flag record; 3 = also 3840x2160). In
 only while Rec Quality is FHD 24p MP4, open gate and 16:9 full width off, no 4K Photo, E-Stabilization off; stock

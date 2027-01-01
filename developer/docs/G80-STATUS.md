@@ -202,7 +202,7 @@ items are worth their hours, then one test build and one batched camera session.
 | # | Item | Evidence | Gain | Effort |
 |---|---|---|---|---|
 | D1 | HDR video: alternate exposure per frame at Hidden ALL-I 50/60p, merge pairs on the PC (Magic Lantern HDR video) | per-frame gain + lines through 0x29e480 (NOVA sg_apply), camera-proven | +2-3 stops at 25/30p on slow scenes; ghosting on motion | 6-10 h |
-| D2 | Oversampled FHD from 4K 1:1 readout, 24/25/30p | open gate chain | ~+35-40 % FHD detail, much less moire | 10-16 h, open-gate-class risk |
+| D2 | Oversampled FHD from 4K 1:1 readout, 24/25/30p (1 Jan: Video row "FHD" in the default build for 24p / 25p, see "FHD row: Standard / Oversampled") | open gate chain | ~+35-40 % FHD detail, much less moire | 10-16 h, open-gate-class risk |
 | D3 | Auto ETTR on Smooth Auto ISO | no histogram / clipping address found yet | ~0.5-1 stop cleaner shadows | 8-12 h |
 
 **Ruled out:** raw video, 10-bit, dual ISO (one sensor gain code per frame), 4K 50/60p (~300 Mpx/s pipeline),
@@ -1501,7 +1501,8 @@ Camera findings 31 Dec:
 - Tag / toast: `OPEN GATE 4:3 · 1:1 1.38x · 24p` over `3328x2496 > 3328x2496 · NATIVE`; GATE row `4:3 1:1 1.4×`.
 - Size: release payload `_end` stays 0x90fdb4 (`__data_end` 0x89935c, 256 B above eea0a25's; 164 B before the next
   0x200 step). `-DOG_11=0` leaves the choice, its sets and its code out: `_end` 0x90fbb4 (`__data_end` 0x89919c, 192 B
-  below before). The `OSFHD_PROBE` build fits only with `-DOG_11=0` (`_end` 0x90ffb4).
+  below before). The `OSFHD_PROBE` build fits only with `-DOG_11=0` (`_end` 0x90ffb4). (1 Jan: the `OSFHD_PROBE`
+  switch and the `osfhd` key are gone; the FHD row is in the default build.)
 - Camera test per set: two cold-boot 60 s motion runs, playback in camera, file size on the PC, a round object stays
   round, field of view against Crop (4:3 0.81x, 3:2 0.92x at 25 / 30p and 0.90x at 24p).
 
@@ -1864,3 +1865,38 @@ detail on the same subject; the method's spread is about ±0.06 (stock 4K 24p sc
   is opened (0xf906b0) and when another decode filter takes a Native format; before the clip's first picture the rate
   is 2400 (frame duration 3750, the longest Native step, at or above 25p 3600 / 30p 3003, the direction that passed in
   every round). NOT camera-tested.
+
+### FHD row: Standard / Oversampled (issue #13 F4, 1 Jan, row NOT camera-tested yet)
+
+Owner decision 1 Jan: the oversampled FHD probe becomes a menu row in the default build. Video > Recording quality >
+`FHD`: Standard / Oversampled (`osf_on`, NOVA.CFG `fhd_os` 0 / 1, default 0). The `OSFHD_PROBE` compile switch and the
+NOVA.CFG key `osfhd` are removed; an old `osfhd=` line is ignored and dropped at the next save.
+
+Oversampled is the probe's `osfhd=1` form: the raw size picker stays in its FHD branch and takes the 4592x2584 window
+of a full-resolution readout, scaled 2.39x down to 1920x1080. The encoder is the stock FHD one.
+
+| Rec Quality | Words (opengate.c) | Readout | Status |
+|---|---|---|---|
+| FHD 24p (qid 0x35) | `P_OSF`: record row 0x6f8440 and standby row 0x6f81d4, LVM 28 -> 24 | sensor mode 9, 285 Mpx/s; live view uses it too | NOT camera-tested (the owner's camera runs at 50 Hz) |
+| FHD 25p (qid 0x15) | `P_OSF25W`: record row 0x6f8544, LVM 27 -> 35 | sensor mode 10, 297 Mpx/s; standby row shared with 50p stays stock, so live view changes readout at record start | camera-tested 31 Dec with the probe (P1090651, 300 frames clean, finer detail, framing close to the stock clip P1090602) |
+| FHD 30p (qid 0x14) | none | stock | not offered: the 4592x2584 window needs LVM 34 (356 Mpx/s), which glitched in 4K on 24 Dec |
+| FHD 50p / 60p | none | stock | never touched |
+
+The probe's narrower forms (`osfhd=2`: 4128x2322, `osfhd=3`: 3840x2160, rows `P_OSF25` / `P_OSF30`) are not in the
+build. `osfhd=3` at 25p was clean on the camera with a tighter view. A 30p form with one of them (LVM 26 -> 22, 1.11x
+or 1.2x tighter view, 287 / 249 Mpx/s) was never camera-tested; it is the way to a 30p choice if wanted.
+
+Rules: in only while Rec Quality is FHD 24p or 25p MP4 and Open Gate is Off, no 4K Photo, E-Stabilization off. A
+Hidden quality has another quality id and stays stock. Stock check before the words go in (refused: the row goes back
+to Standard with the note "FHD: camera tables not as expected, not changed"), only NOVA's own words go back, nothing
+changes while recording. Notes "FHD oversampled on / off" at each change; the menu row says what it waits for. No tag
+in live view.
+
+Presets: row `FHD` (bit 18, int 49 of the `preN=` line; older lines leave it off), applied after Rec Quality.
+
+Size: release `_end` 0x910bb4 / payload 0x90ebb4 (limit 0x910000; rc1 was 0x9107b4 / 0x90e7b4). The test flavour is
+over the limit now (payload 0x9103b4; rc1 0x90fdb4).
+
+Camera test: FHD 25p and 24p, Standard against Oversampled: framing, detail on a fine pattern, record start (25p: the
+view changes readout), 45 s clips from a cold boot, playback in the camera; FHD 30p / 50p must stay unchanged; Open
+Gate, 4K Photo and E-Stabilization must take it out; a preset with the FHD row.
