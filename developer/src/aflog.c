@@ -153,13 +153,14 @@ static void afl_notes(void)
  * 2 MB RAM snapshots took about 6.9 s each; rc22 found the face box lead below). Reads only: no firmware word is written.
  * Row Face log (test) Off / On (Off at every power-on). With the menu closed NOVA shows ten steps in big letters (fpr_tick,
  * FL_SQ) with a toast, no recording. Steps 1..9 are logged: every lens-task frame (about 60 a second) may take a sample,
- * at most one per 30 ms (30 a second), paced so that 31 s of steps fit the buffer (a sample waits while the buffer is
- * ahead of FL_USE * elapsed / FL_T). If the lens task does not call for 150 ms, NOVA's task takes the samples instead
+ * at most one per 30 ms (30 a second). Pacing: while the buffer is ahead of FL_USE * elapsed / FL_T a sample stores
+ * only the box and the lens (0xfb, B line: the other groups are not compared, their values are stale), so the box keeps
+ * its rate and 31 s of steps fit. If the lens task does not call for 150 ms, NOVA's task takes the samples instead
  * (one-way switch; S line sampler 2). A sample = FL_NV halfwords (fl_read); only changed halfwords are stored:
  *   0xfd step sampler tick(u32)                          step start; the next sample is stored whole
- *   0xfc dt gmask {hwmask changed-halfwords}..           dt = ms since the last stored record (255 = 255 or more);
+ *   0xfc / 0xfb dt gmask {hwmask changed-halfwords}..    dt = ms since the last stored record (255 = 255 or more);
  *                                                        gmask bit g = group g (FL_GN) follows; hwmask bit j = halfword j
- * A sample with no change is stored only 200 ms after the last record (gmask 0). Text (afl_write): S and L lines. */
+ * A sample with no change is stored only 200 ms after the last record (gmask 0). Text (afl_write): S, L and B lines. */
 #define FL_BOX  ((0x1da29eu << 4) | 4)                             /* u16 x0 y0 x1 y1 (FFFF = none), rc22 face box lead */
 #define FL_PTR  ((0x1da29eu << 4) | 0xc)                           /* pointer to a list object (u16 count +0, flags +8, 188-byte entries from +0x10) */
 #define FL_REC  (0x1d993bu << 4)                                   /* 24 bytes 0x1d993b0..0x1d993c8 (weaker lead) */
@@ -183,15 +184,16 @@ static void fl_sample(int who, u32 now)                            /* the sample
     int s = fl_step; u16 v[FL_NV]; u32 gm = 0, dt;
     if (!s || fl_who != who || afl_busy || afl_len + 112u > AFL_CAP) return;
     if (s != fl_ls) { fl_ls = (u8)s; fl_full = 1; afl_cur = afl_len; afl_b(0xfd); afl_b((u32)s); afl_b((u32)who); afl_h(now); afl_h(now >> 16); afl_len = afl_cur; fl_lw = now; }
-    if (now - fl_st < 30u || (!fl_full && afl_len * FL_T > FL_USE * (now - fl_t0 + 500u))) return;
+    if (now - fl_st < 30u) return;
+    int lo = !fl_full && afl_len * FL_T > FL_USE * (now - fl_t0 + 500u);   /* ahead of the budget: box and lens only (B line) */
     fl_st = now; fl_read(v); dt = now - fl_lw;
     afl_cur = afl_len + 3;
     for (int g = 0, i = 0; g < 8; i += FL_GN[g++]) {
         u32 m = 0, at = afl_cur++;
-        for (int j = 0; j < FL_GN[g]; j++) if (fl_full || v[i + j] != fl_v[i + j]) { m |= 1u << j; fl_v[i + j] = v[i + j]; afl_h(v[i + j]); }
+        for (int j = 0; j < FL_GN[g]; j++) if (fl_full || (!(lo && g % 7) && v[i + j] != fl_v[i + j])) { m |= 1u << j; fl_v[i + j] = v[i + j]; afl_h(v[i + j]); }
         if (m) { afl_buf[at] = (u8)m; gm |= 1u << g; } else afl_cur = at; }
     if (!gm && dt < 200u) return;
-    afl_buf[afl_len] = 0xfc; afl_buf[afl_len + 1] = (u8)(dt > 255u ? 255u : dt); afl_buf[afl_len + 2] = (u8)gm;
+    afl_buf[afl_len] = lo ? 0xfb : 0xfc; afl_buf[afl_len + 1] = (u8)(dt > 255u ? 255u : dt); afl_buf[afl_len + 2] = (u8)gm;
     afl_len = afl_cur; fl_lw = now; fl_full = 0;
 }
 void afl_frame(void)                                              /* lens task, every frame (feat.c rack_lens_tick) */
@@ -254,7 +256,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
     afl_s("AFLOG 12 facelog t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# face log (hex): S step sampler ms | L dt | x0 y0 x1 y1 | ptr lo hi count flags lo hi | entry 0 | entry 1 | entry 2 | 0x1d993b0 | 0x1d993bc | lens. Other lines as AFLOG 11"); afl_eol();
+    afl_s("# S step sampler ms | L/B dt box|ptr,count,flags|e0|e1|e2|1d993b0|1d993bc|lens (hex; see G80-STATUS)"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -281,7 +283,7 @@ static int afl_write(const char *path, u32 len, u32 now)
                                   *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 1]); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 4] | b[i + 5] << 8);
                                   *afl_p++ = ':'; afl_x(b[i + 6] | b[i + 7] << 8 | b[i + 8] << 16 | (u32)b[i + 9] << 24, 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 10] | b[i + 11] << 8);
                                   if (afl_p - nova_scratch > NOVA_SCRATCH - 512) afl_fl(); } }
-        else if (t == 0xfc) { u16 *fv = fl_v; u32 gm = b[i + 1]; afl_s("L"); afl_d(b[i]); i += 2;   /* face log sample: changed halfwords into fl_v (the sampler is idle; a step starts with a whole sample) */
+        else if (t == 0xfc || t == 0xfb) { u16 *fv = fl_v; u32 gm = b[i + 1]; afl_s(t == 0xfc ? "L" : "B"); afl_d(b[i]); i += 2;   /* face log sample: changed halfwords into fl_v (the sampler is idle; a step starts with a whole sample) */
                               for (int g = 0, n = 0; g < 8; n += FL_GN[g++]) { u32 m = gm >> g & 1u ? b[i++] : 0; afl_s(" |");
                                   for (int j = 0; j < FL_GN[g]; j++) { if (m >> j & 1u) { fv[n + j] = (u16)(b[i] | b[i + 1] << 8); i += 2; } *afl_p++ = ' '; afl_x(fv[n + j], 4); } } }
         else if (t == 0xfd) { afl_s("S"); afl_d(b[i]); afl_d(b[i + 1]); afl_d((int)(b[i + 2] | b[i + 3] << 8 | b[i + 4] << 16 | (u32)b[i + 5] << 24)); i += 6; }
@@ -296,12 +298,12 @@ static int afl_write(const char *path, u32 len, u32 now)
     afl_fl(); p_fw_close();
     return afl_err ? -1 : 0;
 }
-static void fpr_tick(u32 now);
+static void fpr_tick(u32 now); static u32 afl_tw;               /* last write try (fpr_tick delays the write at DONE) */
 void afl_tick(void)                                               /* NOVA's task */
 {
     fpr_tick(p_ticks());
     big_say(fpr_st >= 2 ? fpr_w : 0, fpr_c);                        /* face log: big word on its colour band */
-    static u32 tw; static int no = -1, told; static char fn[] = "a:\\AFLOG00.TXT";
+    static int no = -1, told; static char fn[] = "a:\\AFLOG00.TXT";
     u32 now = p_ticks(), len = afl_len;
     if (afl_full && !told) { told = 1; feat_note("AF log full: stop recording", 3000); }
     if (!len || p_recording()) return;
@@ -313,9 +315,9 @@ void afl_tick(void)                                               /* NOVA's task
         if (pn >= 99 || p_file_read(fn, &c, 1) < 1) no = pn; else pn++;
         return; }
     if (fpr_run && fpr_st >= 2 && fpr_st < 11) return;              /* face log steps: its records stay in the buffer (written at DONE) */
-    if (now - tw < 1000u) return;
+    if (now - afl_tw < 1000u) return;
     if (!fpr_run && now - afl_last < 1500u && len < AFL_CAP * 3u / 4u) return;
-    tw = now;
+    afl_tw = now;
     if (!nova_fs_ok()) return;
     fn[8] = (char)('0' + no / 10); fn[9] = (char)('0' + no % 10);
     afl_busy = 1; len = afl_len;
@@ -361,7 +363,7 @@ static void fpr_tick(u32 now)                                      /* NOVA's tas
     const char *w = FL_SQ[k].w, *t = w; while (*t++) ;
     fpr_c = sv ? HUD_PX(255, 0, 0, 255) : FL_COL[FL_SQ[k].c]; fpr_w = sv ? "SAVING" : w;
     fpr_say(sv ? "Saving log, wait" : t, now);
-    if (now - t0 >= FL_SQ[k].s * 1000u) { t0 = now; if (++fpr_st == 11) fl_step = 0; if (fpr_st == 12) { fpr_st = 0; fpr_run = 0; fpr_on = 0; } }
+    if (now - t0 >= FL_SQ[k].s * 1000u) { t0 = now; if (++fpr_st == 11) { fl_step = 0; afl_tw = now; }   /* SAVING shows about 1 s before the write blocks this task */ if (fpr_st == 12) { fpr_st = 0; fpr_run = 0; fpr_on = 0; } }
 }
 void afst_off(void);
 void afs_off(void) { fpr_on = 0; fpr_st = 0; fpr_run = 0; fl_step = 0; afp_off(); afst_off(); }   /* power-off screen (ovl.c off_tick) */

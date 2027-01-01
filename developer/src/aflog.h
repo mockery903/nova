@@ -6,7 +6,7 @@
 extern int afp_mode, afp_gate, fpr_on; void afp_apply(void);
 void big_say(const char *w, u32 bg);   /* big words on a colour band, readable from 1 m (aflog.c); NULL hides */
 #define AFL_FOCUS_DEFS static const char *const AFPM[] = {"Off", "Log only", "On"}; static void afpm_changed(item *it) { (void)it; afp_apply(); } static const char *const AFQM[] = {"Off", "On"};
-#define AFL_FOCUS_ITEMS {"Face log (test)", IT_CHOICE, 0, IC_CENTER_FOCUS_STRONG, &fpr_on, AFQM, 2, 0,0,0,0, 0, 0, "Test build. Face/Eye Detection, photo live view, no recording: after you leave this menu big words ask for ten steps (about 51 s). NOVA logs the face data and saves an AF log file. Reads only. Off at every power-on", 0}, \
+#define AFL_FOCUS_ITEMS {"Face log (test)", IT_CHOICE, 0, IC_CENTER_FOCUS_STRONG, &fpr_on, AFQM, 2, 0,0,0,0, 0, 0, "Test build. Face/Eye Detection, no recording: close the menu and follow the big words (about 51 s). Saves an AF log file. Reads only", 0}, \
  {"AF Near pick (test)", IT_CHOICE, 0, IC_CENTER_FOCUS_STRONG, &afp_mode, AFPM, 3, 0,0,0,0, afpm_changed, 0, "Test build. While AF Near acts: NOVA picks the nearest subject that two or more AF areas agree on. Log only: the camera's pick stays, both picks go into the AF log. Off: the camera's pick stays, no log. On at every power-on", 0},
 #else
 #define AFL_FOCUS_DEFS
