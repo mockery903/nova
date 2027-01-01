@@ -161,7 +161,8 @@ static void afl_notes(void)
  * 12 % (at least 4) or more below = farther. Each trigger logs p1 = lens_ref + FT_B * (d - d_ref) / (d_ref * d)
  * (lens = a - FT_B / d, a from lens_ref / d_ref; clamped to S+0x0c / S+0x0e), the model check for a later jump.
  * With row Face trigger (test) On (and focus not MF), while M+0 == 1 and the mode word is 0x2004, at each sample until
- * the search starts (a try ends after 600 ms of M+0 == 1, or when the median is back inside the band):
+ * the search starts (a try ends after 600 ms of M+0 == 1, or when the median is back inside the band at the first
+ * M+0 == 1 sample after a hold):
  *   nearer:  W+0x26 = W+0x16 + 1 (kept from v1);
  *   farther: W+0x22 = W+0x14 + 2, only while the drift goes far (W+0x71 == 2).
  * Levers (disassembly): M+0 == 1 runs 0x16b05e -> 0x16ae1a -> monitor 0x16a76e (0x169bca is the M+0 == 2 variant,
@@ -177,10 +178,12 @@ static void afl_notes(void)
  * directed search toward far; the camera counts W+0x22 up itself during a steady drift (to 18 on lean-ins) and fires
  * the same path later. M+0 == 4 (hold) runs 0x16c81c, which does not run the monitor: writes there are neither counted
  * nor cleared, so a try's 600 ms count only M+0 == 1 time. 0x169b2a (scene change) can zero W+0x22 in a pass: retried.
+ * Entering M+0 == 1 (0x166772 -> 0x166508) zeroes W+0x20..0x26, so a forced value left over a hold is gone.
+ * Header w14 / w16: W+0x14 / W+0x16 latched at the last sample with mode 0x2004 (recording), 0 if none.
  * Record 0xfa dt d d_ref W+0x26 W+0x20 W+0x22 W+0x71 (M+0 | ev << 4) lens(u16); d raw (0 = no face), W+0x26 / W+0x22 read
  * before NOVA's write. ev 1 / 2 trigger nearer / farther (forcing), 7 / 8 the same with the row Off (logged only), 3 a
  * search started while forcing, 4 no search in 600 ms, 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref,
- * 10 a search ended, 11 the median went back inside the band while forcing (try ended).
+ * 10 a search ended, 11 the median was back inside the band when the monitor resumed after a hold (try ended).
  * Record 0xfb kind d_ref d lens_ref(u16) p1(u16) S+2: kind 1 / 2 trigger nearer / farther, 3 / 4 a search starts
  * (forced / the camera's own; S+2 = its direction: 1 near, -1 far, 0 none). */
 #define FT_REC  (0x1d993bu << 4)                                   /* eye points (face log round, rc23log) */
@@ -191,7 +194,7 @@ static void afl_notes(void)
 #define FT_B    62700                                              /* facetrig round 1: settled lens ~ a - 62700 / d (d 33 -> 1170, 48 -> ~1750, 55 -> ~1930) */
 int ft_on;                                                         /* row Face trigger (test): 0 Off / 1 On (Off at power-on) */
 static volatile u8 ft_run;                                         /* guided test runs: the normal frame logger is off */
-static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt, ft_ok0, ft_pms; static signed char ft_k; static u16 ft_anc, ft_sum, ft_lref; static u32 ft_st, ft_lw, ft_seen, ft_tr, ft_at;
+static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt, ft_ok0, ft_pms; static signed char ft_k; static u16 ft_anc, ft_sum, ft_lref, ft_w14, ft_w16; static u32 ft_st, ft_lw, ft_seen, ft_tr, ft_at;
 static int ft_med(void) { int a = ft_m[0], b = ft_m[1], c = ft_m[2], lo = a < b ? a : b, hi = a < b ? b : a; return hi < c ? hi : lo > c ? lo : c; }
 static void ft_frame(u32 now)                                      /* lens task, every frame */
 {
@@ -201,6 +204,7 @@ static void ft_frame(u32 now)                                      /* lens task,
     u32 ax = R32(FT_REC + 4), bx = R32(FT_REC + 12), w26 = R16(AFL_W + 0x26), w22 = R16(AFL_W + 0x22), w14 = R16(AFL_W + 0x14); int d = (int)(ax > bx ? ax - bx : bx - ax), ok = ax < 1024u && bx < 1024u && d >= 10;
     int ms = R8(AFL_M), lens = R16(FT_LENS), w16 = R16(AFL_W + 0x16), w71 = R8(AFL_W + 0x71), ev = 0, dl = lens - ft_anc, ek = 0, p1 = 0, s = 0;
     if (dl < 0) dl = -dl;
+    if (R16(FT_AREA) == 0x2004) { ft_w14 = (u16)w14; ft_w16 = (u16)w16; }   /* header: the recording values */
     if ((ms != 1 && ms != 4) || dl > FT_BAND) { ft_anc = (u16)lens; ft_at = now; ft_cnt = 0; ft_sum = 0; }
     if (ok) { ft_seen = now; ft_m[ft_mi] = (u8)(d > 255 ? 255 : d); ft_mi = ft_mi >= 2 ? 0 : ft_mi + 1; if (ft_n < 3) ft_n++; }
     else if (now - ft_seen > 1000u && (ft_ref || ft_n)) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; ev = 6; }
@@ -213,7 +217,7 @@ static void ft_frame(u32 now)                                      /* lens task,
     else if (ft_force) {
         if (!ft_on) ft_force = 0;
         else if (ms != 1) ft_tr = now;                             /* M+0 == 4 (hold, 2-4 s): the monitor does not run */
-        else if (now - ft_tr > 600u || s != (ft_force == 1 ? 1 : -1)) { ev = now - ft_tr > 600u ? 4 : 11; ft_force = 0;
+        else if (now - ft_tr > 600u || (ft_pms != 1 && s != (ft_force == 1 ? 1 : -1))) { ev = now - ft_tr > 600u ? 4 : 11; ft_force = 0;
             if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } }
         else if (R16(FT_AREA) == 0x2004) {
             if (ft_force == 1) { if (w16 && w16 < 250 && w26 <= (u32)w16) R16(AFL_W + 0x26) = (u16)(w16 + 1); }
@@ -301,7 +305,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 14 facetrig2 clip"); afl_d(ftg_st >= 2 && ftg_st < 6 ? ftg_clip + 1 : 0); afl_s("/4 trig"); afl_d(ft_on); afl_s(" w14"); afl_d(R16(AFL_W + 0x14)); afl_s(" w16"); afl_d(R16(AFL_W + 0x16)); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("AFLOG 14 facetrig2 clip"); afl_d(ftg_st >= 2 && ftg_st < 6 ? ftg_clip + 1 : 0); afl_s("/4 trig"); afl_d(ft_on); afl_s(" w14"); afl_d(ft_w14); afl_s(" w16"); afl_d(ft_w16); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
     afl_s("# F dt d dref w26 w20 w22 w71 M ev lens; E kind dref d lref p1 sdir; G cue clip ms (see G80-STATUS)"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);

@@ -2249,7 +2249,10 @@ The default build is byte-identical to the build without these changes (checked 
     (near) and starts the search (M+0 = 3). The same sign holds for DFD: at 0x27eab6 S+0x758 = 1 when the DFD position
     is above the lens. The drift uses the same comparison: state 5 (r7 > r6) sets W+0x71 = 2 and the wobble step
     W+0xe = -step (far), state 4 sets W+0x71 = 1 and +step (0x16b42a..0x16b43a, 0x16b380..0x16b3aa). NOVA writes
-    W+0x22 = W+0x14 + 2 only while W+0x71 == 2, so the forced search can only be the stock directed search toward far.
+    W+0x22 = W+0x14 + 2 only while W+0x71 == 2, so the forced search is normally the stock directed search toward far.
+    The direction is decided by the next pass's own comparison: if the slope flips, state 8 (near) follows. The E
+    line's sdir shows the actual direction. The sign of S+2 comes from the code that writes it (drift sign, DFD branch
+    at 0x27eab6); how the M+0 = 3 search code uses it was not traced.
     The camera counts W+0x22 up itself during a steady drift (to 18 on lean-ins) and fires the same path later.
   - Safety of the lever: it runs in the same task as the monitor and after it (hook 0x275416 at the tail of 0x274cf6).
     The write is one aligned RAM halfword, it takes a stock path, and the search still ends on contrast. The direction
@@ -2267,19 +2270,22 @@ The default build is byte-identical to the build without these changes (checked 
     The log shows whether the lens settles near p1.
   - M+0 = 4 (hold) runs 0x16c81c / 0x168cee, which do not run the monitor and do not use W+0x26 (they use M+0x1a..0x28).
     Writes during the hold are neither counted nor cleared, so the 600 ms of a try count only M+0 = 1 time (as in v1).
-    At each M+0 = 1 sample the try ends if the median is back inside the band (ev 11). No lever to end the hold early
-    was found.
+    At the first M+0 = 1 sample after a hold the try ends if the median is back inside the band (ev 11). Entering
+    M+0 = 1 (0x166772 -> 0x166508) zeroes W+0x20..0x26, so a forced W+0x22 left over a hold is cleared. No lever to end
+    the hold early was found.
   - Rule changes: d_ref needs the lens within 150 units of its anchor for 1 s in M+0 = 1 (0.5 s in M+0 = 4), because a
     drift of 200-250 units/s passed the 0.5 s test. Before the first search that ends after the record start it needs
     2 s. There are no triggers and no d_ref for 1 s after any search ends. The farther threshold is 12 % (at least 4
     units); nearer stays 6 % (at least 3). d_ref also stores the lens (lens_ref).
   - Row "Face trigger (test)" On: nearer forces W+0x26 as in v1; farther forces W+0x22 as above, both while M+0 = 1 and
-    the mode word is 0x2004, until the search starts, the try ends after 600 ms, or the median returns. Row Off: the
+    the mode word is 0x2004, until the search starts, the try ends after 600 ms, or the median is back inside the band
+    when the monitor resumes after a hold. Row Off: the
     same rule is logged, nothing is written.
-  - Log AFLOG 14, header "AFLOG 14 facetrig2 clip n/4 trig <0/1> w14 <W+0x14> w16 <W+0x16> t .. bytes .. dropped ..".
+  - Log AFLOG 14, header "AFLOG 14 facetrig2 clip n/4 trig <0/1> w14 <W+0x14> w16 <W+0x16> t .. bytes .. dropped .." (w14 / w16
+    latched at the last sample with the mode word 0x2004, that is while recording; 0 if none).
     F line (record 0xfa, 11 bytes): `F dt d dref w26 w20 w22 w71 M ev lens`. Changed from AFLOG 13: w16 is gone (it is in
     the header), and w20 (W+0x20) and w71 (W+0x71, drift direction 1 near / 2 far) are new. New ev values: 10 = a search
-    ended, 11 = the median went back inside the band while forcing. ev 2 now means a farther trigger that forces
+    ended, 11 = the median was back inside the band when the monitor resumed after a hold. ev 2 now means a farther trigger that forces
     W+0x22. New E line (record 0xfb, 9 bytes) `E kind dref d lref p1 sdir`: kind 1 / 2 = a trigger nearer / farther,
     with lens_ref and p1; kind 3 / 4 = a search starts (forced / the camera's own), where sdir = S+2 (1 near, -1 far,
     0 none). Log buffer 0x5000 -> 0x4800 (a 25 s clip is about 8.3 KB).
