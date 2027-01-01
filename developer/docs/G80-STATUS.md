@@ -1916,6 +1916,31 @@ The default build is byte-identical to the build without these changes (checked 
   area is in the group. Log line `P stock a nova a mode m calls c n n | idx:pos:state:score:v164:v168 ...` (R+0x164 /
   R+0x168: meaning not proven). Row AF Near score gate (test) writes 0x50b8e 768 -> 0. The AF speed cycle row is
   removed (answered: rc8log, slower table = less overshoot). Log buffer 0x6000. Logger header AFLOG 4.
+- 1 Jan, AF Near pick camera-tested in the test build (rc9log, photo AFS 49-Area, 25 mm f/1.7; AFLOG32.TXT): 27 picks
+  with mode 2, NOVA replaced stock area 71 by grid area 22 eleven times, no AF fault, the picker is called at both
+  sites in each search; owner: the hand was sharp on about 99 % of the presses.
+- 1 Jan, **AF Near in the default build** (roadmap item 3; default build NOT camera-tested): NOVA Fn function 39
+  "AF Near" in every G80 build (G9P_FN_AFNEAR 0x7fc, G9_FNF_MAX 39), handled like AF Far (hold, double tap locks,
+  touch Fn tap toggles, Near goes before Far, AF tag "Near"). feat.c: afn_key / aff_tick write the lever 0x0600, and
+  the pick (afp_pick, moved from aflog.c, same rule as the test build) is always on while AF Near acts.
+  **Hook only while acting**: aff_tick installs both `bl afp_pick` before it writes the lever and restores the
+  original bytes in the tick after the lever is back at 0x0200 / 0x0a00. Chosen over "while assigned" because the
+  camera's AF code then stays stock in AFC, video and every press without AF Near, and afp_pick does nothing once the
+  lever has left 0x0600, so no wait for the end of the AF cycle is needed. Cost: two code patches per press and per
+  release. Each site is at an address with bit 1 set, so p_code_patch writes it as two halfword stores (as the Rack
+  focus hook site 0x275416); a core that executes the site between the two stores would branch wrong. Not seen in the
+  test build (row changes) or with Rack focus. Byte check before the patch: a difference gives the toast
+  "AF Near: AF code differs" and AF Near stays off until the next start. Stale branch restored at the start
+  (afp_unstale in feat_boot_apply, all G80 builds); the power-off screen calls aff_off (stock lever, original calls);
+  both sites are in the unhook journal (one entry each, reused).
+  Help: an Fn row whose function is AF Near shows the AF Near help text (g9menu.c fnk_help, English only).
+  New texts without translation: "AF Near", "Near", "AF Near locked", "AF Near unlocked", "AF Near: AF code differs",
+  the help text. lang/en.txt not regenerated (translations come before the release).
+  AF test build: rows and P log line unchanged; row AF Near pick (test) now starts at On; Off = lever only, no hook;
+  log buffer 0x5c00 (test flavour payload end 0x918d40, limit 0x919000).
+  Size (compile check in a throwaway tree, not a card build): default payload 477924 -> 479388 bytes (+1464), payload
+  end 0x90f5b4 -> 0x90f9b4, limit 0x910000 (1612 bytes left). RAM: about 40 bytes of .bss.
+  Not tested: the default build on the camera, patching at press / release, AFC, video, 1-Area, face / tracking, other lenses.
 
 ## Known issues (open)
 

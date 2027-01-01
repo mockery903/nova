@@ -16,6 +16,7 @@
 #define G9P_FN_RACK 0x7f2               /* G80: NOVA Fn "Rack focus" (handled in g9menu.c / feat.c) */
 #define G9P_FN_PRESET 0x7f3             /* G80: NOVA Fn Preset 1..6 = 0x7f3..0x7f8, Cycle A / B = 0x7f9 / 0x7fa (presets.c) */
 #define G9P_FN_AFFAR 0x7fb              /* G80: NOVA Fn "AF Far" (30 Dec, issue #10; feat.c aff_*) */
+#define G9P_FN_AFNEAR 0x7fc             /* G80: NOVA Fn "AF Near" (1 Jan 2027; feat.c afn_* / afp_*) */
 #define G9P_FN_OPEN_NOVA 0x7f0           /* slim: NOVA Fn function "Open NOVA" (handled in g9menu.c, never passed to g9_fn_run) */
 #define G9P_FN_N 28                      /* entries of the NOVA Fn function list (0 None .. 27 Open NOVA) */
 void nova_request_open(void);           /* fw.c: open NOVA's menu from any task (only flags NOVA's task) */

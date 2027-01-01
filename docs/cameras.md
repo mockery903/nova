@@ -97,6 +97,7 @@ What the words mean:
 | Rack focus (NOVA Fn: hold sets A / B, press pulls; MF; camera MF guide bar during the pull; also while recording, Smooth or Linear, touch Fn) | Not on this model | Yes, camera-tested |
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested |
 | AF Far (NOVA Fn: hold while half-pressing, double tap locks, hold while locked gives the normal choice back, touch Fn toggles; AF tag shows Far; picks the farthest subject the camera's AF finds) | Not on this model | Yes, camera-tested (AFS, AFC, video) |
+| AF Near (NOVA Fn: hold while half-pressing, double tap locks, hold while locked gives the normal choice back, touch Fn toggles; AF tag shows Near; picks the nearest subject that covers two or more AF areas; photo AFS with 49-Area) | Not on this model | Yes, camera-tested in a test build 1 Jan (AFS 49-Area); default build not yet camera-tested |
 | Focus readout (AF tag shows a bar with the focus position between closest and infinity; the AF tag and the marker turn amber while autofocus searches) | Not on this model | Yes, not camera-tested yet |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested) |

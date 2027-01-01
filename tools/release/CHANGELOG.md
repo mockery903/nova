@@ -27,6 +27,12 @@ loader API level it requires.
 - G80 row *Focus readout* (Focus page, default Off): the AF row of the on-screen tags shows a bar with the focus
   position between closest and infinity. The AF tag and the marker turn amber while autofocus searches. The recorded file does not
   change. Not camera-tested yet.
+- G80 **AF Near** (Interface > NOVA Fn): a NOVA Fn function that makes autofocus choose the nearest subject that covers
+  two or more AF areas. A single AF area with a nearer reading does not count. For photo AFS with 49-Area. Hold the button while
+  you half-press. A double tap locks AF Near on and a second double tap unlocks it. While it is locked, holding the
+  button gives the camera's normal choice back. On a touch Fn button a tap switches it on and off. The AF tag shows
+  Near while it acts. NOVA changes the camera's AF code only while AF Near acts. Camera-tested in a test build on 1 Jan
+  (AFS, 49-Area, 25 mm f/1.7). The default build is not camera-tested yet.
 - G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
   set (mockery903/nova-compat#13). Not camera-tested yet.
 

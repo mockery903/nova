@@ -3,7 +3,6 @@
  * Contexts: menu handlers and g9p_tick run in NOVA's task; g9p_fn_code runs in the camera's UI task (Fn hook) and only
  * calls the g9 Fn dispatcher (non-blocking) or flags work for NOVA's task (rating = file I/O with a 64 KiB work buffer). */
 #include "g9menu.h"
-#include "aflog.h"                                      /* AF test build: Fn "AF Near (test)" */
 #include "feat.h"
 #include "g9ports.h"
 #ifdef NOVA_G80
@@ -55,7 +54,7 @@ static const char *const FN_FUNC[] = {"None", "AF point scope", "Night mode",
     , "Rack focus"                                          /* 23 Dec: hold = set A / B, press = pull to the other point (MF) */
     , "Preset 1", "Preset 2", "Preset 3", "Preset 4", "Preset 5", "Preset 6", "Cycle A", "Cycle B"   /* 29 Dec: presets.c */
     , "AF Far"                                              /* 30 Dec (issue #10): AF picks the farthest subject; Fn1..Fn5 / Fn11 while held, touch Fn toggles */
-    AFL_FN_NAME
+    , "AF Near"                                             /* 1 Jan 2027: AF picks the nearest subject two or more AF areas agree on (feat.c afn_* / afp_*); handled like AF Far */
 #endif
     };                                           /* slim: replaces the separate "Fn button for NOVA" (Interface); the Rating 1..5 entries (cut) are gone */
 #define FN_N N(FN_FUNC)
@@ -71,9 +70,7 @@ int g9p_fn_id(int i)
     if (i == 29) return G9P_FN_RACK;
     if (i >= 30 && i <= 37) return G9P_FN_PRESET + (i - 30);
     if (i == 38) return G9P_FN_AFFAR;
-#if AF_LOG
     if (i == 39) return G9P_FN_AFNEAR;
-#endif
 #endif
     return G9P_FN_OPEN_NOVA;                                /* 27: handled here, not by g9_fn_run */
 }
@@ -180,9 +177,7 @@ static void fnk_fire(int s, int pressed)                      /* key task */
     if (id == G9P_FN_FALSE_COLOUR) { if (pressed) { extern volatile int fc_request; fc_request = 1; } return; }
     if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { if (pressed) pre_fn(id - G9P_FN_PRESET); return; }   /* 29 Dec: presets */
     if (id == G9P_FN_AFFAR) { void aff_key(int pressed); aff_key(pressed); return; }   /* 30 Dec: AF Far while held, double tap locks */
-#if AF_LOG && defined(NOVA_G80)
-    if (id == G9P_FN_AFNEAR) { void afn_key(int pressed); afn_key(pressed); return; }
-#endif
+    if (id == G9P_FN_AFNEAR) { void afn_key(int pressed); afn_key(pressed); return; }   /* 1 Jan: AF Near, same handling */
     if (id == G9FN_AF_SCOPE) { if (pressed) g9_fn_queue(id, 1); else if (cfg.g9_af_hold) g9_fn_queue(id, 0); return; }
     if (pressed) g9_fn_queue(id, 1);
 }
@@ -249,9 +244,7 @@ static int fn_do(int f, int slot)                             /* UI task: run FN
     else if (id == G9P_FN_RACK) { void rack_fn_press(int slot); rack_fn_press(slot); r = 1; }   /* NOVA's task sees hold / release */
     else if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { pre_fn(id - G9P_FN_PRESET); r = 1; }   /* 29 Dec: presets */
     else if (id == G9P_FN_AFFAR) { extern volatile int aff_tap; aff_tap++; r = 1; }   /* 30 Dec: touch Fn has no hold: a tap toggles */
-#if AF_LOG
     else if (id == G9P_FN_AFNEAR) { extern volatile int afn_tap; afn_tap++; r = 1; }
-#endif
 #endif
     else r = g9_fn_run(id, 1);
     fn_last_id = id; fn_last_r = r; fn_seq++;
@@ -287,6 +280,9 @@ int g9p_fn_code(int code)                                    /* UI task */
     return 1;
 }
 #endif
+#ifdef NOVA_G80
+static void fnk_help(void);
+#endif
 static int fn_apply(void)
 {
     int need = 0, r = 0;
@@ -311,7 +307,8 @@ static int fn_apply(void)
         else if (xn < 3) xw[xn++] = s;
     }
     fnk_down &= own; fnk_own = own;
-    { void aff_release(void); aff_release(); }              /* 30 Dec: a reassigned AF Far button leaves the stock rule */
+    { void aff_release(void); aff_release(); }              /* 30 Dec: a reassigned AF Far / AF Near button leaves the stock rule */
+    fnk_help();
 #endif
     for (int k = 0; k < 2; k++) if (*FN_FN_V[k] && *FN_BTN_V[k]) need = 1;
     if (need) {
@@ -498,6 +495,14 @@ static item it_fn[] = {
  {"Lock DISP.", IT_TOGGLE, 0, IC_LOCK, &cfg.g9_lock_disp, 0,0, 0,0,0,0, fn_changed, 0, 0, 0},
  {"WB / style while recording", IT_TOGGLE, FL_EXP, IC_WB_SUNNY, &cfg.g9_rec_wb, 0,0, 0,0,0,0, fn_changed, 0, "Allow the one-press WB and Photo Style functions during video recording", 0},
 };
+#ifdef NOVA_G80
+/* 1 Jan 2027: a row whose function is AF Near shows that function's help (the rows are RAM; English text until translated) */
+#define FNK_NEAR_H "AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off"
+static void fnk_help(void)
+{
+    for (int s = 0; s < 11; s++) it_fn[s].help = g9p_fn_id(fnk_fn[s]) == G9P_FN_AFNEAR ? FNK_NEAR_H : s >= 5 && s <= 9 ? FNK_TH : FNK_PH;
+}
+#endif
 const page g9p_pg_fn = {G9P_FN_LABEL, IC_TOUCH_APP, it_fn, N(it_fn), fn_panel, G9P_FN_HELP};
 
 /* camera settings file */

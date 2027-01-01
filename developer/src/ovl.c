@@ -582,6 +582,9 @@ static int off_tick(u32 now)                          /* 1 = the power-off line 
 #if AF_LOG
         { void afs_off(void); afs_off(); }               /* AF test build: block B back to stock */
 #endif
+#ifdef NOVA_G80
+        { void aff_off(void); aff_off(); }               /* 1 Jan 2027: AF Near / AF Far end: stock rule, AF Near picker calls original */
+#endif
         hud_show_sync(e_chip, 0); e_chip->dirty = 0;  /* the compositor no longer reads spr_chip: the strips borrow it */
         {   /* the translated text, split after its first sentence: "Camera OK." above, the reason below */
             extern const char *p_off_text(void); extern const char *tr(const char *en); const char *t = tr(p_off_text()); int k = 0, n = 0;

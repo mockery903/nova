@@ -33,7 +33,7 @@ void afp_off(void);
  *   g <frames> <ms>              frames not logged
  *   ! search start|stop ...      with dfd <areas with a DFD value> <min> <max> <S+0x754>, stop adds pos and target S+0x4a
  *   p <peak>:<state> x 49        R+6 / R+0 of the 7x7 areas at search stop */
-#define AFL_CAP 0x6000u
+#define AFL_CAP 0x5c00u
 #define AFL_ROOM 480u
 #define AFL_W ((0x1dfd21u << 4) | 8)                               /* wobble work struct */
 #define AFL_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state */
@@ -224,68 +224,20 @@ void afs_apply(void)
         if (R16(AFL_B + AFS_OFF[i]) != v) p_poke16(AFL_B + AFS_OFF[i], v); }
 }
 void afs_off(void) { if (afs_mode && afs_guard()) { afs_mode = 0; afs_apply(); } afp_off(); }
-/* AF NEAR (test): NOVA Fn. Same handling as AF Far (feat.c aff_key / aff_tick, which writes the lever): a physical
- * button holds it, a double tap locks / unlocks it, a touch Fn tap toggles it. While it acts the lever 0x50a60 is
- * 0x0600 (rule 1, never tried before) and the AF row says Near. */
-volatile int afn_hold, afn_tap; static int afn_tog; static u32 afn_t, afn_up;
-void afn_key(int pressed)                                          /* key task */
-{
-    u32 now = p_ticks();
-    if (pressed) { if (afn_up && now - afn_up < 350u) { afn_tap++; afn_up = 0; afn_t = 0; } else { afn_t = now; afn_hold = 1; } }
-    else { afn_hold = 0; afn_up = afn_t && now - afn_t < 350u ? (now ? now : 1) : 0; }
-}
-int afn_want(void)                                                 /* NOVA's task (aff_tick) */
-{
-    int t = afn_tap;
-    if (t) { afn_tap = 0; if (t & 1) { afn_tog ^= 1; feat_note(afn_tog ? "AF Near locked" : "AF Near unlocked", 1500); } }
-    return afn_hold != afn_tog;
-}
-void afn_release(void) { afn_hold = 0; afn_tog = 0; afn_tap = 0; }
-/* ---- AF NEAR PICK (test), 2 Jan 2027 (desk study: G80-STATUS, docs/G80-AF-NEARFAR.md F1-F3) ----
- * The camera's area picker 0x27fb32 writes the winning area to S+0x44; its two callers (0x280102, 0x28025e) then copy that
- * area's peak position R+6 to the drive target S+0x4a. With the row on Log only / On both `bl 0x27fb32` are rewritten to
- * `bl afp_pick` (original bytes checked; restored at Off, at the power-off screen and, as a stale branch, at the start).
- * afp_pick runs the stock picker, then, while AF Near acts (lever 0x50a60 = 0x0600), looks at the candidate list
- * L = 0x1dfd2a0 (L+0 count, L+0x10+k area, L+0x5a+2k score): grid areas with state R+0 == 1, a peak and the stock
- * "enabled" answer, sorted nearest first (largest R+6), split into groups where the gap is over 100 lens units. The
- * nearest group of 2 or more areas wins; inside it the highest stock score. On: that area replaces S+0x44, unless the
- * stock area is in the winning group. Log only: nothing is changed. A pick is logged (P line) when it differs from the
- * last logged one or 0.5 s passed; `calls` counts the picks in between.
- * AF task context: no file, no screen, no waiting. */
-#define AFP_SITE_A ((0x28010u << 4) | 2)                           /* bl 0x27fb32 */
-#define AFP_SITE_B ((0x28025u << 4) | 0xe)                         /* bl 0x27fb32 */
-static const u8 AFP_ORIG_A[4] = {0xff, 0xf7, 0x16, 0xfd};
-static const u8 AFP_ORIG_B[4] = {0xff, 0xf7, 0x68, 0xfc};
-#define AFP_STOCK ((0x27fb3u << 4) | 3)                            /* 0x27fb32, Thumb */
-#define AFP_ENABLED ((0x27541u << 4) | 0xb)                        /* 0x27541a(area) -> non-zero = enabled, Thumb */
-#define AFP_L (0x1dfd2au << 4)                                     /* candidate list */
-#define AFP_GAP 100
-int afp_mode, afp_gate;                                            /* rows: 0 Off / 1 Log only / 2 On; score gate 0 Off / 1 On */
-static u8 afp_hooked; static u8 afp_lstock = 0xff, afp_lnova = 0xff, afp_ln; static u32 afp_lt;
+/* ---- AF NEAR PICK: test rows and log (the Fn, the hook and the pick are feat.c afn_* / afp_*, default build) ----
+ * Row AF Near pick (test) Off / Log only / On (On at every power-on, as the default build): feat.c reads afp_mode in
+ * afp_pick and hooks the two picker calls only while AF Near acts and the row is not Off. Log only: the pick is computed
+ * and logged, S+0x44 keeps the stock area. A pick is logged (P line) when it differs from the last logged one or 0.5 s
+ * passed; `calls` counts the picks in between. afl_pick_note runs in the AF task: no file, no screen, no waiting. */
+#define AFP_L (0x1dfd2au << 4)                                     /* candidate list (as feat.c) */
 #define AFP_AREA(k) ((int)R8(AFP_L + 0x10 + (u32)(k)))
 #define AFP_REC(k) (AFL_R + (u32)AFP_AREA(k) * 0x188u)
-#define AFP_POS(k) ((int)(i16)R16(AFP_REC(k) + 6))
 #define AFP_SCORE(k) ((int)R16(AFP_L + 0x5a + 2u * (u32)(k)))
-void afp_pick(void)                                                /* AF task, in place of the stock picker */
+int afp_mode = 2, afp_gate;                                        /* rows: 0 Off / 1 Log only / 2 On; score gate 0 Off / 1 On */
+static u8 afp_lstock = 0xff, afp_lnova = 0xff, afp_ln; static u32 afp_lt;
+void afl_pick_arm(void) { if (!afp_live) { afp_snap.pend = 0; afp_snap.calls = 0; afp_live = 1; } }   /* NOVA's task, before the hook goes in */
+void afl_pick_note(int stock, int pick, int mode, const u8 *ord, int m)   /* AF task (feat.c afp_pick) */
 {
-    ((void (*)(void))AFP_STOCK)();
-    int mode = afp_mode; if (!mode || R16(AFL_LEVER) != 0x0600) return;
-    u8 ord[AFP_MAXC]; int m = 0, n = R8(AFP_L), stock = R8(RK_S + 0x44), pick = stock;
-    if (n > 74) n = 74;
-    for (int k = 0; k < n && m < AFP_MAXC; k++) {                  /* candidates, nearest (largest peak position) first */
-        int i = AFP_AREA(k); if (i >= 49) continue;
-        int p = AFP_POS(k);
-        if (R8(AFP_REC(k)) != 1 || p == -32768 || !((int (*)(int))AFP_ENABLED)(i)) continue;
-        int j = m++; while (j > 0 && AFP_POS(ord[j - 1]) < p) { ord[j] = ord[j - 1]; j--; }
-        ord[j] = (u8)k; }
-    for (int a = 0; a < m; ) {                                     /* nearest group of two or more */
-        int b = a + 1; while (b < m && AFP_POS(ord[b - 1]) - AFP_POS(ord[b]) <= AFP_GAP) b++;
-        if (b - a >= 2) { int best = a, in = 0;
-            for (int q = a; q < b; q++) { if (AFP_AREA(ord[q]) == stock) in = 1; if (AFP_SCORE(ord[q]) > AFP_SCORE(ord[best])) best = q; }
-            if (!in) pick = AFP_AREA(ord[best]);
-            break; }
-        a = b; }
-    if (mode == 2 && pick != stock) *(volatile u8 *)(RK_S + 0x44) = (u8)pick;
     u32 now = p_ticks();
     if (afp_live && !afp_snap.pend && (stock != afp_lstock || pick != afp_lnova || m != afp_ln || now - afp_lt >= 500u)) {
         afp_lstock = (u8)stock; afp_lnova = (u8)pick; afp_ln = (u8)m; afp_lt = now;
@@ -295,30 +247,12 @@ void afp_pick(void)                                                /* AF task, i
         afp_snap.calls = 0; afp_snap.pend = 1; }
     else if (afp_live && afp_snap.calls < 255) afp_snap.calls++;
 }
-static int afp_site(u32 a, const u8 *o) { return R8(a) == o[0] && R8(a + 1) == o[1] && R8(a + 2) == o[2] && R8(a + 3) == o[3]; }
-static void afp_bl(u32 site)                                       /* Thumb-2 bl afp_pick at site */
-{
-    u32 off = ((u32)&afp_pick & ~1u) - (site + 4);
-    u32 sg = (off >> 24) & 1, i1 = (off >> 23) & 1, i2 = (off >> 22) & 1; u8 b[4];
-    u16 h1 = (u16)(0xf000 | (sg << 10) | ((off >> 12) & 0x3ff)), h2 = (u16)(0xd000 | (((~(i1 ^ sg)) & 1) << 13) | (((~(i2 ^ sg)) & 1) << 11) | ((off >> 1) & 0x7ff));
-    b[0] = (u8)h1; b[1] = (u8)(h1 >> 8); b[2] = (u8)h2; b[3] = (u8)(h2 >> 8); p_code_patch(site, b, 4);
-}
-void afp_unstale(void)                                             /* start (feat_boot_apply): a branch an earlier session left */
-{
-    if (p_stale_own(AFP_SITE_A)) p_code_patch(AFP_SITE_A, AFP_ORIG_A, 4);
-    if (p_stale_own(AFP_SITE_B)) p_code_patch(AFP_SITE_B, AFP_ORIG_B, 4);
-}
-static void afp_unhook(void) { if (afp_hooked) { p_code_patch(AFP_SITE_A, AFP_ORIG_A, 4); p_code_patch(AFP_SITE_B, AFP_ORIG_B, 4); afp_hooked = 0; } }
 #define AFP_GATE ((0x50b8u << 4) | 0xe)                            /* u16: lowest score that may set the near / far reference (stock 768) */
-void afp_apply(void)                                               /* NOVA's task: a row changed */
+void afp_apply(void)                                               /* NOVA's task: a row changed (the hook follows afp_mode in feat.c aff_tick) */
 {
-    if (!afp_mode) afp_unhook();
-    else if (!afp_hooked) {
-        if (!afp_site(AFP_SITE_A, AFP_ORIG_A) || !afp_site(AFP_SITE_B, AFP_ORIG_B)) { afp_mode = 0; feat_note("AF Near pick: AF code differs, nothing patched", 3000); }
-        else { afp_snap.pend = 0; afp_snap.calls = 0; afp_live = 1; afp_bl(AFP_SITE_A); afp_bl(AFP_SITE_B); afp_hooked = 1; } }
     u16 g = R16(AFP_GATE), w = afp_gate ? 0 : 768;
     if (g != 768 && g != 0) { if (afp_gate) { afp_gate = 0; feat_note("AF Near score gate: AF data differs, nothing written", 3000); } }
     else if (g != w) p_poke16(AFP_GATE, w);
 }
-void afp_off(void) { if (afp_mode || afp_gate || afp_hooked) { afp_mode = 0; afp_gate = 0; afp_apply(); } }
+void afp_off(void) { if (afp_gate) { afp_gate = 0; afp_apply(); } }   /* power-off screen: score gate back (the hook: feat.c aff_off) */
 #endif
