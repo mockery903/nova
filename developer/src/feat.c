@@ -2393,6 +2393,21 @@ static void rk_ramp_tick(void)
     if (w != rk_lastw) { rk_move(0x1f, w, 0); rk_lastw = w; }
     if (el >= rk_dur) rk_on = 0;
 }
+#if AF_LOG
+/* 5 Jan 2027: FACE JUMP (test, aflog.c ft_frame): one plain move (command 0x1f) while Continuous AF runs. Desk study: the
+ * send path 0x2743e6 -> 0x27273e has no focus-mode check, only the lens busy gate (0x2743e6 sets or clears G+0x6be bit
+ * 0x200 by its result); "MF only" is rk_ok's own rule, which stays for Rack focus. The video wobble is relative (cmd
+ * 0x22 with step W+0xe), so it goes on around the new position. 0x202bc64 bit 7 is not used: it is a constant lens-info
+ * flag (23 Dec), not a busy bit. The caller checks recording, mode word 0x2004 and M+0 1 / 4. Lens task only. */
+static int rk_ok_afc(void) { return R8(RK_MODE) != 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1; }
+int rk_jump_afc(int t)                                             /* -1 = gate closed; else 1 = G+0x6be bit 0x200 set before the send, 2 = set after */
+{
+    if (!rk_ok_afc()) return -1;
+    int b = (R16(RK_G + 0x6be) & 0x200) != 0;
+    rk_move(0x1f, t, 0);
+    return b | ((R16(RK_G + 0x6be) & 0x200) ? 2 : 0);
+}
+#endif
 #if RACK_PROBE
 /* test mailbox, written over service USB. USB writes go to memory behind the data cache, so a cache line the CPU also
  * writes gets its USB values overwritten (seen 23 Dec): requests sit alone in one 32-byte line the CPU only reads

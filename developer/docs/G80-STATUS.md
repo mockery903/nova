@@ -2295,6 +2295,77 @@ The default build is byte-identical to the build without these changes (checked 
   - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
     focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
     the menu, then record the four clips as the big words say.
+- 4 Jan, facetrig round 2 camera results (guided face trigger v2, four clips Off / On / Off / On) [log]:
+  - Farther through the directed path (W+0x22 = W+0x14 + 2 while W+0x71 == 2) WORKS: on sit back the lens made 80 % of
+    the move in 1.1-1.2 s (Off: 2.0 s and more than 3.8 s), and the video is sharp 0.5 s or more sooner. The search
+    starts 160-400 ms after the trigger, goes far and overshoots by about 140-155 units.
+  - Nearer through W+0x26 (full search) is a gamble: fine in round 1 (0.7-1.4 s), but in round 2 clip 4 the full scan went
+    the wrong way to the end stop (3.1 s). The camera's own directed near search (clip 2) took 1.3 s.
+  - One false farther trigger (clip 4): d_ref 36 was taken at 2.1 s while the lens drifted 1482 -> 1128. The 2 s rule
+    did not catch a slow drift.
+  - The E line's sdir (S+2 at the first M+0 = 3 sample) was 0 in every search, also in clearly far searches. Cause: see
+    the v3 entry (S+2 is a request byte that is consumed when the search starts).
+  - p1 model: lens = lens_ref + 62700 (d - d_ref) / (d d_ref) matches the settled lens within about +-120 units (median
+    about 60) when it is fed the settled d after the move and a lens_ref taken while settled. The logged p1 used the d
+    at the trigger (mid-move) and a stale lens_ref.
+- 5 Jan, Face trigger (test) v3 + Face jump, AF_LOG build only (aflog.c / aflog.h / feat.c under AF_LOG; design, NOT
+  camera-tested; default build byte-identical, payload end 0x90fbb4).
+  - Search direction [disassembly]: 0x16b442 (the M+0 = 1 code after monitor results 7..11) writes S+2 (base register =
+    RK_S 0x1df5840): results 8 / 11 -> 1 (near), 9 / 10 -> 0xff (far), 7 -> S+0x758 (DFD direction from 0x27e700). The
+    change to M+0 = 3 (0x16c9fc -> 0x166772 case 3) calls 0x27d93c(4) in the same pass, and its case 4 (0x27d9dc)
+    consumes the request: if S+0x210 == 0 and S+2 is 1 or -1, then S+0 = S+2 and S+2 = 0; if S+2 is 0 the direction is
+    the lens data value 0x28760a compared with S+0x6c0 (1 or -1); if S+0x210 != 0, S+0 = -S+1. Then S+1 = S+0. So S+2 is
+    always 0 once M+0 = 3 is visible. The search direction is S+0 (s8, 1 near / -1 far; it can change during the search,
+    for example at an end stop) and S+1 is the direction the search started with. This also explains the wrong-way
+    full search: with no DFD direction, the full search (result 7) takes its direction from 0x28760a vs S+0x6c0, not
+    from the contrast. No start or target word for the directed search was found that could take p1; S+2 only chooses
+    the direction, and for result 7 it is overwritten with S+0x758 in the same pass.
+  - Nearer now uses the directed path too: W+0x22 = W+0x14 + 2 while W+0x71 == 1 (drift toward near; the monitor then
+    returns 8 = near search). Only if W+0x71 was never 1 while forcing in the first 300 ms of M+0 = 1 time, NOVA writes
+    W+0x26 = W+0x16 + 1 as before (ev 12). The E line at the search start gives the path used (1 W+0x22, 2 W+0x26).
+    Farther is unchanged from v2.
+  - d_ref and lens_ref only when settled: a settled window is M+0 1 or 4 with the lens (0x20bad4e) within 60 units from
+    lowest to highest (+-30 around the middle; the M+0 = 1 wobble is about 35 units peak to peak, round 2). It is settled
+    after 0.5 s in M+0 = 1 or 0.3 s if M+0 = 4 at that moment, with at least 8 face samples. Before the first search that
+    ends after the record start it needs 2 s of such a window, so a refocus or drift cannot give d_ref. Not within 1 s of a
+    trigger or of a search end. lens_ref = the middle of the window's lens range. While d_ref stands, each later settled
+    window with the median inside the band refreshes lens_ref and dl (the d at lens_ref) (ev 13), so the model pair
+    cannot go stale. A search drops d_ref but keeps lens_ref / dl.
+  - p1 is logged at the trigger (E kind 1 / 2) and again when d has settled after it (E kind 5): the first 12 samples in
+    a row within 3 units whose first-half and second-half means differ by 1 or less, at most 4 s after the trigger, with
+    lens_ref / dl as they were at the trigger. A replay of the round 2 logs with 4 samples within 2 units fired during the
+    move (d still falling); with 12 samples the p1 errors on the On clips were about 40-60 units.
+  - Face jump [desk study + this build]: command 0x1f (the Rack focus plain move) has no focus-mode check in firmware; the
+    send path 0x2743e6 -> 0x27273e only checks the lens busy gate and sets / clears G+0x6be bit 0x200 by its result. The
+    video wobble is relative (cmd 0x22 with step W+0xe), so it goes on around the new position. Rack focus keeps its MF
+    gate rk_ok(); the jump uses a separate gate rk_ok_afc() in feat.c: focus not MF, S+0x6cd == 0, G+0x4e3 == 1. The
+    suggested busy test 0x202bc64 bit 7 is not used: it is a constant lens-info flag (0x80, 23 Dec), not a busy bit.
+    Row Face trigger (test) now has Off / On / On + jump (a separate row did not fit: .data is 20 bytes under its 8 KiB
+    slot and a menu row is larger). With On + jump, after a trigger in either direction NOVA waits for the last 4 face
+    samples to be within 2 units, computes p1 from that d and the lens_ref / dl of the trigger, clamps it to S+0x0c /
+    S+0x0e and to at most 1200 units from the lens, and sends one cmd 0x1f to p1 from the lens hook. Conditions at the
+    send: recording, mode word 0x1dfd190 == 0x2004, M+0 1 or 4, and rk_ok_afc(). While the lens moves (until it is within
+    8 units of p1, at most 1.2 s) and 300 ms after, NOVA writes W+0x26 = 0 and W+0x22 = 0 every lens frame; a camera
+    search (M+0 = 3) ends this at once. The jump drops d_ref (a new one is taken when settled). If no jump was sent within
+    400 ms of the trigger, the v3 directed force runs instead (ev 14). Lens units: 0x20bad4e (lens under AF, the unit of
+    p1) and G+0x4e6 (the cmd 0x1f unit) read the same in the face probe log (AFLOG 11).
+  - Log AFLOG 15, header "AFLOG 15 facetrig3 clip n/6 trig <0/1> jump <0/1> w14 .. w16 .. t .. bytes .. dropped ..".
+    F line (record 0xfa, now 12 bytes): `F dt d dref w26 w20 w22 w71 M ev lens s6cd`; new at the end: S+0x6cd. New ev
+    values: 12 nearer falls back to W+0x26, 13 lens_ref / dl refreshed, 14 no jump within 400 ms (directed force from
+    now), 15 jump sent. E line (record 0xfb, now 12 bytes): `E kind dref d lref dl p1 sdir scur path`; new: dl (the d
+    at lens_ref), sdir = S+1 (start direction, replaces S+2), scur = S+0 (current direction), path (kind 3: 1 W+0x22
+    was written, 2 W+0x26, 0 none); new kind 5 = p1 with the settled d (d = mean of the 12 samples). For kind 1 / 2 / 5
+    lref / dl are the pair taken at the trigger. New J line (record 0xfc) `J target lens flags d` at each jump: target
+    p1 after the clamps, lens before the send, flags 1 = G+0x6be bit 0x200 set before the send, 2 = set after (which
+    value means queued is read from the clip), d = the settled d used. Log buffer 0x4800 -> 0x4000 (round 2 clips
+    wrote 7.1-7.3 KB).
+  - Guided test: six clips, same cues and big words. Row Face trigger (test) per clip: 1 Off, 2 On, 3 On + jump, 4 Off,
+    5 On, 6 On + jump. Toast "Clip n/6: press record".
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (byte-identical); AF_LOG release
+    0x917140 (limit 0x918000); test flavour 0x918940 (limit 0x919000).
+  - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
+    focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
+    the menu, then record the six clips as the big words say.
 
 ## Known issues (open)
 
