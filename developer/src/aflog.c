@@ -589,7 +589,7 @@ void afst_single(int w) { (void)w; }
 int afst_active(void) { return 0; }
 int afst_far(void) { return 0; }
 void afst_off(void) {}
-void afst_hud_setup(void) { big_e = hud_add_solid(40, 720, BIG_H, 1u); if (big_e) { big_e->info = 1; big_e->force = 1; } }   /* big text band (big_say) */
+void afst_hud_setup(void) { big_e = hud_add_solid(40, 720, BIG_H, 1u); if (big_e) big_e->force = 1; }   /* big text band (big_say); not info: stays in the "no info" DISP view */
 void afst_hud_tick(u32 now) { (void)now; }
 #endif
 void afl_pick_arm(void) { if (!afp_live) { afp_snap.pend = 0; afp_snap.calls = 0; afp_live = 1; } }   /* NOVA's task, before the hook goes in */
