@@ -2444,8 +2444,8 @@ The default build is byte-identical to the build without these changes (checked 
   payload end 0x90fbb4; aflog.h and feat.c unchanged).
   - Round 4 (v4 + 5550cf3) [log, owner's clips]: farther: all 10 jumps accepted (flags 6). Every first farther jump went
     out in M+0 = 1 with S+0x6cd = 3, moved the lens about 110 units in 40 ms and then stalled; the wobble held it for
-    1.3-1.6 s. The correction jump (about 1.5 s later, once d settled) moved steadily at 400-600 u/s and landed within
-    30-70 units. Farther total 2.4-3.0 s (Off: 5.0-5.7 s): reliable, but the first jump is wasted. Nearer: the directed
+    1.3-1.6 s. The correction jump (about 1.5 s later, once d settled) was followed by a steady 400-600 u/s move that landed
+    within 30-70 units (the logs show that move is the camera's own drift, see below). Farther total 2.4-3.0 s (Off: 5.0-5.7 s): reliable, but the first jump is wasted. Nearer: the directed
     force (W+0x22 while W+0x71 == 1) went the wrong way in 2 of 4 clips (2.2 s each); cmp was 2 (near) at the trigger
     but 1 (far) at the search start. Nearer correction jumps in M+0 = 4 moved fully and fast. No false triggers in the
     still window; d_ref timing kept.
@@ -2455,14 +2455,22 @@ The default build is byte-identical to the build without these changes (checked 
     G+0x3f4, then W+0xe = 0), 4..7 cmds 0x21 / 0x23 / 0x25. In case 3 the send is skipped only if 0x16cf04() == 1 (G+0x93c
     == 0 and a lens id G+0x4ec in 0x1008 / 0x1015 / 0x1022 / 0x1025) and W+0xe == 0; otherwise a cmd 0x22 goes out every
     pass. So in M+0 = 1 (S+0x6cd = 3) NOVA's cmd 0x1f and the wobble's cmd 0x22 are both queued in the same pass, 0x1f
-    first. 0x27273e: lens not busy (0x2726d0) -> immediate list 0x202bdac + 0x64 (10 slots), busy -> a table with one
-    slot per command id at 0x1d9bc48, drained by 0x272b16 in the order 0x1f, 0x20, 0x21, 0x22, 0x23, 0x25 (so a busy
-    queue does not reorder them). The packet builders 0x27296a (0x1f: target G+0x3f0, direction G+0x3f6) and 0x273fb0
+    first. Queue (correction of the v3 / v4 text and of the feat.c comment at rk_ok_afc): 0x2726d0 returns 1 when G+0x43d
+    bit 0 and G+0xa00 are both clear, and also when either is set for the listed commands (0x1f, 0x20, 0x22 among them),
+    so for cmd 0x1f / 0x22 it always returns 1 and 0x27273e always takes 0x272768: the table with one slot per command id
+    at 0x1d9bc48 (a second send of the same id before it is drained only rewrites that slot). The list 0x202bdac + 0x64
+    (10 slots) takes only the other commands while the lens is busy. 0x27273e returns 1 (refused) when 0x273ea0 gives
+    0xff. 0x272b16 drains the table in the order 0x1f, 0x20, 0x21, 0x22, 0x23, 0x25, so 0x1f goes out and the wobble's
+    0x22 follows it. The busy test in rk_ok_afc (G+0x43d bit 0, G+0xa00) is NOVA's own restriction, not the firmware's;
+    a closed gate (-1) is not logged. If round 5 shows a stalled lens with no J kind 3 lines, suspect that gate. The packet builders 0x27296a (0x1f: target G+0x3f0, direction G+0x3f6) and 0x273fb0
     (0x22: G+0x3f2 / G+0x3f4) write the same lens packet (code G+0x562, words at +6 / +8), one command at a time.
     [inferred] the lens runs the latest command, so the relative cmd 0x22 right after NOVA's 0x1f ends the absolute move
     after about one frame (110 units in 40 ms at 25p fits). In holds (S+0x6cd = 0) nothing follows, which fits the full,
-    fast M+0 = 4 jumps. Whether the round 4 correction jumps went out in M+0 = 1 or 4 is not known from the summary; if
-    in M+0 = 1, this explanation is incomplete.
+    fast M+0 = 4 jumps. Round 4 logs (developer/out/clips_20261231/facetrig_round4, lens 0x20bad4e, new value every
+    80 ms) agree: the farther correction jumps also went out in M+0 = 1 with S+0x6cd = 3 and also moved only about 110
+    units (clip 2: 1683 -> 1571, then 1593 / 1569 / 1593 for 0.4 s); the steady 400-600 u/s that followed was the
+    camera's own drift (W+0x71 = 2, steps of 30-55 units a lens value, 1566 -> 1042), not NOVA's move. The nearer
+    corrections in M+0 = 4 with S+0x6cd = 0 moved the whole way (clip 3: 1672 -> 1892 -> 1940).
     W+0x22 / W+0x26 are the monitor's counters: zeroing them (v4, kept) does not stop cmd 0x22. Zeroing W+0xe stops it
     only for the lenses where 0x16cf04() == 1, so v5 does not write W+0xe.
     Better way (not built): while a jump moves, keep 0x27444a from sending the wobble's cmd 0x22, for example a hook
@@ -2489,24 +2497,28 @@ The default build is byte-identical to the build without these changes (checked 
       minus S+0 x step, several lens-dependent arms), clamped to S+0x0c..S+0x0e, and the end S+0x26 = S+0x0e with S+0x28
       = 0x7fff when S+0 == 1, else S+0x26 = S+0x0c with S+0x28 = 0x8000 (0x27dd1c..0x27dd34). Then 0x166a16: S+0x6d8 =
       S+0x24 and S+0x6cd = 1, so 0x27444a sends cmd 0x1f to that start point in the same pass, after NOVA's hook.
-    - The dispatcher 0x27444a reads S+0 on every pass (direction bits G+0x3f6 / G+0x3f7, cmd 0x20 end 0x7fff / 0x8000),
-      but S+0x24 / S+0x26 / S+0x28 / S+0x6d8 are not recomputed from S+0 during the scan (the later writes of S+0 at
-      0x27effe / 0x27f040 / 0x27f078 / 0x2822be are the search's own end and peak steps). Flipping S+0 and S+1 from the
-      lens hook would send the scan one way with its start point and end limit set for the other, and ft_frame's samples
-      are 28 ms apart, so the first start move can already be out. Writing S+0x24 / 0x26 / 0x28 / 0x6d8 as well would
-      copy untraced lens-dependent arms.
-    - Cleaner point: redirect the one call "bl 0x27d93c" at 0x16690c to a small wrapper that, while a face trigger try
+    - The dispatcher 0x27444a reads S+0 on every pass (direction bits G+0x3f6 / G+0x3f7, cmd 0x20 end 0x7fff / 0x8000).
+      S+0x26 / S+0x28 (end limit) are written only by 0x27da1e (0x27dd22 / 0x27dd28) and at 0x27f084 / 0x27f088 (S+0x24 =
+      S+0x0c, S+0x26 = S+0x0e, with S+0 = S+1 = r6 just before: a restart of the search), so a later flip of S+0 leaves
+      the end limit pointing the old way. S+0x6d8 (the move target) is written in about 30 places of the M+0 = 3 code
+      (0x166a1a..0x169b0a, 0x2746a2..0x275392, 0x27f04a); whether those targets are computed from S+0 was not traced,
+      and neither was the peak detection (S+0 readers 0x280482..0x2813e8; 0x2822be sets S+0 = S+1). Safety of a mid-search
+      flip is therefore unproven, which is the reason it is not written. Also, ft_frame's samples are 28 ms apart, so the
+      start move (same pass, after the hook) can already be out.
+    - Cleaner point: redirect the call "bl 0x27d93c" at 0x16690c to a small wrapper that, while a face trigger try
       is active and S+0x210 == 0, writes S+2 = 1 (nearer) or 0xff (farther) and then continues into 0x27d93c. The
       firmware then sets S+0, S+1 and every derived field itself, and result 7 (full search) also gets NOVA's direction.
-      It runs in the same task, earlier in the pass than the lens hook, so NOVA's try state is still set. Size about
-      0x60-0x80 bytes (4-byte code patch with original-byte check and warm-restart restore like RK_SITE, a Thumb wrapper
-      of about 20 bytes, the install / remove logic). There are two more 0x27d93c(4) call sites (0x166bfc, 0x166eb4);
-      which of the three the video search takes is not traced. It does not fit the test build now (0xc0 bytes free).
+      It runs in the same task, earlier in the pass than the lens hook, so NOVA's try state is still set. 0x16690c is
+      the M+0 = 3 entry: it lies in case 3 (0x1668c8) of the tbb at 0x1667a0 in 0x166772. The other callers of 0x27d93c
+      are 0x166bfc (argument 5: S+0 = S+0x6d6), 0x166eb4 and 0x27f232 / 0x27f2f2 (arguments not read). Size not
+      measured: a 4-byte code patch with original-byte check and warm-restart restore like RK_SITE, a Thumb wrapper of
+      about 20 bytes and the install / remove logic; with 0xc0 bytes free in the test build it is tight and may need
+      room found elsewhere.
       The E line kind 3 / 4 at each search start already logs S+1 / S+0, so a wrong start direction shows without a new
       record.
   - Log AFLOG 17, header "AFLOG 17 facetrig5 clip n/6 ...". F and E lines unchanged. J line (record 0xfc, 9 bytes,
     layout unchanged) `J kind aim target lens flags d`: new kind 3 = the first jump sent again; aim = the accepted
-    re-sends so far (0 when this one was refused, flag 8), d = 0. Legend line "# F ...; J kind aim|n target ...".
+    re-sends so far, counting this one (a refused one, flag 8, leaves the count unchanged), d = 0. Legend line "# F ...; J kind aim|n target ...".
   - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (NOVA.BIN and GX80LDR_nova.BIN
     byte-identical to v4); AF_LOG release 0x917740 (limit 0x918000); test flavour 0x918f40 (limit 0x919000, was
     0x918d40); .data unchanged (0x1fec).
