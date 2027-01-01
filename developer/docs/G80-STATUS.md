@@ -1891,6 +1891,19 @@ The default build is byte-identical to the build without these changes (checked 
   cannot show this. Build aft3: one file per tick in the number search, hud_suspend(0) after each log write, no log
   record for the first lens-task call after the start. General weakness, open: any stall of NOVA's task longer than
   the watchdog hides the HUD for the rest of the session, in every build.
+- 2 Jan, rounds rc7log 1 and 2 (clips_20261231/rc7log_round, rc7log_round2): none of the AF steadiness settings is
+  visibly calmer than Stock on a still scene (sharpness variation under about 1 % in all four) and Smaller steps had a
+  failed search and an 8 s return in the pans. Not shipped. Every request-driven video search is the same in all
+  settings: 0.45 s wait, one step back of about 112, run in three stages (16 / 64 / 112 units per 60 Hz lens frame), the
+  peak position appears about 6 frames after the lens passed it, overshoot 420..800 units. AF Far: farthest object 3 of
+  3. AF Near (lever 0x0600): the scan reaches the closest end, the pick was nearer in 5 of 8, farther in 2.
+- 2 Jan, last AF test build (AF_LOG only, aflog.c / aflog.h; NOT camera-tested): row AF speed cycle (test) steps the
+  video AF speed table Stock -> Slow -> Slowest after each search (af_vs and NOVA.CFG untouched, own value back at Off
+  and at power-off). Logger version 3: frames are written only when something changed or 200 ms passed; `k area max
+  centre` = per-area value R+6 during a search (largest of the 49 areas and the centre area; whether R+6 is the live
+  contrast is not proven); M+2..M+0x2e also during searches; new watched values vtab2 (0x50aa4: 48 Stock, 24 Slow, 12
+  Slowest), B0a, B1e (rest of the steadiness values), rq628..rq62e (the two AF request words), half (shutter half-press
+  from NOVA's key word); `! search start` ends with `speed <vtab2>`. s6ac and afpos left the watch list.
 
 ## Known issues (open)
 
