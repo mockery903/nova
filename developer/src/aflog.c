@@ -12,6 +12,7 @@
 #define R16(a) (*(volatile u16 *)(a))
 #define R32(a) (*(volatile u32 *)(a))
 int p_recording(void); void feat_note(const char *m, u32 ms);
+extern int afs_mode;
 /* 1 Jan 2027 (af_ideas idea 1, first step): AF LOGGER, test builds only (XCF=-DAF_LOG=1). The lens-task hook of Rack focus
  * (feat.c rack_tramp, every frame) is always installed and calls afl_frame, which appends to a bounded buffer: one frame record
  * (time step, true lens position, wobble step G+0x3f4, phase / drive state / AF request / recording) and a change record
@@ -31,12 +32,14 @@ int p_recording(void); void feat_note(const char *m, u32 ms);
  *   g <frames> <ms>              frames not logged
  *   ! search start|stop ...      with dfd <areas with a DFD value> <min> <max> <S+0x754>, stop adds pos and target S+0x4a
  *   p <peak>:<state> x 49        R+6 / R+0 of the 7x7 areas at search stop */
-#define AFL_CAP 0x7000u
-#define AFL_ROOM 384u
+#define AFL_CAP 0x6800u
+#define AFL_ROOM 448u
 #define AFL_W ((0x1dfd21u << 4) | 8)                               /* wobble work struct */
 #define AFL_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state */
 #define AFL_R (RK_S + 0x800)                                       /* per-area records, 0x188 each */
-typedef struct { u32 a; u8 sz; char nm[7]; } afl_wt;
+#define AFL_B (0x4eaeu << 4)                                        /* monitor parameter block B (video, AF log round 1) */
+#define AFL_LEVER (0x50a6u << 4)                                   /* near / far rule lever (feat.c AFF_LEVER) */
+typedef struct { u32 a; u8 sz; char nm[7]; } afl_wt;               /* sz 1 / 2 bytes; + 4: only while M+0 is 4 or 0 (hold) */
 static const afl_wt AFL_WT[] = {
     {AFL_M, 1, "Mst"}, {AFL_M + 1, 1, "Msub"}, {AFL_M + 0x1e, 2, "Mc1e"}, {AFL_M + 0x20, 2, "Mc20"},
     {AFL_W + 4, 2, "Wstep"}, {AFL_W + 8, 2, "W08"}, {AFL_W + 0xc, 2, "Wper"}, {AFL_W + 0x10, 2, "W10"}, {AFL_W + 0x12, 2, "W12"},
@@ -46,7 +49,12 @@ static const afl_wt AFL_WT[] = {
     {RK_S + 0x4a, 2, "tgt"}, {RK_S + 0x211, 1, "rule"}, {RK_S + 0x6fc, 1, "srch"}, {RK_S + 0x212, 2, "tmo"},
     {RK_S + 0x6d4, 2, "affps"}, {RK_S + 0x6d6, 2, "affp2"}, {RK_S + 0x0c, 2, "lim0"}, {RK_S + 0x0e, 2, "lim1"},
     {RK_G + 0x3f2, 2, "per"}, {RK_G + 0x3f0, 2, "cmdt"}, {RK_G + 0x43c, 1, "fmode"}, {RK_G + 0x192, 2, "afpos"}, {RK_G + 0x265, 1, "scene"},
-    {RK_G + 0x660, 2, "phase"}, {RK_G + 0x662, 2, "phas2"}, {RK_G + 0x2a2a, 1, "g5e6"}, {RK_G + 0x29cc, 1, "g588"}, {RK_G + 0x29ce, 1, "g58a"}, {RK_MODE, 1, "mode"},
+    {RK_G + 0x660, 2, "phase"}, {RK_G + 0x662, 2, "phas2"}, {AFL_LEVER, 2, "lever"}, {AFL_B + 0xc, 2, "Bstep"}, {AFL_B + 8, 2, "Blow"}, {RK_S + 0x6ac, 2, "s6ac"}, {RK_G + 0x67c, 2, "g67c"},
+    {RK_S + 0x718, 2, "s718"}, {RK_S + 0x71a, 2, "s71a"},
+    {AFL_M + 2, 6, "M02"}, {AFL_M + 4, 6, "M04"}, {AFL_M + 6, 6, "M06"}, {AFL_M + 8, 6, "M08"}, {AFL_M + 0xa, 6, "M0a"}, {AFL_M + 0xc, 6, "M0c"}, {AFL_M + 0xe, 6, "M0e"},
+    {AFL_M + 0x10, 6, "M10"}, {AFL_M + 0x12, 6, "M12"}, {AFL_M + 0x14, 6, "M14"}, {AFL_M + 0x16, 6, "M16"}, {AFL_M + 0x18, 6, "M18"}, {AFL_M + 0x1a, 6, "M1a"}, {AFL_M + 0x1c, 6, "M1c"},
+    {AFL_M + 0x22, 6, "M22"}, {AFL_M + 0x24, 6, "M24"}, {AFL_M + 0x26, 6, "M26"}, {AFL_M + 0x28, 6, "M28"}, {AFL_M + 0x2a, 6, "M2a"}, {AFL_M + 0x2c, 6, "M2c"}, {AFL_M + 0x2e, 6, "M2e"},
+    {RK_G + 0x2a2a, 1, "g5e6"}, {RK_G + 0x29cc, 1, "g588"}, {RK_G + 0x29ce, 1, "g58a"}, {RK_MODE, 1, "mode"},
 };
 #define AFL_NW ((int)(sizeof AFL_WT / sizeof AFL_WT[0]))
 static u8 afl_buf[AFL_CAP] __attribute__((section(".g80afl")));   /* NOLOAD, after .bss: not zeroed (afl_len is) */
@@ -79,7 +87,8 @@ void afl_frame(void)                                              /* lens task, 
     if (afl_tneed || dt > 250u) { afl_tneed = 0; afl_b(0xf5); afl_h(now); afl_h(now >> 16); dt = 0; }
     afl_b(0xf0); afl_b(dt); afl_h((u32)pos); afl_h(R16(RK_G + 0x3f4));
     afl_b((ph & 7u) | (R8(RK_S + 0x6cd) & 7u) << 3 | rq << 6 | rec << 7);
-    for (int i = 0; i < AFL_NW; i++) { u16 v = AFL_WT[i].sz == 1 ? R8(AFL_WT[i].a) : R16(AFL_WT[i].a);
+    for (int i = 0; i < AFL_NW; i++) { if ((AFL_WT[i].sz & 4) && ms != 4 && ms != 0) continue;
+        u16 v = (AFL_WT[i].sz & 3) == 1 ? R8(AFL_WT[i].a) : R16(AFL_WT[i].a);
         if (afl_wk && v == afl_wv[i]) continue;
         afl_wv[i] = v; afl_b((u32)i); afl_h(v); }
     afl_wk = 1;
@@ -101,7 +110,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 1 t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("AFLOG 2 steadiness"); afl_d(afs_mode); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
     afl_s("# f dt pos step phase drive req rec | c name value | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -141,4 +150,44 @@ void afl_tick(void)                                               /* NOVA's task
       if (!r || !nf) feat_note(m, 2500);                           /* a failure is said once; the write is tried again every second */
       nf = r != 0; }
 }
+/* ---- AF test build, 1 Jan 2027 (owner approved): calmer video AF and AF Near ----
+ * AF STEADINESS (test): row in the Focus page. Writes the video monitor block B (0x4eae0, AF log round 1: W+0x14 = 18)
+ * the way AF speed (video) writes its table: plain RAM (p_poke16; NOVA's unhook journal puts the stock bytes back at a
+ * warm restart; a cold start reloads the firmware data), never the settings area. 1 / 3 Smaller steps: wobble step
+ * coefficients 0x4eaea 128 -> 64, 0x4eaec 256 -> 128, 0x4eafe 256 -> 128. 2 / 3 Search later: low-contrast limit
+ * 0x4eae8 24 -> 48 (all 4 searches of round 1 started on it). Guard: 0x4eae0 = 18, 0x4eae4 = 12288 and each of the
+ * four values stock or its test value, else nothing is written and a message says so. Not in NOVA.CFG: Stock at every
+ * power-on; the power-off screen writes stock back (ovl.c off_tick). */
+int afs_mode;
+static const u16 AFS_OFF[4] = {0xa, 0xc, 0x1e, 8}, AFS_STOCK[4] = {128, 256, 256, 24}, AFS_TEST[4] = {64, 128, 128, 48};
+static int afs_guard(void)
+{
+    if (R16(AFL_B) != 18 || R16(AFL_B + 4) != 12288) return 0;
+    for (int i = 0; i < 4; i++) { u16 v = R16(AFL_B + AFS_OFF[i]); if (v != AFS_STOCK[i] && v != AFS_TEST[i]) return 0; }
+    return 1;
+}
+void afs_apply(void)
+{
+    if (!afs_guard()) { afs_mode = 0; feat_note("AF steadiness: AF data differs, nothing written", 3000); return; }
+    for (int i = 0; i < 4; i++) { int on = i < 3 ? afs_mode & 1 : afs_mode >> 1 & 1; u16 v = on ? AFS_TEST[i] : AFS_STOCK[i];
+        if (R16(AFL_B + AFS_OFF[i]) != v) p_poke16(AFL_B + AFS_OFF[i], v); }
+}
+void afs_off(void) { if (afs_mode && afs_guard()) { afs_mode = 0; afs_apply(); } }
+/* AF NEAR (test): NOVA Fn. Same handling as AF Far (feat.c aff_key / aff_tick, which writes the lever): a physical
+ * button holds it, a double tap locks / unlocks it, a touch Fn tap toggles it. While it acts the lever 0x50a60 is
+ * 0x0600 (rule 1, never tried before) and the AF row says Near. */
+volatile int afn_hold, afn_tap; static int afn_tog; static u32 afn_t, afn_up;
+void afn_key(int pressed)                                          /* key task */
+{
+    u32 now = p_ticks();
+    if (pressed) { if (afn_up && now - afn_up < 350u) { afn_tap++; afn_up = 0; afn_t = 0; } else { afn_t = now; afn_hold = 1; } }
+    else { afn_hold = 0; afn_up = afn_t && now - afn_t < 350u ? (now ? now : 1) : 0; }
+}
+int afn_want(void)                                                 /* NOVA's task (aff_tick) */
+{
+    int t = afn_tap;
+    if (t) { afn_tap = 0; if (t & 1) { afn_tog ^= 1; feat_note(afn_tog ? "AF Near locked" : "AF Near unlocked", 1500); } }
+    return afn_hold != afn_tog;
+}
+void afn_release(void) { afn_hold = 0; afn_tog = 0; afn_tap = 0; }
 #endif

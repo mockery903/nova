@@ -1849,8 +1849,8 @@ Files AFLOG00..05 and clips P1090710 (FHD 25p) / P1090711 (FHD 30p), kept outsid
   still (M+0 = 4). [data]
 - **Search.** All 4 searches in the two clips started when the low-contrast count W+0x26 reached W+0x16 (0x4eae8, 24 at
   60 AF frames), not through W+0x22 against 18. The climb moves 16 to 24 units per AF frame (about 1000 to 1400 a
-  second), takes 1.7 to 2.4 s over about 2600 units and overshoots by 100 to 200. Then M+0 = 4 creeps back for 2 to
-  4.4 s. [data]
+  second), takes 1.7 to 2.4 s over about 2600 units and overshoots by 100 to 200. Then M+0 = 4: one move back
+  to the peak and a hold of 2 to 4.4 s. [data]
 - **AFS half-press scan.** 240 AF frames a second, 0.4 to 0.9 s, lens from 830 to 807, visiting only 234 to 1728 of a 0..5674 range: a
   partial scan again. [data]
 - **DFD map during video: not answered.** The logger took its DFD summary at search flag changes, and the flag was
@@ -1858,6 +1858,23 @@ Files AFLOG00..05 and clips P1090710 (FHD 25p) / P1090711 (FHD 30p), kept outsid
   to 872. The 11 summaries of logs 02 and 03 (standby, AFC and MF) show 0. [data] The afr3log build samples at M+0 changes.
 - Next: the owner names the lens. Then a test row in the AF_LOG build for the block B values (step 0x4eaea / 0x4eaec /
   0x4eafe, low-contrast limit 0x4eae8), measured with the logger.
+
+### AF test build aft1log (1 Jan 2027, AF_LOG only, NOT camera-tested)
+
+The default build is byte-identical to the build without these changes (checked by sha256).
+
+- **Correction to round 1:** after a search, M+0 = 4 is one short move back to the peak and then a hold of 2 to 4.4 s
+  with the lens still. There is no slow fine approach. What ends a hold is not in the round 1 logs: the scene bucket
+  M+0x20 was below its limit at 2 of the hold ends and flat at others. The test build logs M+2..M+0x2e during holds.
+- **Row *AF steadiness (test)*** (Focus page): Stock / Smaller steps / Search later / Both. Block B, plain RAM, guarded
+  (0x4eae0 = 18, 0x4eae4 = 12288, each value stock or test value). Smaller steps: 0x4eaea 128 -> 64, 0x4eaec 256 -> 128,
+  0x4eafe 256 -> 128. Search later: 0x4eae8 24 -> 48. Not saved in NOVA.CFG. Stock at power-on; the power-off screen
+  writes stock back. `src/aflog.c afs_*`.
+- **NOVA Fn *AF Near (test)*** (function 39): lever 0x50a60 = 0x0600 (rule 1) through the AF Far code. Hold, double tap
+  locks, touch Fn toggles. The AF row says Near.
+- **Logger:** file header `AFLOG 2 steadiness <n>`; new fields `lever`, `Bstep` (0x4eaec), `Blow` (0x4eae8), `s6ac`,
+  `g67c`, `s718`, `s71a`, and `M02`..`M2e` (only while M+0 is 4 or 0). Buffer 26 KB.
+- Test texts are in `src/aflog.h` / `aflog.c`, outside the translation list.
 
 ## Known issues (open)
 

@@ -3,6 +3,7 @@
  * Contexts: menu handlers and g9p_tick run in NOVA's task; g9p_fn_code runs in the camera's UI task (Fn hook) and only
  * calls the g9 Fn dispatcher (non-blocking) or flags work for NOVA's task (rating = file I/O with a 64 KiB work buffer). */
 #include "g9menu.h"
+#include "aflog.h"                                      /* AF test build: Fn "AF Near (test)" */
 #include "feat.h"
 #include "g9ports.h"
 #ifdef NOVA_G80
@@ -54,6 +55,7 @@ static const char *const FN_FUNC[] = {"None", "AF point scope", "Night mode",
     , "Rack focus"                                          /* 23 Dec: hold = set A / B, press = pull to the other point (MF) */
     , "Preset 1", "Preset 2", "Preset 3", "Preset 4", "Preset 5", "Preset 6", "Cycle A", "Cycle B"   /* 29 Dec: presets.c */
     , "AF Far"                                              /* 30 Dec (issue #10): AF picks the farthest subject; Fn1..Fn5 / Fn11 while held, touch Fn toggles */
+    AFL_FN_NAME
 #endif
     };                                           /* slim: replaces the separate "Fn button for NOVA" (Interface); the Rating 1..5 entries (cut) are gone */
 #define FN_N N(FN_FUNC)
@@ -69,6 +71,9 @@ int g9p_fn_id(int i)
     if (i == 29) return G9P_FN_RACK;
     if (i >= 30 && i <= 37) return G9P_FN_PRESET + (i - 30);
     if (i == 38) return G9P_FN_AFFAR;
+#if AF_LOG
+    if (i == 39) return G9P_FN_AFNEAR;
+#endif
 #endif
     return G9P_FN_OPEN_NOVA;                                /* 27: handled here, not by g9_fn_run */
 }
@@ -175,6 +180,9 @@ static void fnk_fire(int s, int pressed)                      /* key task */
     if (id == G9P_FN_FALSE_COLOUR) { if (pressed) { extern volatile int fc_request; fc_request = 1; } return; }
     if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { if (pressed) pre_fn(id - G9P_FN_PRESET); return; }   /* 29 Dec: presets */
     if (id == G9P_FN_AFFAR) { void aff_key(int pressed); aff_key(pressed); return; }   /* 30 Dec: AF Far while held, double tap locks */
+#if AF_LOG && defined(NOVA_G80)
+    if (id == G9P_FN_AFNEAR) { void afn_key(int pressed); afn_key(pressed); return; }
+#endif
     if (id == G9FN_AF_SCOPE) { if (pressed) g9_fn_queue(id, 1); else if (cfg.g9_af_hold) g9_fn_queue(id, 0); return; }
     if (pressed) g9_fn_queue(id, 1);
 }
@@ -241,6 +249,9 @@ static int fn_do(int f, int slot)                             /* UI task: run FN
     else if (id == G9P_FN_RACK) { void rack_fn_press(int slot); rack_fn_press(slot); r = 1; }   /* NOVA's task sees hold / release */
     else if (id >= G9P_FN_PRESET && id <= G9P_FN_PRESET + 7) { pre_fn(id - G9P_FN_PRESET); r = 1; }   /* 29 Dec: presets */
     else if (id == G9P_FN_AFFAR) { extern volatile int aff_tap; aff_tap++; r = 1; }   /* 30 Dec: touch Fn has no hold: a tap toggles */
+#if AF_LOG
+    else if (id == G9P_FN_AFNEAR) { extern volatile int afn_tap; afn_tap++; r = 1; }
+#endif
 #endif
     else r = g9_fn_run(id, 1);
     fn_last_id = id; fn_last_r = r; fn_seq++;

@@ -575,6 +575,9 @@ static int off_tick(u32 now)                          /* 1 = the power-off line 
     extern int p_off_screen(void); int m = p_off_screen();
     if (!m && !off_on) return 0;
     if (m && !off_on) {
+#if AF_LOG
+        { void afs_off(void); afs_off(); }               /* AF test build: block B back to stock */
+#endif
         hud_show_sync(e_chip, 0); e_chip->dirty = 0;  /* the compositor no longer reads spr_chip: the strips borrow it */
         {   /* the translated text, split after its first sentence: "Camera OK." above, the reason below */
             extern const char *p_off_text(void); extern const char *tr(const char *en); const char *t = tr(p_off_text()); int k = 0, n = 0;

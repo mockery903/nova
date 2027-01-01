@@ -1,6 +1,7 @@
 /* NOVA features. Everything here changes RAM only (firmware image in RAM, never flash or EEPROM) and can be undone. */
 #include "s9menu.h"                                 /* S9: */
 #include "feat.h"
+#include "aflog.h"                                      /* AF test build (empty otherwise) */
 #include "hud.h"                                   /* b19: start-up chip only while the HUD composes */
 #include "gfx.h"
 #include "menu.h"
@@ -2562,18 +2563,28 @@ void aff_key(int pressed)                                          /* key task: 
     if (pressed) { if (aff_up && now - aff_up < 350u) { aff_tap++; aff_up = 0; aff_t = 0; } else { aff_t = now; aff_hold = 1; } }   /* the locking press is no hold */
     else { aff_hold = 0; aff_up = aff_t && now - aff_t < 350u ? (now ? now : 1) : 0; }
 }
-int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, tr("Far")); return 1; }   /* AF row of the tag column */
+int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, AF_LOG && aff_cur == 2 ? AFL_NEAR_TXT : tr("Far")); return 1; }   /* AF row of the tag column */
 void aff_tick(void)                                               /* NOVA's task */
 {
     int t = aff_tap;
     if (t) { aff_tap = 0; if (t & 1) { aff_tog ^= 1; feat_note(aff_tog ? tr("AF Far locked") : tr("AF Far unlocked"), 1500); } }
     int want = aff_hold != aff_tog;                                /* a hold flips the locked state for as long as it lasts */
+#if AF_LOG                                                         /* AF test build: AF Near (test) = lever 0x0600 (rule 1, bit 10), aflog.c */
+    { int afn_want(void); if (afn_want()) want = 2; }
+    if (want == aff_cur) return;
+    { u16 w = p_peek16(AFF_LEVER); if (w == 0x0200 || w == 0x0a00 || w == 0x0600) { p_poke16(AFF_LEVER, want == 2 ? 0x0600 : want ? 0x0a00 : 0x0200); aff_cur = want; return; } }
+#endif
     if (want == aff_cur) return;
     u16 v = p_peek16(AFF_LEVER);
     if (v != 0x0200 && v != 0x0a00) { if (!aff_bad) { aff_bad = 1; feat_note(tr("AF Far: AF data differs"), 2000); } aff_tog = 0; return; }
     p_poke16(AFF_LEVER, want ? 0x0a00 : 0x0200); aff_cur = want;
 }
-void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
+#if AF_LOG
+void afn_release(void);
+#else
+#define afn_release()
+#endif
+void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; afn_release(); }   /* Fn assignment changed: next tick puts the stock rule back */
 /* 1 Jan 2027 (af_ideas idea 7): FOCUS READOUT. The AF row of the tag column shows where the lens is focused: a bar from
  * closest (left) to infinity (right, mountain) with a marker. Read only: true lens position G+0x4e6, lens limits
  * S+0x0c (infinity) / S+0x0e (closest; larger = nearer, live 30 Dec: 584 / 1563; AF log round 1, another lens: 0 / 5674).
