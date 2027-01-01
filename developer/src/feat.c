@@ -2751,7 +2751,7 @@ void afr_draw(int x, int y, int q, int hunt)                       /* AFR_W x 20
     for (int i = 0; i < 7; i++) g_fill(x + 6 - i, yc - 4 + i, 3 + 2 * i, 3, dk);
     g_fill(cx + 1, y + 5, 2, 11, wh); g_fill(tr0, yc - 1, AFR_TRACK, 2, wh);
     for (int i = 0; i < 7; i++) g_fill(x + 7 - i, yc - 3 + i, 1 + 2 * i, 1, wh);   /* infinity end (left): a mountain */
-    int m = tr0 + (AFR_STEPS - q) * (AFR_TRACK - 5) / AFR_STEPS;   /* step 0 = closest = right end */
+    int m = tr0 + (AFR_STEPS - q) * (AFR_TRACK - 7) / AFR_STEPS;   /* step 0 = closest = right end, clear of the end bar */
     g_fill(m - 1, y + 2, 7, 17, dk); g_fill(m, y + 3, 5, 15, hunt ? RGB(255, 196, 0) : wh);
 }
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */

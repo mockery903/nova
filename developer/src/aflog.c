@@ -174,7 +174,7 @@ static void afl_notes(void)
  * or 3, G+0x4e3 == 1, lens not busy) when the target moved more than 30 units from the last sent one (J kind 1), or again
  * to the same target while the true lens is more than 30 from it and came less than 20 nearer since the last sample (J
  * kind 3; round 4 / 5: the wobble's cmd 0x22 cuts a jump in M+0 == 1 after about 110 units). The move ends when |p1 - lens|
- * < 40 on 3 samples (E kind 4 path 1), after 1.2 s (2) or at a camera search (3). During the move and 300 ms after, W+0x26
+ * < 40 on 3 samples (E kind 4 path 1), after 1.2 s (2), at a camera search (3), or when the face is lost, another face appears or the row goes Off (5). During the move and 300 ms after, W+0x26
  * = W+0x22 = 0 every lens frame; after that nothing is held, so the camera's own wobble drift or search finishes on contrast.
  * Still-face guard (stage A), row On only: while d_ref stands, |p1 - lens_ref| <= FT_TRIG, no move runs and 2 s have passed since the
  * record start, every lens frame with M+0 == 1: W+0x26 <= W+0x16 - 2 and W+0x22 <= W+0x14 - 2 (the monitor's counters:
@@ -253,7 +253,7 @@ static void ft_frame(u32 now)                                      /* lens task,
     if (ms == 3) { if (ft_pms != 3) { ek = 3; if (ft_pms) ft_sr = 1; if (ft_ref) ev = 9; } ft_ref = 0; ft_k = 0; ft_ps = 0; }   /* ft_pms 0: the search ran at the record start */
     else if (ft_pms == 3) { ev = 10; ft_ok0 |= ft_sr; ft_ps = ft_sr; ft_sr = 0; }   /* a search ended: path 1 reference if it started while recording */
     else if (!ft_js && ok && m >= 0) {
-        if (ft_cnt < 200) { ft_cnt++; ft_sum = (u16)(ft_sum + d); }
+        if (ft_cnt < 200) { ft_cnt++; ft_sum = (u16)(ft_sum + (d > 255 ? 255 : d)); }
         u32 age = now - ft_at;
         if (!ft_wd && !ft_k && ft_cnt >= 8 && (ft_ps ? age >= 300u : ms == 1 && age >= (ft_ok0 ? 1000u : 2000u) && now - ft_mend >= 1500u)) {
             ev = ft_ref ? 13 : 5; ek = 5; epth = ft_ps ? 1 : 2; ft_ref = ft_dl = (u8)((ft_sum + ft_cnt / 2) / ft_cnt); ft_lref = (u16)((ft_lmin + ft_lmax + 1) / 2); ft_wd = 1; ft_ps = 0;
@@ -265,6 +265,7 @@ static void ft_frame(u32 now)                                      /* lens task,
     if (ft_js == 2) {                                              /* move, re-aimed every sample */
         int dp = p1 - lens, ad = dp < 0 ? -dp : dp, end = 0;
         if (now - ft_jt > 1200u) end = 2;
+        else if (!ok || ev == 11 || !ft_on) end = 5;                 /* face lost / another face / row Off: stop aiming */
         else if (m >= 0 && ad < 40) { if (++ft_in >= 3) end = 1; }
         else ft_in = 0;
         if (end) { ft_js = 3; ft_jt = now; ft_ee = (u8)end; }
