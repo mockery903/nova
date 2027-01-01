@@ -1791,7 +1791,7 @@ NOVA's frame guides and the darkening outside them are now drawn by the camera's
 **Focus readout** (default build). Row *Focus readout* Off / On (default Off) in the Focus page, after *AF speed (video)*.
 NOVA.CFG key `focus_readout`. Needs the on-screen tags (HUD) on.
 
-- The AF row of the tag column shows a bar: infinity at the mountain on the left, closest focus on the right (8 Jan: mirrored, the
+- The AF row of the tag column shows a bar: infinity at the mountain on the left, closest focus on the right (2 Jan 2027: mirrored, camera-verified the
   same way round as the camera's MF guide), a marker at the lens position. With AF Far acting the word Far follows the bar.
 - While AF searches the AF tag and the marker are amber, held 0.6 s. Searching = AF sequence state M+0 (0x1d8fb4c) == 3,
   or an AF request (G+0x628 / 0x62c) while the lens travels more than 0.4 % of its range in a tick. The first build
