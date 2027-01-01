@@ -1559,6 +1559,7 @@ void feat_draw_tags(int w, const char *b, int hol)
         const char *t = nm; int bx = 0;
         if (n >= 3 && nm[0] == '\x02') { void afr_draw(int x, int y, int q, int hunt); afr_draw(tw + 6, y, nm[1] - '0', nm[2] == 'h'); t = nm + 3; bx = AFR_W + 6; }   /* 1 Jan: focus readout bar */
         feat_draw_tag(0, y, tw, 20, tg[r == 9 ? 10 : r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
+        if (bx && nm[2] == 'h') { g_fill(1, y + 1, tw - 2, 18, RGB(255, 196, 0)); extern int nf_heavy; nf_heavy = 1; g_textb_c(&F_SM, tw / 2, y + 16, tg[10], RGB(15, 15, 15), 0); nf_heavy = 0; }   /* AF searches: the AF tag itself is amber */
         if (*t) { for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + bx + dx, y + 17 + dy, t, RGB(8, 8, 8), 0, w - tw - 8 - bx);
                   g_textb_fit(&F_MD, tw + 6 + bx, y + 17, t, RGB(245, 245, 245), 0, w - tw - 8 - bx); }
         y += 24;
@@ -2575,27 +2576,33 @@ void aff_tick(void)                                               /* NOVA's task
 void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
 /* 1 Jan 2027 (af_ideas idea 7): FOCUS READOUT. The AF row of the tag column shows where the lens is focused: a bar from
  * closest (left) to infinity (right, mountain) with a marker. Read only: true lens position G+0x4e6, lens limits
- * S+0x0c (infinity) / S+0x0e (closest; larger = nearer, live 30 Dec: 584 / 1563), search phase G+0x660 == 4 or S+0x6fc == 1
- * (23 Dec video logs). The marker is amber while AF searches (held 0.4 s so a short search shows). The position is
+ * S+0x0c (infinity) / S+0x0e (closest; larger = nearer, live 30 Dec: 584 / 1563; AF log round 1, another lens: 0 / 5674).
+ * Searching (AF log round 1, 1 Jan): the AF sequence state M+0 == 3 (the hill climb of video AF; 1 = monitor wobble,
+ * 4 = in focus / fine approach, 6 = idle), or an AF request (G+0x628 / 0x62c, half-press or touch) while the lens moves.
+ * G+0x660 and S+0x6fc (first build) do not say it: G+0x660 read 4 through whole AFS-mode clips, S+0x6fc stays 1 for
+ * seconds after a scan. While AF searches the marker AND the AF tag are amber (held 0.6 s so a short search shows). The position is
  * quantised to AFR_STEPS with 3/4 step hysteresis, so the wobble of video AF (6 to 14 units) does not redraw the column.
  * Row text for feat_draw_tags: \x02, '0' + step, 'h' (searching) or '-', then the AF Far text if any. NOVA's task only.
- * NOT camera-tested. */
+ * Bar camera-tested 1 Jan (owner: shows); the amber rule of this build is NOT camera-tested. */
+#define AFR_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state struct */
 int afr_on;                                                        /* NOVA.CFG focus_readout */
 int afr_tag(char *b)
 {
-    static int q = -1; static u32 hunt_t;
+    static int q = -1, lastp = -1; static u32 hunt_t;
     b[0] = 0;
-    if (!afr_on || !cfg.hud) return 0;
+    if (!afr_on || !cfg.hud) { lastp = -1; return 0; }
     int lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e), pos = R16(RK_POS);
-    if (lo < 0 || hi - lo < 96 || hi > 8000) { q = -1; return 0; }   /* no lens, or a lens without limits */
+    if (lo < 0 || hi - lo < 96 || hi > 8000) { q = -1; lastp = -1; return 0; }   /* no lens, or a lens without limits */
+    int mv = lastp < 0 ? 0 : pos - lastp; lastp = pos;               /* lens travel since the last tick (about 30 ms) */
+    if (mv < 0) mv = -mv;
     if (pos < lo) pos = lo;
     if (pos > hi) pos = hi;
     int span = hi - lo, v = (hi - pos) * AFR_STEPS, d = q < 0 ? span : v - q * span;   /* step 0 = closest */
     if (d < 0) d = -d;
     if (d * 4 > span * 3) q = (v + span / 2) / span;
     u32 now = p_ticks();
-    if (R32(RK_G + 0x660) == 4 || R8(RK_S + 0x6fc) == 1) hunt_t = now ? now : 1;
-    if (hunt_t && now - hunt_t >= 400u) hunt_t = 0;
+    if (R8(AFR_M) == 3 || ((R32(RK_G + 0x628) | R32(RK_G + 0x62c)) && mv * 256 > span)) hunt_t = now ? now : 1;   /* request: only while the lens travels (> 0.4 % of the range a tick) */
+    if (hunt_t && now - hunt_t >= 600u) hunt_t = 0;
     b[0] = '\x02'; b[1] = (char)('0' + q); b[2] = hunt_t ? 'h' : '-'; b[3] = 0;
     return 1;
 }

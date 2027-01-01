@@ -1793,7 +1793,9 @@ NOVA.CFG key `focus_readout`. Needs the on-screen tags (HUD) on.
 
 - The AF row of the tag column shows a bar: closest focus on the left, infinity at the mountain on the right, a marker
   at the lens position. With AF Far acting the word Far follows the bar.
-- The marker is amber while AF searches (phase G+0x660 == 4 or S+0x6fc == 1), held 0.4 s.
+- While AF searches the AF tag and the marker are amber, held 0.6 s. Searching = AF sequence state M+0 (0x1d8fb4c) == 3,
+  or an AF request (G+0x628 / 0x62c) while the lens travels more than 0.4 % of its range in a tick. The first build
+  used G+0x660 == 4 or S+0x6fc == 1: wrong (round 1 below). The new rule is not camera-tested.
 - Read only, NOVA's task: true lens position G+0x4e6 (0x20bb0a2), lens limits S+0x0c (infinity) / S+0x0e (closest).
   No row when the limits are missing (no lens, or a lens without contacts).
 - The position is quantised to 48 steps with 3/4 step hysteresis. The video AF wobble (6 to 14 lens units of about 980)
@@ -1823,6 +1825,39 @@ measuring tool for AF Near. Replaces the USB sampler, which hangs the link.
   wobble period G+0x3f2, G+0x3f0, G+0x43c, G+0x192, scene metric G+0x265, 0x20bd5e6 / 588 / 58a, focus mode byte.
 - What the first log answers: block A or B in video (W+0x14 = 18 means B); AF frame rate against the file frame rate in
   FHD 24p / 30p (`affps`, `per` and the `dt` of the frames); whether the DFD map is filled during video (`dfd n`).
+
+### AF log round 1 (1 Jan 2027, build afr2log, owner's camera; lens with limits 0 / 5674)
+
+Files AFLOG00..05 and clips P1090710 (FHD 25p) / P1090711 (FHD 30p), kept outside the repo. [data] = read from the logs.
+
+- **The bar shows** (owner). Clip frames against the log: position about 800 = far cabinet sharp, about 3480 = near
+  bottle sharp. Larger = nearer on this lens too, so the bar's direction is right. [data]
+- **No amber seen: the search flags were wrong.** G+0x660 read 4 in every frame of the AFS-mode logs (00, 01, 04, 05),
+  monitor and search alike. In AFC mode (03) it read 5, and 4 only while half-pressed. S+0x6fc stays 1 for seconds after a
+  scan. [data] The marker was therefore amber all the time or never (the upper bytes of G+0x660 were not logged).
+- **AF sequence state M+0** [data]: 1 = monitor (wobble, drive state 3), 3 = search (hill climb), 4 = in focus / fine
+  approach (lens still or creeping), 0 = restart, 6 = idle. This is the search flag now.
+- **Twin block: B.** W+0x14 = 18, W+0x10 = 5, W+0x16 = 24 at 60 AF frames (20 at 50), M+0 = 1 in monitor. These are
+  0x4eae0, 0x4eae2 and 0x4eae8 of block B. [data]
+- **AF frame rate is twice the file rate in FHD.** FHD 25p: 1290 lens-task frames in 25.8 s = 50 a second. FHD 30p: 1061
+  in 17.7 s = 60 a second. The field 0x1df5f14 reads 60 in both (240 / 120 during an AFS half-press scan). [data] That
+  the sensor is read at 50 / 60 and every second frame is left out of the file is likely, not proven.
+- **Wobble.** One lens move every 4 AF frames (M+1 runs 6, 7, 7, 8), so one move per 2 file frames. Step 15 to 18 units
+  at the far end, 20 to 45 near the close end (0.3 to 0.8 % of 5674). The move period G+0x3f2 is 2133 at 60 AF frames
+  and 2560 at 50: half an AF frame. The moves do not alternate: the lens walks 5 to 10 steps one way, then back, about
+  100 units peak to peak in about a second. A static scene alternates about 2 s of this with 1.3 to 2 s of standing
+  still (M+0 = 4). [data]
+- **Search.** All 4 searches in the two clips started when the low-contrast count W+0x26 reached W+0x16 (0x4eae8, 24 at
+  60 AF frames), not through W+0x22 against 18. The climb moves 16 to 24 units per AF frame (about 1000 to 1400 a
+  second), takes 1.7 to 2.4 s over about 2600 units and overshoots by 100 to 200. Then M+0 = 4 creeps back for 2 to
+  4.4 s. [data]
+- **AFS half-press scan.** 240 AF frames a second, 0.4 to 0.9 s, lens from 830 to 807, visiting only 234 to 1728 of a 0..5674 range: a
+  partial scan again. [data]
+- **DFD map during video: not answered.** The logger took its DFD summary at search flag changes, and the flag was
+  stuck. The one summary taken (standby, first search after power-on) shows 57 areas with a DFD value, positions 736
+  to 872. The 11 summaries of logs 02 and 03 (standby, AFC and MF) show 0. [data] The afr3log build samples at M+0 changes.
+- Next: the owner names the lens. Then a test row in the AF_LOG build for the block B values (step 0x4eaea / 0x4eaec /
+  0x4eafe, low-contrast limit 0x4eae8), measured with the logger.
 
 ## Known issues (open)
 

@@ -813,7 +813,7 @@ How fast continuous AF moves the focus while recording video. Slowest: quarter s
 Focus readout
 
 # pages.c:510
-Shows where the lens is focused as a bar in the AF row of the on-screen tags. Left is the closest focus, the mountain on the right is infinity. The marker turns amber while autofocus is searching. The recorded file does not change
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. Left is the closest focus, the mountain on the right is infinity. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
 
 # pages.c:511
 Rack focus time
@@ -2816,262 +2816,262 @@ Synchro Scan: CV S / M only
 # feat.c:1534
 LUT 
 
-# feat.c:1648
+# feat.c:1649
 starting
 
-# feat.c:1722
+# feat.c:1723
 Saved NOVA
 
-# feat.c:1722
+# feat.c:1723
 Screenshot failed
 
-# feat.c:1787
+# feat.c:1797
 # NOVA settings v2: written by NOVA automatically. One key per line; unknown keys are ignored; delete the file for defaults.\n
 
-# feat.c:1800
+# feat.c:1810
 lutname=
 
-# feat.c:1802
+# feat.c:1812
 lookname=
 
-# feat.c:1803
+# feat.c:1813
 valutname=
 
-# feat.c:1810
+# feat.c:1820
 end\n
 
-# feat.c:1864
+# feat.c:1874
 off dirty=
 
-# feat.c:1864
+# feat.c:1874
  rec_ticks=
 
-# feat.c:1865
+# feat.c:1875
  ms=
 
-# feat.c:1865
+# feat.c:1875
  app=
 
-# feat.c:1932
+# feat.c:1942
 Ready
 
-# feat.c:1932
+# feat.c:1942
 Lost
 
-# feat.c:1932
+# feat.c:1942
 Start
 
-# feat.c:2075
+# feat.c:2085
 Missing
 
-# feat.c:2075
+# feat.c:2085
 Older
 
-# feat.c:2075
+# feat.c:2085
 Current
 
-# feat.c:2075
+# feat.c:2085
 Newer
 
-# feat.c:2075
+# feat.c:2085
 Other
 
-# feat.c:2096
+# feat.c:2106
 Ready, 
 
-# feat.c:2096
+# feat.c:2106
  file left
 
-# feat.c:2096
+# feat.c:2106
  files left
 
-# feat.c:2097
+# feat.c:2107
 Ready: swap/format
 
-# feat.c:2097
+# feat.c:2107
 No files to keep
 
-# feat.c:2097
+# feat.c:2107
 Live view needed
 
-# feat.c:2113
+# feat.c:2123
 NOVA updated, 
 
-# feat.c:2113
+# feat.c:2123
  lost
 
-# feat.c:2114
+# feat.c:2124
 NOVA update failed
 
-# feat.c:2114
+# feat.c:2124
 NOVA + files updated
 
-# feat.c:2114
+# feat.c:2124
 NOVA updated
 
-# feat.c:2116
+# feat.c:2126
 NOVA is up to date
 
-# feat.c:2116
+# feat.c:2126
 Newer NOVA: kept
 
-# feat.c:2116
+# feat.c:2126
 No NOVA card
 
-# feat.c:2146
+# feat.c:2156
 NOVA copied, 
 
-# feat.c:2147
+# feat.c:2157
 NOVA copy failed
 
-# feat.c:2147
+# feat.c:2157
 NOVA + files copied
 
-# feat.c:2147
+# feat.c:2157
 NOVA copied
 
-# feat.c:2169
+# feat.c:2179
 TITLE "NOVA mkdir probe"\nLUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n
 
-# feat.c:2171
+# feat.c:2181
 run=
 
-# feat.c:2171
+# feat.c:2181
 ev=
 
-# feat.c:2172
+# feat.c:2182
 d1a=
 
-# feat.c:2172
+# feat.c:2182
 \\NOVAMK1
 
-# feat.c:2173
+# feat.c:2183
 mk1=
 
-# feat.c:2173
+# feat.c:2183
 A:\\NOVAMK1
 
-# feat.c:2174
+# feat.c:2184
 d1b=
 
-# feat.c:2175
+# feat.c:2185
 mk1again=
 
-# feat.c:2177
+# feat.c:2187
 \\NOVAMK2
 
-# feat.c:2180
+# feat.c:2190
 \\LUTS
 
-# feat.c:2180
+# feat.c:2190
 luts=
 
-# feat.c:2181
+# feat.c:2191
 mkluts=
 
-# feat.c:2181
+# feat.c:2191
 A:\\LUTS
 
-# feat.c:2181
+# feat.c:2191
 luts2=
 
-# feat.c:2186
+# feat.c:2196
 mkdir probe logged
 
-# feat.c:2222
+# feat.c:2232
 Settings will be saved when the menu closes
 
-# feat.c:2226
+# feat.c:2236
 Not loaded yet
 
-# feat.c:2227
+# feat.c:2237
 Saving after the menu closes
 
-# feat.c:2228
+# feat.c:2238
 Saved
 
-# feat.c:2228
+# feat.c:2238
 Up to date
 
-# feat.c:2477
+# feat.c:2487
 Rack focus: B set
 
-# feat.c:2477
+# feat.c:2487
 Rack focus: A set
 
-# feat.c:2481
+# feat.c:2491
 Rack focus: set the lens to MF
 
-# feat.c:2482
+# feat.c:2492
 Rack focus: hold the button to set A and B
 
-# feat.c:2506
+# feat.c:2516
 Rack focus: lens hook site differs
 
-# feat.c:2555
+# feat.c:2565
 Far
 
-# feat.c:2559
+# feat.c:2569
 AF Far locked
 
-# feat.c:2559
+# feat.c:2569
 AF Far unlocked
 
-# feat.c:2563
+# feat.c:2573
 AF Far: AF data differs
 
-# feat.c:2631
+# feat.c:2647
 NOVA settings reset; NOVA.CFG removed
 
-# feat.c:2675
+# feat.c:2691
 : not restored (camera not set for it)
 
-# feat.c:2676
+# feat.c:2692
 NOVA.CFG damaged: defaults used
 
-# feat.c:2694
+# feat.c:2710
 Screen grab 
 
-# feat.c:2694
+# feat.c:2710
 Screen grab failed 
 
-# feat.c:2710
+# feat.c:2726
 4K 24p off: Rec Quality was changed
 
-# feat.c:2710
+# feat.c:2726
 4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
 
-# feat.c:2711
+# feat.c:2727
 4K 24p off: the camera UI did not run the quality change (close the menu and retry)
 
-# feat.c:2711
+# feat.c:2727
 4K 24p off
 
-# feat.c:2727
+# feat.c:2743
 Open gate off: Rec Quality was changed
 
-# feat.c:2748
+# feat.c:2764
 4K bitrate: the recording failed, back to Camera
 
-# feat.c:2751
+# feat.c:2767
 Open gate clip playable in camera: 
 
-# feat.c:2752
+# feat.c:2768
 Open gate playback mark FAILED: 
 
-# feat.c:2754
+# feat.c:2770
 24.00p file marked playable: 
 
-# feat.c:2755
+# feat.c:2771
 24.00p playback mark FAILED: 
 
-# feat.c:2761
+# feat.c:2777
 Clip audio repaired: 
 
-# feat.c:2761
+# feat.c:2777
 Clip audio repair FAILED: 
 
-# feat.c:2764
+# feat.c:2780
 Open gate off: 4K Photo selected (shares the sensor window)
 
 # fw.c:397
@@ -3089,76 +3089,76 @@ mcr p15, 0, %0, c7, c10, 1
 # natmenu.c:198
  ALL-I
 
-# opengate.c:946
+# opengate.c:1020
 4K 16:9 = dashed box
 
-# opengate.c:948
+# opengate.c:1022
 Not used: 16:9 full width always reads the whole width
 
-# opengate.c:949
+# opengate.c:1023
 Full Sensor 2.3K is 4:3 only. 3:2 records Crop
 
-# opengate.c:953
+# opengate.c:1027
 4K Photo on
 
-# opengate.c:953
+# opengate.c:1027
 open gate paused
 
-# opengate.c:954
+# opengate.c:1028
 set E-Stabilization (Video) off
 
-# opengate.c:955
+# opengate.c:1029
 set Rec Quality 4K 24p or 25p (MP4)
 
-# opengate.c:955
+# opengate.c:1029
 set Rec Quality 4K 24p / 25p / 30p (MP4)
 
-# opengate.c:956
+# opengate.c:1030
 3:2: set Rec Quality 4K 25p or 30p
 
-# opengate.c:957
+# opengate.c:1031
 Crop: 24p only
 
-# opengate.c:957
+# opengate.c:1031
 use Full Sensor 2.3K or Auto
 
-# opengate.c:993
+# opengate.c:1067
 Open gate: 4K Photo is on
 
-# opengate.c:994
+# opengate.c:1068
 Open gate: set E-Stab. off
 
-# opengate.c:995
+# opengate.c:1069
 16:9 full width: set 4K 24/25p
 
-# opengate.c:995
+# opengate.c:1069
 Open gate: set 4K 24/25/30p
 
-# opengate.c:996
+# opengate.c:1070
 Open gate 3:2: set 4K 25/30p
 
-# opengate.c:997
+# opengate.c:1071
 Open gate Crop: 24p only
 
-# opengate.c:1007
+# opengate.c:1081
 16:9: Full Sensor 2.3K records 2296x1292, not scaled
 
-# opengate.c:1008
+# opengate.c:1082
 Needs Rec Quality 4K 24p or 25p (MP4)
 
-# opengate.c:1017
+# opengate.c:1091
 3:2 always records Crop
 
-# opengate.c:1019
+# opengate.c:1093
 Crop: needs Rec Quality 4K 24p (MP4)
 
-# opengate.c:1019
+# opengate.c:1093
 Needs Rec Quality 4K 24p / 25p / 30p (MP4)
 
-# opengate.c:1023
+# opengate.c:1097
 Paused while 4K Photo is on
 
-# opengate.c:1024
+# opengate.c:1098
 Needs E-Stabilization (Video) off
 
 # lutgroups.h:2

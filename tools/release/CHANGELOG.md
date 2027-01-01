@@ -24,7 +24,7 @@ loader API level it requires.
   stay Standard. Presets have an FHD row for it (mockery903/nova#13). Camera-tested at 25p. 24p is not camera-tested
   yet.
 - G80 row *Focus readout* (Focus page, default Off): the AF row of the on-screen tags shows a bar with the focus
-  position between closest and infinity. The marker turns amber while autofocus searches. The recorded file does not
+  position between closest and infinity. The AF tag and the marker turn amber while autofocus searches. The recorded file does not
   change. Not camera-tested yet.
 - G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
   set (mockery903/nova#13). Not camera-tested yet.

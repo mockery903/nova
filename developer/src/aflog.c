@@ -16,7 +16,7 @@ int p_recording(void); void feat_note(const char *m, u32 ms);
  * (feat.c rack_tramp, every frame) is always installed and calls afl_frame, which appends to a bounded buffer: one frame record
  * (time step, true lens position, wobble step G+0x3f4, phase / drive state / AF request / recording) and a change record
  * for every watched field that differs from its last logged value (AFL_WT). Frames are logged while recording, while AF
- * searches (and 0.5 s after), and while the lens moves outside the video monitor phase; other frames are counted (gap
+ * searches (M+0 == 3 or an AF request; and 0.5 s after), and while the lens moves outside the monitor state (M+0 != 1); other frames are counted (gap
  * record). Search start / stop add the DFD map summary, stop also the peak and state of the 49 grid areas.
  * NOVA's task (afl_tick) writes the buffer as text to a:\AFLOGnn.TXT (first free number) when not recording and either
  * 1.5 s passed without a record or the buffer is 3/4 full, at most once a second, then empties it. Nothing is written
@@ -46,7 +46,7 @@ static const afl_wt AFL_WT[] = {
     {RK_S + 0x4a, 2, "tgt"}, {RK_S + 0x211, 1, "rule"}, {RK_S + 0x6fc, 1, "srch"}, {RK_S + 0x212, 2, "tmo"},
     {RK_S + 0x6d4, 2, "affps"}, {RK_S + 0x6d6, 2, "affp2"}, {RK_S + 0x0c, 2, "lim0"}, {RK_S + 0x0e, 2, "lim1"},
     {RK_G + 0x3f2, 2, "per"}, {RK_G + 0x3f0, 2, "cmdt"}, {RK_G + 0x43c, 1, "fmode"}, {RK_G + 0x192, 2, "afpos"}, {RK_G + 0x265, 1, "scene"},
-    {RK_G + 0x2a2a, 1, "g5e6"}, {RK_G + 0x29cc, 1, "g588"}, {RK_G + 0x29ce, 1, "g58a"}, {RK_MODE, 1, "mode"},
+    {RK_G + 0x660, 2, "phase"}, {RK_G + 0x662, 2, "phas2"}, {RK_G + 0x2a2a, 1, "g5e6"}, {RK_G + 0x29cc, 1, "g588"}, {RK_G + 0x29ce, 1, "g58a"}, {RK_MODE, 1, "mode"},
 };
 #define AFL_NW ((int)(sizeof AFL_WT / sizeof AFL_WT[0]))
 static u8 afl_buf[AFL_CAP] __attribute__((section(".g80afl")));   /* NOLOAD, after .bss: not zeroed (afl_len is) */
@@ -69,9 +69,9 @@ void afl_frame(void)                                              /* lens task, 
 {
     u32 now = p_ticks(), dt = now - afl_pt; afl_pt = now;
     u32 ph = R32(RK_G + 0x660), rq = (R32(RK_G + 0x628) | R32(RK_G + 0x62c)) != 0, rec = p_recording() != 0;
-    int pos = R16(RK_POS), sr = ph == 4 || rq || R8(RK_S + 0x6fc) == 1, mv = pos - afl_ppos;
+    int pos = R16(RK_POS), ms = R8(AFL_M), sr = ms == 3 || rq, mv = pos - afl_ppos;   /* round 1: M+0 == 3 is the search; G+0x660 stayed 4 */
     if (mv < 0) mv = -mv;
-    if (rec || sr || afl_psr || (ph != 5 && mv >= 2)) afl_hold = now ? now : 1;
+    if (rec || sr || afl_psr || (ms != 1 && mv >= 2)) afl_hold = now ? now : 1;
     if (!afl_hold || now - afl_hold >= 500u) { afl_hold = 0; afl_gap_n++; afl_gap_t += dt; afl_ppos = (u16)pos; return; }
     if (afl_busy || afl_len + AFL_ROOM > AFL_CAP) { if (!afl_busy) afl_full = 1; afl_drop++; afl_gap_n++; afl_gap_t += dt; return; }
     afl_cur = afl_len;
