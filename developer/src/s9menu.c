@@ -1209,9 +1209,9 @@ static void draw_help(void)
         int tx = x0 + 204, ty = y0 + 40;
         if ((tk = og_text(&o, l1, l2, 0)) != 0) draw_lines(l2, tx, ty, x1 - tx - 12, 34, tk == 1 ? RGB(255, 176, 32) : C9_TEXT, 0, SX_SMALL);
         else { t[0] = 0; char *q = s_cat(t, "Sensor "); q += fmt_int(q, o.sw); q = s_cat(q, "x"); fmt_int(q, o.sh); small(tx, ty, t, C9_TEXT);
-               if (o.x2) { small(tx, ty + 30, "every 2nd pixel", C9_TEXT);   /* 19 Dec: the real pixels, then the file */
-                   t[0] = 0; q = s_cat(t, "Detail "); q += fmt_int(q, o.sw / 2); q = s_cat(q, "x"); q += fmt_int(q, o.sh / 2); s_cat(q, " (2.3K)"); small(tx, ty + 60, t, C9_TEXT);
-                   t[0] = 0; q = s_cat(t, "File "); q += fmt_int(q, o.fw); q = s_cat(q, "x"); q += fmt_int(q, o.fh); s_cat(q, " upscaled"); small(tx, ty + 90, t, C9_TEXT); }
+               if (o.x2) { small(tx, ty + 30, "every 2nd pixel", C9_TEXT);   /* 1 Jan: the file is the 2x2 read itself */
+                   t[0] = 0; q = s_cat(t, "File "); q += fmt_int(q, o.fw); q = s_cat(q, "x"); fmt_int(q, o.fh); small(tx, ty + 60, t, C9_TEXT);
+                   small(tx, ty + 90, "not scaled", C9_TEXT); }
                else { t[0] = 0; q = s_cat(t, "File "); q += fmt_int(q, o.fw); q = s_cat(q, "x"); fmt_int(q, o.fh); small(tx, ty + 30, t, C9_TEXT);
                    small(tx, ty + 60, OG_11 && o.fw == o.sw ? og_area_name[3] : "oversampled", C9_TEXT); } }
     } else

@@ -382,12 +382,12 @@ static item it_video[] = {
 #endif
 #ifdef NOVA_G80
  {"Format", IT_HEADER, 0, -1, 0,0,0,0,0,0,0,0,0,0,0},
- {"Open Gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_menu, GATE4, N(GATE4), 0,0,0,0, og_menu_changed, 0, "16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera", 0},
+ {"Open Gate", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_menu, GATE4, N(GATE4), 0,0,0,0, og_menu_changed, 0, "16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera", 0},
  {"Image Area", IT_CHOICE, FL_EXP, IC_ASPECT_RATIO, &og_area, og_area_name, OG_AREAS, 0,0,0,0, video_changed, 0,
 #if OG_11
-  "Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
+  "Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a 2296x1722 file that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
 #else
-  "Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
+  "Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a 2296x1722 file that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9", 0},
 #endif
  {"Open gate tag", IT_CHOICE, 0, IC_ASPECT_RATIO, &og_tag_off, OGTAG, N(OGTAG), 0,0,0,0, 0, 0, "Live-view GATE tag, top left: aspect and 2.3K or crop factor. Paused: outlined tag, and the reason for 3 s in the middle", 0},
 #else

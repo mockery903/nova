@@ -1759,23 +1759,7 @@ extern int osf_arm;
 #else
 #define OSF_ITEM(X)
 #endif
-#if NATIVE_PROBE
-extern int nat_arm;
-#define NAT_ITEM(X) X(nat, nat_arm, 0, 1023, 0)
-#else
-#define NAT_ITEM(X)
-#endif
-#ifndef NAT_PB
-#define NAT_PB 0
-#endif
-#if NAT_PB                                                /* Native playback probe (expo.c natpb): NOVA.CFG natpb 0..8 */
-extern int natpb;
-extern int natplay;                                       /* opengate.c: playback patches, bits 1 2 4 8 16 */
-#define NATPB_ITEM(X) X(natpb, natpb, 0, 8, 1) X(natplay, natplay, 0, 4095, 0)
-#else
-#define NATPB_ITEM(X)
-#endif
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) OSF_ITEM(X) NAT_ITEM(X) NATPB_ITEM(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) OSF_ITEM(X) X(k4_full, k4_full, 0, 1, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2740,11 +2724,7 @@ void feat_tick(u32 now, int open)
         { extern int og_fh_poll(void); if (og_fh_poll()) { cfg.open_gate = 0; set_status("Open gate off: 4K Photo selected (shares the sensor window)"); menu_toast(feat_status(), 2500); } }
         sscan_poll(); ecm_poll();
 #ifdef NOVA_G80
-#if NAT_PB
-        { extern void natplay_tick(void); natplay_tick(); }
-#elif NATIVE_PROBE
-        { extern void natfix_tick(void); natfix_tick(); }
-#endif
+        { extern void natfix_tick(void); natfix_tick(); }   /* Full Sensor clips play in camera (opengate.c) */
         fc_poll(); { extern void pre_tick(void); pre_tick(); } va_tick(open && !menu_compact()); { extern void fr_poll(void); fr_poll(); }   /* 24 Dec (owner): View Assist shows in Peek (DISP) */
         sscan_warn_poll(); { extern void sg_poll(void); extern void sg_set_max(i32 g); int i = cfg.g9_isohiv;
             sg_set_max(i > 0 && i <= 22 ? -256 + ((i - 1) * 256 + 1) / 3 : 768);

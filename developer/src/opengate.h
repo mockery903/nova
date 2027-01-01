@@ -15,9 +15,6 @@ int og_info_menu(int asp, int area, og_info_t *o, char *note, int area_row);   /
 #ifndef OSFHD_PROBE
 #define OSFHD_PROBE 0                                     /* 1: oversampled FHD 24 / 25 / 30p probe (opengate.c osf_poll, NOVA.CFG osfhd); build with XCF=-DOSFHD_PROBE=1 */
 #endif
-#ifndef NATIVE_PROBE
-#define NATIVE_PROBE 0                                    /* 1: Full Sensor at 2304x1728 probe (opengate.c nat_put, NOVA.CFG nat); build with XCF=-DNATIVE_PROBE=1 */
-#endif
 extern int og_menu, k4_full;                                /* 24 Dec: Open Gate row Off / 4:3 / 3:2 / 16:9 full width */
 int og_text(const og_info_t *o, char *l1, char *l2, int u);
 void og_ctext(const og_info_t *o, char *b);                 /* GATE row text, >= 24 bytes */
