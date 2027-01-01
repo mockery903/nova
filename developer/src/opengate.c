@@ -795,9 +795,13 @@ static u32 np_fc[4], np_fn, np_fx; extern int natplay;
  * fields, 3 29.97, 4 59.94 two fields, 5 25; table 0x104da60 says which are frames). With natplay bit 64 its first
  * word (push {r4, r5, r6, lr}) goes to np_plh: the first call's record words + 0x11c .. + 0x13c and the clip's word
  * 4 are kept, line "P" in the NE file (fix count, calls, 9 record words, clip word, 2 spare).
- * FIX CANDIDATE, NOT camera-tested: natplay bit 512 (needs 64): a record with 2304 x 1728 and a rate code of 2 or 4
- * (two fields) gets rate code 3 (what a 3328x2496 clip of NOVA has in the format: 29.97, frames) before the set-up
- * reads it. No other record is touched. (Bit 512 was the height fix of probe 14, which is gone: a 3328x2496 clip
+ * Round of build fe40483d: both clips have rate code 3. The 3328x2496 clip that plays has + 0x124 = 8, + 0x12c = 1,
+ * + 0x138 = 90000, + 0x13c = 3003 (16 bit); the 2304x1728 clip has 5, 0, 0, 0. + 0x124 is a format class: the set-up
+ * (0xf90318, table 0x104da70) takes classes 0, 3, 4, 6, 7, 8 as frames and 1, 2, 5 by + 0x134. The two files differ
+ * only in width and height (atoms and sequence header compared), so the class follows the size.
+ * FIX CANDIDATE, NOT camera-tested: natplay bit 512 (needs 64): a record with 2304 x 1728, class 5 and + 0x138 = 0
+ * gets the four values of the 3328x2496 clip before the set-up reads it. No other record is touched. (The rate code
+ * fix of build fe40483d never acted and is gone.) (Bit 512 was the height fix of probe 14, which is gone: a 3328x2496 clip
  * that plays has register height 2160, so that height is not what stops the 2304x1728 clip. Bit 1024 is gone.) */
 #define NP_PL GA(0xf90,0x6b0)
 #define NP_PLW 0xe92d4070u
@@ -808,7 +812,8 @@ void np_pl(const u32 *ci)
     q = (u32 *)ci[0x13];
     if ((u32)q < 0x00100000u || (u32)q >= 0x30000000u || ((u32)q & 3)) return;
     if (!np_pn++) { for (u32 i = 0; i < 9; i++) np_pr[i] = q[0x47 + i]; np_pr[9] = ci[1]; }
-    if ((natplay & 512) && q[0x47] == (2304u | 1728u << 16) && (q[0x4a] == 2 || q[0x4a] == 4)) { q[0x4a] = 3; np_hx++; }
+    if ((natplay & 512) && q[0x47] == (2304u | 1728u << 16) && q[0x49] == 5 && !q[0x4e]) {
+        q[0x49] = 8; q[0x4b] = 1; q[0x4e] = 90000; q[0x4f] = (q[0x4f] & 0xffff0000u) | 3003u; np_hx++; }
 }
 void np_fmt(u32 *f, u32 lr, const u32 *sp)
 {

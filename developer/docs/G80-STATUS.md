@@ -1114,6 +1114,31 @@ Probe 16 + fix candidate (natplay 0 - 1023 again; NOT camera-tested):
 Bit 1024 and the `Q` line are gone. All words are compared with stock before the write and go back in recording live
 view. The picture in the file is not changed by any of this.
 
+**Native playback 17, 1 Jan (the clip's track record has another format class than a clip that plays; fix candidate
+built, NOT camera-tested).**
+
+Round of build `fe40483d` (natplay 704), logs and clip in `developer/out/clips_20261231/nt_round14/`: A = P1090664
+(3328x2496, plays), B = new 2304x1728 clip P1090669 (toast, no freeze). [camera]
+
+- `P` line = fix count (one digit), calls, then the record words. Fix count is 0 in both: the rate code (+ 0x128) is
+  3 in both clips, so the rate code fix never acted and the rate code is not the difference. [camera]
+- Track record, B against A: + 0x124 = 5 against 8, + 0x12c = 0 against 1, + 0x138 = 0 against 90000, + 0x13c
+  (16 bit) = 0 against 3003. [camera]
+- + 0x124 is a format class: the set-up (`0xf90318`, table `0x104da70`) takes classes 0, 3, 4, 6, 7, 8 as frames; for
+  1, 2, 5 the kind follows + 0x134 (0 here). [disasm] That is where B's two fields come from.
+- The two files were compared atom by atom (mvhd, tkhd, elst, mdhd, stsd, stts) and field by field in the sequence
+  header: apart from times and counts only width and height differ; `PANA` headers the same. [file] So the class
+  follows the picture size, and a file of 2304x1728 cannot carry another class by a field we write. The code that
+  picks the class is NOT found (no table with 3328 and 2496 in the player's code; `0xdb96b4` and `0xce186c` hold the
+  sizes for other uses).
+- `S` and `T`: both runs end with the close slots; B has about nine pictures per core before the close and no
+  error status from the stream stage. [camera]
+
+Fix candidate (NOT camera-tested): natplay bit 512 (needs 64) has a new meaning: in the hook on `0xf906b0` a track
+record with 2304 x 1728, class 5 and + 0x138 = 0 gets class 8, + 0x12c = 1, + 0x138 = 90000, + 0x13c = 3003 (the
+values of the 3328x2496 clip) before the set-up reads it. No other record is touched. Playback side only: a fix in
+the recording needs the code that picks the class.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
