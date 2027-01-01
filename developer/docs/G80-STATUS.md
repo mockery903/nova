@@ -2223,6 +2223,72 @@ The default build is byte-identical to the build without these changes (checked 
   - Owner set-up: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus lever AFC,
     AF Sensitivity 0, FHD 25p, Continuous AF on; NOVA menu > Focus > Guided face trigger = On, close the menu, record
     the four clips as the big words say.
+- 3 Jan, facetrig round 1 camera results (guided face trigger, four clips Off / On / Off / On) [log]:
+  - Nearer (lean in): forcing W+0x26 = W+0x16 + 1 started a search about 320-360 ms after the trigger, all in M+0 = 1,
+    in the right direction; the lens made 80 % of the move in 0.9-1.4 s, against about 3.5 s or never with the row Off.
+  - Farther (sit back): 0 of 5 forced tries started a search. The monitor clears W+0x26 at each pass because the
+    contrast stays above its lock level, while the camera's own M+0 = 1 drift already moves the lens far at about
+    200-250 units/s. Off takes about 2.5-3 s to 80 %; On was 0.5-1 s slower (the writes may disturb the drift, or noise).
+  - One nearer trigger lost 2.1 s of its window in the M+0 = 4 hold.
+  - False triggers came only from a d_ref taken during the first blurred refocus after the record start (blur shrinks d
+    by about 3 units at d about 37). None while sitting still in On clips.
+  - Settled (lens, d) pairs: d 33 -> 1170, d 48 -> about 1735-1764, d 55 -> about 1930: roughly lens = 3070 - 62700 / d,
+    with an offset per session (one clip: d 43 sharp at 1303). So the offset must come from the lens at each d_ref.
+- 4 Jan, Face trigger (test) v2, AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build
+  byte-identical, payload end 0x90fbb4).
+  - Correction [disassembly]: in M+0 = 1 the camera runs 0x16b05e -> 0x16ae1a -> monitor 0x16a76e (dispatch by M+0 at
+    0x16c676). 0x169bca, named in the 3 Jan entry, is the M+0 = 2 variant (via 0x16a422). Both apply the same
+    W+0x26 > W+0x16 test (0x16ac76 in 0x16a76e), so the nearer lever stands. 0x16a76e sorts the three wobble positions
+    W+0x2e / 0x30 / 0x32 with their contrasts (area record +0x4c..): r7 = contrast at the lowest position (far; larger =
+    nearer), r6 = at the highest. It counts W+0x26 up when all three contrasts are under the lock level or all three are
+    flat, and clears it otherwise (0x16a9c0..0x16a9f4). A visible slope, as in a sit-back drift, clears it: this
+    explains the failed farther tries.
+  - Farther lever [disassembly]: the directed path. If W+0x26 <= W+0x16 and the hold test does not apply (state 3:
+    W+0x20 >= W+0x10, W+0x26 = 0, M+0x1e | M+0x20 = 0), then when W+0x22 >= W+0x14 (0x16acba) the monitor returns 9 if
+    r7 > r6 or 8 if r6 > r7. There is no lock-level condition. 0x16b05e then sets the search direction S+2 = 0xff (far) or 1
+    (near) and starts the search (M+0 = 3). The same sign holds for DFD: at 0x27eab6 S+0x758 = 1 when the DFD position
+    is above the lens. The drift uses the same comparison: state 5 (r7 > r6) sets W+0x71 = 2 and the wobble step
+    W+0xe = -step (far), state 4 sets W+0x71 = 1 and +step (0x16b42a..0x16b43a, 0x16b380..0x16b3aa). NOVA writes
+    W+0x22 = W+0x14 + 2 only while W+0x71 == 2, so the forced search can only be the stock directed search toward far.
+    The camera counts W+0x22 up itself during a steady drift (to 18 on lean-ins) and fires the same path later.
+  - Safety of the lever: it runs in the same task as the monitor and after it (hook 0x275416 at the tail of 0x274cf6).
+    The write is one aligned RAM halfword, it takes a stock path, and the search still ends on contrast. The direction
+    comes from the camera's own contrast comparison, one pass after NOVA's read. 0x169b2a (a scene change test) can zero
+    W+0x22 in a pass: the next sample writes again. Confidence: high that the path and its direction are as read, medium
+    that the search takes the lens to the new focus (rc18log: stock directed searches on a still face travelled about
+    1000 units and came back).
+  - Not chosen for farther: a jump to a predicted lens position. S+0x754 (DFD target) and S+0x758 (DFD direction) are
+    written by 0x27e700 inside the pass that starts a full search (state 7), so a hook write comes too late, and the
+    search reads S+0x754 only while G+0x2a0 bit 2 is set (0x27db50). W+0xe / W+0x71 (wobble step and direction) and
+    W+0x74 (the position the wobble steers to when W+0x71 = 0, read at 0x16b38c against G+0x194) are further
+    candidates; they were not traced further. Command 0x1f (Rack focus) works only in MF.
+  - p1 (the jump model), logged only: at each trigger p1 = lens_ref + 62700 * (d - d_ref) / (d_ref * d), which is
+    lens = a - 62700 / d with a taken from lens_ref / d_ref. It is clamped to S+0x0c / S+0x0e and goes into the E record.
+    The log shows whether the lens settles near p1.
+  - M+0 = 4 (hold) runs 0x16c81c / 0x168cee, which do not run the monitor and do not use W+0x26 (they use M+0x1a..0x28).
+    Writes during the hold are neither counted nor cleared, so the 600 ms of a try count only M+0 = 1 time (as in v1).
+    At each M+0 = 1 sample the try ends if the median is back inside the band (ev 11). No lever to end the hold early
+    was found.
+  - Rule changes: d_ref needs the lens within 150 units of its anchor for 1 s in M+0 = 1 (0.5 s in M+0 = 4), because a
+    drift of 200-250 units/s passed the 0.5 s test. Before the first search that ends after the record start it needs
+    2 s. There are no triggers and no d_ref for 1 s after any search ends. The farther threshold is 12 % (at least 4
+    units); nearer stays 6 % (at least 3). d_ref also stores the lens (lens_ref).
+  - Row "Face trigger (test)" On: nearer forces W+0x26 as in v1; farther forces W+0x22 as above, both while M+0 = 1 and
+    the mode word is 0x2004, until the search starts, the try ends after 600 ms, or the median returns. Row Off: the
+    same rule is logged, nothing is written.
+  - Log AFLOG 14, header "AFLOG 14 facetrig2 clip n/4 trig <0/1> w14 <W+0x14> w16 <W+0x16> t .. bytes .. dropped ..".
+    F line (record 0xfa, 11 bytes): `F dt d dref w26 w20 w22 w71 M ev lens`. Changed from AFLOG 13: w16 is gone (it is in
+    the header), and w20 (W+0x20) and w71 (W+0x71, drift direction 1 near / 2 far) are new. New ev values: 10 = a search
+    ended, 11 = the median went back inside the band while forcing. ev 2 now means a farther trigger that forces
+    W+0x22. New E line (record 0xfb, 9 bytes) `E kind dref d lref p1 sdir`: kind 1 / 2 = a trigger nearer / farther,
+    with lens_ref and p1; kind 3 / 4 = a search starts (forced / the camera's own), where sdir = S+2 (1 near, -1 far,
+    0 none). Log buffer 0x5000 -> 0x4800 (a 25 s clip is about 8.3 KB).
+  - Guided test unchanged: four clips, 1 Off, 2 On, 3 Off, 4 On, with the same cues and big words.
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (byte-identical); AF_LOG release
+    0x917140 (limit 0x918000); test flavour 0x918b40 (limit 0x919000).
+  - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
+    focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
+    the menu, then record the four clips as the big words say.
 
 ## Known issues (open)
 

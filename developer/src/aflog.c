@@ -70,7 +70,7 @@ void big_say(const char *w, u32 bg)                                /* NOVA's tas
  *   g <frames> <ms>              frames not logged
  *   ! search start|stop ...      with dfd <areas with a DFD value> <min> <max> <S+0x754>, stop adds pos and target S+0x4a
  *   p <peak>:<state> x 49        R+6 / R+0 of the 7x7 areas at search stop */
-#define AFL_CAP 0x5000u                                            /* 3 Jan: 0x5200 -> 0x5000 for the face trigger test (a guided clip writes about 8 KB); 2 Jan: 0x5400 -> 0x5200 for big_say (face log: paced to fit 31 s of steps); before: 0x3c00 -> 0x5400 (the #7 code is out): about 40 s of recording at about 530 bytes a second (worst rc17log clips, AFLOG71 / 80); guided v3 clips are about 33 s (17.5 KB) */
+#define AFL_CAP 0x4800u                                            /* 4 Jan: 0x5000 -> 0x4800 for face trigger v2 (a 25 s guided clip: about 30 samples a second x 11 bytes = 8.3 KB); 3 Jan: 0x5200 -> 0x5000 for the face trigger test (a guided clip writes about 8 KB); 2 Jan: 0x5400 -> 0x5200 for big_say (face log: paced to fit 31 s of steps); before: 0x3c00 -> 0x5400 (the #7 code is out): about 40 s of recording at about 530 bytes a second (worst rc17log clips, AFLOG71 / 80); guided v3 clips are about 33 s (17.5 KB) */
 #define AFL_ROOM 480u
 #define AFL_W ((0x1dfd21u << 4) | 8)                               /* wobble work struct */
 #define AFL_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state */
@@ -146,70 +146,99 @@ static void afl_notes(void)
     for (int k = 0; k < 2; k++) if (afl_nt[k].pend && afl_len + AFL_ROOM + 16u <= AFL_CAP) {
         afl_nt[k].pend = 0; afl_cur = afl_len; afl_b(0xf8 + (u32)k); for (int i = 0; i < 12; i++) afl_b(afl_nt[k].d[i]); afl_len = afl_cur; }
 }
-/* ---- FACE TRIGGER (test), 3 Jan 2027: stage B of docs/AF-FACE-DISTANCE.md. NOT camera-tested. Lens task (afl_frame),
- * while recording, one sample a lens frame but at most one per 28 ms (30 a second at 60 AF frames, 25 at 50): eye
- * distance d = |A.x - B.x| of the eye record FT_REC (six u32: 1, A.x, A.y, B.x, B.y, 1 on a ~256 grid; FFFFFFFF = no
- * face; d < 10 = one eye = no sample). A dropout keeps the state, 1 s without a face resets it.
- * d_ref = mean of the raw d while AF is settled: M+0 is 1 or 4 and the lens within FT_BAND of its anchor for 0.5 s (at
- * least 8 samples), 1 s after the last trigger. Any search (M+0 == 3, ours or the camera's) drops d_ref.
+/* ---- FACE TRIGGER (test) v2, 4 Jan 2027: stage B of docs/AF-FACE-DISTANCE.md. NOT camera-tested. v1 (3 Jan) round
+ * [log]: nearer (W+0x26 forced) started a search 320-360 ms after the trigger, lens 80 % of the move in 0.9-1.4 s (Off:
+ * about 3.5 s or never); farther: 0 of 5 forced tries started a search (the monitor clears W+0x26 while the contrast has
+ * a slope, and the camera's own drift already moved the lens far at about 200-250 units/s); false triggers only came
+ * from a d_ref taken during the first blurred refocus after the record start.
+ * Lens task (afl_frame), while recording, one sample a lens frame but at most one per 28 ms (30 a second at 60 AF frames,
+ * 25 at 50): eye distance d = |A.x - B.x| of the eye record FT_REC (six u32: 1, A.x, A.y, B.x, B.y, 1 on a ~256 grid;
+ * FFFFFFFF = no face; d < 10 = one eye = no sample). A dropout keeps the state, 1 s without a face resets it.
+ * d_ref = mean of the raw d while AF is settled: M+0 1 or 4 and the lens within FT_BAND of its anchor for 1 s (0.5 s
+ * in M+0 == 4), at least 8 samples; before the first search that ends after the record start: 2 s; not within 1 s of the
+ * last trigger or of the end of any search (M+0 == 3). Any search drops d_ref. d_ref also stores the lens (lens_ref).
  * Trigger: the median of the last 3 samples FT_N times in a row 6 % (at least 3 units) or more above d_ref = nearer,
- * or 9 % (at least 4) or more below = farther (Canon's 1.5x for a turning head); at d 35 that is 3 / 4 units against a still-face
- * sd of about 1. With row Face trigger (test) On (and focus not MF) the video monitor's low-contrast count W+0x26 is then
- * set to W+0x16 + 1 at each sample while M+0 == 1 and the mode word is 0x2004, until the search starts; 600 ms of
- * monitor time (M+0 == 1) without a search = a failed try, d_ref stays, a new try after 1 s, d_ref again after 3 tries.
- * Lever (disassembly): the monitor 0x169bca runs in 0x274cf6 (via 0x16c2a8 / 0x16a422 / 0x16a124), the function whose
- * tail call 0x275416 is the Rack focus hook: same task, before this code, so no race. It adds 1 to W+0x26 when the
- * contrast is under its lock level and zeroes it when not (0x169dc8 / 0x169dd0), then starts the full search (area state
- * 7) when W+0x26 > W+0x16 (0x169f48): the forced value starts a search at the next low-contrast monitor pass; a sharp
- * pass clears it. Direction stays the camera's.
- * Record 0xfa dt d d_ref W+0x26 W+0x16 W+0x22 (M+0 | ev << 4) lens(u16); d = raw (0 = no face), W+0x26 read before
- * NOVA's write (0 = cleared by the monitor, 1 = lost to its reset at 0x169dba (W+0x2b != W+0x2c, meaning unproven) and
- * counted once, W16+1 = monitor not run since, W16+2 = counted); ev 1 / 2 trigger nearer /
- * farther (forced), 7 / 8 the same with the row Off (logged only), 3 search started while forcing, 4 no search in 600 ms,
- * 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref. */
+ * 12 % (at least 4) or more below = farther. Each trigger logs p1 = lens_ref + FT_B * (d - d_ref) / (d_ref * d)
+ * (lens = a - FT_B / d, a from lens_ref / d_ref; clamped to S+0x0c / S+0x0e), the model check for a later jump.
+ * With row Face trigger (test) On (and focus not MF), while M+0 == 1 and the mode word is 0x2004, at each sample until
+ * the search starts (a try ends after 600 ms of M+0 == 1, or when the median is back inside the band):
+ *   nearer:  W+0x26 = W+0x16 + 1 (kept from v1);
+ *   farther: W+0x22 = W+0x14 + 2, only while the drift goes far (W+0x71 == 2).
+ * Levers (disassembly): M+0 == 1 runs 0x16b05e -> 0x16ae1a -> monitor 0x16a76e (0x169bca is the M+0 == 2 variant,
+ * via 0x16a422). Call chain up to 0x274cf6, whose tail call 0x275416 is this hook: same task, after the monitor, so no
+ * race. The monitor sorts the three wobble positions W+0x2e / 0x30 / 0x32 with their contrasts (area record +0x4c..):
+ * r7 = contrast at the lowest position (far: larger = nearer), r6 = at the highest. It counts W+0x26 up when all three
+ * are under the lock level or flat, else clears it (0x16a9c0..0x16a9f4), and returns 7 (full search, direction from DFD
+ * 0x27e700, usually none in video) when W+0x26 > W+0x16 (0x16ac76). Else, unless state 3 (hold: W+0x20 >= W+0x10,
+ * W+0x26 == 0, M+0x1e | M+0x20 == 0), when W+0x22 >= W+0x14 (0x16acba) it returns 9 if r7 > r6, 8 if r6 > r7: 0x16b05e
+ * sets the search direction S+2 = 0xff (far) / 1 (near) and starts the search (M+0 = 3). No lock-level condition. The
+ * drift uses the same comparison: state 5 (r7 > r6) sets W+0x71 = 2 and the wobble step W+0xe = -step (far), state 4
+ * W+0x71 = 1, +step (0x16b42a..0x16b43a, 0x16b380..0x16b3aa). So with W+0x71 == 2 a forced W+0x22 gives the stock
+ * directed search toward far; the camera counts W+0x22 up itself during a steady drift (to 18 on lean-ins) and fires
+ * the same path later. M+0 == 4 (hold) runs 0x16c81c, which does not run the monitor: writes there are neither counted
+ * nor cleared, so a try's 600 ms count only M+0 == 1 time. 0x169b2a (scene change) can zero W+0x22 in a pass: retried.
+ * Record 0xfa dt d d_ref W+0x26 W+0x20 W+0x22 W+0x71 (M+0 | ev << 4) lens(u16); d raw (0 = no face), W+0x26 / W+0x22 read
+ * before NOVA's write. ev 1 / 2 trigger nearer / farther (forcing), 7 / 8 the same with the row Off (logged only), 3 a
+ * search started while forcing, 4 no search in 600 ms, 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref,
+ * 10 a search ended, 11 the median went back inside the band while forcing (try ended).
+ * Record 0xfb kind d_ref d lens_ref(u16) p1(u16) S+2: kind 1 / 2 trigger nearer / farther, 3 / 4 a search starts
+ * (forced / the camera's own; S+2 = its direction: 1 near, -1 far, 0 none). */
 #define FT_REC  (0x1d993bu << 4)                                   /* eye points (face log round, rc23log) */
 #define FT_LENS (RK_G + 0x192u)                                    /* 0x20bad4e: lens position under AF (23 Dec) */
 #define FT_AREA (AFL_W - 0x88)                                     /* mode word 0x1dfd190: 0x2004 = video AF while recording */
 #define FT_N    3
 #define FT_BAND 150                                                /* lens units: wobble (about 100 peak to peak) is still "settled" */
+#define FT_B    62700                                              /* facetrig round 1: settled lens ~ a - 62700 / d (d 33 -> 1170, 48 -> ~1750, 55 -> ~1930) */
 int ft_on;                                                         /* row Face trigger (test): 0 Off / 1 On (Off at power-on) */
 static volatile u8 ft_run;                                         /* guided test runs: the normal frame logger is off */
-static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt; static signed char ft_k; static u16 ft_anc, ft_sum; static u32 ft_st, ft_lw, ft_seen, ft_tr, ft_at;
+static u8 ft_m[3], ft_mi, ft_n, ft_ref, ft_force, ft_try, ft_cnt, ft_ok0, ft_pms; static signed char ft_k; static u16 ft_anc, ft_sum, ft_lref; static u32 ft_st, ft_lw, ft_seen, ft_tr, ft_at;
 static int ft_med(void) { int a = ft_m[0], b = ft_m[1], c = ft_m[2], lo = a < b ? a : b, hi = a < b ? b : a; return hi < c ? hi : lo > c ? lo : c; }
 static void ft_frame(u32 now)                                      /* lens task, every frame */
 {
-    if (!p_recording()) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_force = 0; ft_try = 0; ft_at = now; ft_cnt = 0; ft_sum = 0; return; }
+    if (!p_recording()) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_force = 0; ft_try = 0; ft_at = now; ft_cnt = 0; ft_sum = 0; ft_ok0 = 0; ft_pms = 0; return; }
     if (now - ft_st < 28u) return;
     ft_st = now;
-    u32 ax = R32(FT_REC + 4), bx = R32(FT_REC + 12), w26 = R16(AFL_W + 0x26); int d = (int)(ax > bx ? ax - bx : bx - ax), ok = ax < 1024u && bx < 1024u && d >= 10;
-    int ms = R8(AFL_M), lens = R16(FT_LENS), w16 = R16(AFL_W + 0x16), ev = 0, dl = lens - ft_anc;
+    u32 ax = R32(FT_REC + 4), bx = R32(FT_REC + 12), w26 = R16(AFL_W + 0x26), w22 = R16(AFL_W + 0x22), w14 = R16(AFL_W + 0x14); int d = (int)(ax > bx ? ax - bx : bx - ax), ok = ax < 1024u && bx < 1024u && d >= 10;
+    int ms = R8(AFL_M), lens = R16(FT_LENS), w16 = R16(AFL_W + 0x16), w71 = R8(AFL_W + 0x71), ev = 0, dl = lens - ft_anc, ek = 0, p1 = 0, s = 0;
     if (dl < 0) dl = -dl;
     if ((ms != 1 && ms != 4) || dl > FT_BAND) { ft_anc = (u16)lens; ft_at = now; ft_cnt = 0; ft_sum = 0; }
     if (ok) { ft_seen = now; ft_m[ft_mi] = (u8)(d > 255 ? 255 : d); ft_mi = ft_mi >= 2 ? 0 : ft_mi + 1; if (ft_n < 3) ft_n++; }
     else if (now - ft_seen > 1000u && (ft_ref || ft_n)) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; ev = 6; }
-    if (ms == 3) { if (ft_force) ev = 3; else if (ft_ref) ev = 9; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; }
+    if (ft_ref && ft_n == 3) { int df = ft_med() - ft_ref, tn = ft_ref * 6 / 100, tf = ft_ref * 12 / 100;
+        if (tn < 3) tn = 3; if (tf < 4) tf = 4;
+        s = df >= tn ? 1 : df <= -tf ? -1 : 0; }
+    if (ms == 3) { if (ft_pms != 3) ek = ft_force ? 3 : 4;
+        if (ft_force) ev = 3; else if (ft_ref) ev = 9; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; }
+    else if (ft_pms == 3) { ev = 10; ft_ok0 = 1; ft_tr = now; }  /* a search ended: no trigger, no d_ref for 1 s */
     else if (ft_force) {
         if (!ft_on) ft_force = 0;
-        else if (ms != 1) ft_tr = now;                             /* 600 ms of monitor time (a hold M+0 == 4 can last 2-4 s) */
-        else if (now - ft_tr > 600u) { ft_force = 0; ev = 4; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } }
-        else if (R16(FT_AREA) == 0x2004 && w16 && w16 < 250 && w26 <= (u32)w16) R16(AFL_W + 0x26) = (u16)(w16 + 1);
+        else if (ms != 1) ft_tr = now;                             /* M+0 == 4 (hold, 2-4 s): the monitor does not run */
+        else if (now - ft_tr > 600u || s != (ft_force == 1 ? 1 : -1)) { ev = now - ft_tr > 600u ? 4 : 11; ft_force = 0;
+            if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } }
+        else if (R16(FT_AREA) == 0x2004) {
+            if (ft_force == 1) { if (w16 && w16 < 250 && w26 <= (u32)w16) R16(AFL_W + 0x26) = (u16)(w16 + 1); }
+            else if (w71 == 2 && w14 && w14 < 250u && w22 <= w14) R16(AFL_W + 0x22) = (u16)(w14 + 2); }
     } else if (ok && ft_n == 3 && now - ft_tr >= 1000u) {
         if (!ft_ref) { if (ft_cnt < 200) { ft_cnt++; ft_sum = (u16)(ft_sum + d); }
-            if (now - ft_at >= 500u && ft_cnt >= 8) { ft_ref = (u8)((ft_sum + ft_cnt / 2) / ft_cnt); ev = 5; ft_cnt = 0; ft_sum = 0; } }
-        else { int df = ft_med() - ft_ref, tn = ft_ref * 6 / 100, tf = ft_ref * 9 / 100, s;
-            if (tn < 3) tn = 3; if (tf < 4) tf = 4;
-            s = df >= tn ? 1 : df <= -tf ? -1 : 0;
+            if (ft_cnt >= 8 && now - ft_at >= (!ft_ok0 ? 2000u : ms == 4 ? 500u : 1000u)) {
+                ft_ref = (u8)((ft_sum + ft_cnt / 2) / ft_cnt); ft_lref = (u16)lens; ev = 5; ft_cnt = 0; ft_sum = 0; } }
+        else {
             ft_k = (signed char)(!s ? 0 : (s > 0) == (ft_k > 0) && ft_k ? ft_k + s : s);
-            if (ft_k >= FT_N || ft_k <= -FT_N) { ev = ft_k > 0 ? 1 : 2; ft_k = 0; ft_tr = now;
-                if (ft_on && R8(RK_MODE) != 3) ft_force = 1; else { ev += 6; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } } } }
+            if (ft_k >= FT_N || ft_k <= -FT_N) { int dm = ft_med(), l0 = R16(RK_S + 0x0c), l1 = R16(RK_S + 0x0e), t;
+                ev = ek = ft_k > 0 ? 1 : 2; ft_k = 0; ft_tr = now;
+                p1 = ft_lref + FT_B * (dm - ft_ref) / (ft_ref * dm);
+                if (l0 > l1) { t = l0; l0 = l1; l1 = t; } if (p1 < l0) p1 = l0; if (p1 > l1) p1 = l1;
+                if (ft_on && R8(RK_MODE) != 3) ft_force = (u8)ev; else { ev += 6; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } } } }
     }
+    ft_pms = (u8)ms;
     if (!ft_run && !ft_on) return;                                 /* logged in the guided test and with the row On */
     if (afl_busy || afl_len + AFL_ROOM > AFL_CAP) { if (!afl_busy) afl_full = 1; afl_drop++; return; }
     afl_notes();
-    u32 dt = now - ft_lw, w22 = R16(AFL_W + 0x22); ft_lw = now; afl_cur = afl_len;
+    u32 dt = now - ft_lw, w20 = R16(AFL_W + 0x20); ft_lw = now; afl_cur = afl_len;
     if (afl_tneed || dt > 255u) { afl_tneed = 0; afl_b(0xf5); afl_h(now); afl_h(now >> 16); dt = 0; }
-    afl_b(0xfa); afl_b(dt); afl_b(ok ? (u32)(d > 255 ? 255 : d) : 0); afl_b(ft_ref); afl_b(w26 > 255 ? 255 : w26); afl_b(w16 > 255 ? 255 : (u32)w16);
-    afl_b(w22 > 255 ? 255 : w22); afl_b((u32)(ms & 15) | (u32)ev << 4); afl_h((u32)lens);
+    afl_b(0xfa); afl_b(dt); afl_b(ok ? (u32)(d > 255 ? 255 : d) : 0); afl_b(ft_ref); afl_b(w26 > 255 ? 255 : w26); afl_b(w20 > 255 ? 255 : w20);
+    afl_b(w22 > 255 ? 255 : w22); afl_b((u32)w71); afl_b((u32)(ms & 15) | (u32)ev << 4); afl_h((u32)lens);
+    if (ek) { afl_b(0xfb); afl_b((u32)ek); afl_b(ft_ref); afl_b(ft_n == 3 ? (u32)ft_med() : 0); afl_h(ft_lref); afl_h((u32)p1); afl_b(R8(RK_S + 2)); }
     afl_len = afl_cur; afl_last = now;
 }
 void afl_frame(void)                                              /* lens task, every frame (feat.c rack_lens_tick) */
@@ -272,8 +301,8 @@ static int afl_write(const char *path, u32 len, u32 now)
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 13 facetrig clip"); afl_d(ftg_st >= 2 && ftg_st < 6 ? ftg_clip + 1 : 0); afl_s("/4 trig"); afl_d(ft_on); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# F dt d dref w26 w16 w22 M ev lens; G cue clip ms (see G80-STATUS)"); afl_eol();
+    afl_s("AFLOG 14 facetrig2 clip"); afl_d(ftg_st >= 2 && ftg_st < 6 ? ftg_clip + 1 : 0); afl_s("/4 trig"); afl_d(ft_on); afl_s(" w14"); afl_d(R16(AFL_W + 0x14)); afl_s(" w16"); afl_d(R16(AFL_W + 0x16)); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("# F dt d dref w26 w20 w22 w71 M ev lens; E kind dref d lref p1 sdir; G cue clip ms (see G80-STATUS)"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -300,7 +329,8 @@ static int afl_write(const char *path, u32 len, u32 now)
                                   *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 1]); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 4] | b[i + 5] << 8);
                                   *afl_p++ = ':'; afl_x(b[i + 6] | b[i + 7] << 8 | b[i + 8] << 16 | (u32)b[i + 9] << 24, 8); *afl_p++ = ':'; afl_p += fmt_int(afl_p, b[i + 10] | b[i + 11] << 8);
                                   if (afl_p - nova_scratch > NOVA_SCRATCH - 512) afl_fl(); } }
-        else if (t == 0xfa) { afl_s("F"); for (int k = 0; k < 6; k++) afl_d(b[i + k]); afl_d(b[i + 6] & 15); afl_d(b[i + 6] >> 4); afl_d(b[i + 7] | b[i + 8] << 8); i += 9; }   /* face trigger sample */
+        else if (t == 0xfa) { afl_s("F"); for (int k = 0; k < 7; k++) afl_d(b[i + k]); afl_d(b[i + 7] & 15); afl_d(b[i + 7] >> 4); afl_d(b[i + 8] | b[i + 9] << 8); i += 10; }   /* face trigger sample */
+        else if (t == 0xfb) { afl_s("E"); for (int k = 0; k < 3; k++) afl_d(b[i + k]); afl_d(b[i + 3] | b[i + 4] << 8); afl_d(b[i + 5] | b[i + 6] << 8); afl_d((signed char)b[i + 7]); i += 8; }   /* face trigger event */
         else if (t == 0xf8) { afl_s("G"); afl_d(b[i]); afl_d(b[i + 1]); afl_d((int)(b[i + 2] | b[i + 3] << 8 | b[i + 4] << 16 | (u32)b[i + 5] << 24)); i += 12; }
         else if (t == 0xf9) { afl_s("T"); for (int k = 0; k < 12; k++) afl_d(b[i + k]); i += 12; }
         else if (t == 0xf6) { afl_s("k"); afl_d(b[i]); afl_d(b[i + 1] | b[i + 2] << 8); afl_d(b[i + 3] | b[i + 4] << 8); i += 5; }
