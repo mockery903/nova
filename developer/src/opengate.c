@@ -731,6 +731,8 @@ static void np_tasks(int ent, int snap)
 u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
 static u32 np_rv[NP_VN], np_re[NP_VN], np_lr[NP_VN], np_sn; static u8 np_sq[64];
 #define NP_TR 6
+#define NP_KW 14
+static u32 np_ks[2][NP_KW], np_kn;          /* code addresses on the stack at the first and the last call of close slot 11 */
 static u32 np_pr[12], np_pn, np_hx, np_tr[2][NP_TR][4], np_tn[2], np_a20[2];
 extern int natplay;
 void np_unit(u32 slot, const u32 *a, u32 self, u32 lr)
@@ -738,6 +740,10 @@ void np_unit(u32 slot, const u32 *a, u32 self, u32 lr)
     u32 c = *(const volatile u32 *)(self + 0x30) ? 1 : 0;
     if (!np_vc[slot]++) np_lr[slot] = lr;
     if (slot == 20) np_a20[c] = (u32)a;
+    if (slot == 11 && !c) { const u32 *sp = (const u32 *)__builtin_frame_address(0); u32 *e = np_ks[np_kn++ ? 1 : 0], k = 0;
+        for (u32 i = 0; i < NP_KW; i++) e[i] = 0;
+        for (u32 i = 0; i < 200 && k < NP_KW; i++) { u32 v = sp[i];
+            if ((v >= 0xd20000u && v < 0x1030000u && !(v & 3)) || (v >= 0x20000u && v < 0x822000u && (v & 1))) { if (!k || e[k - 1] != v) e[k++] = v; } } }
 }
 void np_ret(u32 slot, u32 r, u32 self)
 {
@@ -790,7 +796,11 @@ void np_ret(u32 slot, u32 r, u32 self)
 #define NP_FT GA(0xe7e,0x2a4)
 #define NP_FTW 0x13a07001u
 static u32 np_fc[4], np_fn, np_fx; extern int natplay;
-/* Probe 16. The player's clip set-up 0xf906b0 (this, out, clip; one caller, 0xf91350) reads the clip's track record
+/* Probe 17 (backwards from the toast): at the first and at the last call of close slot 11 on core 0 the code addresses
+ * found on the caller's stack (200 words up, ARM addresses of postboot2 and Thumb addresses of the program) are kept,
+ * lines "K" in the NE file (count of closes, 14 addresses, innermost first). Line "E" = count and first four reports of
+ * the hooks of natplay bit 8 (decode filter error report: error, source line; decode mode failed open: bit 31 set).
+ * Probe 16. The player's clip set-up 0xf906b0 (this, out, clip; one caller, 0xf91350) reads the clip's track record
  * (clip + 0x4c): + 0x11c width, + 0x11e height (16 bit), + 0x124, + 0x128 frame rate code (0 23.98, 1 24, 2 50 two
  * fields, 3 29.97, 4 59.94 two fields, 5 25; table 0x104da60 says which are frames). With natplay bit 64 its first
  * word (push {r4, r5, r6, lr}) goes to np_plh: the first call's record words + 0x11c .. + 0x13c and the clip's word
@@ -855,7 +865,7 @@ static void np_vhook(int on)
         if (p_peek32(NP_VT) != GA(0xefb,0x9c0) || p_peek32(NP_VT + 40) != GA(0xefa,0x4b4) || p_peek32(NP_VT + 88) != GA(0xef7,0x7d4)) return;   /* slots 0, 10, 22: the 1.6 table */
         for (i = NP_V0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < GA(0xef7,0x000) || v >= GA(0xefc,0x000)) return; }
         for (i = 0; i < NP_VN; i++) { np_vc[i] = np_rv[i] = np_re[i] = np_lr[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
-        np_sn = 0; np_fn = 0; np_fx = 0; np_hx = 0; np_pn = 0; np_a20[0] = np_a20[1] = 0; np_tn[0] = np_tn[1] = 0;
+        np_sn = 0; np_fn = 0; np_fx = 0; np_hx = 0; np_pn = 0; np_kn = 0; np_a20[0] = np_a20[1] = 0; np_tn[0] = np_tn[1] = 0;
         { u8 b[4] = { (u8)pq, (u8)(pq >> 8), (u8)(pq >> 16), (u8)(pq >> 24) }; p_code_patch(NP_PL, b, 4); }
         { u8 b[4] = { (u8)fq, (u8)(fq >> 8), (u8)(fq >> 16), (u8)(fq >> 24) }; p_code_patch(NP_FM, b, 4); }
         if (natplay & 256) { static const u8 b[4] = { 0x00, 0x70, 0xa0, 0xe3 }; p_code_patch(NP_FT, b, 4); }
@@ -886,6 +896,8 @@ static void np_vlog(int ent, int snap)
     for (u32 c = 0; c < 2; c++) { u32 k = np_tn[c] < NP_TR ? np_tn[c] : NP_TR, o = np_tn[c] - k;
         for (u32 i = 0; i < k; i++) { const u32 *e = np_tr[c][(o + i) % NP_TR]; *p++ = 'T'; *p++ = (char)('0' + c); *p++ = ' '; p = np_hex(p, o + i, 3);
             for (u32 j = 0; j < 4; j++) { *p++ = ' '; p = np_hex(p, e[j], 8); } *p++ = '\n'; } }
+    for (u32 c = 0; c < 2 && c < np_kn; c++) { *p++ = 'K'; p = np_hex(p, np_kn, 2); for (u32 i = 0; i < NP_KW; i++) { *p++ = ' '; p = np_hex(p, np_ks[c][i], 7); } *p++ = '\n'; }
+    { u32 n = np_en; *p++ = 'E'; p = np_hex(p, n, 4); for (u32 i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = np_hex(p, np_e[i][0], 8); *p++ = ':'; p = np_hex(p, np_e[i][1], 8); } *p++ = '\n'; }
     if (np_fn) { *p++ = 'F'; p = np_hex(p, np_fx, 1); for (u32 k = 0; k < 4; k++) { *p++ = ' '; p = np_hex(p, np_fc[k], 8); } *p++ = '\n'; }
     fn[4] = 'E'; p_file_write(fn, nova_scratch, (u32)(p - nova_scratch)); fn[4] = 'C';
 }

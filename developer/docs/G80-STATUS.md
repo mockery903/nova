@@ -1139,6 +1139,28 @@ record with 2304 x 1728, class 5 and + 0x138 = 0 gets class 8, + 0x12c = 1, + 0x
 values of the 3328x2496 clip) before the set-up reads it. No other record is touched. Playback side only: a fix in
 the recording needs the code that picks the class.
 
+**Native playback 18, 1 Jan (class fix acts and the two fields are gone at the source, toast stays; probe from the
+close backwards built, NOT camera-tested).**
+
+Round of build `dbcb8f7a` (natplay 704), `developer/out/clips_20261231/nt_round15/`: two 2304x1728 clips, no entry
+with a clip that plays. Fix count 1 (class 5 -> 8 and the time values set), the first format now comes with scan
+`0x100001` and bit 128 has nothing to do. The decoder runs frames, the stream results are normal, and the player
+still closes after 2 - 9 pictures with the toast. [camera] So the format class was one real difference and not the
+last one. The toast text is in the OSD resource (`osdover`, UTF-16 at `0x48ca30`); its message number and the code
+that raises it are NOT found.
+
+Note from playback 2: the value 5 in the track record is the "unknown size" answer of the size code `0xd5add4`
+(natplay bit 1 makes 2304x1728 answer there as 3328x2496; bits 2 and 4 do the same in `0xecd6a0` and `0xecea1c`).
+Those bits were only tried while the clip still got the two-field decoder class; they are a second way to the same
+record values, at the place that makes them, and are open for a round of their own.
+
+Probe 17 (natplay bit 64, NOT camera-tested): at the first and at the last call of the close slot 11 on core 0 the
+code addresses on the caller's stack are kept (200 words up; 14 addresses, innermost first), lines `K` in the NE file
+with the count of closes. Line `E` = count and first four reports of the natplay bit 8 hooks (decode filter error
+report `0xe7b13c`: error, source line; failed open of the decode mode `0xdfd9dc`: bit 31 set), so bit 8 no longer
+needs the card log of bit 16. A clip that plays also closes and opens the decoder several times, so the round needs
+one entry with such a clip to compare the chains.
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
