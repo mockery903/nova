@@ -2144,6 +2144,35 @@ The default build is byte-identical to the build without these changes (checked 
   LEAN IN / SIT BACK / LEAN IN / TURN HEAD / COVER FACE on blue / yellow / blue / yellow / magenta / white, SAVING on red,
   DONE on green; the chip toasts stay. Log buffer 0x5400 -> 0x5200 to make room (a face probe run writes about
   19.9 KB). Sizes (agent worktree tree, size check only): AF_LOG release 0x917740, test flavour 0x918f40 (limit 0x919000).
+- 2 Jan, Face log (test), AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build unchanged,
+  payload end 0x90fbb4). Step 2 of docs/AF-FACE-DISTANCE.md after the Face probe snapshot round. Snapshot findings [RAM]:
+  best face box lead = u16 corner box x0 y0 x1 y1 at 0x1da29e4 (FFFF = none; square; about 256 x 192 scale; centre
+  moves with a head turn; size did not clearly follow distance); 0x1da29ec holds a pointer (seen 0x030f4c28) to an
+  object with a u16 count at +0, flags at +8 and 188-byte entries from +0x10 (s16 +0 = -1 when free, s16 +2 id / link),
+  probably a tracking / face list; weaker lead u32 fields 0x1d993b0..0x1d993c8. AF area records do not follow the face.
+  A hand over the mouth does not lose the face.
+  - Row "Face log (test)" Off / On replaces "Face probe (test)" (Off at every power-on; reads only). The snapshot code
+    (FPRB files, about 6.9 s a write) is gone; tools/af/fprobe_diff.py stays for the old files.
+  - With the menu closed, no recording: ten steps in big letters on the colour band, each with a toast (30 characters
+    at most): SIT STILL 4 s (blue), LEAN SLOW 4 s (yellow), BACK SLOW 4 s (blue), LEAN FAST 3 s (yellow), BACK FAST 3 s
+    (blue), SLIDE LEFT 3 s (magenta), SLIDE RIGHT 3 s (magenta), LEAVE SEAT 4 s (white, face out of frame), RETURN 3 s
+    (blue), then SAVING (red) until the AF log file is written and DONE (green) until 20 s are over; the row goes Off.
+    Letter W added to the big font. A recording stops the log ("Face log stopped: recording").
+  - Samples during steps 1..9 (31 s): the lens task takes at most one every 30 ms (30 a second); if it does not call
+    for 150 ms, NOVA's task samples instead (S line sampler 2). A pacing rule keeps the buffer use at or below
+    (0x5200 - 1024) x elapsed / 31 s, about 644 bytes a second, so a busy scene lowers the rate instead of cutting the
+    last steps. A sample = 46 halfwords: box 0x1da29e4 (4), pointer 0x1da29ec lo / hi + object count +0 + flags +8
+    lo / hi (5; the object is read only when the pointer is 4-aligned in 0x01000000..0x03ff0000, else 0), entries 0..2
+    first 16 bytes (3 x 8), 0x1d993b0..0x1d993c7 (12), lens 0x20bad4e (1). Only changed halfwords are stored (record
+    0xfc dt groupmask {halfwordmask values}); a step starts with an 0xfd marker (step, sampler, tick) and a whole
+    sample; an unchanged sample is stored after 200 ms.
+  - Log AFLOG 12 ("AFLOG 12 facelog ..."): S <step> <sampler> <ms> lines and L <dt> lines with all 46 halfwords in hex,
+    groups split by "|": x0 y0 x1 y1 | ptr lo, ptr hi, count, flags lo, flags hi | entry 0 | entry 1 | entry 2 |
+    0x1d993b0..bb | 0x1d993bc..c7 | lens.
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (unchanged); AF_LOG release 0x917940
+    (limit 0x918000); test flavour 0x918f40 (limit 0x919000).
+  - Owner set-up: camera on a tripod, screen facing the owner, AF mode Face/Eye Detection, photo live view, sit about
+    60 cm away; NOVA menu > Focus > Face log (test) = On, close the menu, follow the big words.
 
 ## Known issues (open)
 
