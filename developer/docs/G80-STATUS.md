@@ -578,6 +578,45 @@ stride is the remaining item: read the buffer descriptor the encoder filter gets
 +0x40 and its stride field). If it still hangs with no report in the log, hook the return of `0xdbae7c` (caller
 `0xeb7a64`) and the engine job's result instead of `0xeb2674`.
 
+**Native recording + playback: what we learned (for other devs, 1 Jan).** Summary of "Native playback 2" to "21",
+"SOLVED" and "true 1:1" below; those sections hold the evidence.
+
+Chain of causes, in the order the player meets them:
+
+1. The recorder and player know a picture size by a code (`0xd5add4`). 2304x1728 and 2296x1722 have none (code 5).
+2. The player's track record of such a clip gets format class 5 with no time values. Class 5 decodes as two fields:
+   the decoder waits for a second field and the camera freezes.
+3. With class 8 (frames) the decode filter's time check reports `0xab010003` (source lines 0x6ed and 0x2072) and the
+   camera shows "This motion image cannot be played". The frame duration `this + 0x15c` came from rate 2997 (3003)
+   while the pictures carry the file's own times (24p: 3750).
+4. With the frame duration equal to the clip's picture step the clip plays.
+5. True 1:1 (2296x1722) is a 2304x1728 macroblock frame with the SPS cropping 8 columns and 6 rows. The player must
+   get the coded size 2304x1728, otherwise the second decoder core's half lands at row 861 instead of 864.
+
+Hooks (firmware 1.6 words only; stock words checked first, in only while in playback, restored on leaving):
+
+| Address | Role | Change for a Native clip |
+|---|---|---|
+| `0xf906b0` | player clip set-up | class 5 -> 8, + 0x12c 1, + 0x138 90000, + 0x13c 3003; size 2296x1722 -> 2304x1728 |
+| `0xe7e180` | decode filter format set-up | scan -> frames; rate 2997 -> 9000000 / picture step; size 2296x1722 -> 2304x1728 |
+| `0xe811f4` | decode filter time check | picture step = half the first picture's time, written to `this + 0x15c` |
+
+Practical pitfalls:
+
+- The G80 hides every clip copied from a PC. Test only with clips the camera recorded.
+- NOVA's playable mark (PANA box +8 `91 07` -> `48 00`) is written 2 s or more after the recording stops, while the
+  camera stays on the recording screen. Leaving that screen earlier leaves the clip unmarked, and it shows the toast.
+  Wait 10 s before a test.
+- Reading codec registers from NOVA crashed playback for every clip (natplay 16). Log only memory the firmware hands
+  to a hook.
+- A NOVA.CFG value outside a key's range falls back to the key's default without a message. Check the range in
+  `feat.c` before a round.
+- The camera closes and reopens its decoders several times even for a clip that plays. Log a playable control clip
+  in the same power-on and compare.
+- A log write right at playback start can collide with opening the clip. The first write waits 4 s to 5 s.
+- Moire on fine lines in Full Sensor clips comes from the sensor's 2x2 binning without an optical low-pass filter. The
+  encoder and the 1:1 recording do not add it.
+
 **Native playback, 31 Dec (camera finding + desk study; cause NOT found).** The camera's own playback freezes (battery
 pull) as soon as it shows a 2304x1728 clip (P1090512 / P1090513); 3328x2496 and 3504x2336 open gate clips play. [camera]
 
@@ -1245,8 +1284,15 @@ Build `f09535285b4eb1d086ccc9a0c9206862086c0742976b4016fac6ca4ad934b0bb` (`devel
   frame duration 0xea6).
 - Default build unchanged: `c541027097a50682700817b828c490b6e81a73f8973d50dc77b92fd284b23ca1`.
 
-**Native playback: SOLVED for 24p (1 Jan, owner's camera: the 2304x1728 clip plays to the end, speed right, no
-stutter).** Round of probe build `f0953528` (natplay 2776), `developer/out/clips_20261231/nt_round19/`, clip
+**Native playback: SOLVED for 2304x1728 at 24p / 25p / 30p and true 1:1 at 24p / 25p; true 1:1 30p open (1 Jan,
+owner's camera).** Camera state, `NATIVE_PROBE` test builds only:
+
+| Native form | 24p | 25p | 30p |
+|---|---|---|---|
+| 2304x1728 (`nat 47`, tag N2f; 0.35 % enlarged) | records, plays (P1090675, natfix1) | records, plays (P1090676, natfix1) | records, plays (P1090677, natfix1) |
+| true 1:1 2296x1722 (`nat 987`, tag N3db) | records, plays (P1090679, natfix2) | records, plays (P1090682, natfix2) | records; toast although marked (P1090683); probe natfix3 `72edd715` on the card |
+
+First 24p result (owner: the 2304x1728 clip plays to the end, speed right, no stutter): Round of probe build `f0953528` (natplay 2776), `developer/out/clips_20261231/nt_round19/`, clip
 P1090675: `E0000`, class fix counted (`P2`), rate fix counted twice (`F02`), scan fix not needed (count 0), every
 kind 3 picture has kept time = picture time with frame duration 0xea6. [camera]
 
@@ -1274,7 +1320,7 @@ on another version nothing is written), put back on leaving playback.
 
 - Rate from the clip: in every 24p, 25p and 30p file of this encoder the first picture's time is two picture steps
   (ctts 3 steps, edit list 1 step: P1090512 15000 / 360000, P1090515 3600 / 90000, P1090516 3003 / 90000). [file] So
-  24p gives 3750, 25p 3600, 30p 3003. 25p and 30p Native: NOT camera-tested.
+  24p gives 3750, 25p 3600, 30p 3003. 25p and 30p camera-tested with 2304x1728 (P1090676, P1090677).
 - The record's time values stay 90000 / 3003 for every rate: the camera's own record of a 24p 3328x2496 clip holds
   the same 3003, so the record does not follow the clip's rate in stock either. [camera, `P` lines]
 - Sizes: the build without `NATIVE_PROBE` has no Native recording and no fix; its release is unchanged

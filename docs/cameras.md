@@ -68,6 +68,7 @@ What the words mean:
 | Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop) and 24/25/30p (full sensor), 3:2 30p (crop, camera-tested) and 3:2 24p / 25p (crop, not camera-tested yet); see the [open gate guide](g80-open-gate.md) |
 | 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered |
 | Open gate clips play back in the camera | Not tested | Yes |
+| Native Full Sensor (test builds only, `NATIVE_PROBE`): true 1:1 2296×1722 and 2304×1728 | Not on this model | Test builds only. 2304×1728: records and plays in the camera at 24p / 25p / 30p. True 1:1 2296×1722: records at 24p / 25p / 30p and plays in the camera at 24p / 25p; 30p shows "This motion image cannot be played" (open) |
 | True 4K 24.00p | Yes | Camera has its own 4K 24p |
 | Higher 4K bitrates (GX80: 125 / 150 / 200 Mbps; G80: 120 Mbps for 4K 30p and open gate 4:3 30p) | Experimental | Yes, camera-tested 30 Dec (open gate 30p 96 -> 109-118 Mbps, 2 min clip OK, plays in camera; 4K 30p 117 Mbps). 25p / 24p stay at 96 Mbps: 120 Mbps hangs them (per-frame limit) |
 | Hidden Full HD qualities (ALL-Intra 200 Mbps and more) | Yes | Yes (clips play on a computer, not in the camera) |
