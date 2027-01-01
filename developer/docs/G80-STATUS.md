@@ -2694,14 +2694,19 @@ The default build is byte-identical to the build without these changes (checked 
     Writes only while W+0x14 / W+0x16 are > 2 and < 250.
   - Face loss: the clamps stay for 1.5 s without a face sample, then the hold ends (E kind 5) and a re-arm wait starts
     (the next face gets its baseline, then the clamps wait for a camera search after it or 3 s).
-  - Head-turn gate, before the move rule: the eye midpoint moves sideways by more than d / 8 against the sample 8
-    samples (about 300 ms) earlier while m shrinks (or grows while a turn hold stands: looking back). It saves the
-    baseline and holds 1 s after the last such sample, then while m stays at or below the saved baseline + 2, at most
-    4 s. During the turn hold the baseline is the saved one, no release, no follow, the clamps stay.
+  - Head-turn gate, before the move rule: the eye midpoint moves sideways by more than d / 2 (d of the earlier sample;
+    the request said d / 8, see the video replay below) against the sample 8 samples (about 300 ms) earlier while m
+    shrinks (or grows while a turn hold stands: looking back). It saves the
+    baseline and holds 1 s after the last such sample, then while m stays between the saved baseline - 1/5 and + 2, at
+    most 4 s. During the turn hold the baseline is the saved one, no release, no follow, the clamps stay. The lower
+    bound keeps a misfire on a sit-back from holding a face that needs refocus; round 7 gives no clean split (m fell
+    10 / 10 / 12 / 27 % in the four TURN segments, 17-39 % in the twelve sit-backs), so 1/5 keeps three of four turns
+    held and lets all sit-backs but one small one (17 %) out. A midpoint jump during a turn hold restarts only the
+    median (the camera's eye points jumped in 2 of 4 round 7 turns, E kind 6 at clip 2 38.09 s and clip 4 37.38 s).
   - Move: |m - b| >= 3 releases the clamps at once and starts a re-arm wait. Settled when m stays within 1 of an anchor
     for 300 ms (b = m, E kind 3). The clamps come back once a camera search that started after the release has ended,
-    or 3 s after the settle (FT_REARM), or 1 s after a follow, or at the settle when m stayed within 4 (FT_SMALL) of
-    the last armed baseline through the whole wait. Without the re-arm wait the clamps would come back while the lens
+    or 3 s after the settle (FT_REARM), or at the settle when m stayed within 4 (FT_SMALL) of the last armed baseline
+    through the whole wait (not after a face loss or a midpoint jump until the next re-arm). Without the re-arm wait the clamps would come back while the lens
     still sits at the old distance and block the search that refocuses; without FT_SMALL talking releases the hold
     most of the still part (replay below). In Hold NOVA never moves the lens.
   - Follow (Hold + follow): during a move, no turn hold, M+0 != 3 and mode word 0x2004, when m differs from d_prev in
@@ -2709,7 +2714,10 @@ The default build is byte-identical to the build without these changes (checked 
     d = nearer = higher lens), at most +-60, target = lens + step within the lens limits, cmd 0x1f (rk_jump_afc). d_prev
     starts at the baseline and moves only on an accepted send, so a refused step goes out again with the next sample.
     While following W+0x26 = W+0x22 = 0 every lens frame. The follow stops at the settle, a search, a turn, a face loss
-    or a row change (E kind 7); 1 s without clamps, then Hold is armed again.
+    or a row change (E kind 7); Hold re-arms as after any move. Not the 1 s of the request: the follow leaves W+0x26 at
+    0, the counter rises about 25 a second (round 7 clip 3: 0 -> 50 from 6.99 to 8.95 s), so a finishing search needs
+    about 2 s; clamps back after 1 s would pin it at 48 until the 3 s cap, about 5 s with no search after a follow
+    that covers 30-50 % of the move.
   - Next step, not built: big-miss rescue.
   - Log AFLOG 20, header "AFLOG 20 faceaf8 clip n/3 mode ...". F (12 bytes): dt d(median) base w26 w22 M ev lens s6cd
     flags midx; flags 1 still clamps armed (with the row Off: what Hold would clamp), 2 a counter was lowered, 4
@@ -2722,16 +2730,25 @@ The default build is byte-identical to the build without these changes (checked 
     to 3"), LOOK BACK 3 s, STOP REC. "LOOK AWAY" / "FACE AWAY" need a Y, which the big font does not have.
   - Desk replay on the round 7 F lines (scratch script, raw d from the log, v8 Hold rules without the turn gate):
     - Still part: clip 3 (Off) search at 8.95 s came from W+0x26 (51 > W+0x16 50; W+0x22 14 < W+0x14 18). W+0x26 rose
-      one a frame from 6.99 s and reached 48 at 8.83 s; the hold was armed, so the clamp holds it at 48 and the search
-      does not start. If the contrast stayed low, the 3 s cap frees it at about 11.9 s (TALK runs to 15 s). Clip 2's
-      search at 3.41 s (TALK) is blocked the same way.
+      one a frame from 6.99 s and reached 48 at 8.83 s; the hold was armed, so the clamp holds it at 48: the search is
+      delayed, possibly prevented. If the contrast stayed low, the 3 s cap frees it at about 11.9 s (TALK runs to
+      15 s). Clip 2's search at 3.41 s (TALK) is held the same way.
     - No search after a real lean / sit-back would have been blocked: all 10 such searches in the four clips start
       while the clamps are released. With FT_SMALL but without the excursion rule two would have been (clip 1 22.29 s,
       the refocus after the first sit-back, lens 2042 -> 1885; clip 2 35.89 s).
-    - Still part (2-15 s) armed: clip 1 104 / 325 samples (talking moved m by 3-8), clip 2 295, clip 3 311, clip 4 325.
-    - Head-turn gate: not verifiable on round 7: its F lines have no midpoint. The d part: m fell 3-8 below the
-      baseline in all four TURN segments, so without the gate the move rule releases there and Follow would send
-      86-230 units farther. Two clips lost the face during TURN (clip 3 38.74 s, clip 4 38.90 s). Round 8 logs midx.
+    - Still part (2-15 s) armed: clip 1 only 104 / 325 samples (talking moved m by 3-8), clip 2 295, clip 3 311, clip 4
+      325. In clip 1's TALK part Follow would have sent 20 steps (sum -83 units); clips 2-4: 2, 1, 0.
+    - Head-turn gate: round 7 F lines have no midpoint, so the gate was replayed on the videos (P1090781..784 = clips
+      1-4): face detector (insightface det_10g, 5 points) every second frame (12.5 a second), median of 3, lag 4
+      samples (320 ms), shrink at least one log unit. Largest sideways move over d of the earlier sample, with m
+      shrinking: TURN 0.71 / 0.99 / 0.59 / 0.82; sit-backs 0.14-0.49 except clip 2 BACK3 1.27 (the owner also moved
+      about a third of the frame sideways); TALK up to 0.49. At d / 8 the gate fires in all 12 sit-backs and in TALK
+      in 3 clips; at d / 2 in all 4 turns, 1 of 12 sit-backs (clip 2 BACK3), no lean, no TALK, and in the first 3 s
+      of 3 clips (settling after the record press; no clamps before 2 s). So d / 2 is built. The owner's TURN HEAD
+      went to a full profile (video eye distance 114 -> 17 px): the camera lost the face in 3 of 4 turns, so in
+      practice the turn hold covers 1 s plus the 1.5 s face-loss hold. The camera's eye points may behave differently
+      from the video detector; round 8 logs midx to check. The d part: m fell 3-8 below the baseline in all four TURN
+      segments, so without the gate the move rule releases there and Follow would send 86-230 units farther.
     - Follow direction (steps summed per segment, no lens feedback): 23 of 24 lean / sit-back segments in the right
       direction; clip 1 second sit-back +23 (small move). The sums are 116-361 units against lens changes of 300-870:
       about 30-50 %, as meant (contrast finishes). Single steps against the segment's direction (0-3 a segment) come
@@ -2739,7 +2756,7 @@ The default build is byte-identical to the build without these changes (checked 
   - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (GX80LDR_nova.BIN byte-identical);
     AF_LOG release 0x917740 (limit 0x918000), test 0x918d40 (limit 0x919000); .data unchanged (0x1fec).
   - Default-build estimate for Hold alone (no logger, no follow; ft_frame compiled alone with the build flags): about
-    1.2 KB code + 86 bytes bss with the turn gate, about 1.0 KB + 53 bytes without it; plus the row, its texts in the
+    1.24 KB code + 86 bytes bss with the turn gate, about 1.0 KB + 53 bytes without it; plus the row, its texts in the
     language files, and the lens-task hook kept in while the row is on (feat.c rack_hook removes it when Rack focus is
     off). Against about 1.1 KB free that does not fit with the gate. Separate blocker: a new menu row needs .data, which
     is 20 bytes under its 8 KiB slot.
@@ -2747,8 +2764,8 @@ The default build is byte-identical to the build without these changes (checked 
     AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face AF = On, close the menu, then record
     the three clips as the big words say. Watch for: no search in the still part of clips 2 / 3 (flag 1 on, flag 2
     when the clamp acts), searches still allowed after LEAN IN / SIT BACK, E kind 4 at TURN HEAD and none during LEAN
-    IN / SIT BACK, the clamps held through short dropouts and released 1.5 s into LOOK BEHIND, J lines only during lean
-    / sit-back in clip 3.
+    IN / SIT BACK, the clamps held through short dropouts and released 1.5 s into LOOK BEHIND, J lines mostly during
+    lean / sit-back in clip 3 (talking with a lot of head movement also moves m 3 or more: expect some in TALK).
 
 ## Known issues (open)
 

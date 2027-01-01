@@ -156,7 +156,8 @@ static void afl_notes(void)
  * Lens task (afl_frame), while recording, one sample a lens frame but at most one per 28 ms. Eyes: FT_REC (six u32: 1,
  * A.x, A.y, B.x, B.y, 1 on a ~256 grid; FFFFFFFF = no face). d = max(|dx|, |dy|) + 3/8 min(|dx|, |dy|); d < 10 = no
  * sample. m = median of the last 5 d. The eye midpoint moving more than d / 4 between two face samples (another face)
- * restarts the median and drops the baseline (E kind 8).
+ * restarts the median and drops the baseline (E kind 8); during a turn hold it restarts only the median (round 7: the
+ * camera's eye points jumped in 2 of 4 head turns).
  * Baseline b (1/64 units): set to m when it first exists (E kind 3); while |m - b| < FT_MOVE it follows m by 1/32 of
  * the difference a sample (a steady drift below about 2.5 units a second is followed, a lean is not).
  * HOLD (row 1 and 2). Still clamps, every lens frame with M+0 == 1, while the face is present (or lost for less than
@@ -166,21 +167,26 @@ static void afl_notes(void)
  *   W+0x16 - 2; then it runs free until a search starts or the counter drops below W+0x16 - 2 by itself, then re-arms
  *   (a face that stays soft that long is really soft). Writes only while W+0x14 / W+0x16 are > 2 and < 250.
  * Face loss: 1.5 s without a face sample ends the hold (E kind 5), drops the baseline and starts a re-arm wait.
- * Head-turn gate (before the move rule): the midpoint moves sideways by more than d / 8 against the sample 8 samples (about
- * 300 ms) before while m shrinks (or grows while a turn hold stands: looking back). It saves the baseline (E kind 4
- * on a new turn) and holds for 1 s after the last such sample, and after that while m stays at or below the saved
- * baseline + 2, at most 4 s after the last such sample. During the turn hold the baseline stays the saved one, the move
+ * Head-turn gate (before the move rule): the midpoint moves sideways by more than d / 2 (d of that sample) against the
+ * sample 8 samples (about 300 ms) before while m shrinks (or grows while a turn hold stands: looking back). It saves the baseline (E kind 4
+ * on a new turn) and holds for 1 s after the last such sample, and after that while m stays between the saved
+ * baseline - 1/5 and + 2, at most 4 s after the last such sample (round 7: turns shrank m 10-27 %, sit-backs 17-39 %).
+ * d / 2, not d / 8: eye points from the round 7 videos (face detector on P1090781..784) reach 0.59-0.99 d in the four
+ * turns, 0.14-0.49 d in 11 of 12 sit-backs (1.27 d in one with a large sideways shift) and up to 0.49 d while talking;
+ * d / 8 fired in every sit-back. During the turn hold the baseline stays the saved one, the move
  * rule is off, there is no follow and the clamps stay.
  * Move: |m - b| >= FT_MOVE releases the clamps at once (flag 1 drops) and starts a re-arm wait. The move settles when m
  * stays within 1 of an anchor for 300 ms: b = m (E kind 3). The clamps come back once a camera search started after the
- * release has ended, or FT_REARM ms after the settle (1 s after a follow), or at the settle itself when m stayed within
- * FT_SMALL of the baseline of the last armed state all through the wait (talking). In Hold NOVA never moves the lens.
+ * release has ended, or FT_REARM ms after the settle (also after a follow: the follow held W+0x26 at 0, and at about
+ * 25 a second it needs about 2 s to reach W+0x16 = 50 for a finishing search), or at the settle itself when m stayed
+ * within FT_SMALL of the baseline of the last armed state all through the wait (talking; a face loss or a midpoint jump
+ * rules this out until the next re-arm). In Hold NOVA never moves the lens.
  * FOLLOW (row 2): during a move, no turn hold, M+0 != 3 and mode word 0x2004, when m differs from d_prev in the
  * direction of the move (m - b): step = FT_B / 2 x (1 / d_prev - 1 / m) (larger d = nearer = higher lens), at most
  * +-FT_FMAX, target = lens + step within the lens limits, one cmd 0x1f (rk_jump_afc). d_prev starts at b and moves to
  * m only on an accepted send, so a refused step is sent again with the next sample. The first accepted step starts the
  * follow (E kind 6): W+0x26 = W+0x22 = 0 every lens frame (no camera search mid-follow). The follow stops when the move
- * settles, at a search, at a turn or at a face loss (E kind 7); then 1 s without clamps, then Hold re-arms.
+ * settles, at a search, at a turn, at a face loss or at a row change (E kind 7); Hold re-arms as after any move.
  * Next step, not built: big-miss rescue.
  * Header w14 / w16: W+0x14 / W+0x16 latched at the last sample with mode 0x2004 (recording), 0 if none.
  * Record 0xfa (12 bytes) dt m b W+0x26 W+0x22 (M+0 | ev << 4) lens(u16) S+0x6cd flags midx: m 0 = no face sample; b in
@@ -197,11 +203,11 @@ static void afl_notes(void)
 #define FT_MOVE 3                                                  /* m this far from the baseline = a real move (round 7: still-face m within 2) */
 #define FT_SMALL 4                                                 /* a move that stayed within this of the last armed baseline re-arms at the settle (round 7: talking moves m by 3-4) */
 #define FT_FMAX 60                                                 /* largest follow step, lens units */
-#define FT_REARM 3000u                                             /* Hold: clamps back this long after a settle without a camera search (round 7 Off clips: a search came up to 2.6 s after the settle) */
+#define FT_REARM 3000u                                             /* clamps back this long after a settle without a camera search (round 7 Off clips: a search came up to 2.6 s after the settle) */
 int ft_on;                                                         /* row Face AF (test): 0 Off / 1 Hold / 2 Hold + follow (Off at power-on) */
 int rk_jump_afc(int t);                                            /* feat.c: one cmd 0x1f under Continuous AF */
 static volatile u8 ft_run, ft_gc, ft_gw, ft_fz;                    /* guided test runs; clamps for the next frames; a counter was lowered; follow: counters at 0 */
-static u8 ft_m[5], ft_mi, ft_n, ft_bv, ft_mv, ft_wait, ft_ss, ft_f26, ft_fol, ft_fs, ft_dp, ft_anc, ft_tb, ft_arm, ft_pms, ft_ri, ft_rn, ft_ab, ft_ex, ft_rm[8];
+static u8 ft_m[5], ft_mi, ft_n, ft_bv, ft_mv, ft_wait, ft_ss, ft_f26, ft_fol, ft_dp, ft_anc, ft_tb, ft_arm, ft_pms, ft_ri, ft_rn, ft_ab, ft_ex, ft_rm[8];
 static u16 ft_b, ft_mx, ft_my, ft_w14, ft_w16, ft_rx[8];
 static u32 ft_st, ft_lw, ft_seen, ft_r0, ft_t26, ft_ta, ft_tset, ft_tt;
 static int ft_med(void) { u8 a[5]; int n = 0; for (int i = 0; i < 5; i++) { int v = ft_m[i], j = n++; for (; j > 0 && a[j - 1] > v; j--) a[j] = a[j - 1]; a[j] = (u8)v; } return a[2]; }
@@ -228,17 +234,17 @@ static void ft_frame(u32 now)                                      /* lens task,
     else if (ms != 3 && ft_pms == 3) ek |= 1u << 2;                /* search end */
     if (ok) { int sy = (int)(ay + by), jx, jy; sx = (int)(ax + bx); jx = sx - ft_mx; jy = sy - ft_my;
         if (jx < 0) jx = -jx; if (jy < 0) jy = -jy;
-        if (ft_n && 2 * (jx > jy ? jx : jy) > d) { ft_n = 0; ft_rn = 0; ft_bv = 0; ft_tb = 0; ft_wait = 1; ek |= 1u << 8; }   /* midpoint moved > d / 4 (sums: > d / 2): another face */
+        if (ft_n && 2 * (jx > jy ? jx : jy) > d) { ft_n = 0; ft_rn = 0; ek |= 1u << 8; if (!ft_tb) { ft_bv = 0; ft_wait = 1; ft_ex = 255; } }   /* midpoint moved > d / 4 (sums: > d / 2): another face; in a turn hold only the median restarts */
         ft_mx = (u16)sx; ft_my = (u16)sy; ft_seen = now; ft_m[ft_mi] = (u8)(d > 255 ? 255 : d); ft_mi = ft_mi >= 4 ? 0 : ft_mi + 1; if (ft_n < 5) ft_n++;
         if (ft_n == 5) m = ft_med(); }
-    else if (ft_bv && now - ft_seen >= 1500u) { ft_n = 0; ft_rn = 0; ft_bv = 0; ft_tb = 0; ft_wait = 1; ek |= 1u << 5; }   /* face lost 1.5 s: hold ends */
+    else if (ft_bv && now - ft_seen >= 1500u) { ft_n = 0; ft_rn = 0; ft_bv = 0; ft_tb = 0; ft_wait = 1; ft_ex = 255; ek |= 1u << 5; }   /* face lost 1.5 s: hold ends */
     if (m >= 0 && !ft_bv) { ft_b = (u16)(m << 6); ft_bv = 1; ft_mv = 0; ft_ss = 0; ft_tset = now; ek |= 1u << 3; }   /* first baseline of this face (after a loss: a search must come after it) */
     int bb = (ft_b + 32) >> 6;
-    if (m >= 0) {                                                  /* head-turn gate: sideways > d / 8 in about 300 ms while m shrinks (grows: looking back) */
+    if (m >= 0) {                                                  /* head-turn gate: sideways > d / 2 in about 300 ms while m shrinks (grows: looking back) */
         if (ft_rn >= 8) { int o = (ft_ri + 1) & 7, q = sx - ft_rx[o]; if (q < 0) q = -q;
-            if (4 * q > m && (m < ft_rm[o] || (ft_tb && m > ft_rm[o]))) { if (!ft_tb && !ft_mv) { ft_tb = (u8)bb; ek |= 1u << 4; } ft_tt = now; } }
+            if (q > ft_rm[o] && (m < ft_rm[o] || (ft_tb && m > ft_rm[o]))) { if (!ft_tb && !ft_mv) { ft_tb = (u8)bb; ek |= 1u << 4; } ft_tt = now; } }
         ft_ri = (ft_ri + 1) & 7; ft_rx[ft_ri] = (u16)sx; ft_rm[ft_ri] = (u8)m; if (ft_rn < 8) ft_rn++; }
-    if (ft_tb) { if (now - ft_tt < 1000u || (m >= 0 ? m : bb) <= ft_tb + 2) { if (now - ft_tt < 4000u) th = 1; } if (!th) ft_tb = 0; else ft_b = (u16)(ft_tb << 6); }
+    if (ft_tb) { int v = m >= 0 ? m : bb; if (now - ft_tt < 1000u || (v <= ft_tb + 2 && v >= ft_tb - ft_tb / 5)) { if (now - ft_tt < 4000u) th = 1; } if (!th) ft_tb = 0; else ft_b = (u16)(ft_tb << 6); }
     else th = now - ft_tt < 1000u;
     bb = (ft_b + 32) >> 6;
     if (m >= 0 && ft_bv && !th) { int dv = m - bb;
@@ -254,8 +260,8 @@ static void ft_frame(u32 now)                                      /* lens task,
             if (jr >= 0 && !(jr & 8)) { ft_dp = (u8)m; if (!ft_fol) { ft_fol = 1; ft_fz = 1; ek |= 1u << 6; } } } }
     if (!ft_bv) ft_mv = 0;
     if (!ft_wait) { ft_ab = (u8)bb; ft_ex = 0; } else if (m >= 0) { int e = m - ft_ab; if (e < 0) e = -e; if (e > ft_ex) ft_ex = (u8)e; }   /* excursion from the last armed baseline */
-    if (ft_fol && (!ft_mv || ms == 3 || th || ft_on != 2)) { ft_fol = 0; ft_fz = 0; ft_fs = 1; ek |= 1u << 7; }   /* follow stops: 1 s without clamps after it */
-    if (ft_wait && !ft_mv && ft_bv && ((ft_ss && ms != 3) || now - ft_tset >= (ft_fs ? 1000u : FT_REARM))) { ft_wait = 0; ft_fs = 0; }   /* Hold re-arms */
+    if (ft_fol && (!ft_mv || ms == 3 || th || ft_on != 2)) { ft_fol = 0; ft_fz = 0; ek |= 1u << 7; }   /* follow stops */
+    if (ft_wait && !ft_mv && ft_bv && ((ft_ss && ms != 3) || now - ft_tset >= FT_REARM)) ft_wait = 0;   /* Hold re-arms */
     ft_arm = ft_bv && !ft_wait && !ft_mv && !ft_fol && now - ft_r0 >= 2000u;   /* face present or lost < 1.5 s (ft_bv) */
     ft_gc = ft_arm && ft_on;
     ft_pms = (u8)ms;
