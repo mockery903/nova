@@ -14,7 +14,7 @@
 #define R32(a) (*(volatile u32 *)(a))
 int p_recording(void); void feat_note(const char *m, u32 ms);
 void afp_off(void);
-extern int afr_mode, afs_mode;
+extern int afq_on, afw_mode;
 static u8 afg_clip; static u32 afl_saved;                          /* guided test: clip number of the recording in the buffer; files written */
 /* 1 Jan 2027 (af_ideas idea 1, first step): AF LOGGER, test builds only (XCF=-DAF_LOG=1). The lens-task hook of Rack focus
  * (feat.c rack_tramp, every frame) is always installed and calls afl_frame, which appends to a bounded buffer: one frame record
@@ -35,7 +35,7 @@ static u8 afg_clip; static u32 afl_saved;                          /* guided tes
  *   g <frames> <ms>              frames not logged
  *   ! search start|stop ...      with dfd <areas with a DFD value> <min> <max> <S+0x754>, stop adds pos and target S+0x4a
  *   p <peak>:<state> x 49        R+6 / R+0 of the 7x7 areas at search stop */
-#define AFL_CAP 0x5400u                                            /* 2 Jan: 0x3c00 -> 0x5400 (the #7 code is out): about 40 s of recording at about 530 bytes a second (worst rc17log clips, AFLOG71 / 80) */
+#define AFL_CAP 0x5400u                                            /* 2 Jan: 0x3c00 -> 0x5400 (the #7 code is out): about 40 s of recording at about 530 bytes a second (worst rc17log clips, AFLOG71 / 80); guided v3 clips are about 33 s (17.5 KB) */
 #define AFL_ROOM 480u
 #define AFL_W ((0x1dfd21u << 4) | 8)                               /* wobble work struct */
 #define AFL_M ((0x1d8fb4u << 4) | 0xc)                             /* AF sequence state */
@@ -169,7 +169,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 9 clip"); afl_d(afg_clip); afl_s("/5 rr"); afl_d(R16(AFL_B + 0x24)); afl_s(" steady"); afl_d(R16(AFL_B + 0xa)); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("AFLOG 10 clip"); afl_d(afg_clip); afl_s("/6 rr"); afl_d(R16(AFL_B + 0x24)); afl_s(" steady"); afl_d(R16(AFL_B + 0xa)); afl_s(" w14"); afl_d(R16(AFL_B)); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
     afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick | G cue clip ms (cue 0 sit back still, 1 talk, 2 lean in, 3 sit back, 4 stop) | T tag column | A 49 x +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
@@ -237,46 +237,45 @@ void afl_tick(void)                                               /* NOVA's task
       if (!r || !nf) feat_note(m, 2500);                           /* a failure is said once; the write is tried again every second */
       nf = r != 0; }
 }
-/* ---- REC RESTART (test) + AF STEADINESS (test), roadmap #6, 2 Jan 2027. NOT camera-tested. ----
+/* ---- FASTER REFOCUS (test) + PULSE GUARD (test), roadmap #6, 2 Jan 2027 (after rc18log). NOT camera-tested. ----
  * Video monitor block B (0x4eae0), RAM only, stock at power-on and at the power-off screen. Aim: less hunting / pulsing
  * of video continuous AF on a face.
- * Rec restart: the low-contrast time that starts a search. Monitor 0x169dac counts W+0x26 while the contrast stays under
- * the level kept at the last lock, 0x169f48 starts a search when it passes W+0x16; the loader (0x166466 / 0x166580)
- * sets W+0x16 = word * AF frame rate / 60 from 0x4eae8 (stock 24) or, when the mode word 0x1dfd190 is 0x2004, from
- * 0x4eb04 (stock 60). rc17log: the mode word is 0x2004 while recording, so 0x4eb04 is the recording threshold (W16 50 at
- * 25p; W+0x26 climbs about 10-12.5 a second: about 4-5 s of low contrast before a search). Stock / Sooner / Soonest =
- * 60 / 36 / 24 (W16 50 / 30 / 20 at 25p). 0x4eae8 stays stock.
- * AF steadiness: wobble words 0x4eaea / 0x4eaec / 0x4eafe. Stock 128 / 256 / 256, Half-way 96 / 192 / 192, Smaller
- * 64 / 128 / 128 (rc17log: Smaller is calmer but follows a distance change at 100-135 units/s instead of about 300).
- * Every word is written only while all four hold a value this code knows; otherwise nothing is written. Values are
+ * Faster refocus: recording search threshold 0x4eb04 (the mode word 0x1dfd190 is 0x2004 while recording; the loader
+ * 0x166466 / 0x166580 sets W+0x16 = word * AF frame rate / 60) 60 -> 24 (W16 50 -> 20 at 25p) together with the wobble
+ * words 0x4eaea / 0x4eaec / 0x4eafe 128 / 256 / 256 -> 64 / 128 / 128. rc18log: together they followed a lean-in in
+ * 2.2 s and a sit-back in 2.9 s; the smaller steps alone (stock threshold) stayed blurred 14 s, so they are one row.
+ * Pulse guard: 0x4eae0 (W+0x14, stock 18) = 18 / 24 / 30. rc18log: the pulses on a still face are full searches from
+ * the directed path (W+0x22 reaches W+0x14), about one a second, in Stock too.
+ * Every word is written only while all five hold a value this code knows; otherwise nothing is written. Values are
  * loaded into W when the monitor (re)starts: they act from the next refocus. */
-int afr_mode, afs_mode;                                            /* rows: 0 Stock / 1 Sooner / 2 Soonest; 0 Stock / 1 Half-way / 2 Smaller */
-static const u8 AFSH_OFF[4] = {0xa, 0xc, 0x1e, 0x24};
-static const u16 AFSH_V[3][4] = {{128, 256, 256, 60}, {96, 192, 192, 36}, {64, 128, 128, 24}};
+int afq_on, afw_mode;                                              /* rows: 0 Off / 1 On; 0 Stock / 1 24 / 2 30 */
+static const u8 AFSH_OFF[5] = {0xa, 0xc, 0x1e, 0x24, 0};
+static const u16 AFSH_V[3][5] = {{128, 256, 256, 60, 18}, {64, 128, 128, 24, 24}, {64, 128, 128, 24, 30}};   /* columns 0-3: Faster refocus Off / On; column 4: Pulse guard */
 static int afsh_guard(void)
 {
-    for (int i = 0; i < 4; i++) { u16 v = R16(AFL_B + AFSH_OFF[i]); if (v != AFSH_V[0][i] && v != AFSH_V[1][i] && v != AFSH_V[2][i]) return 0; }
+    for (int i = 0; i < 5; i++) { u16 v = R16(AFL_B + AFSH_OFF[i]); if (v != AFSH_V[0][i] && v != AFSH_V[1][i] && v != AFSH_V[2][i]) return 0; }
     return 1;
 }
 void afsh_apply(void)
 {
-    if (!afsh_guard()) { afr_mode = 0; afs_mode = 0; feat_note("AF data differs: not written", 3000); return; }
-    for (int i = 0; i < 4; i++) { u16 v = AFSH_V[i < 3 ? afs_mode : afr_mode][i];
+    if (!afsh_guard()) { afq_on = 0; afw_mode = 0; feat_note("AF data differs: not written", 3000); return; }
+    for (int i = 0; i < 5; i++) { u16 v = AFSH_V[i < 4 ? afq_on : afw_mode][i];
         if (R16(AFL_B + AFSH_OFF[i]) != v) p_poke16(AFL_B + AFSH_OFF[i], v); }
 }
-/* ---- GUIDED TEST v2 (test), 2 Jan 2027. NOT camera-tested. ----
- * Row Guided test Off / Face AF. With the row on and the menu closed NOVA walks through five clips: it sets the rows
- * Rec restart / AF steadiness for the clip, keeps one short instruction on the screen (the camera cuts long toasts:
+/* ---- GUIDED TEST v3 (test), 2 Jan 2027 (after rc18log). NOT camera-tested. ----
+ * Row Guided test Off / Face AF. With the row on and the menu closed NOVA walks through six clips: it sets the rows
+ * Faster refocus / Pulse guard for the clip, keeps one short instruction on the screen (the camera cuts long toasts:
  * every text is 30 characters at most; feat_note shows a text for 3 s and refuses the same text within 5 s, so a text
  * is sent again every 2.5 s with and without a trailing space, a new text at once), waits for a recording, gives timed
  * cues from the record start (AFG_CT) and logs a G line (cue, clip, tick) when each cue starts, and after the recording
  * waits for the AF log file (afl_saved; 15 s at most) before the next clip. The rows are not changed between the end of
- * a recording and its file, so the file header names the clip's values. After clip 5: rows Stock, closing text for
- * 30 s, row Off. Clips: 1 Stock / Stock, 2 Smaller + Soonest, 3 Half-way + Sooner, 4 Smaller + Stock, 5 Stock / Stock. */
+ * a recording and its file, so the file header names the clip's values. After clip 6: rows Stock, closing text for
+ * 30 s, row Off. Clips: 1 Stock, 2 Faster + guard 18, 3 Faster + guard 30, 4 Stock, 5 Faster + 18, 6 Faster + 30.
+ * rc18log: the subject reacts 1-1.5 s after a cue, so each pose lasts 6 s and the still part 15 s. */
 int afg_on;
-static u8 afg_step, afg_ph, afg_cue;                               /* step 1..5 clip, 6 closing text; ph 0 wait for recording, 1 recording, 2 wait for the file */
-static const u8 AFG_SET[5] = {0x00, 0x22, 0x11, 0x20, 0x00};       /* low nibble Rec restart row, high nibble AF steadiness row */
-static const u8 AFG_CT[5] = {0, 30, 130, 170, 220};                /* cue start, 0.1 s after the record start */
+static u8 afg_step, afg_ph, afg_cue;                               /* step 1..6 clip, 7 closing text; ph 0 wait for recording, 1 recording, 2 wait for the file */
+static const u8 AFG_SET[6] = {0x00, 0x01, 0x21, 0x00, 0x01, 0x21}; /* low nibble Faster refocus row, high nibble Pulse guard row */
+static const u16 AFG_CT[5] = {0, 30, 180, 240, 300};               /* cue start, 0.1 s after the record start */
 static const char *const AFG_CUE[5] = { "Sit back, still", "Sit still, talk", "Lean in now", "Sit back now", "Stop recording" };
 static void afg_say(const char *t, u32 now)
 {
@@ -286,26 +285,26 @@ static void afg_say(const char *t, u32 now)
     while (t[i] && i < 30) { m[i] = t[i] == '#' ? (char)('0' + afg_step) : t[i]; i++; }   /* # = clip number */ if (alt) m[i++] = ' '; m[i] = 0;
     feat_note(m, 3000);
 }
-static void afg_rows(int set) { afr_mode = set & 15; afs_mode = set >> 4; afsh_apply(); }
+static void afg_rows(int set) { afq_on = set & 15; afw_mode = set >> 4; afsh_apply(); }
 static void afg_tick(u32 now)
 {
     static u32 t0, sv;
-    if (!afg_on) { if (afg_step) { if (afg_step <= 5) afg_rows(0); afg_step = 0; afg_clip = 0; } return; }
+    if (!afg_on) { if (afg_step) { if (afg_step <= 6) afg_rows(0); afg_step = 0; afg_clip = 0; } return; }
     if (!afg_step) { if (menu_is_open()) return; afg_step = 1; afg_ph = 0; afg_rows(AFG_SET[0]); }
-    if (afg_step == 6) { if (now - t0 >= 30000u) { afg_on = 0; afg_step = 0; return; }
+    if (afg_step == 7) { if (now - t0 >= 30000u) { afg_on = 0; afg_step = 0; return; }
         if (!menu_is_open()) afg_say("Test done. Card to PC", now); return; }
     if (afg_ph == 0) { if (p_recording()) { afg_ph = 1; t0 = now; afg_clip = afg_step; sv = afl_saved; afg_cue = 0xff; }
-        else if (!menu_is_open()) afg_say("Clip #/5: press record", now); }
+        else if (!menu_is_open()) afg_say("Clip #/6: press record", now); }
     if (afg_ph == 1) { if (!p_recording()) { afg_ph = 2; t0 = now; return; }
         u32 c = 0, el = (now - t0) / 100u; while (c < 4 && el >= AFG_CT[c + 1]) c++;
         if (c != afg_cue) { u8 d[12] = { (u8)c, afg_clip, (u8)now, (u8)(now >> 8), (u8)(now >> 16), (u8)(now >> 24) }; afg_cue = (u8)c; afl_note(0, d); }
         afg_say(AFG_CUE[c], now); }
     else if (afg_ph == 2 && (afl_saved != sv || now - t0 >= 15000u)) {
         t0 = now; afg_ph = 0; afg_clip = 0;
-        if (++afg_step <= 5) afg_rows(AFG_SET[afg_step - 1]); else afg_rows(0); }
+        if (++afg_step <= 6) afg_rows(AFG_SET[afg_step - 1]); else afg_rows(0); }
 }
 void afst_off(void);
-void afs_off(void) { afg_on = 0; afp_off(); afst_off(); if ((afr_mode || afs_mode) && afsh_guard()) { afr_mode = 0; afs_mode = 0; afsh_apply(); } }                      /* power-off screen (ovl.c off_tick) */
+void afs_off(void) { afg_on = 0; afp_off(); afst_off(); if ((afq_on || afw_mode) && afsh_guard()) { afq_on = 0; afw_mode = 0; afsh_apply(); } }                      /* power-off screen (ovl.c off_tick) */
 /* ---- AF NEAR PICK: test rows and log (the Fn, the hook and the pick are feat.c afn_* / afp_*, default build) ----
  * Row AF Near pick (test) Off / Log only / On (On at every power-on, as the default build): feat.c reads afp_mode in
  * afp_pick and hooks the two picker calls only while AF Near acts and the row is not Off. Log only: the pick is computed

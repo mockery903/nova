@@ -2080,6 +2080,36 @@ The default build is byte-identical to the build without these changes (checked 
     0x919000).
   - Owner set-up: FHD 20M 25p, Continuous AF on, AF mode Face/Eye Detection, camera on a tripod, sit about 1 m away.
     Leave AF Sensitivity at the same value for all five clips (it was -2 in rc17log).
+- 2 Jan, rc18log camera round (guided test v2, five clips; camera on a tripod, Face/Eye Detection, FHD 25p, Continuous
+  AF on, the camera's AF Sensitivity -2 in all clips). Findings [log]:
+  - Rec restart Soonest (0x4eb04 = 24, W16 20) together with Smaller steps (0x4eaea / 0x4eaec / 0x4eafe = 64 / 128 /
+    128) followed the lean-in in 2.2 s and the sit-back in 2.9 s. Stock followed the lean-in in about 3 s by wobble drift
+    and did not recover from the sit-back within 5 s.
+  - Smaller steps with the stock recording threshold stayed blurred for 14 s. The smaller steps are therefore offered
+    only together with the sooner restart.
+  - The visible pulses on a still face are full searches from the directed path: W+0x22 reaches W+0x14 (u16 0x4eae0,
+    stock 18). About one a second, each about 1000 units of lens travel for 15-100 units of net change. They fire in
+    Stock too. Neither 0x4eb04 nor the step size controls them.
+  - The subject reacts about 1-1.5 s after a cue. Poses of 4-5 s were too short.
+- 2 Jan, test build changes after rc18log (AF_LOG only, aflog.c / aflog.h; NOT camera-tested; default build unchanged,
+  payload end 0x90fbb4):
+  - Row "Faster refocus (test)" Off / On replaces "Rec restart (test)" and "AF steadiness (test)". On: 0x4eb04 = 24 and
+    0x4eaea / 0x4eaec / 0x4eafe = 64 / 128 / 128. Off: 60 and 128 / 256 / 256.
+  - Row "Pulse guard (test)" Stock / 24 / 30: u16 0x4eae0 = 18 / 24 / 30. Firmware check [file]: program.plaintext.bin
+    (base 0x20000) holds 0x0012 = 18 at 0x4eae0, the W+0x14 value logged in AF log round 1.
+  - Both rows: RAM only, stock at power-on and at the power-off screen. The guard accepts exactly these values (Faster
+    words: the two sets; 0x4eae0: 18 / 24 / 30); otherwise nothing is written. The words act from the next monitor
+    (re)start.
+  - Guided test v3 (row "Guided test (test)" Off / Face AF), six clips: 1 Stock; 2 Faster + guard 18; 3 Faster + guard
+    30; 4 Stock; 5 Faster + 18; 6 Faster + 30. Before a clip: "Clip n/6: press record". From the record start: 0-3 s
+    "Sit back, still", 3-18 s "Sit still, talk", 18 s "Lean in now", 24 s "Sit back now", 30 s "Stop recording". After
+    clip 6: "Test done. Card to PC" for 30 s, rows Stock, row Off. Every text is 30 characters at most.
+  - Log AFLOG 10: header "clip n/6 rr <0x4eb04> steady <0x4eaea> w14 <0x4eae0>" (live words). G cue lines as before.
+    Log buffer stays 0x5400: about 40 s at 530 bytes a second; a v3 clip is about 33 s (17.5 KB).
+  - Sizes (agent worktree tree, size check only): AF_LOG release payload end 0x917740, test flavour 0x918f40 (limit
+    0x919000).
+  - Owner set-up as in rc18log: FHD 25p, Continuous AF on, Face/Eye Detection, tripod, about 1 m away, AF Sensitivity
+    unchanged for all six clips. Clips of about 32 s.
 
 ## Known issues (open)
 
