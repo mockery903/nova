@@ -20,7 +20,7 @@ G80 family, per body:
 | DMC-G80 | Install, daily use and Remove NOVA, end to end. All features marked *Yes* below were tested on it. |
 | DMC-G85 | Installed with the installer; NOVA runs. |
 | DMC-G81 | The installer's read-only camera check passed. Install not reported yet. |
-| DMC-G8 | Same camera inside; the installer accepts it. Not tried yet. |
+| DMC-G8 | Installed with the installer 1.0.22-g80-beta on a Japanese body (region JP, firmware 1.6); NOVA runs and the NOVA menu opens ([issue #15](https://github.com/mockery903/nova/issues/15)). Remove NOVA, webcam and longer video sessions not reported yet. |
 
 How to install on each family: GX80 family, [first-time installation](installation-first-time.md); G80 family,
 [G80 / G85 / G81 beta guide](beta-g80.md). The service-mode start differs: GX80 family **PLAYBACK + AF/AE LOCK +
