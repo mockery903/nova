@@ -813,7 +813,7 @@ How fast continuous AF moves the focus while recording video. Slowest: quarter s
 Focus readout
 
 # pages.c:510
-Shows where the lens is focused as a bar in the AF row of the on-screen tags. Left is the closest focus, the mountain on the right is infinity. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
 
 # pages.c:511
 Rack focus time

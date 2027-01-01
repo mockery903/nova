@@ -2710,7 +2710,8 @@ void aff_tick(void)                                               /* NOVA's task
 void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; afn_hold = 0; afn_tog = 0; afn_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
 void aff_off(void) { aff_release(); aff_tick(); }                  /* power-off screen (ovl.c off_tick): stock rule, both picker calls original */
 /* 1 Jan 2027 (af_ideas idea 7): FOCUS READOUT. The AF row of the tag column shows where the lens is focused: a bar from
- * closest (left) to infinity (right, mountain) with a marker. Read only: true lens position G+0x4e6, lens limits
+ * infinity (left, mountain) to closest (right) with a marker, the same way round as the camera's MF guide (8 Jan 2027:
+ * the owner found that the first build ran the other way). Read only: true lens position G+0x4e6, lens limits
  * S+0x0c (infinity) / S+0x0e (closest; larger = nearer, live 30 Dec: 584 / 1563; AF log round 1, another lens: 0 / 5674).
  * Searching (AF log round 1, 1 Jan): the AF sequence state M+0 == 3 (the hill climb of video AF; 1 = monitor wobble,
  * 4 = in focus / fine approach, 6 = idle), or an AF request (G+0x628 / 0x62c, half-press or touch) while the lens moves.
@@ -2743,14 +2744,14 @@ int afr_tag(char *b)
 }
 void afr_draw(int x, int y, int q, int hunt)                       /* AFR_W x 20 px at the row's name position */
 {
-    const u32 dk = RGB(8, 8, 8), wh = RGB(245, 245, 245); int yc = y + 10, tr0 = x + 3, mx = x + 3 + AFR_TRACK + 3;
+    const u32 dk = RGB(8, 8, 8), wh = RGB(245, 245, 245); int yc = y + 10, tr0 = x + 17, cx = tr0 + AFR_TRACK - 1;   /* cx: closest end */
     if (q < 0) q = 0;
     if (q > AFR_STEPS) q = AFR_STEPS;
-    g_fill(x, y + 4, 4, 13, dk); g_fill(tr0, yc - 2, AFR_TRACK + 1, 4, dk);
-    for (int i = 0; i < 7; i++) g_fill(mx + 5 - i, yc - 4 + i, 3 + 2 * i, 3, dk);
-    g_fill(x + 1, y + 5, 2, 11, wh); g_fill(tr0, yc - 1, AFR_TRACK, 2, wh);
-    for (int i = 0; i < 7; i++) g_fill(mx + 6 - i, yc - 3 + i, 1 + 2 * i, 1, wh);   /* infinity end: a mountain */
-    int m = tr0 + q * (AFR_TRACK - 5) / AFR_STEPS;
+    g_fill(cx, y + 4, 4, 13, dk); g_fill(tr0 - 1, yc - 2, AFR_TRACK + 1, 4, dk);
+    for (int i = 0; i < 7; i++) g_fill(x + 6 - i, yc - 4 + i, 3 + 2 * i, 3, dk);
+    g_fill(cx + 1, y + 5, 2, 11, wh); g_fill(tr0, yc - 1, AFR_TRACK, 2, wh);
+    for (int i = 0; i < 7; i++) g_fill(x + 7 - i, yc - 3 + i, 1 + 2 * i, 1, wh);   /* infinity end (left): a mountain */
+    int m = tr0 + (AFR_STEPS - q) * (AFR_TRACK - 5) / AFR_STEPS;   /* step 0 = closest = right end */
     g_fill(m - 1, y + 2, 7, 17, dk); g_fill(m, y + 3, 5, 15, hunt ? RGB(255, 196, 0) : wh);
 }
 /* HUD: the RACK row "A-B 2s" (direction while pulling: "A>B"), hollow until both points are set */
