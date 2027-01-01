@@ -65,12 +65,12 @@ What the words mean:
 
 | Feature | GX80 / GX85 / GX7 II | G80 / G85 / G81 / G8 |
 |---|---|---|
-| Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop), 24/25/30p (1:1, camera-tested) and 24/25/30p (Full Sensor 2.3K, a 2296×1722 file that is not scaled, camera-tested), 3:2 30p (crop, camera-tested) and 3:2 24p / 25p (crop, not camera-tested yet); see the [open gate guide](g80-open-gate.md) |
+| Open gate | 4:3 24p, 3328×2496 | 4:3 at 24p (crop), 24/25/30p (1:1, camera-tested) and 24/25/30p (Full Sensor 2.3K, a 2296×1722 file that is not scaled, camera-tested), 3:2 30p (crop, camera-tested) and 3:2 24p / 25p (crop, camera-tested); see the [open gate guide](g80-open-gate.md) |
 | 4K 24p / 25p full width (Open Gate *16:9 full width*: whole sensor width scaled to 3840×2160, ~11 % wider) | Not on this model | Yes, camera-tested 24p and 25p; 30p broke up and is not offered |
 | Open gate clips play back in the camera | Not tested | Yes |
 | Full Sensor 2.3K at the sensor's own size (2296×1722, not scaled; replaces the 3328×2496 upscaled file) | Not on this model | Yes, camera-tested 1 Jan: records and plays in the camera at 24p / 25p / 30p (firmware 1.6) |
-| 16:9 Full Sensor 2.3K (Open Gate *16:9 full width* + Image Area *Full Sensor 2.3K*: 2296×1292, not scaled, 24/25/30p) | Not on this model | Built, not camera-tested yet |
-| Oversampled FHD (Video row *FHD*: Standard / Oversampled. FHD 24p and 25p MP4 from the whole sensor width read at full resolution, scaled down to 1920×1080; 30p / 50p / 60p stay Standard) | Not on this model | Yes, camera-tested at 25p (31 Dec probe: finer detail, framing close to Standard); 24p not camera-tested yet; the menu row itself is not camera-tested yet |
+| 16:9 Full Sensor 2.3K (Open Gate *16:9 full width* + Image Area *Full Sensor 2.3K*: 2296×1292, not scaled, 24/25/30p) | Not on this model | Yes, camera-tested: records and plays in the camera at 24/25/30p |
+| Oversampled FHD (Video row *FHD*: Standard / Oversampled. FHD 24p and 25p MP4 from the whole sensor width read at full resolution, scaled down to 1920×1080; 30p / 50p / 60p stay Standard) | Not on this model | Yes, camera-tested at 25p (31 Dec probe: finer detail, framing close to Standard); 1 Jan menu row camera-tested at 24p and 25p, same-scene A/B: slightly finer needles |
 | True 4K 24.00p | Yes | Camera has its own 4K 24p |
 | Higher 4K bitrates (GX80: 125 / 150 / 200 Mbps; G80: 120 Mbps for 4K 30p and open gate 4:3 30p) | Experimental | Yes, camera-tested 30 Dec (open gate 30p 96 -> 109-118 Mbps, 2 min clip OK, plays in camera; 4K 30p 117 Mbps). 25p / 24p stay at 96 Mbps: 120 Mbps hangs them (per-frame limit) |
 | Hidden Full HD qualities (ALL-Intra 200 Mbps and more) | Yes | Yes (clips play on a computer, not in the camera) |
@@ -115,7 +115,7 @@ What the words mean:
 | HUD style (NOVA pills or camera-like tags) | Not on this model | Yes |
 | Clean view: exposure readout while you change a value | Not on this model | Yes |
 | Battery % in the tag column (estimate from the battery voltage) | Not on this model | Yes |
-| NOVA HUD with an HDMI monitor (HDMI Info Display on) | Hidden on HDMI | Drawn into the camera's HDMI screen (tags, readout, messages, recording frame); not camera-tested yet. HDMI Info Display off: clean HDMI picture |
+| NOVA HUD with an HDMI monitor (HDMI Info Display on) | Hidden on HDMI | Drawn into the camera's HDMI screen (tags, readout, messages, recording frame); camera-tested with an HDMI capture device (Info Display on/off, plugging in and out while on). HDMI Info Display off: clean HDMI picture |
 | Start-up indicator | Yes | Yes |
 | Languages: English, Italian, German, French, Spanish and partial translations | Yes | Yes |
 | Languages: Japanese, Chinese, Korean, Vietnamese (camera's own font) | Not on this model | Yes |
