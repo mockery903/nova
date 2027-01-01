@@ -38,6 +38,8 @@ loader API level it requires.
 
 ### Fixed
 
+- G80 on-screen tags: the AF row is drawn again when the camera font delivers letters late, so "Far" and "Near"
+  show next to the focus bar. Not camera-tested yet.
 - G80 open gate clips stayed unplayable in the camera when a setting was changed, a new recording was started or
   playback was opened within 2 seconds after a recording stopped. The playable mark is now also written in a camera
   menu and in playback, it covers the last six clips, and it no longer stops working after clips that need no mark.

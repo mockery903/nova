@@ -1941,6 +1941,34 @@ The default build is byte-identical to the build without these changes (checked 
   Size (compile check in a throwaway tree, not a card build): default payload 477924 -> 479388 bytes (+1464), payload
   end 0x90f5b4 -> 0x90f9b4, limit 0x910000 (1612 bytes left). RAM: about 40 bytes of .bss.
   Not tested: the default build on the camera, patching at press / release, AFC, video, 1-Area, face / tracking, other lenses.
+- 1 Jan, **AF step + step preview test build** (roadmap #7; AF_LOG only, aflog.c / aflog.h, hooks in feat.c / ovl.c;
+  NOT camera-tested). Step: with the shutter half-pressed and the AFS cycle done (G+0x62c == 2) a press of AF Near /
+  AF Far starts a new cycle as AF Near. Row AF step trigger (test) Off / 62c / 628 + 62c / 62c + state picks how
+  (G+0x62c = 1; also G+0x628 = 1; also the sequence bytes 0x1d8fbf0 / +1 zeroed). Row AF step full scan (test): weight
+  gate 0x50ada 256 -> 0x7fff during the cycle. First pick of a cycle: groups (gap = lens span / 28, at least 100; two or
+  more areas, score sum above 0; up to 8, nearest first); current = group closest to the lens position at the press,
+  target = next nearer / farther; fine-pass picks take the group or area within 300 units of the target. Toasts
+  "Nearest subject" / "Farthest subject" at the end of the list, "AF step: no new scan" when no pick came.
+  Preselect: one short press without half-press (350 ms wait) marks the previewed square white, AF Near stays set, the
+  next half-press picks the group closest to that square's lens position; the same button again cancels.
+  Preview (row Step preview Both / Last direction / Off, variable step_preview, not in NOVA.CFG yet): after a pass with
+  the picker hooked (AF Near, a step, and in this build AF Far: list only, pick unchanged) a square of 4 solid HUD
+  elements (8 in all, info = 1, no force) on the best-score area of the next nearer and next farther group. Both: the
+  nearer square has a thick bottom bar, the farther one a thick top bar (no N / F letters: they need sprite memory).
+  Grey after 3 s or when a pan word (0x1dae356 / 0x1dae358, s16) moves 1024 from its value at the pass (AFPV_PAN, a
+  guess); gone after 10 s, at the next pass, in a menu, on a photo / movie change. Grid (aflog.c AFG_*, per mille of the
+  image rect): x0 80, y0 100, width 840, height 800, box 91 % of the pitch; area -> column = area % 7, row = area / 7 is
+  ASSUMED (the RAM dump was not in 49-Area mode; rc9 areas do not prove it).
+  Log AFLOG 6: P line + site / lens / sdir / ng / cur / tgt / G groups; R line per step end; Q 1 line per square change
+  (areas, drawn x / 4 and y / 4), Q 6 every 0.5 s with the raw pan words; T line for the tag column.
+  Row AF Near score gate (test) removed (.data slot full). Log buffer 0x4400. Sizes (throwaway tree): AF_LOG release
+  payload end 0x917140, test flavour 0x918940 (limit 0x919000).
+- 1 Jan, tag column, AF row without "Far" / "Near" text (owner, default build rc10): cause NOT proven. The drawer and
+  the row assembly give the text in the host simulator; mkg80 rewrites nothing in that code. Suspect: the camera font
+  had not delivered the letters when the column was drawn, and the column (unlike the chip) was not drawn again.
+  Fix in every G80 build (ovl.c): d_col records nf_missed, and the column is drawn again when natfont_gen() changes.
+  Default payload 479468 bytes, end 0x90fbb4 (1100 bytes left). The AF test build logs a T line when the AF row's text
+  appears or goes, with the blank-letter flag.
 
 ## Known issues (open)
 

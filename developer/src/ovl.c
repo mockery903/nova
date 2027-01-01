@@ -120,8 +120,9 @@ static void d_chip(hud_elem *e, u32 *px, int w, int h, void *u) { (void)e; (void
 #endif
 static u32 osd(u32 c) { u32 a = c >> 24; return a ? (c << 8) | a : 0; }
 #ifdef NOVA_G80
+static volatile int col_short;                                     /* 1 Jan 2027: the tag column drew a text blank (a letter of the camera font was on its way); redrawn when letters arrive, as the chip */
 static void d_col(hud_elem *e, u32 *px, int w, int h, void *u)
-{ (void)e; (void)u; draw_begin(px, w, h); g_clear(0); g_clip(0, 0, w, h); feat_draw_tags(w, col_txt, col_hol); g_noclip(); draw_end(px, w, h); }
+{ (void)e; (void)u; nf_missed = 0; draw_begin(px, w, h); g_clear(0); g_clip(0, 0, w, h); feat_draw_tags(w, col_txt, col_hol); g_noclip(); draw_end(px, w, h); col_short = nf_missed; }
 static void d_ist(hud_elem *e, u32 *px, int w, int h, void *u)
 {
     (void)e; (void)u; draw_begin(px, w, h); g_clear(0); feat_draw_tag(0, 0, w, h, "SET", 1); draw_end(px, w, h);
@@ -306,6 +307,9 @@ static void setup(void)
     for (int i = 0; i < NGUIDE; i++) { e_guide[i] = hud_add(20, HUD_SLOT_FIXED, 72, 2, spr_gh, 0, 0, 0); if (e_guide[i]) { e_guide[i]->seq = 1; e_guide[i]->dirty = 0; } }
     for (int i = 0; i < NDIM; i++) e_dim[i] = hud_add_solid(30, 4, 4, 0xffu);
     for (int i = 0; i < NSAFE; i++) e_safe[i] = hud_add_solid(31, 4, 4, 0xffu);
+#if AF_LOG && defined(NOVA_G80)
+    { void afst_hud_setup(void); afst_hud_setup(); }             /* AF test build: 8 bars of the two step preview squares */
+#endif
 }
 /* build 2: "Outside the frame": the area the frame guide crops away, darkened with solid tiles (one colour, no sprite
  * memory). Each tile is its own HUD element, so a tile that would cover a native element (camera info, AF frame,
@@ -620,6 +624,7 @@ void ovl_tick(u32 now)
     { void aff_tick(void); aff_tick(); }                         /* 30 Dec: AF Far (issue #10) */
 #if AF_LOG
     { void afl_tick(void); afl_tick(); }                         /* 1 Jan: AF logger (test builds) */
+    { void afst_hud_tick(u32 now); afst_hud_tick(now); }         /* 1 Jan: step preview squares (test builds) */
 #endif
 #ifdef NOVA_G80
     iso_tick(now);
@@ -824,6 +829,16 @@ void ovl_tick(u32 now)
               for (int i = 0; i < 160; i++) { col_txt[i] = c[i]; if (!c[i]) break; } col_hol = hol;
               if (rows != col_rows || cw != col_w) { hud_lock(&irq); e_col->h = rows ? rows * 24 : 24; if (cw) e_col->w = cw; e_col->placed = 0; e_col->seq++; hud_unlock(irq); }
               col_rows = rows; col_w = cw; if (rows) hud_invalidate(e_col); if (col_once) hud_show(e_col, rows != 0); if (rows) hud_layout(); col_t = now; }
+          else if (col_short) { static u32 cg; u32 g = natfont_gen(); if (g != cg) { cg = g; col_short = 0; hud_invalidate(e_col);   /* letters arrived: draw again */
+#if AF_LOG
+              { void afl_note(int k, const u8 *d); u8 d[12] = { 0xff, 0, (u8)rows, (u8)(cw >> 2), 1, (u8)g }; afl_note(1, d); }
+#endif
+          } }
+#if AF_LOG                                                         /* AF test build: T line when the AF row's text appears / goes, with the blank-letter flag of the last draw */
+          { void afl_note(int k, const u8 *d); static u8 la; const char *a = c; while (*a && *a != '\x02') a++; if (!*a) a = 0;   /* the AF row with the bar */
+            u8 tx = a && a[0] == '\x02' ? (u8)a[3] : a ? (u8)a[0] : 0;
+            if (tx != la) { la = tx; u8 d[12] = { (u8)(a ? a[0] : 0), tx, (u8)rows, (u8)(cw >> 2), (u8)col_short, (u8)natfont_gen() }; afl_note(1, d); } }
+#endif
           /* 22 Dec 2026 (owner videos: the column blinked about four times while the camera started; lending it to the band
            * users did not cure it). At power-on its rows fill in one by one (LOOK, LUT after the scan, GATE) and the band
            * buffer is busy with the .cube cache: every change took it off and placed it again. It now first shows once its

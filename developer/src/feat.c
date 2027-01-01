@@ -2583,15 +2583,20 @@ static const u8 AFP_ORIG_B[4] = {0xff, 0xf7, 0x68, 0xfc};
 #define AFP_POS(k) ((int)(i16)R16(AFP_REC(k) + 6))
 #define AFP_SCORE(k) ((int)R16(AFP_L + 0x5a + 2u * (u32)(k)))
 #if AF_LOG                                                         /* AF test build: row AF Near pick (test) Off / Log only / On and the P log line (aflog.c) */
-extern int afp_mode; void afl_pick_note(int stock, int pick, int mode, const u8 *ord, int m); void afl_pick_arm(void);
+extern int afp_mode; void afl_pick_note(int stock, int pick, int mode, const u8 *ord, int m, u32 lr); void afl_pick_arm(void);
+int afst_pick(const u8 *ord, int m, int stock); int afst_key(int w); int afst_active(void); void afst_single(int w); int afst_far(void);   /* AF step (test), aflog.c */
 #define AFP_MODE afp_mode
+#define AFP_HK (aff_cur == 2 || (aff_cur == 1 && afst_far()))      /* the picker calls are hooked while AF Far acts too */
+#define AFP_FAR(l) ((l) == 0x0a00 && afst_far())                  /* AF Far: group list for the step preview, the pick stays */
 #else
 #define AFP_MODE 2
+#define AFP_FAR(l) 0
+#define AFP_HK (aff_cur == 2)
 #endif
 void afp_pick(void)                                                /* AF task, in place of the stock picker */
 {
     ((void (*)(void))AFP_STOCK)();
-    int mode = AFP_MODE; if (!mode || R16(AFF_LEVER) != 0x0600) return;
+    int mode = AFP_MODE, lev = R16(AFF_LEVER); if (!mode || (lev != 0x0600 && !AFP_FAR(lev))) return;
     u8 ord[AFP_MAXC]; int m = 0, n = R8(AFP_L), stock = R8(RK_S + 0x44), pick = stock;
     if (n > 74) n = 74;
     for (int k = 0; k < n && m < AFP_MAXC; k++) {                  /* candidates, nearest (largest peak position) first */
@@ -2600,6 +2605,10 @@ void afp_pick(void)                                                /* AF task, i
         if (R8(AFP_REC(k)) != 1 || p == -32768 || !((int (*)(int))AFP_ENABLED)(i)) continue;
         int j = m++; while (j > 0 && AFP_POS(ord[j - 1]) < p) { ord[j] = ord[j - 1]; j--; }
         ord[j] = (u8)k; }
+#if AF_LOG
+    if (lev != 0x0600) { afst_pick(ord, m, stock); afl_pick_note(stock, stock, 1, ord, m, (u32)__builtin_return_address(0)); return; }
+    { int sp = afst_pick(ord, m, stock); if (sp >= 0) pick = sp; else
+#endif
     for (int a = 0; a < m; ) {                                     /* nearest group of two or more */
         int b = a + 1; while (b < m && AFP_POS(ord[b - 1]) - AFP_POS(ord[b]) <= AFP_GAP) b++;
         if (b - a >= 2) { int best = a, in = 0;
@@ -2607,9 +2616,12 @@ void afp_pick(void)                                                /* AF task, i
             if (!in) pick = AFP_AREA(ord[best]);
             break; }
         a = b; }
+#if AF_LOG
+    }
+#endif
     if (mode == 2 && pick != stock) *(volatile u8 *)(RK_S + 0x44) = (u8)pick;
 #if AF_LOG
-    afl_pick_note(stock, pick, mode, ord, m);
+    afl_pick_note(stock, pick, mode, ord, m, (u32)__builtin_return_address(0));
 #endif
 }
 static u8 afp_hooked;
@@ -2643,6 +2655,9 @@ static u32 aff_t[2], aff_up[2];                                    /* key task, 
 static void nf_key(int w, volatile int *hold, volatile int *tap, int pressed)
 {
     u32 now = p_ticks();
+#if AF_LOG                                                         /* AF step (test): a press while the half-press is held and focus is done is a step, no hold, no lock */
+    if (pressed && afst_key(w)) { aff_t[w] = 0; aff_up[w] = 0; return; }
+#endif
     if (pressed) { if (aff_up[w] && now - aff_up[w] < 350u) { (*tap)++; aff_up[w] = 0; aff_t[w] = 0; } else { aff_t[w] = now; *hold = 1; } }   /* the locking press is no hold */
     else { *hold = 0; aff_up[w] = aff_t[w] && now - aff_t[w] < 350u ? (now ? now : 1) : 0; }
 }
@@ -2651,18 +2666,27 @@ void afn_key(int pressed) { nf_key(1, &afn_hold, &afn_tap, pressed); }   /* key 
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ? tr("Near") : tr("Far")); return 1; }   /* AF row of the tag column */
 void aff_tick(void)                                               /* NOVA's task */
 {
+#if AF_LOG                                                         /* AF step (test): a touch Fn tap in that state is a step too */
+    if (aff_tap && afst_key(0)) aff_tap = 0;
+    if (afn_tap && afst_key(1)) afn_tap = 0;
+    { u32 nw = p_ticks(); for (int w = 0; w < 2; w++) { u32 u = aff_up[w];   /* one short press, no second one within 350 ms: preselect */
+        if (u && nw - u >= 350u && !(w ? afn_hold : aff_hold)) { aff_up[w] = 0; afst_single(w); } } }
+#endif
     int t = aff_tap;
     if (t) { aff_tap = 0; if (t & 1) { aff_tog ^= 1; if (aff_tog) afn_tog = 0; feat_note(aff_tog ? tr("AF Far locked") : tr("AF Far unlocked"), 1500); } }
     t = afn_tap;
     if (t) { afn_tap = 0; if (t & 1 && !afn_bad) { afn_tog ^= 1; if (afn_tog) aff_tog = 0; feat_note(afn_tog ? tr("AF Near locked") : tr("AF Near unlocked"), 1500); } }
     int want = !afn_bad && afn_hold != afn_tog ? 2 : aff_hold != aff_tog;   /* 1 Jan (owner): locking one unlocks the other. A hold flips the locked state for as long as it lasts; Near goes before Far */
+#if AF_LOG
+    if (afst_active()) want = 2;                                   /* a step cycle runs as AF Near (lever 0x0600, picker calls hooked) */
+#endif
     if (want != aff_cur) {
         u16 v = p_peek16(AFF_LEVER);
         if (v != 0x0200 && v != 0x0a00 && v != 0x0600) { if (!aff_bad) { aff_bad = 1; feat_note(tr("AF Far: AF data differs"), 2000); } aff_tog = afn_tog = 0; return; }
         if (want == 2 && AFP_MODE && !afp_hook(1)) { afn_bad = 1; afn_tog = 0; feat_note(tr("AF Near: AF code differs"), 2000); return; }   /* no pick, no AF Near: the next tick goes on without it */
         p_poke16(AFF_LEVER, want == 2 ? 0x0600 : want ? 0x0a00 : 0x0200); aff_cur = want;
     }
-    { int hk = aff_cur == 2 && AFP_MODE;                           /* the hook lives only while AF Near acts (AF test build: and the row is not Off) */
+    { int hk = AFP_HK && AFP_MODE;                           /* the hook lives only while AF Near acts (AF test build: and the row is not Off) */
       if (hk != afp_hooked && !afp_hook(hk) && hk) { afn_bad = 1; afn_tog = 0; feat_note(tr("AF Near: AF code differs"), 2000); } }
 }
 void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; afn_hold = 0; afn_tog = 0; afn_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
