@@ -1904,6 +1904,18 @@ The default build is byte-identical to the build without these changes (checked 
   contrast is not proven); M+2..M+0x2e also during searches; new watched values vtab2 (0x50aa4: 48 Stock, 24 Slow, 12
   Slowest), B0a, B1e (rest of the steadiness values), rq628..rq62e (the two AF request words), half (shutter half-press
   from NOVA's key word); `! search start` ends with `speed <vtab2>`. s6ac and afpos left the watch list.
+- 2 Jan, AF Near desk study: the `p` values (R+6) are each area's peak LENS POSITION, not a contrast value. Under
+  lever 0x0600 the lens jumps to the near end and scans down; the target is set once, after the scan. In 3 of the 8
+  Near searches of rc7log round 1 the camera chose a farther subject although 13..14 areas with state 1 held a nearer
+  peak (AFLOG09 twice, AFLOG11 t248368). Picker 0x27fb32 (writes S+0x44), callers `bl` at 0x280102 and 0x28025e.
+- 2 Jan, AF Near pick test build (AF_LOG only, aflog.c / aflog.h, one call in feat_boot_apply; NOT camera-tested): row
+  AF Near pick (test) Off / Log only / On rewrites both `bl 0x27fb32` to `bl afp_pick` (original bytes ff f7 16 fd and
+  ff f7 68 fc checked; restored at Off, at the power-off screen, stale branch restored at the start). While the lever
+  is 0x0600: candidates of L = 0x1dfd2a0 with state 1 and a peak, sorted nearest first, groups split at gaps over 100
+  units, nearest group of 2 or more wins, highest stock score inside; On writes that area to S+0x44 unless the stock
+  area is in the group. Log line `P stock a nova a mode m calls c n n | idx:pos:state:score:v164:v168 ...` (R+0x164 /
+  R+0x168: meaning not proven). Row AF Near score gate (test) writes 0x50b8e 768 -> 0. The AF speed cycle row is
+  removed (answered: rc8log, slower table = less overshoot). Log buffer 0x6000. Logger header AFLOG 4.
 
 ## Known issues (open)
 

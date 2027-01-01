@@ -2682,6 +2682,9 @@ void feat_boot_apply(void)
 #ifdef NOVA_G80
     if (af_vs != 2) af_vs_apply();
     rack_unstale();
+#if AF_LOG
+    { void afp_unstale(void); afp_unstale(); }                       /* AF test build: AF Near pick hook sites */
+#endif
 #if RACK_PROBE || AF_LOG
     rack_hook(1);
 #endif
