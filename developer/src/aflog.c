@@ -152,8 +152,8 @@ static void afl_notes(void)
  * face; d < 10 = one eye = no sample). A dropout keeps the state, 1 s without a face resets it.
  * d_ref = mean of the raw d while AF is settled: M+0 is 1 or 4 and the lens within FT_BAND of its anchor for 0.5 s (at
  * least 8 samples), 1 s after the last trigger. Any search (M+0 == 3, ours or the camera's) drops d_ref.
- * Trigger: the median of the last 3 samples FT_N times in a row more than 6 % (at least 3 units) above d_ref = nearer,
- * or 9 % (at least 4) below = farther (Canon's 1.5x for a turning head); at d 35 that is 3 / 4 units against a still-face
+ * Trigger: the median of the last 3 samples FT_N times in a row 6 % (at least 3 units) or more above d_ref = nearer,
+ * or 9 % (at least 4) or more below = farther (Canon's 1.5x for a turning head); at d 35 that is 3 / 4 units against a still-face
  * sd of about 1. With row Face trigger (test) On (and focus not MF) the video monitor's low-contrast count W+0x26 is then
  * set to W+0x16 + 1 at each sample while M+0 == 1 and the mode word is 0x2004, until the search starts; 600 ms of
  * monitor time (M+0 == 1) without a search = a failed try, d_ref stays, a new try after 1 s, d_ref again after 3 tries.
@@ -163,7 +163,8 @@ static void afl_notes(void)
  * 7) when W+0x26 > W+0x16 (0x169f48): the forced value starts a search at the next low-contrast monitor pass; a sharp
  * pass clears it. Direction stays the camera's.
  * Record 0xfa dt d d_ref W+0x26 W+0x16 W+0x22 (M+0 | ev << 4) lens(u16); d = raw (0 = no face), W+0x26 read before
- * NOVA's write (0 = cleared by the monitor, W16+1 = monitor not run since, W16+2 = counted); ev 1 / 2 trigger nearer /
+ * NOVA's write (0 = cleared by the monitor, 1 = lost to its reset at 0x169dba (W+0x2b != W+0x2c, meaning unproven) and
+ * counted once, W16+1 = monitor not run since, W16+2 = counted); ev 1 / 2 trigger nearer /
  * farther (forced), 7 / 8 the same with the row Off (logged only), 3 search started while forcing, 4 no search in 600 ms,
  * 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref. */
 #define FT_REC  (0x1d993bu << 4)                                   /* eye points (face log round, rc23log) */
@@ -185,22 +186,22 @@ static void ft_frame(u32 now)                                      /* lens task,
     if (dl < 0) dl = -dl;
     if ((ms != 1 && ms != 4) || dl > FT_BAND) { ft_anc = (u16)lens; ft_at = now; ft_cnt = 0; ft_sum = 0; }
     if (ok) { ft_seen = now; ft_m[ft_mi] = (u8)(d > 255 ? 255 : d); ft_mi = ft_mi >= 2 ? 0 : ft_mi + 1; if (ft_n < 3) ft_n++; }
-    else if (now - ft_seen > 1000u && (ft_ref || ft_n)) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_try = 0; ev = 6; }
+    else if (now - ft_seen > 1000u && (ft_ref || ft_n)) { ft_ref = 0; ft_n = 0; ft_k = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; ev = 6; }
     if (ms == 3) { if (ft_force) ev = 3; else if (ft_ref) ev = 9; ft_force = 0; ft_ref = 0; ft_k = 0; ft_try = 0; }
     else if (ft_force) {
         if (!ft_on) ft_force = 0;
         else if (ms != 1) ft_tr = now;                             /* 600 ms of monitor time (a hold M+0 == 4 can last 2-4 s) */
-        else if (now - ft_tr > 600u) { ft_force = 0; ev = 4; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; } }
+        else if (now - ft_tr > 600u) { ft_force = 0; ev = 4; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } }
         else if (R16(FT_AREA) == 0x2004 && w16 && w16 < 250 && w26 <= (u32)w16) R16(AFL_W + 0x26) = (u16)(w16 + 1);
     } else if (ok && ft_n == 3 && now - ft_tr >= 1000u) {
         if (!ft_ref) { if (ft_cnt < 200) { ft_cnt++; ft_sum = (u16)(ft_sum + d); }
-            if (now - ft_at >= 500u && ft_cnt >= 8) { ft_ref = (u8)((ft_sum + ft_cnt / 2) / ft_cnt); ev = 5; } }
+            if (now - ft_at >= 500u && ft_cnt >= 8) { ft_ref = (u8)((ft_sum + ft_cnt / 2) / ft_cnt); ev = 5; ft_cnt = 0; ft_sum = 0; } }
         else { int df = ft_med() - ft_ref, tn = ft_ref * 6 / 100, tf = ft_ref * 9 / 100, s;
             if (tn < 3) tn = 3; if (tf < 4) tf = 4;
-            s = df > tn ? 1 : df < -tf ? -1 : 0;
+            s = df >= tn ? 1 : df <= -tf ? -1 : 0;
             ft_k = (signed char)(!s ? 0 : (s > 0) == (ft_k > 0) && ft_k ? ft_k + s : s);
             if (ft_k >= FT_N || ft_k <= -FT_N) { ev = ft_k > 0 ? 1 : 2; ft_k = 0; ft_tr = now;
-                if (ft_on && R8(RK_MODE) != 3) ft_force = 1; else { ev += 6; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; } } } }
+                if (ft_on && R8(RK_MODE) != 3) ft_force = 1; else { ev += 6; if (++ft_try >= 3) { ft_ref = 0; ft_try = 0; ft_cnt = 0; ft_sum = 0; } } } }
     }
     if (!ft_run && !ft_on) return;                                 /* logged in the guided test and with the row On */
     if (afl_busy || afl_len + AFL_ROOM > AFL_CAP) { if (!afl_busy) afl_full = 1; afl_drop++; return; }

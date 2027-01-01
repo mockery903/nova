@@ -2193,8 +2193,8 @@ The default build is byte-identical to the build without these changes (checked 
     the direction stays the camera's.
   - Rule (lens task, while recording; one sample a lens frame, at most one per 28 ms = 30 a second at 60 AF frames, 25
     at 50): d_ref = mean of the raw d while AF is settled (M+0 1 or 4, lens within 150 units of its anchor for 0.5 s, at
-    least 8 samples, 1 s after the last trigger). Median of the last 3 samples; 3 medians in a row more than 6 % (at least
-    3 units) above d_ref = nearer, more than 9 % (at least 4) below = farther. Row Face trigger (test) On and focus not
+    least 8 samples, 1 s after the last trigger). Median of the last 3 samples; 3 medians in a row 6 % (at least 3 units)
+    or more above d_ref = nearer, 9 % (at least 4) or more below = farther. Row Face trigger (test) On and focus not
     MF: W+0x26 is forced at each sample while M+0 == 1 and the mode word 0x1dfd190 is 0x2004, until the search starts;
     600 ms of monitor time without a search = a failed try (d_ref stays, a new try after 1 s, d_ref taken again after 3
     tries). Any search (M+0 == 3, also the camera's own) drops d_ref. 1 s without a face resets everything; shorter
@@ -2210,10 +2210,14 @@ The default build is byte-identical to the build without these changes (checked 
     guided test.
   - Log AFLOG 13, header "AFLOG 13 facetrig clip n/4 trig <0/1> t .. bytes .. dropped ..". F line per sample: `F dt d
     dref w26 w16 w22 M ev lens` (record 0xfa, 10 bytes): d raw (0 = no face), dref (0 = none), W+0x26 read before NOVA's
-    write (0 = cleared by the monitor, W16+1 = monitor not run since, W16+2 = counted), W+0x16, W+0x22, M+0, lens
+    write (0 = cleared by the monitor, 1 = lost to the monitor's reset at 0x169dba when W+0x2b != W+0x2c (meaning
+    unproven) and counted once, W16+1 = monitor not run since, W16+2 = counted), W+0x16, W+0x22, M+0, lens
     0x20bad4e. ev: 1 / 2 trigger nearer / farther (forced), 7 / 8 the same with the row Off, 3 search started while
     forcing, 4 no search in 600 ms, 5 d_ref taken, 6 face lost 1 s, 9 a search dropped d_ref. G lines `G cue clip ms` at
     each cue (0 sit back, 1 sit still, 2 lean in, 3 sit back, 4 stop). About 8 KB a clip; log buffer 0x5200 -> 0x5000.
+  - Reading the log: the lever acts only in the monitor (M+0 == 1). A trigger during the hold after a search (M+0 == 4,
+    2-4.4 s) waits until the monitor resumes (SIT BACK at 16 s can land there), so split the time from ev 1 / 2 to ev 3
+    into time at M 4 and time at M 1 before calling the lever slow.
   - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (sha256 unchanged); AF_LOG release
     0x917740 (limit 0x918000); test flavour 0x918f40 (limit 0x919000).
   - Owner set-up: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus lever AFC,
