@@ -2454,14 +2454,16 @@ void afl_frame(void);                                              /* aflog.c */
  * S+0x210++) only while G+0x3b4 != 0. So NOVA (this hook runs right before the dispatcher, same pass): clamps S+0x24 /
  * S+0x26 into the window, writes S+0x28 = the window edge in the search direction S+0 (1 = nearer), clamps S+0x6d8 of
  * plain moves, and when the lens (G+0x4e6) reaches the edge while cmd 0x20 is set it turns that pass into a plain move to
- * the edge (S+0x6cd = 1, S+0x6d8 = edge). If the search is still running 1.5 s later it gives cmd 0x20 back and leaves this
- * search alone (the camera then runs to the lens end as stock): never a stuck search. How the end phase ends on its own is
- * NOT proven (lens status bits 0x202bc64, 0x28765e / 0x287652 / 0x287682). Window: G+0x192 when M+0 becomes 3 from
+ * the edge (S+0x6cd = 1, S+0x6d8 = edge). The search ends when the area picker 0x27fbe6 (0x16934a -> M+0x17) sees enough
+ * areas with a peak, which needs the peak inside the window. If the search is still running 0.7 s later (no peak in the
+ * window) NOVA puts S+0x26 / S+0x28 / S+0x6d8 back to the lens end, gives cmd 0x20 back and leaves this search alone (the
+ * camera then runs to the lens end as stock): never a stuck search. Without a peak the end phase waits for a lens-end
+ * status (0x202bc64 bits, 0x28765e / 0x287652 / 0x287682; not traced further). Window: G+0x192 when M+0 becomes 3 from
  * 1 / 4 / 6, half width = range x 12 / 18 / 26 / 64, at least 4 steps (S+4), kept through restarts (M+0 = 0) and the
  * hold (M+0 = 4). Off, MF, no lens limits or not recording (mode word 0x2004): nothing is written. Lens task only.
  * NOT camera-tested. */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
-static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park; static u32 fl_pt;   /* fl_park: 1 parked at the edge, 2 given back */
+static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt;   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
     static const u8 K[3] = {12, 18, 26};
@@ -2480,12 +2482,13 @@ static void fl_frame(void)
         if (v < fl_lo) R16(a) = (u16)fl_lo; else if (v > fl_hi) R16(a) = (u16)fl_hi;
     }
     R16(RK_S + 0x28) = (u16)e;                                     /* the camera's own stop position (0x1693d8) */
-    if (m != 3) { fl_park = 0; return; }
-    if (!fl_park && c == 2 && (dn ? pos >= e : pos <= e)) { fl_park = 1; fl_pt = p_ticks(); }
+    if (m != 3 || (fl_park && fl_dn != dn)) fl_park = 0;           /* search over, or turned round: not parked */
+    if (m != 3) return;
+    if (!fl_park && c == 2 && (dn ? pos >= e : pos <= e)) { fl_park = 1; fl_dn = (u8)dn; fl_pt = p_ticks(); }
     if (fl_park) {
-        if (p_ticks() - fl_pt >= 1500u) {                          /* still searching: give the search back to the camera */
-            fl_park = 2; R16(RK_S + 0x28) = dn ? 0x7fff : 0x8000;
-            if (c == 1 && R16(RK_S + 0x6d8) == (u16)e) R8(RK_S + 0x6cd) = 2;
+        if (p_ticks() - fl_pt >= 700u) {                           /* still searching (no peak in the window): give the search back */
+            int end = dn ? hi : lo; fl_park = 2; R16(RK_S + 0x28) = dn ? 0x7fff : 0x8000; R16(RK_S + 0x26) = (u16)end;
+            if (c == 1 && R16(RK_S + 0x6d8) == (u16)e) { R8(RK_S + 0x6cd) = 2; R16(RK_S + 0x6d8) = (u16)end; }
         } else if (c == 2) { R8(RK_S + 0x6cd) = 1; R16(RK_S + 0x6d8) = (u16)e; }   /* a plain move to the edge instead of the run to the lens end */
     }
 }

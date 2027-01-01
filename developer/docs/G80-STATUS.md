@@ -2809,15 +2809,25 @@ for Focus readout; M+0 in 0 / 3 / 4):
 - Every lens frame of a window: S+0x24 and S+0x26 are clamped into the window, S+0x28 = the window edge in the search
   direction S+0 (the camera's own stop test), S+0x6d8 of a plain move (S+0x6cd = 1) is clamped.
 - While M+0 = 3 and S+0x6cd = 2: once the lens G+0x4e6 reaches the edge, each such pass becomes a plain move to the edge
-  (S+0x6cd = 1, S+0x6d8 = edge). If M+0 is still 3 1.5 s later, NOVA gives cmd 0x20 back (S+0x6cd = 2 if it still holds
-  NOVA's move), puts S+0x28 back to 0x7fff / 0x8000 and leaves that search alone: the lens then runs to the lens end as
-  stock. No state is held longer than that, so a search cannot get stuck because of NOVA.
+  (S+0x6cd = 1, S+0x6d8 = edge). A change of S+0 (the camera turned the search round) ends the parked state. If M+0 is
+  still 3 0.7 s later, NOVA puts S+0x26 / S+0x28 back to the lens end (S+0x0e / 0x7fff or S+0x0c / 0x8000), gives cmd
+  0x20 back (S+0x6cd = 2, S+0x6d8 = the lens end, only if it still holds NOVA's move) and leaves that search alone: the
+  lens then runs to the lens end as stock. No state is held longer than that, so a search cannot get stuck because of
+  NOVA.
+- What ends a search in the end phase: each video search step calls the area picker 0x27fbe6 (0x16934a, result in
+  M+0x17; stills twin 0x28102e). It returns non-zero when the summed weight of areas with a peak passes its gate (the
+  AF Near study, gate 0x50ada). So a search whose peak lies inside the window (climb passed it) ends on its own, at or
+  before the edge. With no peak in the window nothing in that step ends it (S+0x6a1 = 2, and the S+0x28 test only with
+  G+0x3b4 != 0): the stock end phase waits for the lens end (lens status bits, not traced further), and NOVA's 0.7 s
+  give-back applies. In that case the result is the stock hunt plus a 0.7 s pause at the edge.
+- The window is re-centred at each new search (from M+0 = 1 / 4 / 6), so repeated failed searches can still walk
+  toward an end, one window at a time.
 - Off: nothing is written. The lens hook is installed while the row is not Off (and removed when it goes Off, unless
   Rack focus installed it). Writes: S+0x24, S+0x26, S+0x28, S+0x6cd, S+0x6d8 only (AF engine RAM, no settings).
 
-**Risks / open:** whether the search ends cleanly at the edge (the camera's stop test needs G+0x3b4 != 0; otherwise the
-1.5 s give-back runs and the search ends as stock); whether a parked lens in the end phase makes the camera finish the
-search at the edge or wait for a lens-end status; W mode 6 cases (the clamped S+0x6d8 = S+0x26 is then the real target:
+**Risks / open:** whether the area picker registers a peak while the lens is parked at the edge (the peak has to be
+passed first; with a peak close to the edge the climb may stop before the contrast falls); the camera's own stop test
+needs G+0x3b4 != 0 (not logged); with no peak in the window the search ends as stock after a 0.7 s pause; W mode 6 cases (the clamped S+0x6d8 = S+0x26 is then the real target:
 a clean stop); stills / AFS are not touched (mode word).
 
 **Room:** .data was full in the AF_LOG build (20 bytes). Moved to .rodata on the G80 (macro `G80_RO`, menu.h): the

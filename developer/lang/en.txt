@@ -828,7 +828,7 @@ Shows where the lens is focused as a bar in the AF row of the on-screen tags. Th
 Focus limiter
 
 # pages.c:515
-While recording with AF, a focus search stays near the distance where it starts. It does not run to infinity or the closest focus and back. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search
+While recording with AF, a focus search stays near the distance where it starts. When it finds no sharp subject there, the camera's own search takes over after 0.7 s. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search
 
 # pages.c:516
 Peaking in AF
@@ -3020,106 +3020,106 @@ Saved
 # feat.c:2239
 Up to date
 
-# feat.c:2553
+# feat.c:2556
 Rack focus: B set
 
-# feat.c:2553
+# feat.c:2556
 Rack focus: A set
 
-# feat.c:2557
+# feat.c:2560
 Rack focus: set the lens to MF
 
-# feat.c:2558
+# feat.c:2561
 Rack focus: hold the button to set A and B
 
-# feat.c:2582
+# feat.c:2585
 Rack focus: lens hook site differs
 
-# feat.c:2607
+# feat.c:2610
 Focus limiter: lens code differs
 
-# feat.c:2733
+# feat.c:2736
 Near
 
-# feat.c:2733
+# feat.c:2736
 Far
 
-# feat.c:2743
+# feat.c:2746
 AF Far locked
 
-# feat.c:2743
+# feat.c:2746
 AF Far unlocked
 
-# feat.c:2745
+# feat.c:2748
 AF Near locked
 
-# feat.c:2745
+# feat.c:2748
 AF Near unlocked
 
-# feat.c:2752
+# feat.c:2755
 AF Far: AF data differs
 
-# feat.c:2753
+# feat.c:2756
 AF Near: AF code differs
 
-# feat.c:2774
+# feat.c:2777
 Peaking in AF: camera code differs
 
-# feat.c:2852
+# feat.c:2855
 NOVA settings reset; NOVA.CFG removed
 
-# feat.c:2897
+# feat.c:2900
 : not restored (camera not set for it)
 
-# feat.c:2898
+# feat.c:2901
 NOVA.CFG damaged: defaults used
 
-# feat.c:2916
+# feat.c:2919
 Screen grab 
 
-# feat.c:2916
+# feat.c:2919
 Screen grab failed 
 
-# feat.c:2932
+# feat.c:2935
 4K 24p off: Rec Quality was changed
 
-# feat.c:2932
+# feat.c:2935
 4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
 
-# feat.c:2933
+# feat.c:2936
 4K 24p off: the camera UI did not run the quality change (close the menu and retry)
 
-# feat.c:2933
+# feat.c:2936
 4K 24p off
 
-# feat.c:2949
+# feat.c:2952
 Open gate off: Rec Quality was changed
 
-# feat.c:2970
+# feat.c:2973
 4K bitrate: the recording failed, back to Camera
 
-# feat.c:2973
+# feat.c:2976
 Open gate clip playable in camera: 
 
-# feat.c:2974
+# feat.c:2977
 Open gate playback mark FAILED: 
 
-# feat.c:2975
+# feat.c:2978
 Ready to play in camera: 
 
-# feat.c:2977
+# feat.c:2980
 24.00p file marked playable: 
 
-# feat.c:2978
+# feat.c:2981
 24.00p playback mark FAILED: 
 
-# feat.c:2979
+# feat.c:2982
 Clip audio repaired: 
 
-# feat.c:2987
+# feat.c:2990
 Clip audio repair FAILED: 
 
-# feat.c:2990
+# feat.c:2993
 Open gate off: 4K Photo selected (shares the sensor window)
 
 # fw.c:397
