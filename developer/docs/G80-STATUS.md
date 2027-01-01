@@ -2528,6 +2528,56 @@ The default build is byte-identical to the build without these changes (checked 
     jump). Watch for: farther first jumps that reach the target (J kind 3 lines, few re-sends), nearer tries that search
     near (E kind 3 path 1 with scur 1), no new false triggers.
 
+- 8 Jan, Face trigger (test) v6, AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build
+  byte-identical to the Focus readout commit before it, payload end 0x90fbb4).
+  - Round 5 (v5) [log, owner's clips, developer/out/clips_20261231/facetrig_round5]: farther: the first jump plus one
+    re-send (J kind 3) reached its target within 30 units in 0.16-0.24 s, in M+0 = 1, against the wobble; one re-send
+    was always enough. But the target was only 30-40 % of the move: 65 % of a p1 computed from the mid-move d, so the
+    jumps went 156-225 units of about 510-600. The correction J2 had no re-send and stalled after about 110 units, 60-74
+    units short. Nearer: the cmp gate passed at once, but the search start reads a fresh cmp, which alternates 1 / 2
+    with the wobble phase, so the search direction was a coin flip: right in 4 of 8 tries over rounds 4 + 5. A wrong way
+    costs 1.0-1.3 s more and a large visible blur excursion down to lens 0. Nearer corrections sent in M+0 = 4 moved
+    fully. Settled p1 was accurate to 31-79 units. One false trigger (clip 6, 7.16 s): raw d 34 / 34 / 35 / 34 against
+    d_ref 31 (taken low) passed the 3-unit nearer band and forced a search, about 1.9 s of visible breathing.
+  - One sender for every jump (ft_send): first jump, correction and re-send, both directions. Send cmd 0x1f to the
+    target; on each later sample, while |lens - target| > 30 and the lens came less than 20 units nearer to it since the
+    last sample, send it again (J kind 3, aim = accepted re-sends of this jump). The move ends within 30 units, 800 ms
+    after the send (v5: 1.2 s for a correction) or when a camera search starts. Gates as v5 (rk_ok_afc, recording, mode
+    word 0x2004, M+0 1 / 4); a closed gate or a refused send waits for the next sample. W+0x26 = W+0x22 = 0 every lens
+    frame during the move and 300 ms after, as before.
+  - Nearer now uses jumps like farther: at the trigger the first jump toward p1 (at least 30 units beyond the lens in
+    the trigger's direction, else E kind 7 once and tried again), then once d has settled (E kind 5, or the current
+    median from 1.2 s after the trigger) one correction jump if |p1s - lens| > 150. A camera search cancels the
+    correction in both directions. Removed: the directed force (W+0x22 = W+0x14 + 2 / W+0x26 = W+0x16 + 1), the ft_cmp
+    gate and the farther comparison-gated fallback (round 5 had no ev 14). ft_cmp stays in the F line for the log only.
+    If no first jump goes out in 400 ms: ev 14, no fallback, d_ref dropped, the correction stays armed (it still goes
+    out once d settles if the lens is more than 150 off).
+  - Aims: first jump FT_AIM1 65 -> 90 % (p1 from the mid-move d underestimates the move). Correction FT_AIM2 85 -> 100 %:
+    the settled p1 error in round 5 was 31-79 units. On a 600-unit correction, 85 % leaves 90 units short before any p1
+    error. Aiming at p1s itself gives the smaller expected miss, and the camera's own AF takes the rest.
+  - False trigger guard: the nearer band is at least 4 units while the current median d is below 36 (6 % of d_ref,
+    at least 3, as before above that; farther already needs at least 4). FT_N stays 3: three consecutive samples of a
+    median of 3 already need 2 consecutive raw samples beyond the band, so the requested 2-sample rule holds without a
+    change. Replay of the round 4 + 5 F lines (trigger rule only): the clip 6 false trigger is gone, every real lean-in
+    and sit-back still fires, the real ones at d_ref 30-32 at most 4 samples later (0.15 s).
+  - Row "Face trigger (test)" Off / On / On + jump: On and On + jump now do the same (both directions by jumps, one
+    correction); the row is kept so the guided test stays the same. Help text updated.
+  - Watch in round 6: nearer first jumps in M+0 = 1 (S+0x6cd = 3) are new; they should stall like the farther ones did
+    and need the re-send. The trigger sample of an acting trigger usually shows ev 15 (jump sent) in place of 1 / 2;
+    E kind 1 / 2 marks the trigger.
+  - Log AFLOG 18, header "AFLOG 18 facetrig6 clip n/6 ...". Record layouts unchanged (F 0xfa 13 bytes, E 0xfb 12 bytes,
+    J 0xfc 9 bytes). Meaning changes: J kind 3 = a re-send of the running jump, first or correction (aim = its re-send
+    count); F ev 4 / 11 / 12 no longer occur, ev 3 = a search started while a first jump was pending, ev 14 = no first
+    jump in 400 ms (no fallback); E kind 3 path always 0, E kind 7 for both directions, E kind 6 path 2 = any camera
+    search. Legend "# F ...; J kind(1 first 2 corr 3 again) aim|n target ...".
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4; AF_LOG release 0x917540 (limit
+    0x918000, was 0x917740); test flavour 0x918b40 (limit 0x919000, was 0x918f40); .data unchanged (0x1fec).
+  - Owner test, unchanged: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus
+    lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close the
+    menu, then record the six clips as the big words say (1 Off, 2 On, 3 On + jump, 4 Off, 5 On, 6 On + jump). Watch
+    for: nearer tries that now move at once the right way (J kind 1 with a target above the lens), corrections that
+    land (J kind 2, then J kind 3 if it stalled), no false trigger in the SIT STILL part.
+
 ## Known issues (open)
 
 - **HDMI standby crop view in Full Sensor**: see "Picture shape on LCD / HDMI / EVF".
