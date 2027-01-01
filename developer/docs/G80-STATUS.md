@@ -1985,6 +1985,18 @@ The default build is byte-identical to the build without these changes (checked 
   scan did not reach gives "AF step: no subject found"; AFPV_PAN 24; area -> cell ASSUMED 0..24 = inner 5x5 row by row,
   25..48 = outer ring clockwise from top left; log AFLOG 7 with an A line (record words +0x158 / +0x15c / +0x160 of
   all 49 areas) to settle the mapping. AF_LOG test flavour payload end 0x918b40.
+- 1 Jan, rc12log camera round (7f3a1e8; AFLOG48-53, owner video): no step ran. At every AF Near / AF Far press the
+  half-press was already gone: `half` and the camera's own request word rq628 fall to 0 in the same 0.1 s as the
+  release of AF Far (lever back to 512), in all 6 passes. The taps then acted as hold / double tap ("AF Near locked"
+  in the video). No preselect either: after the AF Far passes only a farther square existed and AF Near was tapped.
+  **Area order settled** (A line, the same in all 6 files): record word +0x15c low half = cell number, +0x160 = row;
+  0 centre, 1 left, 2 right, 3 above, 4 below, 5..8 inner corners, 9..24 the 5x5 ring clockwise from its top left,
+  25..47 the outer ring clockwise from row 0 column 1, 48 top left corner. The squares of this round (area 0 at
+  x 172 y 104, area 1 at x 248 y 104) were therefore in the wrong cell. Video: with the half-press held only the
+  bottom and right bar of a square showed; the whole square after release; grey after 3 s. Tag text Near / Far shows.
+  Pan words: 4..8 and 34..37 in all 36 Q 6 lines, peak 5 at most: no pan while squares were on, scale still unknown.
+- 1 Jan, test build changes after rc12log (AF_LOG only, NOT camera-tested): area -> cell table from the A line; the 8
+  bars have force = 1; Q 6 lines every 0.5 s with or without squares.
 
 ## Known issues (open)
 

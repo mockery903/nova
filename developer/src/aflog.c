@@ -164,7 +164,7 @@ static int afl_write(const char *path, u32 len, u32 now)
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
     afl_s("AFLOG 7 trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell ASSUMED: 0..24 inner 5x5, 25..48 ring clockwise); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
+    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell from the A line, rc12log); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s, squares or not (peak and base belong to the last squares) | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
     afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
@@ -396,15 +396,18 @@ int afst_far(void) { return step_preview != 2; }                   /* feat.c: ho
 void afst_off(void) { if (afst_st) afst_stop(8); if (afst_gated) { if (R16(AFST_GATE) == 0x7fff) p_poke16(AFST_GATE, 256); afst_gated = 0; } }
 /* ---- step preview: NOVA's task (ovl.c) ---- */
 void afst_hud_setup(void) { afst_tgt = 0xff; afst_trig = 1; afst_full = 1;   /* rc11log: both rows were left Off; this build starts with 62c and the full scan */
-    pv_a[0] = pv_a[1] = 0xff; for (int i = 0; i < 8; i++) { pv_e[i] = hud_add_solid(40, (i & 2) ? 4 : 68, (i & 2) ? 48 : 4, AFPV_AMBER); if (pv_e[i]) pv_e[i]->info = 1; } }
+    pv_a[0] = pv_a[1] = 0xff; for (int i = 0; i < 8; i++) { pv_e[i] = hud_add_solid(40, (i & 2) ? 4 : 68, (i & 2) ? 48 : 4, AFPV_AMBER); if (pv_e[i]) { pv_e[i]->info = 1; pv_e[i]->force = 1; } }   /* force: rc12log video, with the half-press held only the bottom and right bar of a square showed */ }
 static void pv_bar(int i, int x, int y, int w, int h, u32 col) { hud_elem *e = pv_e[i]; if (!e) return; e->w = w; e->h = h; e->solid = col; hud_place(e, x, y); e->seq++; e->want = 1; }
 static void pv_box(int s, int area, u32 col, int heavy, u8 *xy)  /* s 0 nearer / 1 farther; heavy: nearer = thick bottom bar, farther = thick top bar */
 {
     int x0, y0, x1, y1; hud_image_rect(&x0, &y0, &x1, &y1);
     int W = x1 - x0, H = y1 - y0, pw = W * AFG_W / 7000, ph = H * AFG_H / 7000, w = (pw * AFG_FILL / 100) & ~3, h = ph * AFG_FILL / 100;
-    int gc, gr;                                                   /* ASSUMED (rc11log: only areas 0..24 carry a score): 0..24 = inner 5x5, row by row; 25..48 = outer ring, clockwise from top left */
-    if (area < 25) { gc = 1 + area % 5; gr = 1 + area / 5; }
-    else { int k = area - 25; if (k < 7) { gc = k; gr = 0; } else if (k < 12) { gc = 6; gr = k - 6; } else if (k < 19) { gc = 18 - k; gr = 6; } else { gc = 0; gr = 24 - k; } }
+    /* area -> cell (row * 7 + column), from the A line of rc12log (record word +0x15c, low half = cell number, +0x160 = row):
+     * 0 centre, 1 left, 2 right, 3 above, 4 below, 5..8 the corners of the inner 3x3, 9..24 the 5x5 ring clockwise from its
+     * top left, 25..47 the outer ring clockwise from row 0 column 1, 48 the top left corner */
+    static const u8 cell[49] = { 24, 23, 25, 17, 31, 16, 18, 30, 32, 9, 10, 11, 12, 19, 26, 33, 40, 39, 38, 37, 36, 29, 22, 15, 8,
+                                 1, 2, 3, 4, 5, 6, 13, 20, 27, 34, 41, 48, 47, 46, 45, 44, 43, 42, 35, 28, 21, 14, 7, 0 };
+    int gc = cell[area] % 7, gr = cell[area] / 7;
     int x = (x0 + W * AFG_X0 / 1000 + W * AFG_W * gc / 7000 + (pw - w) / 2 + 2) & ~3, y = y0 + H * AFG_Y0 / 1000 + H * AFG_H * gr / 7000 + (ph - h) / 2;
     int tt = heavy && s ? 8 : 4, tb = heavy && !s ? 8 : 4;
     if (w < 16 || h < 16) return;
@@ -424,7 +427,8 @@ void afst_hud_tick(u32 now)
         int d = gx - pv_b[0], e = gy - pv_b[1]; if (d < 0) d = -d; if (e < 0) e = -e; if (e > d) d = e; if (d > 0xffff) d = 0xffff; if (d > pv_peak) pv_peak = (u16)d;
         if (!pv_grey) { if (d >= AFPV_PAN) pv_grey = 2; else if (now - pv_t >= AFPV_GREY) pv_grey = 1; }
         if (gone || (int)(now - pv_end) >= 0) pv_on = 0;
-        else if (now - pv_qt >= 500u) { u8 q[12] = { 6, (u8)gx, (u8)(gx >> 8), (u8)gy, (u8)(gy >> 8), (u8)pv_peak, (u8)(pv_peak >> 8), (u8)pv_b[0], (u8)(pv_b[0] >> 8), (u8)pv_b[1], (u8)(pv_b[1] >> 8), 0 }; pv_qt = now; afl_note(2, q); } }
+    }
+    { if (now - pv_qt >= 500u) { u8 q[12] = { 6, (u8)gx, (u8)(gx >> 8), (u8)gy, (u8)(gy >> 8), (u8)pv_peak, (u8)(pv_peak >> 8), (u8)pv_b[0], (u8)(pv_b[0] >> 8), (u8)pv_b[1], (u8)(pv_b[1] >> 8), 0 }; pv_qt = now; afl_note(2, q); } }
     int cur = afst_l.cur, ng = afst_l.ng, aN = 0xff, aF = 0xff;
     if (pv_on && cur < ng) {
         if (cur > 0 && !(step_preview == 1 && !afst_lastw)) { aN = afst_l.a[cur - 1]; pv_gi[0] = (u8)(cur - 1); }
