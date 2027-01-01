@@ -298,12 +298,13 @@ static int afl_write(const char *path, u32 len, u32 now)
     afl_fl(); p_fw_close();
     return afl_err ? -1 : 0;
 }
+static void afl_fn(char *f, int n) { f[8] = (char)('0' + n / 100); f[9] = (char)('0' + n / 10 % 10); f[10] = (char)('0' + n % 10); }
 static void fpr_tick(u32 now); static u32 afl_tw;               /* last write try (fpr_tick delays the write at DONE) */
 void afl_tick(void)                                               /* NOVA's task */
 {
     fpr_tick(p_ticks());
     big_say(fpr_st >= 2 ? fpr_w : 0, fpr_c);                        /* face log: big word on its colour band */
-    static int no = -1, told; static char fn[] = "a:\\AFLOG00.TXT";
+    static int no = -1, told; static char fn[] = "a:\\AFLOG000.TXT";   /* 3 digits (rc23log: with AFLOG00..98 on the card every file went to AFLOG99 and the next write overwrote the face log) */
     u32 now = p_ticks(), len = afl_len;
     if (afl_full && !told) { told = 1; feat_note("AF log full: stop recording", 3000); }
     if (!len || p_recording()) return;
@@ -311,18 +312,18 @@ void afl_tick(void)                                               /* NOVA's task
      * With 15+ files on the card that kept NOVA's task away for more than the key-task watchdog allows (150 key scans,
      * fw.c key_after), and the watchdog's hud_suspend(1) stays until the next start. Now one file per tick. */
     if (no < 0) { static int pn; char c; if (!nova_fs_ok()) return;
-        fn[8] = (char)('0' + pn / 10); fn[9] = (char)('0' + pn % 10);
-        if (pn >= 99 || p_file_read(fn, &c, 1) < 1) no = pn; else pn++;
+        afl_fn(fn, pn);
+        if (pn >= 999 || p_file_read(fn, &c, 1) < 1) no = pn; else pn++;
         return; }
     if (fpr_run && fpr_st >= 2 && fpr_st < 11) return;              /* face log steps: its records stay in the buffer (written at DONE) */
     if (now - afl_tw < 1000u) return;
     if (!fpr_run && now - afl_last < 1500u && len < AFL_CAP * 3u / 4u) return;
     afl_tw = now;
     if (!nova_fs_ok()) return;
-    fn[8] = (char)('0' + no / 10); fn[9] = (char)('0' + no % 10);
+    afl_fn(fn, no);
     afl_busy = 1; len = afl_len;
     int r = afl_write(fn, len, now);
-    if (!r) { afl_drop = 0; afl_len = 0; afl_wk = 0; afl_fk = 0; afl_tneed = 1; afl_full = 0; told = 0; if (no < 99) no++; }
+    if (!r) { afl_drop = 0; afl_len = 0; afl_wk = 0; afl_fk = 0; afl_tneed = 1; afl_full = 0; told = 0; if (no < 999) no++; }
     afl_busy = 0;
     { void hud_suspend(int on); hud_suspend(0); }                   /* a slow card write must not leave the HUD hidden (NOVA's task is alive here) */
     { static int nf; char m[40]; m[0] = 0; s_cat(s_cat(m, r ? "AF log NOT saved: " : "AF log saved: "), fn + 3);
