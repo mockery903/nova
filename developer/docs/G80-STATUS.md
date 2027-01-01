@@ -2042,6 +2042,11 @@ The default build is byte-identical to the build without these changes (checked 
   owns 0x4eae8). The three #7 test rows are removed, the #7 code stays with trigger Off / full scan Off / preview Off.
   Log AFLOG 8: header hold / steady; new fields sel (S+0x44) and Blow2 (0x4eb04); the field named "area" is the mode
   word 0x1dfd190; frame records 3 bytes when only the position changed (a 20 s clip fits 0x4000).
+- 2 Jan, guided test in the AF_LOG build (NOT camera-tested): row "Guided test (test)" Off / Face AF. With the menu
+  closed NOVA sets AF hold / AF steadiness for each of five clips (Stock; hold 1 s; Smaller steps; both; Stock with the
+  camera's AF Sensitivity at its lowest), keeps the instruction on the screen, says when 15 s are over and goes on after
+  the AF log file is written. AFLOG header carries "guided n/5". Log buffer 0x3c00 (test flavour ends 0x918f40, limit
+  0x919000).
 
 ## Known issues (open)
 
