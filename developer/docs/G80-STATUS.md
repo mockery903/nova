@@ -2406,17 +2406,27 @@ The default build is byte-identical to the build without these changes (checked 
   - Farther: the jump gives the direction. At the trigger, without a stability wait, one cmd 0x1f to lens + 65 % of
     (p1 - lens), p1 from the current median d (d still shrinks and p1 is off by about +-140, so it stops short). Gates as
     rk_ok_afc (not MF, S+0x6cd == 0, G+0x4e3 == 1, lens not busy) plus recording, mode word 0x2004, M+0 1 / 4. A closed
-    gate or a refused send is tried again each sample for 400 ms. W+0x26 = W+0x22 = 0 during the move and 300 ms after.
+    gate or a refused send is tried again each sample for 400 ms. W+0x26 = W+0x22 = 0 at the send, during the move and
+    300 ms after; a jump also ends the directed force.
     Then, once the move is over, no search runs and d has settled (E kind 5, or the current median from 1.2 s after the
     trigger), if |p1s - lens| > 150 one correction jump to lens + 85 % of (p1s - lens) (at most one; a camera search
     after the first jump cancels it). If no first jump went out in 400 ms: the directed force W+0x22 = W+0x14 + 2 only on
-    samples where NOVA's comparison points far (else nothing, camera drift). p1 not at least 30 units farther than the
-    lens: no jump, that fallback at once (E kind 7).
+    samples where NOVA's comparison points far (else nothing, camera drift); when it stops pointing far, a forced W+0x22
+    is set back to 0. The comparison can still flip inside the monitor's own next pass. p1 not at least 30 units farther
+    than the lens: no send on that sample (E kind 7, once), tried again until the 400 ms are over.
+  - Open risk [round 3 logs, F line s6cd]: S+0x6cd was 3 in every M+0 = 1 sample of all six clips (208-576 samples a
+    clip) and 0 in M+0 = 4 (hold). The jump gate (S+0x6cd == 0, rk_ok_afc, unchanged) opens only in holds: after the
+    three farther triggers it first opened 2.0-3.0 s later, after the camera's own search. The one accepted jump of round
+    3 was sent in a hold. So a farther trigger in M+0 = 1 will mostly fall back to the comparison-gated force, and the
+    farther correction (armed only by a sent first jump) will rarely run. The nearer correction (On + jump) runs after the
+    directed search, when the camera is in a hold, so it can fire. A jump in M+0 = 1 needs the S+0x6cd condition of
+    rk_ok_afc relaxed for the AFC jump (feat.c; the wobble sends relative cmd 0x22 moves while S+0x6cd = 3); not done.
   - Nearer: the v3 directed force. With On + jump also the correction jump after the directed search has ended, under
     the same rule (|p1s - lens| > 150, no search running).
-  - d_ref: lens band 80 -> 100; median band 5 while the smallest median in the window is below 32 or M+0 is 4 (else 4);
-    after a camera search that started while recording, d_ref after a 0.6 s settled window (the 1 s block after a search
-    end still holds for triggers).
+  - d_ref: lens band 80 -> 100 (a replay of round 2 with 90 took d_ref during the first refocus; a false farther trigger
+    now moves the lens at once, so watch for it); median band 5 while the smallest median in the window is below 32 or M+0 is 4 (else 4);
+    after a camera search that started while recording, d_ref after a 0.6 s settled window, also in M+0 = 4 (the 1 s
+    block after a search end still holds for triggers).
   - Row "Face trigger (test)" Off / On / On + jump: On = nearer directed + farther jump and correction; On + jump = also
     the nearer correction. Guided test unchanged: six clips 1 Off, 2 On, 3 On + jump, 4 Off, 5 On, 6 On + jump.
   - Log AFLOG 16, header "AFLOG 16 facetrig4 clip n/6 trig .. jump .. w14 .. w16 .. t .. bytes .. dropped ..".
@@ -2425,7 +2435,7 @@ The default build is byte-identical to the build without these changes (checked 
     force from now), ev 15 = a jump was sent (first or correction). J line (record 0xfc, 9 bytes): `J kind aim target
     lens flags d`, new kind (1 first, 2 correction) and aim (65 / 85 %). E line unchanged, new kinds: 6 = correction
     check (p1 = p1s, d = the d used; path 0 not needed, 1 sent next, 2 dropped by a camera search after the farther jump,
-    3 4 s passed, 4 not sent in 400 ms), 7 = farther: p1 not farther than the lens, no first jump.
+    3 4 s passed, 4 not sent in 400 ms), 7 = farther: p1 not farther than the lens (first time in a try).
   - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (byte-identical); AF_LOG release
     0x917740 (limit 0x918000); test flavour 0x918d40 (limit 0x919000); .data unchanged (20 bytes under its slot).
   - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
