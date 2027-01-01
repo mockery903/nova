@@ -1374,14 +1374,8 @@ Sensor
 , every 2nd pixel
 = , cách 1 điểm ảnh
 
-Detail 
-= Chi tiết 
-
 File 
 = Tệp
-
- upscaled
-=  phóng to
 
  to 
 =  lên
@@ -2524,9 +2518,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 = 16:9 toàn bề ngang: chờ Chất lượng Ghi 4K 24p hoặc 25p MP4 (không Ảnh 4K, Ổn định điện tử tắt)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Crop: lấy mẫu dư, chi tiết 4K (4:3 1.11x ở 24p, 3:2 1.21x ở 30p; 3:2 luôn là Crop). Toàn cảm biến 2.3K (chỉ 4:3): cả cảm biến, cách 1 điểm ảnh, chi tiết hơn FHD một chút, phóng lên 4K. Tự động: Crop khi có thể, nếu không Toàn cảm biến 2.3K. Không tác dụng khi Open Gate Tắt hoặc 16:9
-
 4K 24p
 = 4K 24p
 
@@ -2653,9 +2644,6 @@ PICK A LUT BELOW WITH SET
 MONITOR / LVF ONLY: SET = PICK
 = CHỈ MÀN HÌNH / LVF: SET = CHỌN
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-= 16:9 toàn bề ngang (Vùng ảnh: chỉ 4:3 / 3:2)
-
 Rack focus: B set
 = Chuyển nét: đã đặt B
 
@@ -2670,9 +2658,6 @@ Rack focus: hold the button to set A and B
 
 Rack focus: lens hook site differs
 =? Chuyển nét: vị trí hook ống kính khác
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 toàn bề ngang (4K 24p hoặc 25p MP4): toàn bộ bề ngang cảm biến thu về 3840x2160, rộng hơn 4K của máy khoảng 11 % (không dùng với Ảnh 4K hoặc Ổn định điện tử). Video 4K cao hơn. 4:3 3328x2496 ở 24p (Crop hoặc Toàn cảm biến) và 25/30p (Toàn cảm biến). 3:2 3504x2336 ở 30p (Crop). Tốc độ k.hình theo Chất lượng Ghi 4K (MP4); Tỉ lệ khung hình của máy bị bỏ qua. Clip mới cũng phát được trên máy
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? View Assist khi xem lại
@@ -2938,9 +2923,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Quay phim
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Bật: cài sẵn đặt Chất lượng Ghi của máy ảnh hiển thị ở đây. Bị từ chối nếu Định Dạng Ghi hoặc hệ tốc độ khung hình không có
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Bật: cài sẵn đặt Chất lượng ẩn của NOVA hiển thị ở đây
 
@@ -2958,27 +2940,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Mềm
-
-Fine
-=? Nét
-
-Finer
-=? Nét hơn
-
-Finest
-=? Nét nhất
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Chất lượng ghi hình
 
@@ -2987,12 +2948,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Nâng 4K 30p và open gate 4:3 30p từ 96 lên 120 Mbps để chi tiết mịn hơn. 25p và 24p giữ ở 96 Mbps. Cần thẻ U3 / V30. Về Máy ảnh mỗi lần khởi động
-
-Detail
-= Chi tiết
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Làm nét và giảm nhiễu trong video và live view. Mềm: không làm nét trong máy. Đường viền giữ sạch để dựng phim. Làm nét trong phần mềm dựng. Máy ảnh: thiết lập Phong cách ảnh. Nét, Nét hơn và Nét nhất thêm làm nét và hạ mức giảm nhiễu. Nhiều chi tiết hơn cũng là nhiều nhiễu hơn, và cả hai dùng nhiều bitrate hơn. Ở cảnh tối hoặc nhiều chi tiết, Nét nhất có thể trông vỡ khối hơn Máy ảnh. Đánh giá kết quả trên tệp
 
 Format
 =? Định dạng
@@ -3023,9 +2978,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Bật: cài sẵn đặt ISO mượt, Vòng EC và cả hai tốc độ chuyển như đã lưu. ISO mượt chỉ tác dụng ở Creative Video M
-
-On: the preset sets the Detail row shown here
-=? Bật: cài sẵn đặt hàng Chi tiết hiển thị ở đây
 
 On: the preset sets the 4K bitrate shown here
 =? Bật: cài sẵn đặt Bitrate 4K hiển thị ở đây
@@ -3119,12 +3071,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Bật: cài sẵn đặt Làm nét và Giảm nhiễu như hiển thị ở đây
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 toàn bề ngang (4K 24p hoặc 25p MP4): toàn bộ bề ngang cảm biến thu về 3840x2160, rộng hơn 4K của máy khoảng 11 % (không dùng với Ảnh 4K hoặc Ổn định điện tử). Video 4K cao hơn. 4:3 3328x2496 ở 24p (Crop hoặc Toàn cảm biến) và 25/30p (Toàn cảm biến). 3:2 3504x2336 ở 24/25/30p (Crop). Tốc độ k.hình theo Chất lượng Ghi 4K (MP4); Tỉ lệ khung hình của máy bị bỏ qua. Clip mới cũng phát được trên máy
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Crop: lấy mẫu dư, chi tiết 4K. 4:3 Crop cần 24p. 3:2 luôn là Crop ở 24p, 25p hoặc 30p. Hàng hiển thị hệ số crop theo Chất lượng Ghi đã đặt. Toàn cảm biến 2.3K (chỉ 4:3): cả cảm biến, cách 1 điểm ảnh, chi tiết hơn FHD một chút, phóng lên 4K. Tự động: Crop khi có thể, nếu không Toàn cảm biến 2.3K. Không tác dụng khi Open Gate Tắt hoặc 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = khung nét đứt
@@ -3177,9 +3123,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Crop: chỉ 24p
 
-Image Area: no effect with 16:9 full width
-=? Vùng ảnh: không tác dụng với 16:9 toàn bề ngang
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Cần Chất lượng Ghi 4K 24p hoặc 25p (MP4)
 
@@ -3197,3 +3140,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Cần tắt Ổn định điện tử (Video)
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 toàn bề ngang (4K 24p hoặc 25p MP4): toàn bộ bề ngang cảm biến thu về 3840x2160, rộng hơn 4K của máy khoảng 11 % (không dùng với Ảnh 4K hoặc Ổn định điện tử). Với Vùng ảnh Toàn cảm biến 2.3K, máy ghi 2296x1292 ở 24/25/30p, cách 1 điểm ảnh, không co giãn. Video 4K cao hơn. 4:3 ở 24/25/30p: 3328x2496 (Crop ở 24p, 1:1) hoặc 2296x1722 (Toàn cảm biến). 3:2 3504x2336 ở 24/25/30p (Crop). Tốc độ k.hình theo Chất lượng Ghi 4K (MP4); Tỉ lệ khung hình của máy bị bỏ qua. Clip mới cũng phát được trên máy
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Crop: lấy mẫu dư, chi tiết 4K. 4:3 Crop cần 24p. Toàn cảm biến 2.3K (4:3 và 16:9): cả cảm biến, cách 1 điểm ảnh, tệp 2296x1722 (16:9: 2296x1292) không co giãn. Chi tiết hơn FHD một chút. 1:1: vùng cảm biến bằng kích thước tệp và không co giãn. Góc nhìn hẹp hơn. Crop và 1:1 hiển thị hệ số crop. Tự động: Crop khi có thể, nếu không Toàn cảm biến 2.3K. Với 16:9 chỉ Toàn cảm biến 2.3K có tác dụng. Không tác dụng khi Open Gate Tắt
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Crop: lấy mẫu dư, chi tiết 4K. 4:3 Crop cần 24p. 3:2 luôn là Crop ở 24p, 25p hoặc 30p. Hàng hiển thị hệ số crop theo Chất lượng Ghi đã đặt. Toàn cảm biến 2.3K (4:3 và 16:9): cả cảm biến, cách 1 điểm ảnh, tệp 2296x1722 (16:9: 2296x1292) không co giãn. Chi tiết hơn FHD một chút. Tự động: Crop khi có thể, nếu không Toàn cảm biến 2.3K. Với 16:9 chỉ Toàn cảm biến 2.3K có tác dụng. Không tác dụng khi Open Gate Tắt
+
+not scaled
+=? không co giãn
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Toàn cảm biến 2.3K ghi 2296x1292, không co giãn
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 toàn bề ngang (Vùng ảnh: Toàn cảm biến 2.3K hoặc không)
+
+Oversampled
+=? Lấy mẫu dư
+
+FHD: camera tables not as expected, not changed
+=? FHD: bảng của máy không như mong đợi, không thay đổi
+
+FHD oversampled off
+=? FHD lấy mẫu dư tắt
+
+FHD oversampled on
+=? FHD lấy mẫu dư bật
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD lấy mẫu dư: chờ Chất lượng Ghi FHD 24p hoặc 25p MP4 (Open Gate tắt, không Ảnh 4K, Ổn định điện tử tắt)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Lấy mẫu dư: FHD 24p và 25p MP4 được ghi từ toàn bộ bề ngang cảm biến đọc ở độ phân giải đầy đủ rồi thu về 1920x1080. Cho chi tiết mịn hơn và ít moire hơn Tiêu chuẩn. Khung hình vẫn gần với Tiêu chuẩn. Ở 25p, live view chuyển sang kiểu đọc này khi bắt đầu ghi. FHD 30p, 50p và 60p vẫn là Tiêu chuẩn. Không dùng với Open Gate, Ảnh 4K, Ổn định điện tử hoặc Chất lượng ẩn. Tiêu chuẩn: kiểu đọc FHD của chính máy
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Bật: cài sẵn đặt hàng FHD (Tiêu chuẩn hoặc Lấy mẫu dư) như hiển thị ở đây. Áp dụng sau Chất lượng Ghi

@@ -1374,14 +1374,8 @@ Sensor
 , every 2nd pixel
 =? 、1画素おき
 
-Detail 
-=? ディテール 
-
 File 
 =? ファイル 
-
- upscaled
-=?  拡大
 
  to 
 =?  → 
@@ -2524,9 +2518,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 = 16:9全幅: 画質設定 4K 24pまたは25p MP4を待っています(4Kフォトなし、電子手ブレ補正OFF)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? クロップ: オーバーサンプリングの4Kディテール(4:3は24pで1.11倍、3:2は30pで1.21倍。3:2は常にクロップ)。フルセンサー2.3K(4:3のみ): センサー全体を1画素おきに読み出し、FHDよりやや細かく、4Kに拡大します。オート: 可能ならクロップ、不可ならフルセンサー2.3K。オープンゲートがOFFまたは16:9のときは無効です
-
 4K 24p
 = 4K 24p
 
@@ -2653,9 +2644,6 @@ PICK A LUT BELOW WITH SET
 MONITOR / LVF ONLY: SET = PICK
 = モニター / LVFのみ: SET = 選択
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-= 16:9全幅(撮像エリア: 4:3 / 3:2のみ)
-
 Rack focus: B set
 = ラックフォーカス: B点を設定
 
@@ -2670,9 +2658,6 @@ Rack focus: hold the button to set A and B
 
 Rack focus: lens hook site differs
 =? ラックフォーカス: レンズフックの位置が異なります
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9全幅(4K 24p/25p MP4): センサーの全幅を3840x2160に縮小、カメラの4Kより約11 %広い(4Kフォト・電子手ブレ補正とは併用不可)。縦に広い4K動画。4:3 3328x2496は24p(クロップまたはフルセンサー)と25/30p(フルセンサー)。3:2 3504x2336は30p(クロップ)。フレームレートは画質設定の4K(MP4)で決まり、カメラの画像横縦比は無視されます。新しいクリップはカメラでも再生できます
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? 再生時ビューアシスト
@@ -2938,9 +2923,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? 記録
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? ON: ここに表示のカメラの画質設定を設定します。記録方式やシステム周波数にない場合は不可
-
 On: the preset sets NOVA's Hidden quality shown here
 =? ON: ここに表示のNOVAの隠れた画質を設定します
 
@@ -2958,27 +2940,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= ソフト
-
-Fine
-=? 精細
-
-Finer
-=? より精細
-
-Finest
-=? 最精細
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = 記録画質
 
@@ -2987,12 +2948,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? 4K 30pとオープンゲート 4:3 30pを96から120 Mbpsに上げ、より細かく描写します。25pと24pは96 Mbpsのままです。U3 / V30カードが必要です。起動のたびにカメラに戻ります
-
-Detail
-= ディテール
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? 動画とライブビューのシャープネスとノイズリダクション。ソフト: カメラ内でシャープネスをかけません。輪郭が編集向けにきれいに残ります。シャープネスは編集ソフトでかけてください。カメラ: フォトスタイルの設定。精細、より精細、最精細はシャープネスを加え、ノイズリダクションを弱めます。ディテールが増えるとノイズも増え、どちらもビットレートを多く使います。暗いシーンや細かいシーンでは最精細がカメラよりブロック状に見えることがあります。結果はファイルで確認してください
 
 Format
 =? 画面形式
@@ -3023,9 +2978,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? ON: スムースISO、ECホイール、両方の遷移の速さを取り込んだとおりに設定します。スムースISOはクリエイティブ動画 Mでのみ働きます
-
-On: the preset sets the Detail row shown here
-=? ON: ここに表示のディテールの行を設定します
 
 On: the preset sets the 4K bitrate shown here
 =? ON: ここに表示の4Kビットレートを設定します
@@ -3119,12 +3071,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? ON: ここに表示のシャープネスとノイズリダクションを設定します
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9全幅(4K 24p/25p MP4): センサーの全幅を3840x2160に縮小、カメラの4Kより約11 %広い(4Kフォト・電子手ブレ補正とは併用不可)。縦に広い4K動画。4:3 3328x2496は24p(クロップまたはフルセンサー)と25/30p(フルセンサー)。3:2 3504x2336は24/25/30p(クロップ)。フレームレートは画質設定の4K(MP4)で決まり、カメラの画像横縦比は無視されます。新しいクリップはカメラでも再生できます
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? クロップ: オーバーサンプリングの4Kディテール。4:3のクロップは24pが必要です。3:2は24p、25p、30pで常にクロップです。行には設定中の画質設定でのクロップ率が表示されます。フルセンサー2.3K(4:3のみ): センサー全体を1画素おきに読み出し、FHDよりやや細かく、4Kに拡大します。オート: 可能ならクロップ、不可ならフルセンサー2.3K。オープンゲートがOFFまたは16:9のときは無効です
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = 破線の枠
@@ -3177,9 +3123,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? オープンゲート クロップ: 24pのみ
 
-Image Area: no effect with 16:9 full width
-=? 撮像エリア: 16:9全幅では無効
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? 画質設定 4K 24pか25p(MP4)が必要
 
@@ -3197,3 +3140,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? 電子手ブレ補正(動画)のOFFが必要
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9全幅(4K 24p/25p MP4): センサーの全幅を3840x2160に縮小、カメラの4Kより約11 %広い(4Kフォト・電子手ブレ補正とは併用不可)。撮像エリアがフルセンサー2.3Kのときは2296x1292を24/25/30pで1画素おきに記録し、拡縮しません。縦に広い4K動画。4:3は24/25/30pで3328x2496(24pのクロップ、1:1)または2296x1722(フルセンサー)。3:2 3504x2336は24/25/30p(クロップ)。フレームレートは画質設定の4K(MP4)で決まり、カメラの画像横縦比は無視されます。新しいクリップはカメラでも再生できます
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? クロップ: オーバーサンプリングの4Kディテール。4:3のクロップは24pが必要です。フルセンサー2.3K(4:3と16:9): センサー全体を1画素おきに読み出した2296x1722のファイル(16:9: 2296x1292)で、拡縮しません。FHDよりやや細かく写ります。1:1: センサーの領域がそのままファイルサイズになり、拡縮しません。画角は小さくなります。クロップと1:1にはクロップ率が表示されます。オート: 可能ならクロップ、不可ならフルセンサー2.3K。16:9ではフルセンサー2.3Kだけが有効です。オープンゲートがOFFのときは無効です
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? クロップ: オーバーサンプリングの4Kディテール。4:3のクロップは24pが必要です。3:2は24p、25p、30pで常にクロップです。行には設定中の画質設定でのクロップ率が表示されます。フルセンサー2.3K(4:3と16:9): センサー全体を1画素おきに読み出した2296x1722のファイル(16:9: 2296x1292)で、拡縮しません。FHDよりやや細かく写ります。オート: 可能ならクロップ、不可ならフルセンサー2.3K。16:9ではフルセンサー2.3Kだけが有効です。オープンゲートがOFFのときは無効です
+
+not scaled
+=? 拡縮なし
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: フルセンサー2.3Kは2296x1292で記録、拡縮なし
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9全幅(撮像エリア: フルセンサー2.3Kまたはなし)
+
+Oversampled
+=? オーバーサンプリング
+
+FHD: camera tables not as expected, not changed
+=? FHD: カメラのテーブルが想定と異なるため変更されません
+
+FHD oversampled off
+=? FHDオーバーサンプリングOFF
+
+FHD oversampled on
+=? FHDオーバーサンプリングON
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHDオーバーサンプリング: 画質設定FHD 24pか25p MP4を待機中(オープンゲートOFF、4KフォトOFF、電子手ブレ補正OFF)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? オーバーサンプリング: FHD 24pと25pのMP4を、センサーの全幅をフル解像度で読み出して1920x1080に縮小して記録します。標準よりディテールが細かく、モアレが減ります。画角は標準に近いままです。25pでは記録開始時にライブビューがこの読み出しに切り換わります。FHD 30p、50p、60pは標準のままです。オープンゲート、4Kフォト、電子手ブレ補正、隠れた画質とは併用できません。標準: カメラ本来のFHD読み出し
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? ON: ここに表示のとおりFHDの行(標準またはオーバーサンプリング)を設定します。画質設定の後に適用されます

@@ -1174,14 +1174,8 @@ Sensor
 , every 2nd pixel
 =? , elke 2e pixel
 
-Detail 
-=? Detail 
-
 File 
 =? Bestand 
-
- upscaled
-=?  opgeschaald
 
 NOT ON CARD
 =? NIET OP KAART
@@ -2400,9 +2394,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 =? 16:9 volle breedte: wacht op Opn. kwaliteit 4K 24p of 25p MP4 (geen 4K-foto, E-stabilisatie uit)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Uitsnede: oversampled, 4K-detail (4:3 1,11x bij 24p, 3:2 1,21x bij 30p; 3:2 is altijd Uitsnede). Hele sensor 2.3K (alleen 4:3): de hele sensor, elke 2e pixel, iets meer detail dan FHD, opgeschaald naar 4K. Auto: Uitsnede waar mogelijk, anders Hele sensor 2.3K. Geen effect als Open Gate op Uit of 16:9 staat
-
 Slowest
 = Langzaamst
 
@@ -2580,9 +2571,6 @@ LIVE LUT
 LOADS LIVE
 =? LAADT LIVE
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 volle breedte (Beeldgebied: alleen 4:3 / 3:2)
-
 Open gate: 
 = Open gate: 
 
@@ -2657,9 +2645,6 @@ Clip audio repair FAILED:
 
 Monitor / Display
 =? Monitor / Display
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 volle breedte (4K 24p of 25p MP4): de hele sensorbreedte geschaald naar 3840x2160, ongeveer 11 % breder dan de 4K van de camera (niet met 4K-foto of E-stabilisatie). Hogere 4K-video. 4:3 3328x2496 bij 24p (Uitsnede of Hele sensor) en 25/30p (Hele sensor). 3:2 3504x2336 bij 30p (Uitsnede). Beeldfrequentie uit Opnamekwaliteit 4K (MP4); de beeldverhouding van de camera wordt genegeerd. Nieuwe clips spelen ook in de camera af
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? View Assist bij afspelen
@@ -2925,9 +2910,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Opnemen
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Aan: de voorinstelling zet de hier getoonde opnamekwaliteit van de camera. Geweigerd als de Opname-indeling of het beeldfrequentiesysteem die niet heeft
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Aan: de voorinstelling zet de hier getoonde Verborgen kwaliteit van NOVA
 
@@ -2945,27 +2927,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Zacht
-
-Fine
-= Fijn
-
-Finer
-= Fijner
-
-Finest
-= Fijnst
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Opnamekwaliteit
 
@@ -2974,12 +2935,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Verhoogt 4K 30p en open gate 4:3 30p van 96 naar 120 Mbps voor fijner detail. 25p en 24p blijven op 96 Mbps. Vraagt een U3 / V30-kaart. Bij elke start terug naar Camera
-
-Detail
-= Detail
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Verscherping en ruisonderdrukking in video en live view. Zacht: geen verscherping in de camera. Randen blijven schoon voor de montage. Verscherp in het montageprogramma. Camera: de instellingen van de Fotostijl. Fijn, Fijner en Fijnst voegen verscherping toe en verlagen de ruisonderdrukking. Meer detail betekent ook meer ruis, en beide gebruiken meer van de bitrate. In donkere of drukke scènes kan Fijnst blokkeriger ogen dan Camera. Beoordeel het resultaat op het bestand
 
 Format
 = Formaat
@@ -3010,9 +2965,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Aan: de voorinstelling zet Vloeiende ISO, het EC-wiel en beide overgangssnelheden zoals vastgelegd. Vloeiende ISO werkt alleen in Creatieve video M
-
-On: the preset sets the Detail row shown here
-=? Aan: de voorinstelling zet de hier getoonde rij Detail
 
 On: the preset sets the 4K bitrate shown here
 =? Aan: de voorinstelling zet de hier getoonde 4K-bitrate
@@ -3106,12 +3058,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Aan: de voorinstelling zet Verscherping en Ruisreductie zoals hier getoond
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 volle breedte (4K 24p of 25p MP4): de hele sensorbreedte geschaald naar 3840x2160, ongeveer 11 % breder dan de 4K van de camera (niet met 4K-foto of E-stabilisatie). Hogere 4K-video. 4:3 3328x2496 bij 24p (Uitsnede of Hele sensor) en 25/30p (Hele sensor). 3:2 3504x2336 bij 24/25/30p (Uitsnede). Beeldfrequentie uit Opnamekwaliteit 4K (MP4); de beeldverhouding van de camera wordt genegeerd. Nieuwe clips spelen ook in de camera af
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Uitsnede: oversampled, 4K-detail. 4:3 Uitsnede vraagt 24p. 3:2 is altijd Uitsnede bij 24p, 25p of 30p. De rij toont de cropfactor voor de ingestelde Opn. kwaliteit. Hele sensor 2.3K (alleen 4:3): de hele sensor, elke 2e pixel, iets meer detail dan FHD, opgeschaald naar 4K. Auto: Uitsnede waar mogelijk, anders Hele sensor 2.3K. Geen effect als Open Gate op Uit of 16:9 staat
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = gestreept kader
@@ -3164,9 +3110,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Uitsnede: alleen 24p
 
-Image Area: no effect with 16:9 full width
-=? Beeldgebied: geen effect bij 16:9 volle breedte
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Vraagt Opn. kwaliteit 4K 24p of 25p (MP4)
 
@@ -3184,3 +3127,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Vraagt E-stabilisatie (Video) uit
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 volle breedte (4K 24p of 25p MP4): de hele sensorbreedte geschaald naar 3840x2160, ongeveer 11 % breder dan de 4K van de camera (niet met 4K-foto of E-stabilisatie). Met Beeldgebied Hele sensor 2.3K neemt het 2296x1292 op bij 24/25/30p, elke 2e pixel, niet geschaald. Hogere 4K-video. 4:3 bij 24/25/30p: 3328x2496 (Uitsnede bij 24p, 1:1) of 2296x1722 (Hele sensor). 3:2 3504x2336 bij 24/25/30p (Uitsnede). Beeldfrequentie uit Opnamekwaliteit 4K (MP4); de beeldverhouding van de camera wordt genegeerd. Nieuwe clips spelen ook in de camera af
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Uitsnede: oversampled, 4K-detail. 4:3 Uitsnede vraagt 24p. Hele sensor 2.3K (4:3 en 16:9): de hele sensor, elke 2e pixel, een bestand van 2296x1722 (16:9: 2296x1292) dat niet geschaald is. Het heeft iets meer detail dan FHD. 1:1: het sensorgebied is de bestandsgrootte en wordt niet geschaald. Het beeld is smaller. Uitsnede en 1:1 tonen hun cropfactor. Auto: Uitsnede waar mogelijk, anders Hele sensor 2.3K. Bij 16:9 heeft alleen Hele sensor 2.3K effect. Geen effect als Open Gate op Uit staat
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Uitsnede: oversampled, 4K-detail. 4:3 Uitsnede vraagt 24p. 3:2 is altijd Uitsnede bij 24p, 25p of 30p. De rij toont de cropfactor voor de ingestelde Opn. kwaliteit. Hele sensor 2.3K (4:3 en 16:9): de hele sensor, elke 2e pixel, een bestand van 2296x1722 (16:9: 2296x1292) dat niet geschaald is. Het heeft iets meer detail dan FHD. Auto: Uitsnede waar mogelijk, anders Hele sensor 2.3K. Bij 16:9 heeft alleen Hele sensor 2.3K effect. Geen effect als Open Gate op Uit staat
+
+not scaled
+=? niet geschaald
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Hele sensor 2.3K neemt 2296x1292 op, niet geschaald
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 volle breedte (Beeldgebied: Hele sensor 2.3K of geen)
+
+Oversampled
+=? Oversampled
+
+FHD: camera tables not as expected, not changed
+=? FHD: cameratabellen niet zoals verwacht, niet gewijzigd
+
+FHD oversampled off
+=? FHD oversampled uit
+
+FHD oversampled on
+=? FHD oversampled aan
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD oversampled: wacht op Opn. kwaliteit FHD 24p of 25p MP4 (Open Gate uit, geen 4K-foto, E-stabilisatie uit)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Oversampled: FHD 24p en 25p MP4 worden opgenomen uit de hele sensorbreedte, uitgelezen op volle resolutie en verkleind naar 1920x1080. Dit geeft fijner detail en minder moiré dan Standaard. De kadrering blijft dicht bij Standaard. Bij 25p schakelt de live view naar deze uitlezing als de opname start. FHD 30p, 50p en 60p blijven Standaard. Niet met Open Gate, 4K-foto, E-stabilisatie of Verborgen kwaliteit. Standaard: de eigen FHD-uitlezing van de camera
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Aan: de voorinstelling zet de rij FHD (Standaard of Oversampled) zoals hier getoond. Toegepast na de opnamekwaliteit

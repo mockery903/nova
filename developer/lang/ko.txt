@@ -1374,14 +1374,8 @@ Sensor
 , every 2nd pixel
 = , 2픽셀마다 1개
 
-Detail 
-= 디테일 
-
 File 
 = 파일 
-
- upscaled
-=  업스케일
 
  to 
 =  → 
@@ -2524,9 +2518,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 = 16:9 전체 폭: 화질 4K 24p 또는 25p MP4 대기 중 (4K 포토 없음, 전자식 손떨림 보정 꺼짐)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? 크롭: 오버샘플링, 4K 디테일 (4:3 24p 1.11x, 3:2 30p 1.21x, 3:2는 항상 크롭). 풀 센서 2.3K (4:3 전용): 센서 전체, 2픽셀마다 1개, FHD보다 조금 더 높은 디테일, 4K로 업스케일. 자동: 가능하면 크롭, 아니면 풀 센서 2.3K. 오픈 게이트가 꺼짐 또는 16:9이면 효과 없음
-
 4K 24p
 = 4K 24p
 
@@ -2653,9 +2644,6 @@ PICK A LUT BELOW WITH SET
 MONITOR / LVF ONLY: SET = PICK
 = 모니터 / LVF 전용: SET = 선택
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-= 16:9 전체 폭 (이미지 영역: 4:3 / 3:2 전용)
-
 Rack focus: B set
 = 랙 포커스: B 설정됨
 
@@ -2670,9 +2658,6 @@ Rack focus: hold the button to set A and B
 
 Rack focus: lens hook site differs
 =? 랙 포커스: 렌즈 후크 위치 불일치
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 전체 폭 (4K 24p 또는 25p MP4): 센서 전체 폭을 3840x2160으로 축소, 카메라 4K보다 약 11 % 넓음 (4K 포토, 전자식 손떨림 보정과 함께 사용 불가). 더 높은 4K 동영상. 4:3 3328x2496 24p (크롭 또는 풀 센서), 25/30p (풀 센서). 3:2 3504x2336 30p (크롭). 프레임 레이트는 화질 4K (MP4)를 따름. 카메라의 화면비율 설정은 무시됨. 새 클립은 카메라에서도 재생
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? 재생 시 뷰 어시스트
@@ -2938,9 +2923,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? 녹화
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? 켜짐: 프리셋이 여기 표시된 카메라의 화질을 설정합니다. 촬영포맷이나 프레임 레이트 시스템에 없으면 거부됩니다
-
 On: the preset sets NOVA's Hidden quality shown here
 =? 켜짐: 프리셋이 여기 표시된 NOVA의 숨겨진 화질을 설정합니다
 
@@ -2958,27 +2940,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= 소프트
-
-Fine
-=? 선명
-
-Finer
-=? 더 선명
-
-Finest
-=? 최대 선명
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = 녹화 품질
 
@@ -2987,12 +2948,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? 4K 30p와 오픈 게이트 4:3 30p를 96에서 120 Mbps로 올려 더 섬세한 디테일을 얻습니다. 25p와 24p는 96 Mbps로 유지됩니다. U3 / V30 카드가 필요합니다. 시작할 때마다 카메라로 돌아갑니다
-
-Detail
-= 디테일
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? 동영상과 라이브 뷰의 샤프닝과 노이즈 감소. 소프트: 카메라 내 샤프닝 없음. 윤곽이 편집용으로 깨끗하게 남습니다. 샤프닝은 편집 프로그램에서 하십시오. 카메라: 사진 스타일 설정. 선명, 더 선명, 최대 선명은 샤프닝을 더하고 노이즈 감소를 낮춥니다. 디테일이 많을수록 노이즈도 많아지며, 둘 다 비트레이트를 더 사용합니다. 어둡거나 복잡한 장면에서는 최대 선명이 카메라보다 더 블록처럼 보일 수 있습니다. 결과는 파일로 판단하십시오
 
 Format
 =? 화면 형식
@@ -3023,9 +2978,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? 켜짐: 프리셋이 스무스 ISO, EC 다이얼, 두 전환 속도를 저장한 대로 설정합니다. 스무스 ISO는 크리에이티브 동영상 M에서만 동작합니다
-
-On: the preset sets the Detail row shown here
-=? 켜짐: 프리셋이 여기 표시된 디테일 행을 설정합니다
 
 On: the preset sets the 4K bitrate shown here
 =? 켜짐: 프리셋이 여기 표시된 4K 비트레이트를 설정합니다
@@ -3119,12 +3071,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? 켜짐: 프리셋이 여기 표시된 샤프닝과 노이즈 감소를 설정합니다
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 전체 폭 (4K 24p 또는 25p MP4): 센서 전체 폭을 3840x2160으로 축소, 카메라 4K보다 약 11 % 넓음 (4K 포토, 전자식 손떨림 보정과 함께 사용 불가). 더 높은 4K 동영상. 4:3 3328x2496 24p (크롭 또는 풀 센서), 25/30p (풀 센서). 3:2 3504x2336 24/25/30p (크롭). 프레임 레이트는 화질 4K (MP4)를 따름. 카메라의 화면비율 설정은 무시됨. 새 클립은 카메라에서도 재생
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? 크롭: 오버샘플링, 4K 디테일. 4:3 크롭은 24p 필요. 3:2는 24p, 25p, 30p에서 항상 크롭. 행에 설정된 화질의 크롭 배율이 표시됨. 풀 센서 2.3K (4:3 전용): 센서 전체, 2픽셀마다 1개, FHD보다 조금 더 높은 디테일, 4K로 업스케일. 자동: 가능하면 크롭, 아니면 풀 센서 2.3K. 오픈 게이트가 꺼짐 또는 16:9이면 효과 없음
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = 점선 상자
@@ -3177,9 +3123,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? 오픈 게이트 크롭: 24p 전용
 
-Image Area: no effect with 16:9 full width
-=? 이미지 영역: 16:9 전체 폭에서는 효과 없음
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? 화질 4K 24p 또는 25p (MP4) 필요
 
@@ -3197,3 +3140,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? 전자식 손떨림 보정(동영상) 꺼짐 필요
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 전체 폭 (4K 24p 또는 25p MP4): 센서 전체 폭을 3840x2160으로 축소, 카메라 4K보다 약 11 % 넓음 (4K 포토, 전자식 손떨림 보정과 함께 사용 불가). 이미지 영역이 풀 센서 2.3K이면 24/25/30p에서 2296x1292로 기록, 2픽셀마다 1개, 스케일 없음. 더 높은 4K 동영상. 4:3 24/25/30p: 3328x2496 (24p 크롭, 1:1) 또는 2296x1722 (풀 센서). 3:2 3504x2336 24/25/30p (크롭). 프레임 레이트는 화질 4K (MP4)를 따름. 카메라의 화면비율 설정은 무시됨. 새 클립은 카메라에서도 재생
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? 크롭: 오버샘플링, 4K 디테일. 4:3 크롭은 24p 필요. 풀 센서 2.3K (4:3 및 16:9): 센서 전체, 2픽셀마다 1개, 스케일하지 않은 2296x1722 파일 (16:9: 2296x1292). FHD보다 디테일이 조금 더 높음. 1:1: 센서 영역이 파일 크기와 같고 스케일하지 않음. 화각은 더 작음. 크롭과 1:1에는 크롭 배율이 표시됨. 자동: 가능하면 크롭, 아니면 풀 센서 2.3K. 16:9에서는 풀 센서 2.3K만 효과 있음. 오픈 게이트가 꺼짐이면 효과 없음
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? 크롭: 오버샘플링, 4K 디테일. 4:3 크롭은 24p 필요. 3:2는 24p, 25p, 30p에서 항상 크롭. 행에 설정된 화질의 크롭 배율이 표시됨. 풀 센서 2.3K (4:3 및 16:9): 센서 전체, 2픽셀마다 1개, 스케일하지 않은 2296x1722 파일 (16:9: 2296x1292). FHD보다 디테일이 조금 더 높음. 자동: 가능하면 크롭, 아니면 풀 센서 2.3K. 16:9에서는 풀 센서 2.3K만 효과 있음. 오픈 게이트가 꺼짐이면 효과 없음
+
+not scaled
+=? 스케일 없음
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: 풀 센서 2.3K는 2296x1292 기록, 스케일 없음
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 전체 폭 (이미지 영역: 풀 센서 2.3K 또는 없음)
+
+Oversampled
+=? 오버샘플링
+
+FHD: camera tables not as expected, not changed
+=? FHD: 카메라 테이블이 예상과 다름, 변경 안 됨
+
+FHD oversampled off
+=? FHD 오버샘플링 꺼짐
+
+FHD oversampled on
+=? FHD 오버샘플링 켜짐
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD 오버샘플링: 화질 FHD 24p 또는 25p MP4 대기 중 (오픈 게이트 꺼짐, 4K 포토 꺼짐, 전자식 손떨림 보정 꺼짐)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? 오버샘플링: FHD 24p와 25p MP4를 센서 전체 폭을 최대 해상도로 읽어 1920x1080으로 축소해 기록합니다. 표준보다 디테일이 세밀하고 모아레가 적습니다. 화각은 표준과 거의 같습니다. 25p에서는 촬영을 시작할 때 라이브 뷰가 이 읽기 방식으로 전환됩니다. FHD 30p, 50p, 60p는 표준으로 유지됩니다. 오픈 게이트, 4K 포토, 전자식 손떨림 보정, 숨겨진 화질과 함께 사용할 수 없습니다. 표준: 카메라 자체의 FHD 읽기 방식
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? 켜짐: 프리셋이 여기 표시된 대로 FHD 행(표준 또는 오버샘플링)을 설정합니다. 화질 다음에 적용됩니다

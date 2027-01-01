@@ -1559,14 +1559,8 @@ Sensor
 , every 2nd pixel
 =? , minden 2. pixel
 
-Detail 
-=? Részlet 
-
 File 
 =? Fájl 
-
- upscaled
-=?  felskálázva
 
  to 
 =?  erre: 
@@ -2328,9 +2322,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 Open Gate
 = Open Gate
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Vágás: túlmintavételezett, 4K részlet (4:3 1,11x 24p-ben, 3:2 1,21x 30p-ben; a 3:2 mindig Vágás). Teljes szenzor 2.3K (csak 4:3): az egész szenzor, minden 2. pixel, kicsit több részlet mint FHD, 4K-ra skálázva. Auto: Vágás ahol lehet, egyébként Teljes szenzor 2.3K. Hatástalan, ha az Open Gate ki van kapcsolva vagy 16:9
-
 Open gate
 =? Open gate
 
@@ -2562,9 +2553,6 @@ Real Time LUT
 Monitor
 = Monitor
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 teljes szélesség (Képterület: csak 4:3 / 3:2)
-
 Open gate: 
 =? Open gate: 
 
@@ -2636,9 +2624,6 @@ Clip audio repair FAILED:
 
 Instant
 =? Instant
-
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 teljes szélesség (4K 24p vagy 25p MP4): a teljes szenzorszélesség 3840x2160-ra skálázva, kb. 11 %-kal szélesebb a kamera 4K-jánál (4K fotóval és E-stabilizálással nem). Magasabb 4K videó. 4:3 3328x2496 24p-ben (Vágás vagy Teljes szenzor) és 25/30p-ben (Teljes szenzor). 3:2 3504x2336 30p-ben (Vágás). Képfrekvencia a Felv. minőség 4K (MP4) szerint; a kamera Képarány beállítása figyelmen kívül marad. Az új klipek a kamerán is lejátszhatók
 
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
@@ -2905,9 +2890,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Felvétel
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Be: az előbeállítás az itt látható felvételi minőséget állítja be a kamerán. Elutasítva, ha a felvételi formátumban vagy a képkockasebesség-rendszerben nincs meg
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Be: az előbeállítás az itt látható NOVA Rejtett minőséget állítja be
 
@@ -2925,27 +2907,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Lágy
-
-Fine
-= Finom
-
-Finer
-= Finomabb
-
-Finest
-= Legfinomabb
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Felvételi minőség
 
@@ -2954,12 +2915,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? A 4K 30p-t és az open gate 4:3 30p-t 96-ról 120 Mbps-ra emeli a finomabb részletekért. A 25p és a 24p 96 Mbps-on marad. U3 / V30 kártya kell. Minden indításkor vissza: Kamera
-
-Detail
-= Részlet
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Élesítés és zajcsökkentés videóban és élő nézetben. Lágy: nincs élesítés a kamerában. A szélek tiszták maradnak a vágáshoz. Élesíts a vágóprogramban. Kamera: a Fotóstílus beállításai. A Finom, Finomabb és Legfinomabb élesítést ad és csökkenti a zajcsökkentést. Több részlet több zajt is jelent, és mindkettő több bitrátát használ. Sötét vagy zsúfolt jelenetekben a Legfinomabb kockásabbnak tűnhet, mint a Kamera. Az eredményt a fájlon ítéld meg
 
 Format
 = Formátum
@@ -2990,9 +2945,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Be: az előbeállítás a Smooth ISO-t, az EC tárcsát és mindkét átmeneti sebességet a rögzített módon állítja be. A Smooth ISO csak Kreatív videó M módban hat
-
-On: the preset sets the Detail row shown here
-=? Be: az előbeállítás az itt látható Részlet sort állítja be
 
 On: the preset sets the 4K bitrate shown here
 =? Be: az előbeállítás az itt látható 4K bitrátát állítja be
@@ -3086,12 +3038,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Be: az előbeállítás az itt látható Élesítést és Zajcsökkentést állítja be
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 teljes szélesség (4K 24p vagy 25p MP4): a teljes szenzorszélesség 3840x2160-ra skálázva, kb. 11 %-kal szélesebb a kamera 4K-jánál (4K fotóval és E-stabilizálással nem). Magasabb 4K videó. 4:3 3328x2496 24p-ben (Vágás vagy Teljes szenzor) és 25/30p-ben (Teljes szenzor). 3:2 3504x2336 24/25/30p-ben (Vágás). Képfrekvencia a Felv. minőség 4K (MP4) szerint; a kamera Képarány beállítása figyelmen kívül marad. Az új klipek a kamerán is lejátszhatók
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Vágás: túlmintavételezett, 4K részlet. A 4:3 Vágáshoz 24p kell. A 3:2 mindig Vágás 24p, 25p vagy 30p mellett. A sor a beállított Felv. minőség vágási tényezőjét mutatja. Teljes szenzor 2.3K (csak 4:3): az egész szenzor, minden 2. pixel, kicsit több részlet mint FHD, 4K-ra skálázva. Auto: Vágás ahol lehet, egyébként Teljes szenzor 2.3K. Hatástalan, ha az Open Gate ki van kapcsolva vagy 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = szaggatott keret
@@ -3144,9 +3090,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Vágás: csak 24p
 
-Image Area: no effect with 16:9 full width
-=? Képterület: 16:9 teljes szélességnél hatástalan
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Felv. minőség 4K 24p vagy 25p (MP4) kell
 
@@ -3164,3 +3107,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? E-stabilizálás (Videó) ki kell
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 teljes szélesség (4K 24p vagy 25p MP4): a teljes szenzorszélesség 3840x2160-ra skálázva, kb. 11 %-kal szélesebb a kamera 4K-jánál (4K fotóval és E-stabilizálással nem). Teljes szenzor 2.3K Képterülettel 2296x1292-t rögzít 24/25/30p-ben, minden 2. pixel, nincs skálázva. Magasabb 4K videó. 4:3 24/25/30p-ben: 3328x2496 (Vágás 24p-ben, 1:1) vagy 2296x1722 (Teljes szenzor). 3:2 3504x2336 24/25/30p-ben (Vágás). Képfrekvencia a Felv. minőség 4K (MP4) szerint; a kamera Képarány beállítása figyelmen kívül marad. Az új klipek a kamerán is lejátszhatók
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Vágás: túlmintavételezett, 4K részlet. A 4:3 Vágáshoz 24p kell. Teljes szenzor 2.3K (4:3 és 16:9): az egész szenzor, minden 2. pixel, 2296x1722-es fájl (16:9: 2296x1292), amely nincs skálázva. Kicsit több részletet ad, mint az FHD. 1:1: a szenzorterület megegyezik a fájlmérettel, és nincs skálázva. A látószög szűkebb. A Vágás és az 1:1 mutatja a vágási tényezőjét. Auto: Vágás ahol lehet, egyébként Teljes szenzor 2.3K. 16:9 mellett csak a Teljes szenzor 2.3K hat. Hatástalan, ha az Open Gate ki van kapcsolva
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Vágás: túlmintavételezett, 4K részlet. A 4:3 Vágáshoz 24p kell. A 3:2 mindig Vágás 24p, 25p vagy 30p mellett. A sor a beállított Felv. minőség vágási tényezőjét mutatja. Teljes szenzor 2.3K (4:3 és 16:9): az egész szenzor, minden 2. pixel, 2296x1722-es fájl (16:9: 2296x1292), amely nincs skálázva. Kicsit több részletet ad, mint az FHD. Auto: Vágás ahol lehet, egyébként Teljes szenzor 2.3K. 16:9 mellett csak a Teljes szenzor 2.3K hat. Hatástalan, ha az Open Gate ki van kapcsolva
+
+not scaled
+=? nincs skálázva
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Teljes szenzor 2.3K 2296x1292-t rögzít, nincs skálázva
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 teljes szélesség (Képterület: Teljes szenzor 2.3K vagy semmi)
+
+Oversampled
+=? Túlmintavételezett
+
+FHD: camera tables not as expected, not changed
+=? FHD: a kamera táblázatai nem a vártak, nincs módosítva
+
+FHD oversampled off
+=? FHD túlmintavételezés ki
+
+FHD oversampled on
+=? FHD túlmintavételezés be
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD túlmintavételezés: Felv. minőség FHD 24p vagy 25p MP4-re vár (Open Gate ki, nincs 4K fotó, E-stabilizálás ki)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Túlmintavételezett: az FHD 24p és 25p MP4 a teljes szenzorszélességből készül, teljes felbontásban kiolvasva és 1920x1080-ra kicsinyítve. Finomabb részletet és kevesebb moirét ad, mint a Standard. A képkivágás közel marad a Standardhoz. 25p-nél az élő nézet a felvétel indulásakor erre a kiolvasásra vált. Az FHD 30p, 50p és 60p Standard marad. Open Gate, 4K fotó, E-stabilizálás és Rejtett minőség mellett nem. Standard: a kamera saját FHD kiolvasása
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Be: az előbeállítás az FHD sort (Standard vagy Túlmintavételezett) állítja be az itt látható módon. A felvételi minőség után alkalmazva

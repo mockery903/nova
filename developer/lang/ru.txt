@@ -1174,14 +1174,8 @@ Sensor
 , every 2nd pixel
 =? , каждый 2-й пиксель
 
-Detail 
-=? Детали 
-
 File 
 =? Файл 
-
- upscaled
-=?  апскейл
 
 NOT ON CARD
 =? НЕТ НА КАРТЕ
@@ -2403,9 +2397,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 =? 16:9 полная ширина: ждёт Кач-во зап. 4K 24p или 25p MP4 (без 4K фото, электронная стабилизация выкл.)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Кроп: с передискретизацией, детализация 4K (4:3 1.11x при 24p, 3:2 1.21x при 30p; 3:2 всегда Кроп). Весь сенсор 2.3K (только 4:3): весь сенсор, каждый 2-й пиксель, чуть детальнее FHD, апскейл до 4K. Авто: Кроп где возможно, иначе Весь сенсор 2.3K. Не действует, если Open Gate Выкл или 16:9
-
 Slowest
 =? Медленнее всего
 
@@ -2586,9 +2577,6 @@ LIVE LUT
 LOADS LIVE
 =? ЗАГРУЖАЕТ ВЖИВУЮ
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 полная ширина (Область кадра: только 4:3 / 3:2)
-
 Open gate: 
 = Open gate: 
 
@@ -2660,9 +2648,6 @@ Clip audio repaired:
 
 Clip audio repair FAILED: 
 =? Исправление звука клипа НЕ УДАЛОСЬ: 
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 полная ширина (4K 24p или 25p MP4): вся ширина сенсора, масштаб до 3840x2160, примерно на 11 % шире 4K камеры (не с 4K фото и электронной стабилизацией). Более высокое 4K-видео. 4:3 3328x2496 при 24p (Кроп или Весь сенсор) и 25/30p (Весь сенсор). 3:2 3504x2336 при 30p (Кроп). Частота кадров из Кач-во зап. 4K (MP4); Формат кадра камеры игнорируется. Новые клипы также воспроизводятся в камере
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? View Assist при просмотре
@@ -2928,9 +2913,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Запись
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Вкл: пресет ставит показанное здесь качество записи камеры. Отклоняется, если в Формате записи или системе частоты кадров его нет
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Вкл: пресет ставит показанное здесь Скрытое качество NOVA
 
@@ -2948,27 +2930,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Мягко
-
-Fine
-=? Чётко
-
-Finer
-=? Чётче
-
-Finest
-=? Чётче всего
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Качество записи
 
@@ -2977,12 +2938,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Поднимает 4K 30p и open gate 4:3 30p с 96 до 120 Mbps для более тонкой детализации. 25p и 24p остаются на 96 Mbps. Нужна карта U3 / V30. При каждом запуске назад к Камера
-
-Detail
-= Детали
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Повышение резкости и шумоподавление в видео и живом просмотре. Мягко: без повышения резкости в камере. Края остаются чистыми для монтажа. Повышайте резкость в монтажной программе. Камера: настройки Фото стиля. Чётко, Чётче и Чётче всего добавляют резкость и снижают шумоподавление. Больше деталей означает и больше шума, и то и другое расходует больше битрейта. В тёмных или насыщенных сценах Чётче всего может выглядеть более блочным, чем Камера. Оценивайте результат по файлу
 
 Format
 = Формат
@@ -3013,9 +2968,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Вкл: пресет ставит Smooth ISO, Диск EC и обе скорости перехода как сохранено. Smooth ISO действует только в Творч. видео M
-
-On: the preset sets the Detail row shown here
-=? Вкл: пресет ставит показанную здесь строку Детали
 
 On: the preset sets the 4K bitrate shown here
 =? Вкл: пресет ставит показанный здесь битрейт 4K
@@ -3109,12 +3061,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Вкл: пресет ставит Резкость и Шумоподавление, как показано здесь
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 полная ширина (4K 24p или 25p MP4): вся ширина сенсора, масштаб до 3840x2160, примерно на 11 % шире 4K камеры (не с 4K фото и электронной стабилизацией). Более высокое 4K-видео. 4:3 3328x2496 при 24p (Кроп или Весь сенсор) и 25/30p (Весь сенсор). 3:2 3504x2336 при 24/25/30p (Кроп). Частота кадров из Кач-во зап. 4K (MP4); Формат кадра камеры игнорируется. Новые клипы также воспроизводятся в камере
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Кроп: с передискретизацией, детализация 4K. 4:3 Кроп требует 24p. 3:2 всегда Кроп при 24p, 25p или 30p. Строка показывает кроп-фактор для заданного Кач-во зап. Весь сенсор 2.3K (только 4:3): весь сенсор, каждый 2-й пиксель, чуть детальнее FHD, апскейл до 4K. Авто: Кроп где возможно, иначе Весь сенсор 2.3K. Не действует, если Open Gate Выкл или 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = пунктирная рамка
@@ -3167,9 +3113,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Кроп: только 24p
 
-Image Area: no effect with 16:9 full width
-=? Область кадра: не действует при 16:9
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Нужно Кач-во зап. 4K 24p или 25p (MP4)
 
@@ -3187,3 +3130,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Нужна эл. стабилизация (видео) выкл.
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 полная ширина (4K 24p или 25p MP4): вся ширина сенсора, масштаб до 3840x2160, примерно на 11 % шире 4K камеры (не с 4K фото и электронной стабилизацией). С Областью кадра Весь сенсор 2.3K пишет 2296x1292 при 24/25/30p, каждый 2-й пиксель, без масштаба. Более высокое 4K-видео. 4:3 при 24/25/30p: 3328x2496 (Кроп при 24p, 1:1) или 2296x1722 (Весь сенсор). 3:2 3504x2336 при 24/25/30p (Кроп). Частота кадров из Кач-во зап. 4K (MP4); Формат кадра камеры игнорируется. Новые клипы также воспроизводятся в камере
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Кроп: с передискретизацией, детализация 4K. 4:3 Кроп требует 24p. Весь сенсор 2.3K (4:3 и 16:9): весь сенсор, каждый 2-й пиксель, файл 2296x1722 (16:9: 2296x1292) без масштабирования. Он чуть детальнее FHD. 1:1: область сенсора равна размеру файла и не масштабируется. Угол обзора уже. Кроп и 1:1 показывают свой кроп-фактор. Авто: Кроп где возможно, иначе Весь сенсор 2.3K. При 16:9 действует только Весь сенсор 2.3K. Не действует, если Open Gate Выкл
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Кроп: с передискретизацией, детализация 4K. 4:3 Кроп требует 24p. 3:2 всегда Кроп при 24p, 25p или 30p. Строка показывает кроп-фактор для заданного Кач-во зап. Весь сенсор 2.3K (4:3 и 16:9): весь сенсор, каждый 2-й пиксель, файл 2296x1722 (16:9: 2296x1292) без масштабирования. Он чуть детальнее FHD. Авто: Кроп где возможно, иначе Весь сенсор 2.3K. При 16:9 действует только Весь сенсор 2.3K. Не действует, если Open Gate Выкл
+
+not scaled
+=? без масштаба
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Весь сенсор 2.3K пишет 2296x1292, без масштаба
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 полная ширина (Область кадра: Весь сенсор 2.3K или нет)
+
+Oversampled
+=? Оверсэмплинг
+
+FHD: camera tables not as expected, not changed
+=? FHD: таблицы камеры не как ожидалось, не изменено
+
+FHD oversampled off
+=? FHD оверсэмплинг выкл.
+
+FHD oversampled on
+=? FHD оверсэмплинг вкл.
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD оверсэмплинг: ждет Кач-во зап. FHD 24p или 25p MP4 (Open Gate выкл., без 4K фото, эл. стабилизация выкл.)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Оверсэмплинг: FHD 24p и 25p MP4 пишутся со всей ширины сенсора, считанной в полном разрешении и уменьшенной до 1920x1080. Это дает более мелкие детали и меньше муара, чем Стандарт. Кадр остается близким к Стандарту. При 25p изображение live view переходит на это считывание при старте записи. FHD 30p, 50p и 60p остаются Стандарт. Не с Open Gate, 4K фото, электронной стабилизацией и Скрытым качеством. Стандарт: собственное FHD-считывание камеры
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Вкл: пресет ставит строку FHD (Стандарт или Оверсэмплинг), как показано здесь. Применяется после качества записи

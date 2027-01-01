@@ -1174,14 +1174,8 @@ Sensor
 , every 2nd pixel
 =? , co 2. piksel
 
-Detail 
-=? Detale 
-
 File 
 =? Plik 
-
- upscaled
-=?  skalowane
 
 NOT ON CARD
 =? BRAK NA KARCIE
@@ -2403,9 +2397,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 =? 16:9 pełna szerokość: czeka na Jakość nagr. 4K 24p lub 25p MP4 (bez Zdjęcia 4K, stabilizacja elektroniczna wył.)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Kadr: nadpróbkowany, szczegóły 4K (4:3 1.11x przy 24p, 3:2 1.21x przy 30p; 3:2 zawsze Kadr). Pełna matryca 2.3K (tylko 4:3): cała matryca, co 2. piksel, nieco więcej szczegółów niż FHD, skalowane do 4K. Auto: Kadr gdy możliwe, inaczej Pełna matryca 2.3K. Bez efektu, gdy Open Gate jest Wył. lub 16:9
-
 Slowest
 = Najwolniej
 
@@ -2586,9 +2577,6 @@ LIVE LUT
 LOADS LIVE
 =? WCZYTUJE NA ŻYWO
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 pełna szerokość (Obszar obrazu: tylko 4:3 / 3:2)
-
 Open gate: 
 = Open gate: 
 
@@ -2660,9 +2648,6 @@ Clip audio repaired:
 
 Clip audio repair FAILED: 
 =? Naprawa dźwięku klipu NIEUDANA: 
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 pełna szerokość (4K 24p lub 25p MP4): cała szerokość matrycy przeskalowana do 3840x2160, ok. 11 % szerzej niż 4K aparatu (nie ze Zdjęciem 4K ani stabilizacją elektroniczną). Wyższe wideo 4K. 4:3 3328x2496 przy 24p (Kadr lub Pełna matryca) i 25/30p (Pełna matryca). 3:2 3504x2336 przy 30p (Kadr). Klatkaż z Jakość nagr. 4K (MP4); ustawienie Proporcje obrazu aparatu jest pomijane. Nowe klipy odtwarzają się też w aparacie
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? View Assist w odtwarzaniu
@@ -2928,9 +2913,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Nagrywanie
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Wł.: preset ustawia pokazaną tu jakość nagrywania aparatu. Odrzucane, jeśli Format zapisu lub system częstotliwości klatek jej nie ma
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Wł.: preset ustawia pokazaną tu Ukrytą jakość NOVA
 
@@ -2948,27 +2930,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Miękki
-
-Fine
-=? Ostry
-
-Finer
-=? Ostrzejszy
-
-Finest
-=? Najostrzejszy
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Jakość nagrywania
 
@@ -2977,12 +2938,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Podnosi 4K 30p i open gate 4:3 30p z 96 do 120 Mbps dla drobniejszych detali. 25p i 24p zostają przy 96 Mbps. Wymaga karty U3 / V30. Przy każdym starcie powrót do Aparat
-
-Detail
-= Detale
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Wyostrzanie i redukcja szumów w wideo i podglądzie na żywo. Miękki: bez wyostrzania w aparacie. Krawędzie zostają czyste do montażu. Wyostrz w programie do montażu. Aparat: ustawienia Stylu zdjęć. Ostry, Ostrzejszy i Najostrzejszy dodają wyostrzanie i zmniejszają redukcję szumów. Więcej detali to też więcej szumu, a jedno i drugie zużywa więcej przepływności. W ciemnych lub ruchliwych scenach Najostrzejszy może wyglądać bardziej blokowo niż Aparat. Oceniaj wynik na pliku
 
 Format
 = Format
@@ -3013,9 +2968,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Wł.: preset ustawia Smooth ISO, Pokrętło EC i obie szybkości przejścia tak, jak zapisano. Smooth ISO działa tylko w Kreatywne wideo M
-
-On: the preset sets the Detail row shown here
-=? Wł.: preset ustawia pokazany tu wiersz Detale
 
 On: the preset sets the 4K bitrate shown here
 =? Wł.: preset ustawia pokazaną tu przepływność 4K
@@ -3109,12 +3061,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Wł.: preset ustawia Wyostrzanie i Redukcję szumów tak, jak tu pokazano
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 pełna szerokość (4K 24p lub 25p MP4): cała szerokość matrycy przeskalowana do 3840x2160, ok. 11 % szerzej niż 4K aparatu (nie ze Zdjęciem 4K ani stabilizacją elektroniczną). Wyższe wideo 4K. 4:3 3328x2496 przy 24p (Kadr lub Pełna matryca) i 25/30p (Pełna matryca). 3:2 3504x2336 przy 24/25/30p (Kadr). Klatkaż z Jakość nagr. 4K (MP4); ustawienie Proporcje obrazu aparatu jest pomijane. Nowe klipy odtwarzają się też w aparacie
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Kadr: nadpróbkowany, szczegóły 4K. 4:3 Kadr wymaga 24p. 3:2 to zawsze Kadr przy 24p, 25p lub 30p. Wiersz pokazuje crop factor dla ustawionej Jakość nagr. Pełna matryca 2.3K (tylko 4:3): cała matryca, co 2. piksel, nieco więcej szczegółów niż FHD, skalowane do 4K. Auto: Kadr gdy możliwe, inaczej Pełna matryca 2.3K. Bez efektu, gdy Open Gate jest Wył. lub 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = ramka przerywana
@@ -3167,9 +3113,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Kadr: tylko 24p
 
-Image Area: no effect with 16:9 full width
-=? Obszar obrazu: bez efektu przy 16:9 pełna szerokość
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Wymaga Jakość nagr. 4K 24p lub 25p (MP4)
 
@@ -3187,3 +3130,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Wymaga wył. stabilizacji elektronicznej (wideo)
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 pełna szerokość (4K 24p lub 25p MP4): cała szerokość matrycy przeskalowana do 3840x2160, ok. 11 % szerzej niż 4K aparatu (nie ze Zdjęciem 4K ani stabilizacją elektroniczną). Z Obszarem obrazu Pełna matryca 2.3K nagrywa 2296x1292 przy 24/25/30p, co 2. piksel, bez skalowania. Wyższe wideo 4K. 4:3 przy 24/25/30p: 3328x2496 (Kadr przy 24p, 1:1) lub 2296x1722 (Pełna matryca). 3:2 3504x2336 przy 24/25/30p (Kadr). Klatkaż z Jakość nagr. 4K (MP4); ustawienie Proporcje obrazu aparatu jest pomijane. Nowe klipy odtwarzają się też w aparacie
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Kadr: nadpróbkowany, szczegóły 4K. 4:3 Kadr wymaga 24p. Pełna matryca 2.3K (4:3 i 16:9): cała matryca, co 2. piksel, plik 2296x1722 (16:9: 2296x1292) bez skalowania. Ma nieco więcej szczegółów niż FHD. 1:1: obszar matrycy ma rozmiar pliku i nie jest skalowany. Pole widzenia jest węższe. Kadr i 1:1 pokazują swój crop factor. Auto: Kadr gdy możliwe, inaczej Pełna matryca 2.3K. Przy 16:9 działa tylko Pełna matryca 2.3K. Bez efektu, gdy Open Gate jest Wył.
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Kadr: nadpróbkowany, szczegóły 4K. 4:3 Kadr wymaga 24p. 3:2 to zawsze Kadr przy 24p, 25p lub 30p. Wiersz pokazuje crop factor dla ustawionej Jakość nagr. Pełna matryca 2.3K (4:3 i 16:9): cała matryca, co 2. piksel, plik 2296x1722 (16:9: 2296x1292) bez skalowania. Ma nieco więcej szczegółów niż FHD. Auto: Kadr gdy możliwe, inaczej Pełna matryca 2.3K. Przy 16:9 działa tylko Pełna matryca 2.3K. Bez efektu, gdy Open Gate jest Wył.
+
+not scaled
+=? bez skalowania
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Pełna matryca 2.3K nagrywa 2296x1292, bez skalowania
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 pełna szerokość (Obszar obrazu: Pełna matryca 2.3K lub brak)
+
+Oversampled
+=? Nadpróbkowany
+
+FHD: camera tables not as expected, not changed
+=? FHD: tabele aparatu nie jak oczekiwano, nie zmieniono
+
+FHD oversampled off
+=? FHD nadpróbkowany wył.
+
+FHD oversampled on
+=? FHD nadpróbkowany wł.
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD nadpróbkowany: czeka na Jakość nagr. FHD 24p lub 25p MP4 (Open Gate wył., bez Zdjęcia 4K, stabilizacja elektroniczna wył.)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Nadpróbkowany: FHD 24p i 25p MP4 są nagrywane z całej szerokości matrycy odczytanej w pełnej rozdzielczości i zmniejszonej do 1920x1080. Daje to drobniejsze szczegóły i mniej mory niż Standard. Kadr pozostaje zbliżony do Standard. Przy 25p podgląd na żywo przechodzi na ten odczyt po rozpoczęciu nagrywania. FHD 30p, 50p i 60p pozostają Standard. Nie z Open Gate, Zdjęciem 4K, stabilizacją elektroniczną ani Ukrytą jakością. Standard: własny odczyt FHD aparatu
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Wł.: preset ustawia wiersz FHD (Standard lub Nadpróbkowany) jak pokazano tu. Stosowane po jakości nagrywania

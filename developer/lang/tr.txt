@@ -1565,14 +1565,8 @@ Sensor
 , every 2nd pixel
 =? , her 2. piksel
 
-Detail 
-=? Detay 
-
 File 
 =? Dosya 
-
- upscaled
-=?  büyütülmüş
 
  to 
 =?  .. 
@@ -2334,9 +2328,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 Open Gate
 = Open Gate
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Kırpma: aşırı örneklenmiş, 4K detay (24p'de 4:3 1.11x, 30p'de 3:2 1.21x; 3:2 her zaman Kırpma). Tam Sensör 2.3K (yalnızca 4:3): tüm sensör, her 2. piksel, FHD'den biraz daha fazla detay, 4K'ya büyütülür. Otomatik: mümkünse Kırpma, değilse Tam Sensör 2.3K. Open Gate Kapalı veya 16:9 iken etkisiz
-
 Open gate
 = Open gate
 
@@ -2562,9 +2553,6 @@ Real Time LUT
 (Video)
 = (Video)
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 tam genişlik (Görüntü alanı: yalnızca 4:3 / 3:2)
-
 Open gate: 
 = Open gate: 
 
@@ -2639,9 +2627,6 @@ Clip audio repaired:
 
 Clip audio repair FAILED: 
 =? Klip sesi onarımı BAŞARISIZ: 
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 tam genişlik (4K 24p veya 25p MP4): sensörün tüm genişliği 3840x2160'a ölçeklenir, kameranın 4K'sından yaklaşık %11 daha geniş (4K Foto veya E-Sabitleme ile değil). Daha yüksek 4K video. 24p'de 4:3 3328x2496 (Kırpma veya Tam Sensör) ve 25/30p (Tam Sensör). 30p'de 3:2 3504x2336 (Kırpma). Kare hızı Kyt kalitesi 4K (MP4)'ten; kameranın En-boy oranı ayarı yok sayılır. Yeni klipler kamerada da oynatılır
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? Oynatmada Görüntü Yardımı
@@ -2907,9 +2892,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Kayıt
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Açık: ön ayar burada gösterilen kamera kayıt kalitesini ayarlar. Kayıt Formatında veya kare hızı sisteminde yoksa reddedilir
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Açık: ön ayar burada gösterilen NOVA Gizli kalitesini ayarlar
 
@@ -2927,27 +2909,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Yumuşak
-
-Fine
-= İnce
-
-Finer
-= Daha ince
-
-Finest
-= En ince
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Kayıt kalitesi
 
@@ -2956,12 +2917,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? 4K 30p ve open gate 4:3 30p'yi daha ince detay için 96'dan 120 Mbps'ye çıkarır. 25p ve 24p 96 Mbps'de kalır. U3 / V30 kart gerekir. Her açılışta Kamera'ya döner
-
-Detail
-= Detay
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Video ve canlı görüntüde keskinleştirme ve gürültü azaltma. Yumuşak: kamerada keskinleştirme yok. Kenarlar kurgu için temiz kalır. Keskinleştirmeyi kurgu programında yapın. Kamera: Fotoğraf stili ayarları. İnce, Daha ince ve En ince keskinleştirme ekler ve gürültü azaltmayı düşürür. Daha fazla detay daha fazla gürültü de demektir ve ikisi de bit hızından daha çok kullanır. Karanlık veya kalabalık sahnelerde En ince, Kamera'dan daha bloklu görünebilir. Sonucu dosyada değerlendirin
 
 Format
 = Format
@@ -2992,9 +2947,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Açık: ön ayar Yumuşak ISO'yu, Telafi kadranını ve iki geçiş hızını kaydedildiği gibi ayarlar. Yumuşak ISO yalnızca Yaratıcı Video M'de çalışır
-
-On: the preset sets the Detail row shown here
-=? Açık: ön ayar burada gösterilen Detay satırını ayarlar
 
 On: the preset sets the 4K bitrate shown here
 =? Açık: ön ayar burada gösterilen 4K bit hızını ayarlar
@@ -3088,12 +3040,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Açık: ön ayar Keskinleştirme ve Gürültü azaltmayı burada gösterildiği gibi ayarlar
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 tam genişlik (4K 24p veya 25p MP4): sensörün tüm genişliği 3840x2160'a ölçeklenir, kameranın 4K'sından yaklaşık %11 daha geniş (4K Foto veya E-Sabitleme ile değil). Daha yüksek 4K video. 24p'de 4:3 3328x2496 (Kırpma veya Tam Sensör) ve 25/30p (Tam Sensör). 24/25/30p'de 3:2 3504x2336 (Kırpma). Kare hızı Kyt kalitesi 4K (MP4)'ten; kameranın En-boy oranı ayarı yok sayılır. Yeni klipler kamerada da oynatılır
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Kırpma: aşırı örneklenmiş, 4K detay. 4:3 Kırpma 24p gerektirir. 3:2, 24p, 25p veya 30p'de her zaman Kırpma. Satır, ayarlı Kyt kalitesi için kırpma faktörünü gösterir. Tam Sensör 2.3K (yalnızca 4:3): tüm sensör, her 2. piksel, FHD'den biraz daha fazla detay, 4K'ya büyütülür. Otomatik: mümkünse Kırpma, değilse Tam Sensör 2.3K. Open Gate Kapalı veya 16:9 iken etkisiz
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = kesikli çerçeve
@@ -3146,9 +3092,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Kırpma: yalnızca 24p
 
-Image Area: no effect with 16:9 full width
-=? Görüntü alanı: 16:9 tam genişlikte etkisiz
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Kyt kalitesi 4K 24p veya 25p (MP4) gerekir
 
@@ -3166,3 +3109,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? E-Sabitleme (Video) kapalı olmalı
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 tam genişlik (4K 24p veya 25p MP4): sensörün tüm genişliği 3840x2160'a ölçeklenir, kameranın 4K'sından yaklaşık %11 daha geniş (4K Foto veya E-Sabitleme ile değil). Görüntü alanı Tam Sensör 2.3K ile 24/25/30p'de 2296x1292 kaydeder, her 2. piksel, ölçeklenmez. Daha yüksek 4K video. 24/25/30p'de 4:3: 3328x2496 (24p'de Kırpma, 1:1) veya 2296x1722 (Tam Sensör). 24/25/30p'de 3:2 3504x2336 (Kırpma). Kare hızı Kyt kalitesi 4K (MP4)'ten; kameranın En-boy oranı ayarı yok sayılır. Yeni klipler kamerada da oynatılır
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Kırpma: aşırı örneklenmiş, 4K detay. 4:3 Kırpma 24p gerektirir. Tam Sensör 2.3K (4:3 ve 16:9): tüm sensör, her 2. piksel, ölçeklenmeyen 2296x1722 dosya (16:9: 2296x1292). FHD'den biraz daha fazla detayı vardır. 1:1: sensör alanı dosya boyutudur ve ölçeklenmez. Görüş açısı daha dardır. Kırpma ve 1:1 kırpma faktörünü gösterir. Otomatik: mümkünse Kırpma, değilse Tam Sensör 2.3K. 16:9 ile yalnızca Tam Sensör 2.3K etkilidir. Open Gate Kapalı iken etkisiz
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Kırpma: aşırı örneklenmiş, 4K detay. 4:3 Kırpma 24p gerektirir. 3:2, 24p, 25p veya 30p'de her zaman Kırpma. Satır, ayarlı Kyt kalitesi için kırpma faktörünü gösterir. Tam Sensör 2.3K (4:3 ve 16:9): tüm sensör, her 2. piksel, ölçeklenmeyen 2296x1722 dosya (16:9: 2296x1292). FHD'den biraz daha fazla detayı vardır. Otomatik: mümkünse Kırpma, değilse Tam Sensör 2.3K. 16:9 ile yalnızca Tam Sensör 2.3K etkilidir. Open Gate Kapalı iken etkisiz
+
+not scaled
+=? ölçeklenmez
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Tam Sensör 2.3K 2296x1292 kaydeder, ölçeklenmez
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 tam genişlik (Görüntü alanı: Tam Sensör 2.3K veya hiçbiri)
+
+Oversampled
+=? Aşırı örneklenmiş
+
+FHD: camera tables not as expected, not changed
+=? FHD: kamera tabloları beklendiği gibi değil, değiştirilmedi
+
+FHD oversampled off
+=? FHD aşırı örnekleme kapalı
+
+FHD oversampled on
+=? FHD aşırı örnekleme açık
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD aşırı örnekleme: Kyt kalitesi FHD 24p veya 25p MP4 bekler (Open Gate kapalı, 4K Foto yok, E-Sabitleme kapalı)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Aşırı örneklenmiş: FHD 24p ve 25p MP4, tam çözünürlükte okunan ve 1920x1080'e küçültülen tüm sensör genişliğinden kaydedilir. Standart'a göre daha ince detay ve daha az moire verir. Kadraj Standart'a yakın kalır. 25p'de canlı görüntü kayıt başlayınca bu okumaya geçer. FHD 30p, 50p ve 60p Standart kalır. Open Gate, 4K Foto, E-Sabitleme veya Gizli kalite ile değil. Standart: kameranın kendi FHD okuması
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Açık: ön ayar FHD satırını (Standart veya Aşırı örneklenmiş) burada gösterildiği gibi ayarlar. Kayıt kalitesinden sonra uygulanır

@@ -1374,14 +1374,8 @@ Sensor
 , every 2nd pixel
 =? ，隔像素读取
 
-Detail 
-=? 细节 
-
 File 
 =? 文件 
-
- upscaled
-=?  放大
 
  to 
 =?  → 
@@ -2524,9 +2518,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 = 16:9全宽：等待录制质量4K 24p或25p MP4(无4K照片，电子防抖关)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? 裁剪：超采样，4K细节(4:3在24p为1.11x，3:2在30p为1.21x；3:2始终裁剪)。全传感器2.3K(仅4:3)：整个传感器，隔一个像素读取，细节略多于FHD，放大到4K。自动：尽量裁剪，否则全传感器2.3K。开闸为关或16:9时无效
-
 4K 24p
 = 4K 24p
 
@@ -2653,9 +2644,6 @@ PICK A LUT BELOW WITH SET
 MONITOR / LVF ONLY: SET = PICK
 = 仅监视器 / LVF：SET = 选择
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-= 16:9全宽(成像区域：仅4:3 / 3:2)
-
 Rack focus: B set
 = 移焦：已设定B点
 
@@ -2670,9 +2658,6 @@ Rack focus: hold the button to set A and B
 
 Rack focus: lens hook site differs
 = 移焦：镜头挂钩位置不同
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9全宽(4K 24p或25p MP4)：整个传感器宽度缩放至3840x2160，比相机4K宽约11 %(不可与4K照片或电子防抖同用)。更高的4K视频。4:3 3328x2496，24p(裁剪或全传感器)和25/30p(全传感器)。3:2 3504x2336，30p(裁剪)。帧率取自录制质量4K(MP4)；忽略相机的高宽比设置。新剪辑也可在相机中回放
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? 回放时显示辅助
@@ -3106,9 +3091,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? 录制
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? 开：预设设置此处显示的相机录制质量。录像格式或帧率系统不支持时会被拒绝
-
 On: the preset sets NOVA's Hidden quality shown here
 =? 开：预设设置此处显示的NOVA隐藏画质
 
@@ -3126,27 +3108,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= 柔和
-
-Fine
-= 精细
-
-Finer
-= 更精细
-
-Finest
-= 最精细
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = 录制质量
 
@@ -3155,12 +3116,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? 将4K 30p和开闸 4:3 30p从96提高到120 Mbps，细节更精细。25p和24p保持96 Mbps。需要U3 / V30存储卡。每次开机恢复为相机
-
-Detail
-= 细节
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? 视频和实时取景中的锐化和降噪。柔和：相机内不锐化。边缘保持干净，便于剪辑。请在剪辑软件中锐化。相机：照片格调的设置。精细、更精细和最精细增加锐化并减弱降噪。细节越多噪点也越多，两者都会占用更多码率。在暗或复杂的场景中，最精细可能比相机更显块状。请以文件为准判断效果
 
 Format
 =? 画幅
@@ -3191,9 +3146,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? 开：预设按捕获时设置平滑ISO、EC转盘和两个过渡速度。平滑ISO仅在创意视频 M下起作用
-
-On: the preset sets the Detail row shown here
-=? 开：预设设置此处显示的细节行
 
 On: the preset sets the 4K bitrate shown here
 =? 开：预设设置此处显示的4K码率
@@ -3287,12 +3239,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? 开：预设按此处显示设置锐化和降噪
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9全宽(4K 24p或25p MP4)：整个传感器宽度缩放至3840x2160，比相机4K宽约11 %(不可与4K照片或电子防抖同用)。更高的4K视频。4:3 3328x2496，24p(裁剪或全传感器)和25/30p(全传感器)。3:2 3504x2336，24/25/30p(裁剪)。帧率取自录制质量4K(MP4)；忽略相机的高宽比设置。新剪辑也可在相机中回放
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? 裁剪：超采样，4K细节。4:3裁剪需要24p。3:2在24p、25p或30p下始终裁剪。此行显示当前录制质量的裁剪系数。全传感器2.3K(仅4:3)：整个传感器，隔一个像素读取，细节略多于FHD，放大到4K。自动：尽量裁剪，否则全传感器2.3K。开闸为关或16:9时无效
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = 虚线框
@@ -3345,9 +3291,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? 开闸裁剪：仅24p
 
-Image Area: no effect with 16:9 full width
-=? 成像区域：16:9全宽时无效
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? 需要录制质量4K 24p或25p(MP4)
 
@@ -3365,3 +3308,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? 需要关闭电子防抖(视频)
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9全宽(4K 24p或25p MP4)：整个传感器宽度缩放至3840x2160，比相机4K宽约11 %(不可与4K照片或电子防抖同用)。成像区域为全传感器2.3K时，以24/25/30p录制2296x1292，隔一个像素读取，未缩放。更高的4K视频。4:3在24/25/30p下：3328x2496(24p裁剪、1:1)或2296x1722(全传感器)。3:2 3504x2336，24/25/30p(裁剪)。帧率取自录制质量4K(MP4)；忽略相机的高宽比设置。新剪辑也可在相机中回放
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? 裁剪：超采样，4K细节。4:3裁剪需要24p。全传感器2.3K(4:3和16:9)：整个传感器，隔一个像素读取，文件为2296x1722(16:9：2296x1292)，未缩放。细节略多于FHD。1:1：传感器区域即文件尺寸，未缩放。视角更小。裁剪和1:1会显示各自的裁剪系数。自动：尽量裁剪，否则全传感器2.3K。16:9时只有全传感器2.3K有效。开闸为关时无效
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? 裁剪：超采样，4K细节。4:3裁剪需要24p。3:2在24p、25p或30p下始终裁剪。此行显示当前录制质量的裁剪系数。全传感器2.3K(4:3和16:9)：整个传感器，隔一个像素读取，文件为2296x1722(16:9：2296x1292)，未缩放。细节略多于FHD。自动：尽量裁剪，否则全传感器2.3K。16:9时只有全传感器2.3K有效。开闸为关时无效
+
+not scaled
+=? 未缩放
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9：全传感器2.3K录制2296x1292，未缩放
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9全宽(成像区域：全传感器2.3K或无)
+
+Oversampled
+=? 超采样
+
+FHD: camera tables not as expected, not changed
+=? FHD：相机数据表与预期不符，未更改
+
+FHD oversampled off
+=? FHD超采样关
+
+FHD oversampled on
+=? FHD超采样开
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD超采样：等待录制质量FHD 24p或25p MP4(开闸关、4K照片关、电子防抖关)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? 超采样：FHD 24p和25p MP4取自整个传感器宽度，逐像素读取后缩小到1920x1080。细节比标准更细，摩尔纹更少。取景与标准接近。25p下开始录制时实时取景切换为此读取方式。FHD 30p、50p和60p保持标准。不可与开闸、4K照片、电子防抖或隐藏画质同用。标准：相机自身的FHD读取方式
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? 开：预设按此处显示设置FHD行(标准或超采样)。在录制质量之后应用

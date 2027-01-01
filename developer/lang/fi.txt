@@ -1174,14 +1174,8 @@ Sensor
 , every 2nd pixel
 =? , joka 2. pikseli
 
-Detail 
-=? Tarkkuus 
-
 File 
 =? Tiedosto 
-
- upscaled
-=?  skaalattu
 
 NOT ON CARD
 =? EI KORTILLA
@@ -2406,9 +2400,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 16:9 full width: waits for Rec Quality 4K 24p or 25p MP4 (no 4K Photo, E-Stabilization off)
 =? 16:9 täysi leveys: odottaa Kuvan laatu 4K 24p tai 25p MP4 (ei 4K-kuvaa, E-vakautus pois)
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Rajaus: ylinäytteistetty, 4K-tarkkuus (4:3 1.11x 24p:llä, 3:2 1.21x 30p:llä; 3:2 on aina Rajaus). Koko kenno 2.3K (vain 4:3): koko kenno, joka 2. pikseli, hieman tarkempi kuin FHD, skaalattu 4K:ksi. Auto: Rajaus kun mahdollista, muuten Koko kenno 2.3K. Ei vaikutusta, kun Open Gate on Pois tai 16:9
-
 Slowest
 = Hitain
 
@@ -2586,9 +2577,6 @@ LIVE LUT
 LOADS LIVE
 =? LATAUTUU LIVENÄ
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 täysi leveys (Kuva-ala: vain 4:3 / 3:2)
-
 Open gate: 
 = Open gate: 
 
@@ -2660,9 +2648,6 @@ Clip audio repaired:
 
 Clip audio repair FAILED: 
 =? Leikkeen äänen korjaus EPÄONNISTUI: 
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 täysi leveys (4K 24p tai 25p MP4): koko kennon leveys skaalattuna 3840x2160:een, noin 11 % leveämpi kuin kameran 4K (ei 4K-kuvan tai E-vakautuksen kanssa). Korkeampi 4K-video. 4:3 3328x2496 24p:llä (Rajaus tai Koko kenno) ja 25/30p:llä (Koko kenno). 3:2 3504x2336 30p:llä (Rajaus). Kuvataajuus Tallennuslaadun 4K (MP4) mukaan; kameran Kuvasuhde-asetus ohitetaan. Uudet leikkeet toistuvat myös kamerassa
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? View Assist toistossa
@@ -2928,9 +2913,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Tallennus
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Päällä: esiasetus asettaa tässä näkyvän kameran kuvan laadun. Hylätään, jos tallennusformaatissa tai kuvataajuusjärjestelmässä sitä ei ole
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Päällä: esiasetus asettaa tässä näkyvän NOVAn piilotetun laadun
 
@@ -2948,27 +2930,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Pehmeä
-
-Fine
-= Hieno
-
-Finer
-= Hienompi
-
-Finest
-= Hienoin
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Tallennuslaatu
 
@@ -2977,12 +2938,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Nostaa 4K 30p:n ja open gate 4:3 30p:n 96:sta 120 Mbps:iin hienompaa yksityiskohtaa varten. 25p ja 24p pysyvät 96 Mbps:ssä. Vaatii U3 / V30 -kortin. Takaisin Kameraan joka käynnistyksessä
-
-Detail
-= Tarkkuus
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Terävöinti ja kohinanvaimennus videossa ja live view'ssä. Pehmeä: ei terävöintiä kamerassa. Reunat pysyvät puhtaina editointia varten. Terävöi editointiohjelmassa. Kamera: Kuvatyylin asetukset. Hieno, Hienompi ja Hienoin lisäävät terävöintiä ja vähentävät kohinanvaimennusta. Enemmän yksityiskohtaa tarkoittaa myös enemmän kohinaa, ja molemmat vievät enemmän bittinopeutta. Tummissa tai vilkkaissa kohtauksissa Hienoin voi näyttää palikkaisemmalta kuin Kamera. Arvioi tulos tiedostosta
 
 Format
 = Formaatti
@@ -3013,9 +2968,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Päällä: esiasetus asettaa Smooth ISO:n, EC-valitsimen ja molemmat siirtymänopeudet tallennetun mukaan. Smooth ISO toimii vain Luova video M -tilassa
-
-On: the preset sets the Detail row shown here
-=? Päällä: esiasetus asettaa tässä näkyvän Tarkkuus-rivin
 
 On: the preset sets the 4K bitrate shown here
 =? Päällä: esiasetus asettaa tässä näkyvän 4K-bittinopeuden
@@ -3109,12 +3061,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Päällä: esiasetus asettaa Terävöinnin ja Kohinanvaimennuksen tässä näkyviksi
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 täysi leveys (4K 24p tai 25p MP4): koko kennon leveys skaalattuna 3840x2160:een, noin 11 % leveämpi kuin kameran 4K (ei 4K-kuvan tai E-vakautuksen kanssa). Korkeampi 4K-video. 4:3 3328x2496 24p:llä (Rajaus tai Koko kenno) ja 25/30p:llä (Koko kenno). 3:2 3504x2336 24/25/30p:llä (Rajaus). Kuvataajuus Tallennuslaadun 4K (MP4) mukaan; kameran Kuvasuhde-asetus ohitetaan. Uudet leikkeet toistuvat myös kamerassa
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Rajaus: ylinäytteistetty, 4K-tarkkuus. 4:3 Rajaus vaatii 24p:n. 3:2 on aina Rajaus 24p:llä, 25p:llä tai 30p:llä. Rivi näyttää rajauskertoimen asetetulle Kuvan laadulle. Koko kenno 2.3K (vain 4:3): koko kenno, joka 2. pikseli, hieman tarkempi kuin FHD, skaalattu 4K:ksi. Auto: Rajaus kun mahdollista, muuten Koko kenno 2.3K. Ei vaikutusta, kun Open Gate on Pois tai 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = katkoviivakehys
@@ -3167,9 +3113,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Rajaus: vain 24p
 
-Image Area: no effect with 16:9 full width
-=? Kuva-ala: ei vaikutusta, kun 16:9 täysi leveys
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Vaatii Kuvan laatu 4K 24p tai 25p (MP4)
 
@@ -3187,3 +3130,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Vaatii E-vakautus (Video) pois
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 täysi leveys (4K 24p tai 25p MP4): koko kennon leveys skaalattuna 3840x2160:een, noin 11 % leveämpi kuin kameran 4K (ei 4K-kuvan tai E-vakautuksen kanssa). Kuva-alalla Koko kenno 2.3K se tallentaa 2296x1292 24/25/30p:llä, joka 2. pikseli, ei skaalattu. Korkeampi 4K-video. 4:3 24/25/30p:llä: 3328x2496 (Rajaus 24p:llä, 1:1) tai 2296x1722 (Koko kenno). 3:2 3504x2336 24/25/30p:llä (Rajaus). Kuvataajuus Tallennuslaadun 4K (MP4) mukaan; kameran Kuvasuhde-asetus ohitetaan. Uudet leikkeet toistuvat myös kamerassa
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Rajaus: ylinäytteistetty, 4K-tarkkuus. 4:3 Rajaus vaatii 24p:n. Koko kenno 2.3K (4:3 ja 16:9): koko kenno, joka 2. pikseli, 2296x1722-tiedosto (16:9: 2296x1292), jota ei skaalata. Se on hieman tarkempi kuin FHD. 1:1: kennon alue on tiedoston koko, eikä sitä skaalata. Kuvakulma on kapeampi. Rajaus ja 1:1 näyttävät rajauskertoimensa. Auto: Rajaus kun mahdollista, muuten Koko kenno 2.3K. 16:9:llä vain Koko kenno 2.3K vaikuttaa. Ei vaikutusta, kun Open Gate on Pois
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Rajaus: ylinäytteistetty, 4K-tarkkuus. 4:3 Rajaus vaatii 24p:n. 3:2 on aina Rajaus 24p:llä, 25p:llä tai 30p:llä. Rivi näyttää rajauskertoimen asetetulle Kuvan laadulle. Koko kenno 2.3K (4:3 ja 16:9): koko kenno, joka 2. pikseli, 2296x1722-tiedosto (16:9: 2296x1292), jota ei skaalata. Se on hieman tarkempi kuin FHD. Auto: Rajaus kun mahdollista, muuten Koko kenno 2.3K. 16:9:llä vain Koko kenno 2.3K vaikuttaa. Ei vaikutusta, kun Open Gate on Pois
+
+not scaled
+=? ei skaalattu
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Koko kenno 2.3K tallentaa 2296x1292, ei skaalattu
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 täysi leveys (Kuva-ala: Koko kenno 2.3K tai ei mitään)
+
+Oversampled
+=? Ylinäytteistetty
+
+FHD: camera tables not as expected, not changed
+=? FHD: kameran taulukot eivät odotetunlaiset, ei muutettu
+
+FHD oversampled off
+=? FHD ylinäytteistys pois
+
+FHD oversampled on
+=? FHD ylinäytteistys päällä
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD ylinäytteistys: odottaa Kuvan laatua FHD 24p tai 25p MP4 (Open Gate pois, ei 4K-kuvaa, E-vakautus pois)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Ylinäytteistetty: FHD 24p ja 25p MP4 tallennetaan koko kennon leveydeltä, joka luetaan täydellä tarkkuudella ja skaalataan kokoon 1920x1080. Tämä antaa tarkemmat yksityiskohdat ja vähemmän moiréa kuin Vakio. Rajaus pysyy lähellä Vakiota. 25p:llä live-näkymä vaihtuu tähän lukutapaan, kun tallennus alkaa. FHD 30p, 50p ja 60p pysyvät Vakiona. Ei Open Gaten, 4K-kuvan, E-vakautuksen tai Piilotetun laadun kanssa. Vakio: kameran oma FHD-lukutapa
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Päällä: esiasetus asettaa FHD-rivin (Vakio tai Ylinäytteistetty) tässä näkyvällä tavalla. Käytetään kuvan laadun jälkeen

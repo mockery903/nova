@@ -1541,14 +1541,8 @@ Run
 , every 2nd pixel
 =? , varannan pixel
 
-Detail 
-=? Detalj 
-
 File 
 =? Fil 
-
- upscaled
-=?  uppskalad
 
  to 
 =?  till 
@@ -2322,9 +2316,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 Open Gate
 = Open Gate
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Beskuren: översamplad, 4K-detalj (4:3 1.11x i 24p, 3:2 1.21x i 30p; 3:2 är alltid Beskuren). Hel sensor 2.3K (endast 4:3): hela sensorn, varannan pixel, lite mer detalj än FHD, uppskalad till 4K. Auto: Beskuren där det går, annars Hel sensor 2.3K. Ingen effekt när Open Gate är Av eller 16:9
-
 Open gate
 =? Open gate
 
@@ -2562,9 +2553,6 @@ LIVE LUT
 LOADS LIVE
 =? LADDAS LIVE
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 full bredd (Bildområde: endast 4:3 / 3:2)
-
 Open gate: 
 =? Open gate: 
 
@@ -2633,9 +2621,6 @@ Clip audio repaired:
 
 Clip audio repair FAILED: 
 =? Reparation av klippets ljud MISSLYCKADES: 
-
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 full bredd (4K 24p eller 25p MP4): hela sensorbredden skalad till 3840x2160, cirka 11 % bredare än kamerans 4K (inte med 4K-foto eller E-stabilisering). Högre 4K-video. 4:3 3328x2496 i 24p (Beskuren eller Hel sensor) och 25/30p (Hel sensor). 3:2 3504x2336 i 30p (Beskuren). Bildfrekvens från Insp.kvalitet 4K (MP4); kamerans Bildformat ignoreras. Nya klipp kan även spelas upp i kameran
 
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
@@ -2902,9 +2887,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Inspelning
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? På: förinställningen ställer in kamerans inspelningskvalitet som visas här. Nekas om inspelningsformatet eller bildfrekvenssystemet inte har den
-
 On: the preset sets NOVA's Hidden quality shown here
 =? På: förinställningen ställer in NOVAs Dold kvalitet som visas här
 
@@ -2922,27 +2904,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Mjuk
-
-Fine
-= Fin
-
-Finer
-= Finare
-
-Finest
-= Finast
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Inspelningskvalitet
 
@@ -2951,12 +2912,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Höjer 4K 30p och open gate 4:3 30p från 96 till 120 Mbps för finare detaljer. 25p och 24p stannar på 96 Mbps. Kräver ett U3 / V30-kort. Tillbaka till Kamera vid varje start
-
-Detail
-= Detalj
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Skärpning och brusreducering i video och live view. Mjuk: ingen skärpning i kameran. Kanterna förblir rena för redigering. Skärp i redigeringsprogrammet. Kamera: Fotostilens inställningar. Fin, Finare och Finast lägger till skärpning och sänker brusreduceringen. Mer detalj betyder också mer brus, och båda använder mer av bithastigheten. I mörka eller röriga scener kan Finast se blockigare ut än Kamera. Bedöm resultatet i filen
 
 Format
 = Format
@@ -2987,9 +2942,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? På: förinställningen ställer in Mjuk ISO, EC-ratten och båda övergångshastigheterna som de sparades. Mjuk ISO verkar bara i Kreativ video M
-
-On: the preset sets the Detail row shown here
-=? På: förinställningen ställer in raden Detalj som visas här
 
 On: the preset sets the 4K bitrate shown here
 =? På: förinställningen ställer in 4K-bithastigheten som visas här
@@ -3083,12 +3035,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? På: förinställningen ställer in Skärpning och Brusreducering som visas här
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 full bredd (4K 24p eller 25p MP4): hela sensorbredden skalad till 3840x2160, cirka 11 % bredare än kamerans 4K (inte med 4K-foto eller E-stabilisering). Högre 4K-video. 4:3 3328x2496 i 24p (Beskuren eller Hel sensor) och 25/30p (Hel sensor). 3:2 3504x2336 i 24/25/30p (Beskuren). Bildfrekvens från Insp.kvalitet 4K (MP4); kamerans Bildformat ignoreras. Nya klipp kan även spelas upp i kameran
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Beskuren: översamplad, 4K-detalj. 4:3 Beskuren kräver 24p. 3:2 är alltid Beskuren i 24p, 25p eller 30p. Raden visar cropfaktorn för inställd Insp.kvalitet. Hel sensor 2.3K (endast 4:3): hela sensorn, varannan pixel, lite mer detalj än FHD, uppskalad till 4K. Auto: Beskuren där det går, annars Hel sensor 2.3K. Ingen effekt när Open Gate är Av eller 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = streckad ram
@@ -3141,9 +3087,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Beskuren: endast 24p
 
-Image Area: no effect with 16:9 full width
-=? Bildområde: ingen effekt med 16:9 full bredd
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Kräver Insp.kvalitet 4K 24p eller 25p (MP4)
 
@@ -3161,3 +3104,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Kräver E-stabilisering (Video) av
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 full bredd (4K 24p eller 25p MP4): hela sensorbredden skalad till 3840x2160, cirka 11 % bredare än kamerans 4K (inte med 4K-foto eller E-stabilisering). Med Bildområde Hel sensor 2.3K spelas 2296x1292 in i 24/25/30p, varannan pixel, ej skalad. Högre 4K-video. 4:3 i 24/25/30p: 3328x2496 (Beskuren i 24p, 1:1) eller 2296x1722 (Hel sensor). 3:2 3504x2336 i 24/25/30p (Beskuren). Bildfrekvens från Insp.kvalitet 4K (MP4); kamerans Bildformat ignoreras. Nya klipp kan även spelas upp i kameran
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Beskuren: översamplad, 4K-detalj. 4:3 Beskuren kräver 24p. Hel sensor 2.3K (4:3 och 16:9): hela sensorn, varannan pixel, en fil på 2296x1722 (16:9: 2296x1292) som inte är skalad. Den har lite mer detalj än FHD. 1:1: sensorområdet är filens storlek och skalas inte. Bildvinkeln är smalare. Beskuren och 1:1 visar sin cropfaktor. Auto: Beskuren där det går, annars Hel sensor 2.3K. Med 16:9 har bara Hel sensor 2.3K effekt. Ingen effekt när Open Gate är Av
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Beskuren: översamplad, 4K-detalj. 4:3 Beskuren kräver 24p. 3:2 är alltid Beskuren i 24p, 25p eller 30p. Raden visar cropfaktorn för inställd Insp.kvalitet. Hel sensor 2.3K (4:3 och 16:9): hela sensorn, varannan pixel, en fil på 2296x1722 (16:9: 2296x1292) som inte är skalad. Den har lite mer detalj än FHD. Auto: Beskuren där det går, annars Hel sensor 2.3K. Med 16:9 har bara Hel sensor 2.3K effekt. Ingen effekt när Open Gate är Av
+
+not scaled
+=? ej skalad
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Hel sensor 2.3K spelar in 2296x1292, ej skalad
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 full bredd (Bildområde: Hel sensor 2.3K eller inget)
+
+Oversampled
+=? Översamplad
+
+FHD: camera tables not as expected, not changed
+=? FHD: kamerans tabeller inte som väntat, inte ändrat
+
+FHD oversampled off
+=? FHD översamplad av
+
+FHD oversampled on
+=? FHD översamplad på
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD översamplad: väntar på Insp.kvalitet FHD 24p eller 25p MP4 (Open Gate av, inget 4K-foto, E-stabilisering av)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Översamplad: FHD 24p och 25p MP4 spelas in från hela sensorbredden, utläst i full upplösning och nedskalad till 1920x1080. Det ger finare detalj och mindre moiré än Standard. Bildutsnittet ligger nära Standard. I 25p byter live view till denna utläsning när inspelningen startar. FHD 30p, 50p och 60p förblir Standard. Inte med Open Gate, 4K-foto, E-stabilisering eller Dold kvalitet. Standard: kamerans egen FHD-utläsning
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? På: förinställningen ställer in raden FHD (Standard eller Översamplad) som visas här. Tillämpas efter inspelningskvaliteten

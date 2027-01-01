@@ -1550,14 +1550,8 @@ Sensor
 , every 2nd pixel
 =? , fiecare al 2-lea pixel
 
-Detail 
-=? Detaliu 
-
 File 
 =? Fişier 
-
- upscaled
-=?  scalat
 
  to 
 =?  la 
@@ -2313,9 +2307,6 @@ Monitor and LVF only: shows a second LUT on top of what you record (e.g. record 
 Open Gate
 = Open Gate
 
-Crop: oversampled, 4K detail (4:3 1.11x at 24p, 3:2 1.21x at 30p; 3:2 is always Crop). Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Decupat: supraeşantionat, detaliu 4K (4:3 1.11x la 24p, 3:2 1.21x la 30p; 3:2 e mereu Decupat). Senzor complet 2.3K (doar 4:3): tot senzorul, fiecare al 2-lea pixel, puţin mai mult detaliu decât FHD, scalat la 4K. Auto: Decupat unde se poate, altfel Senzor complet 2.3K. Fără efect cât Open Gate e Oprit sau 16:9
-
 Open gate
 = Open gate
 
@@ -2556,9 +2547,6 @@ Real Time LUT
 Monitor
 = Monitor
 
-16:9 full width (Image Area: 4:3 / 3:2 only)
-=? 16:9 lăţime completă (Zonă imagine: doar 4:3 / 3:2)
-
 Open gate: 
 = Open gate: 
 
@@ -2636,9 +2624,6 @@ Clip audio repair FAILED:
 
 Instant
 = Instant
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 lăţime completă (4K 24p sau 25p MP4): toată lăţimea senzorului scalată la 3840x2160, cu circa 11 % mai lat decât 4K-ul camerei (nu cu Foto 4K sau E-Stabilizare). Video 4K mai înalt. 4:3 3328x2496 la 24p (Decupat sau Senzor complet) şi 25/30p (Senzor complet). 3:2 3504x2336 la 30p (Decupat). Cadenţa din Calitate Înreg 4K (MP4); Raportul aspect al camerei e ignorat. Clipurile noi rulează şi în cameră
-
 # 24 Dec 2026 (2): View Assist in playback, PLAY hotkey
 View Assist in playback
 =? Asistenţă vizualizare la redare
@@ -2904,9 +2889,6 @@ On: the preset sets Film WB and NOVA's A/B and G/M shift shown here
 Recording
 =? Înregistrare
 
-On: the preset sets the camera's Rec Quality shown here. Refused if the Rec Format or the frame rate system does not have it
-=? Pornit: presetarea setează Calitate Înreg a camerei afişată aici. Refuzat dacă Format Înreg sau sistemul de frecvenţă a cadrelor nu o are
-
 On: the preset sets NOVA's Hidden quality shown here
 =? Pornit: presetarea setează Calitate ascunsă NOVA afişată aici
 
@@ -2924,27 +2906,6 @@ On: the preset sets the video AF speed shown here
 120 Mbps
 = 120 Mbps
 
-Soft
-= Moale
-
-Fine
-= Fin
-
-Finer
-= Mai fin
-
-Finest
-= Foarte fin
-
-FHD 60p ALL-I ~200M
-= FHD 60p ALL-I ~200M
-
-FHD 30p ALL-I ~100M
-= FHD 30p ALL-I ~100M
-
-FHD 24p ALL-I ~75M
-= FHD 24p ALL-I ~75M
-
 Recording quality
 = Calitate înregistrare
 
@@ -2953,12 +2914,6 @@ Recording quality
 
 Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start
 =? Ridică 4K 30p şi open gate 4:3 30p de la 96 la 120 Mbps pentru detalii mai fine. 25p şi 24p rămân la 96 Mbps. Necesită un card U3 / V30. Revine la Cameră la fiecare pornire
-
-Detail
-= Detaliu
-
-Sharpening and noise reduction in video and live view. Soft: no in-camera sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Photo Style settings. Fine, Finer and Finest add sharpening and lower noise reduction. More detail also means more noise, and both use more of the bitrate. In dark or busy scenes Finest can look blockier than Camera. Judge the result on the file
-=? Accentuare şi reducerea zgomotului în video şi în vizualizarea live. Moale: fără accentuare în cameră. Marginile rămân curate pentru editare. Accentuaţi în programul de editare. Cameră: setările Stil Foto. Fin, Mai fin şi Foarte fin adaugă accentuare şi micşorează reducerea zgomotului. Mai mult detaliu înseamnă şi mai mult zgomot, iar ambele folosesc mai mult din bitrate. În scene întunecate sau aglomerate Foarte fin poate arăta mai pixelat decât Cameră. Judecaţi rezultatul pe fişier
 
 Format
 = Format
@@ -2989,9 +2944,6 @@ Smooth ISO
 
 On: the preset sets Smooth ISO, the EC wheel and both transition speeds as captured. Smooth ISO acts in Creative Video M only
 =? Pornit: presetarea setează ISO Fluent, Selector EC şi ambele viteze de tranziţie aşa cum au fost capturate. ISO Fluent acţionează doar în Video Creativ M
-
-On: the preset sets the Detail row shown here
-=? Pornit: presetarea setează rândul Detaliu afişat aici
 
 On: the preset sets the 4K bitrate shown here
 =? Pornit: presetarea setează bitrate-ul 4K afişat aici
@@ -3085,12 +3037,6 @@ On: the preset sets Sharpening and Noise reduction as shown here
 =? Pornit: presetarea setează Accentuarea şi Reducerea zgomotului aşa cum sunt afişate aici
 
 # 31 Dec 2026: 3:2 open gate at 24p and 25p (issue #13)
-16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). Taller 4K video. 4:3 3328x2496 at 24p (Crop or Full Sensor) and 25/30p (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
-=? 16:9 lăţime completă (4K 24p sau 25p MP4): toată lăţimea senzorului scalată la 3840x2160, cu circa 11 % mai lat decât 4K-ul camerei (nu cu Foto 4K sau E-Stabilizare). Video 4K mai înalt. 4:3 3328x2496 la 24p (Decupat sau Senzor complet) şi 25/30p (Senzor complet). 3:2 3504x2336 la 24/25/30p (Decupat). Cadenţa din Calitate Înreg 4K (MP4); Raportul aspect al camerei e ignorat. Clipurile noi rulează şi în cameră
-
-Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 only): the whole sensor, every 2nd pixel, a little more detail than FHD, upscaled to 4K. Auto: Crop where possible, else Full Sensor 2.3K. No effect while Open Gate is Off or 16:9
-=? Decupat: supraeşantionat, detaliu 4K. 4:3 Decupat necesită 24p. 3:2 e mereu Decupat la 24p, 25p sau 30p. Rândul arată factorul de decupare pentru Calitate Înreg setată. Senzor complet 2.3K (doar 4:3): tot senzorul, fiecare al 2-lea pixel, puţin mai mult detaliu decât FHD, scalat la 4K. Auto: Decupat unde se poate, altfel Senzor complet 2.3K. Fără efect cât Open Gate e Oprit sau 16:9
-
 # 31 Dec 2026: open gate notes and messages (translated from now on)
 4K 16:9 = dashed box
 =? 4K 16:9 = cadru punctat
@@ -3143,9 +3089,6 @@ Open gate 3:2: set 4K 25/30p
 Open gate Crop: 24p only
 =? Open gate Decupat: doar 24p
 
-Image Area: no effect with 16:9 full width
-=? Zonă imagine: fără efect cu 16:9 lăţime completă
-
 Needs Rec Quality 4K 24p or 25p (MP4)
 =? Necesită Calitate Înreg 4K 24p sau 25p (MP4)
 
@@ -3163,3 +3106,42 @@ Paused while 4K Photo is on
 
 Needs E-Stabilization (Video) off
 =? Necesită E-Stabilizare (Video) oprită
+
+16:9 full width (4K 24p or 25p MP4): the whole sensor width scaled to 3840x2160, about 11 % wider than the camera's 4K (not with 4K Photo or E-Stabilization). With Image Area Full Sensor 2.3K it records 2296x1292 at 24/25/30p, every 2nd pixel, not scaled. Taller 4K video. 4:3 at 24/25/30p: 3328x2496 (Crop at 24p, 1:1) or 2296x1722 (Full Sensor). 3:2 3504x2336 at 24/25/30p (Crop). Frame rate from Rec Quality 4K (MP4); the camera's Aspect Ratio setting is ignored. New clips also play back in camera
+=? 16:9 lăţime completă (4K 24p sau 25p MP4): toată lăţimea senzorului scalată la 3840x2160, cu circa 11 % mai lat decât 4K-ul camerei (nu cu Foto 4K sau E-Stabilizare). Cu Zonă imagine Senzor complet 2.3K înregistrează 2296x1292 la 24/25/30p, fiecare al 2-lea pixel, nescalat. Video 4K mai înalt. 4:3 la 24/25/30p: 3328x2496 (Decupat la 24p, 1:1) sau 2296x1722 (Senzor complet). 3:2 3504x2336 la 24/25/30p (Decupat). Cadenţa din Calitate Înreg 4K (MP4); Raportul aspect al camerei e ignorat. Clipurile noi rulează şi în cameră
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. 1:1: the sensor area is the file size and is not scaled. The view is narrower. Crop and 1:1 show their crop factor. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Decupat: supraeşantionat, detaliu 4K. 4:3 Decupat necesită 24p. Senzor complet 2.3K (4:3 şi 16:9): tot senzorul, fiecare al 2-lea pixel, un fişier 2296x1722 (16:9: 2296x1292) care nu este scalat. Are puţin mai mult detaliu decât FHD. 1:1: zona senzorului este dimensiunea fişierului şi nu este scalată. Cadrul este mai îngust. Decupat şi 1:1 îşi arată factorul de decupare. Auto: Decupat unde se poate, altfel Senzor complet 2.3K. Cu 16:9 are efect doar Senzor complet 2.3K. Fără efect cât Open Gate e Oprit
+
+Crop: oversampled, 4K detail. 4:3 Crop needs 24p. 3:2 is always Crop at 24p, 25p or 30p. The row shows the crop factor for the Rec Quality set. Full Sensor 2.3K (4:3 and 16:9): the whole sensor, every 2nd pixel, a 2296x1722 file (16:9: 2296x1292) that is not scaled. It has a little more detail than FHD. Auto: Crop where possible, else Full Sensor 2.3K. With 16:9 only Full Sensor 2.3K has an effect. No effect while Open Gate is Off
+=? Decupat: supraeşantionat, detaliu 4K. 4:3 Decupat necesită 24p. 3:2 e mereu Decupat la 24p, 25p sau 30p. Rândul arată factorul de decupare pentru Calitate Înreg setată. Senzor complet 2.3K (4:3 şi 16:9): tot senzorul, fiecare al 2-lea pixel, un fişier 2296x1722 (16:9: 2296x1292) care nu este scalat. Are puţin mai mult detaliu decât FHD. Auto: Decupat unde se poate, altfel Senzor complet 2.3K. Cu 16:9 are efect doar Senzor complet 2.3K. Fără efect cât Open Gate e Oprit
+
+not scaled
+=? nescalat
+
+16:9: Full Sensor 2.3K records 2296x1292, not scaled
+=? 16:9: Senzor complet 2.3K înregistrează 2296x1292, nescalat
+
+16:9 full width (Image Area: Full Sensor 2.3K or none)
+=? 16:9 lăţime completă (Zonă imagine: Senzor complet 2.3K sau niciuna)
+
+Oversampled
+=? Supraeşantionat
+
+FHD: camera tables not as expected, not changed
+=? FHD: tabelele camerei nu sunt cum se aştepta, nemodificat
+
+FHD oversampled off
+=? FHD supraeşantionat oprit
+
+FHD oversampled on
+=? FHD supraeşantionat pornit
+
+FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)
+=? FHD supraeşantionat: aşteaptă Calitate Înreg FHD 24p sau 25p MP4 (Open Gate oprit, fără Foto 4K, E-Stabilizare oprită)
+
+Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout
+=? Supraeşantionat: FHD 24p şi 25p MP4 se înregistrează din toată lăţimea senzorului citită la rezoluţie completă şi redusă la 1920x1080. Oferă detaliu mai fin şi mai puţin moire decât Standard. Cadrul rămâne aproape de Standard. La 25p imaginea live trece la această citire când porneşte înregistrarea. FHD 30p, 50p şi 60p rămân Standard. Nu cu Open Gate, Foto 4K, E-Stabilizare sau Calitate ascunsă. Standard: citirea FHD proprie a camerei
+
+On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
+=? Pornit: presetarea setează rândul FHD (Standard sau Supraeşantionat) aşa cum este afişat aici. Aplicat după Calitate Înreg
