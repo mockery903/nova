@@ -554,6 +554,9 @@ __attribute__((naked, target("arm"))) static void nfl_eh(void)
 #endif
 static void nfl_write(int ent, int snap)
 {
+#if HQ_PB
+    (void)ent; (void)snap; return;                        /* round 2: no timed NF files (no freeze in round 1), room for the AF readout */
+#else
     extern char nova_scratch[];
     static char fn[] = "a:\\NFA1.LOG";
     char *p = nova_scratch; u32 i, j, n;
@@ -568,6 +571,7 @@ static void nfl_write(int ent, int snap)
     for (i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = nfl_hex(p, nfl_e[i][0], 8); *p++ = ':'; p = nfl_hex(p, nfl_e[i][1], 8); } *p++ = '\n';
     fn[5] = (char)('A' + (ent > 25 ? 25 : ent)); fn[6] = (char)('0' + snap);
     p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
+#endif
 }
 #endif
 #if HQ_PB
@@ -578,7 +582,7 @@ static void nfl_write(int ent, int snap)
  * rate, this + 0x158) with its count, U = the time check (count; first 4 and last 4 calls: picture time, kept time,
  * kind | this + 0x15c << 8), E = the decode filter's error reports (count; first 3: error, source line). Written as
  * A:\HQ<visit>.LOG 3 s after the camera is back on the plain shooting screen (a write at the mode change is not safe,
- * expo.c b20); the timed NF<visit><snap>.LOG of NATFIX_LOG stays for a visit that ends in a freeze. */
+ * expo.c b20). Round 2: the timed NF<visit><snap>.LOG files are off in this build. */
 static void hql_write(int ent)
 {
     extern char nova_scratch[];

@@ -2046,3 +2046,32 @@ Reading the round:
 | Toast with `E` lines | decode filter error: code and line name the check | as Native playback 19 - 21 |
 | Freeze, or toast after a few pictures with no `E` | decoder class for the two-slice FHD stream | `R` class against a 4K clip; class / stripe change in `nf_pl` for a FHD clip with a stripe record |
 | Stutter, picture breaks up | data rate | the 30p and 24p ALL-I qualities (half and 3/8 of the rate) |
+
+**Hidden quality playback, round 1 (1 Jan, owner's camera, probe `c981312c`, `hqpb 2`): FHD 60p ALL-I plays.**
+Files and logs in `developer/out/clips_20261231/hq_round1/`.
+
+- Before the probe the camera showed "This motion image cannot be played" on a Hidden clip, no freeze. [camera] That
+  is the header gate's symptom.
+- P1090705 / P1090706 (60p ALL-I, 195 / 182 Mbps, LPCM, marked `48 00` + `QSD`) play, no toast, no freeze; the owner
+  found playback a little choppy. [camera] P1090707 (30p ~95M long GOP, marked): its result and the sound are not
+  reported yet.
+- Log: track record + 0x124 = 7 (a frame class; the two-field class of the Native clips was 5), rate code + 0x128 = 5
+  for 60p and 3 for 30p, + 0x138 = 180000 (30p: 90000), + 0x13c = 3003, stripes 34 rows / MB 4080. Format: scan
+  0x100001, 1920x1080, rate 5994, frame duration 1501. No decode filter error (`E` 0) in any set-up. [camera] The
+  player's set-up is consistent for 59.94 frames, so class and timing do not explain the choppiness.
+- The time check hook ran once or twice per set-up for these clips (Native clips: every picture), so the log holds no
+  picture times.
+- Files: 60p ALL-I = 407 KB a picture at 59.94 (CAVLC, 2 slices); the camera's highest stock mode is 4K 30p 100M =
+  417 KB a picture at 29.97 (CABAC). The Hidden 60p ALL-I stream carries about twice the bits a second of any stock
+  mode. [data] Leading explanation for the choppiness: decoder throughput. [inference] Test: ALL-I 30p (~100M) and
+  24p (~75M) against a stock FHD 60p clip.
+- P1090707: CABAC, 2 slices, level 5.0, 94 Mbps, key pictures up to 1.5 MB. [data]
+
+Round 2 probe (HEAD with the Focus readout, `HQ_PB`, timed `NF` files off for room): `developer/out/hqpb2/probe/`,
+sha256 `9c8bc118e77fe6140951cd6f936016af508a5be37d95b72439213b6f71ae0c3e`; release: 487420 B NOVA.BIN, 479180 B
+payload; `_end` 0x911fb4 / payload 0x90ffb4, `hdr_mem` 0x90f400. Default build of the same source unchanged
+(`68c8d4dd...`, payload 0x90f3b4).
+
+Default-build change, prepared and not in the source (`developer/out/hqpb2/default_mark.patch`): `hq_mark` with the
+`hqpb 2` values in every G80 build, no key, no log hooks. Test build `developer/out/hqpb2/default_mark/`
+(`4454beb8...`): + 216 bytes, payload end stays 0x90f3b4.
