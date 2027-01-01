@@ -1702,7 +1702,7 @@ Open:
   before the switch (ogr5). PARKED 19 Dec (user). Workaround: boot without HDMI, or switch Rec Quality away and back
   by hand. A fix must not delay live view at boot.
 
-### NOVA's HUD with an HDMI monitor (issue #12, 31 Dec 2026; stage 2 of 1 Jan 2027 NOT tested on a camera yet)
+### NOVA's HUD with an HDMI monitor (issue #12, 31 Dec 2026; stage 2 camera-tested 1 Jan 2027, rc3 round)
 
 **Camera test 1 Jan 2027 (HUD_TV_LCD 1, HUD_TV 0, HDMI_DIAG 1; Elgato HD60S, HDMI Info Display on):** NOVA boots, the
 camera's own icons are in the HDMI picture, NOVA's elements show neither on the monitor nor on HDMI. HDMIDIAG.TXT
@@ -2210,7 +2210,7 @@ detail on the same subject; the method's spread is about ±0.06 (stock 4K 24p sc
   is 2400 (frame duration 3750, the longest Native step, at or above 25p 3600 / 30p 3003, the direction that passed in
   every round). NOT camera-tested.
 
-### FHD row: Standard / Oversampled (issue #13 F4, 1 Jan, row NOT camera-tested yet)
+### FHD row: Standard / Oversampled (issue #13 F4, 1 Jan, camera-tested 25p + 24p)
 
 Owner decision 1 Jan: the oversampled FHD probe becomes a menu row in the default build. Video > Recording quality >
 `FHD`: Standard / Oversampled (`osf_on`, NOVA.CFG `fhd_os` 0 / 1, default 0). The `OSFHD_PROBE` compile switch and the
@@ -2245,7 +2245,7 @@ Camera test: FHD 25p and 24p, Standard against Oversampled: framing, detail on a
 view changes readout), 45 s clips from a cold boot, playback in the camera; FHD 30p / 50p must stay unchanged; Open
 Gate, 4K Photo and E-Stabilization must take it out; a preset with the FHD row.
 
-### Hidden quality playback (desk study + probe `HQ_PB`, 1 Jan; NOT camera-tested)
+### Hidden quality playback (desk study + probe `HQ_PB`, 1 Jan; fix in the default build, camera-tested 1 Jan with "Ready to play in camera")
 
 **SOLVED 1 Jan 2027 (default build):** the PANA header `91 xx` -> `48 00` after the muxer repair is enough; the tag stays as recorded (round 2, hqpb=1: stock 60p control P1090712 and Hidden 60p / 30p / 24p ALL-I P1090713-715 all play, smooth; round 1: 60p ALL-I P1090705/706 at ~190 Mbps and 30p ~95M P1090707 play, 707 slightly choppy with motion). Row removed from "Not possible".
 
