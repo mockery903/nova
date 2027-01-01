@@ -622,6 +622,7 @@ void ovl_tick(u32 now)
 #ifdef NOVA_G80
     { void rack_tick(void); rack_tick(); }                       /* 23 Dec: Rack focus button hold / release */
     { void aff_tick(void); aff_tick(); }                         /* 30 Dec: AF Far (issue #10) */
+    { void pk_tick(void); pk_tick(); }                           /* 2 Jan 2027: Peaking in AF */
 #if AF_LOG
     { void afl_tick(void); afl_tick(); }                         /* 1 Jan: AF logger (test builds) */
     { void afst_hud_tick(u32 now); afst_hud_tick(now); }         /* 1 Jan: step preview squares (test builds) */

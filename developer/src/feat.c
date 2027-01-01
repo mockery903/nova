@@ -1754,12 +1754,12 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, fl_mode, rack_time, rack_ease, fnk_fn[11], k4_full;
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, fl_mode, pk_af, rack_time, rack_ease, fnk_fn[11], k4_full;
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
 extern int osf_on;
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(focus_limit, fl_mode, 0, 3, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(focus_limit, fl_mode, 0, 3, 0) X(peak_af, pk_af, 0, 1, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2755,6 +2755,27 @@ void aff_tick(void)                                               /* NOVA's task
     }
     { int hk = AFP_HK && AFP_MODE;                           /* the hook lives only while AF Near acts (AF test build: and the row is not Off) */
       if (hk != afp_hooked && !afp_hook(hk) && hk) { afn_bad = 1; afn_tog = 0; feat_note(tr("AF Near: AF code differs"), 2000); } }
+}
+/* 2 Jan 2027: PEAKING IN AF (desk study in G80-STATUS "Peaking in AF"). The camera's peaking setting 0x1f8b22a (3 = On),
+ * level +0x303, colour +0x304 is flash-saved: never written. The display consumers keep the peaking level only in the MF
+ * category (0x18c498: byte 0x20bd3fa == 1) or while the word 0x20bd40c != 0 (AF+MF ring activity: message 0x44 sets it,
+ * 0x45 and the key handler 0x18bf06 clear it; its only readers are the three peaking gates). While the row is On NOVA's
+ * task (A) writes 0x20bd40c = 1 every tick (0 once when it goes Off) and (B) patches the three gates, original bytes
+ * checked, restored when Off: 0x199e66 / 0x19a06c beq -> b (03 d0 -> 03 e0), 0x1a4278 beq -> nop (00 d0 -> 00 bf). Only
+ * the second byte of each changes (one store). A site that holds neither form is left alone (one note). NOT camera-tested. */
+int pk_af;                                                         /* NOVA.CFG peak_af */
+void pk_tick(void)                                                 /* NOVA's task, every tick */
+{
+    static const u32 S[3] = {(0x199e6u << 4) | 6, (0x19a06u << 4) | 0xc, (0x1a427u << 4) | 8};
+    static const u8 O[3] = {0xd0, 0xd0, 0xd0}, W[3] = {0xe0, 0xe0, 0xbf}, B0[3] = {0x03, 0x03, 0x00};
+    static u8 was, bad; int on = pk_af == 1;
+    for (int k = 0; k < 3; k++) {
+        u32 a = S[k]; u8 b1 = R8(a + 1), w[2] = {B0[k], on ? W[k] : O[k]};
+        if (R8(a) != B0[k] || (b1 != O[k] && b1 != W[k])) { if (on && !bad) { bad = 1; feat_note(tr("Peaking in AF: camera code differs"), 2000); } continue; }
+        if (b1 != w[1]) p_code_patch(a, w, 2);
+    }
+    if (on) R32((0x20bd40u << 4) | 0xc) = 1; else if (was) R32((0x20bd40u << 4) | 0xc) = 0;
+    was = (u8)on;
 }
 void aff_release(void) { aff_hold = 0; aff_tog = 0; aff_tap = 0; afn_hold = 0; afn_tog = 0; afn_tap = 0; }   /* Fn assignment changed: next tick puts the stock rule back */
 void aff_off(void) { aff_release(); aff_tick(); }                  /* power-off screen (ovl.c off_tick): stock rule, both picker calls original */

@@ -2824,6 +2824,38 @@ a clean stop); stills / AFS are not touched (mode word).
 read-only rows `ask_copy`, `ask_upd` (pages.c), `vl_confirm`, `lut_op_item` (menu.c), 4 x 52 bytes. The s9menu glyph
 buffer `gbuf` (3072 bytes, written before each read) moved from .bss to `.g80hi` on the G80. GX80 build byte-identical.
 
+## Peaking in AF (2 Jan 2027, default build, NOT camera-tested)
+
+Row *Peaking in AF* in the Focus page after *Focus limiter*: Off / On (default Off). NOVA.CFG key `peak_af`. Code:
+`src/feat.c` `pk_tick` (NOVA's task, every ovl tick).
+
+**Desk study (separate read-only study, summary; program image base 0x20000):**
+
+- The camera's Peaking setting is the byte 0x1f8b22a (3 = On), level at +0x303, colour at +0x304. These are
+  flash-saved settings: NOVA never writes them, nor 0x4018a..0x4018c.
+- The display consumers keep the peaking level only if 0x18c498 (byte 0x20bd3fa == 1: the MF category) says so, or
+  while the word 0x20bd40c != 0. That word is most likely the AF+MF ring-activity flag: message 0x44 sets it, message
+  0x45 clears it and the key handler clears it at 0x18bf06 (str to 0x20bd30c + 0x100). Its only readers are the three
+  peaking gates below.
+- Gates (bytes checked in g80_decrypted/program.plaintext.bin): 0x199e66 `beq` (03 d0) and 0x19a06c `beq` (03 d0),
+  each after `ldr r0, [r4, #0x6c]; cbnz; cmp r5, #1`; 0x1a4278 `beq` (00 d0) after `ldr.w r0, [r4, #0x100]; cmp r0, #0`
+  (returns 0 when the word is 0).
+
+**What NOVA does while On:** (A) writes the word 0x20bd40c = 1 on every tick (and 0 once when the row goes Off); (B)
+patches the three gates: 0x199e66 and 0x19a06c 03 d0 -> 03 e0 (beq -> b), 0x1a4278 00 d0 -> 00 bf (beq -> nop), through
+p_code_patch (journal, D-cache clean, I-cache invalidate). Only the second byte changes, so each patch is one store.
+When Off, every site that holds NOVA's bytes gets its original bytes back (also at start: a patch an earlier session
+left). A site that holds neither form is skipped and one note says "Peaking in AF: camera code differs". Both A and B are
+in the build so that one camera test covers both.
+
+- The camera's Peaking must be On in the camera menu. With Peaking Off nothing shows, because the level and colour come
+  from that setting.
+- Open risk: if movie live view goes through consumer 0x263832 (a different gate, byte 0x208da18), neither A nor B
+  reaches it. The camera test will show this.
+- A separate block at byte 0x20bd428 (+0x11c) serves some outputs (possibly HDMI); not handled.
+- A is written from NOVA's task about every 30 ms; the key handler may clear the word in between (a short flicker is
+  possible with A alone; B does not depend on it).
+
 ## Known issues (open)
 
 - **HDMI standby crop view in Full Sensor**: see "Picture shape on LCD / HDMI / EVF".

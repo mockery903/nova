@@ -500,7 +500,7 @@ extern int af_vs; void af_vs_apply(void);
 static const char *const AFVS[] = {"Slowest", "Slow", "Stock", "Fast", "Faster", "Fastest"};
 static void afvs_changed(item *it) { (void)it; af_vs_apply(); }
 extern int rack_time, rack_ease;
-extern int afr_on, fl_mode;
+extern int afr_on, fl_mode, pk_af;
 static const char *const FLIM[] = {"Off", "Narrow", "Medium", "Wide"};
 #include "aflog.h"
 AFL_FOCUS_DEFS
@@ -513,6 +513,7 @@ static item it_focus[] = {
  AFL_FOCUS_ITEMS
  {"Focus readout", IT_TOGGLE, FL_EXP, IC_CENTER_FOCUS_STRONG, &afr_on, 0,0, 0,0,0,0, 0, 0, "Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change", 0},
  {"Focus limiter", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &fl_mode, FLIM, N(FLIM), 0,0,0,0, 0, 0, "While recording with AF, a focus search stays near the distance where it starts. It does not run to infinity or the closest focus and back. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search", 0},
+ {"Peaking in AF", IT_TOGGLE, FL_EXP, IC_CENTER_FOCUS_STRONG, &pk_af, 0,0, 0,0,0,0, 0, 0, "Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows", 0},
  {"Rack focus time", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_time, RKT, N(RKT), 0,0,0,0, 0, 0, "Rack focus (a NOVA Fn function, Interface > NOVA Fn; lens on MF): hold the button about 1 s to set point A, again for B; a short press pulls the focus to the other point in this time. On a touch Fn: double tap sets a point, a tap pulls", 0},
  {"Rack focus movement", IT_CHOICE, FL_EXP, IC_CENTER_FOCUS_STRONG, &rack_ease, RKE, N(RKE), 0,0,0,0, 0, 0, "Smooth: starts and ends gently, like a focus puller. Linear: the same speed all the way", 0},
 #endif
