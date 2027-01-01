@@ -88,9 +88,12 @@ struct hud_elem {
 #endif
 };
 /* 31 Dec 2026 (issue #12, B4): HDMI with "HDMI Info Display" on. Compile switches, G80 only:
- * HUD_TV_LCD 1: NOVA's elements stay on the camera monitor while the GUI's TV screen exists (before: all hidden).
- * HUD_TV 1:     they are also drawn into the TV raster (hud.c hud_tv_swap). 0 until HDMI_DIAG has shown the G80's TV
- *               surface record on a camera.
+ * HUD_TV_LCD 1: NOVA's elements are still composed into the LCD surface while the GUI's TV screen exists (before: all
+ *               hidden). Camera test 1 Jan 2027: nothing of it shows. With the TV screen the camera draws its whole GUI
+ *               into the TV surface only (pb1 0x9b2f1c: draw target 1 while 0x9fc36c says "TV layout"), the LCD surface
+ *               is swapped but not drawn, and the monitor does not show it.
+ * HUD_TV 1:     they are drawn into the TV raster (hud.c hud_tv_swap). 1 since 1 Jan 2027: HDMIDIAG.TXT gave the G80's
+ *               TV surface record (1920x1080, stride 7680, index rule as the LCD's, words 0xRRGGBBAA).
  * HDMI_DIAG 1:  test builds: a:\HDMIDIAG.TXT gets a record of the display state whenever the HDMI state changes
  *               (disp.c hd_tick). Never 1 in a release. */
 #ifdef NOVA_G80
@@ -98,7 +101,7 @@ struct hud_elem {
 #define HUD_TV_LCD 1
 #endif
 #ifndef HUD_TV
-#define HUD_TV 0
+#define HUD_TV 1
 #endif
 #ifndef HDMI_DIAG
 #define HDMI_DIAG 0
@@ -166,6 +169,9 @@ void hud_buffer_lost(u32 fb);             /* NOVA overwrote fb completely */
 #ifdef NOVA_G80
 #if HUD_TV
 void hud_tv_swap(u32 rec, int site);      /* disp.c, GUI task, after hud_swap_begin(0): a real swap of the TV surface (record rec) at call site DSC_* */
+#if HDMI_DIAG
+u32 hud_tv_diag(void);
+#endif
 #endif
 void hud_swap_site(int begin);            /* disp.c, before hud_swap_begin: 1 = the frame-begin swap (the standby buffer goes on screen) */
 #endif

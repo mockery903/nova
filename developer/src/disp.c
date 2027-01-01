@@ -318,27 +318,44 @@ void disp_poll(u32 now)
 #if HDMI_DIAG
 /* 31 Dec 2026 (issue #12, B4) test builds: what the display side looks like with an HDMI monitor, for HDMI Info Display
  * on and off. A record is added 3 s after the HDMI state last changed (GUI TV screen id, TV surface record pointer,
- * hot-plug byte, output type, first TV swap) and the whole log goes to a:\HDMIDIAG.TXT (4 records fit; the first one
+ * hot-plug byte, output type, first TV swap) and the whole log goes to a:\HDMIDIAG.TXT (2 records fit; the first one
  * is the state after power-on). NOVA task (disp_poll). Buffer outside the image (.g80hi, NOLOAD). Lines, words in hex:
  *   #  record number, tick
- *   g  8 words from TVSCREEN - 0x10: word 4 = TVSCREEN (G80 0x3c05400), word 3 = the automatic twin 0x3c053fc
- *   l  LCD surface record, 7 words: +4 EGLSurface, +8 w | h << 16, +0xc stride | index << 16, +0x10 / +0x14 buffers
+ *   g  12 words from TVSCREEN - 0x10: word 4 = TVSCREEN (G80 0x3c05400), word 3 = the screen that is current for the GPU
+ *      (0 LCD, 1 TV), word 5 = the LCD screen's type, word 11 = the screen the GUI draws into (0 LCD, 1 TV; pb1 0x943864)
+ *   L  LCD screen entry, 12 words;  l  its surface record, 7 words: +4 EGLSurface, +8 w | h << 16, +0xc stride |
+ *      index << 16, +0x10 / +0x14 buffers
  *   T  TV screen entry, 12 words (word 11 = its surface record);  t  that record, 7 words (absent: pointer not valid)
  *   v  current video format cfg, 8 words (word 0 = LCD/EVF = g9_night active_out, 1 size, 3 ext, 5 rate)
  *   m  HDMI manager, 6 words (+8 state, +0x14 connected); then the hot-plug byte
- *   s  UI-plane source shadow (LCD scan-out buffer)
+ *   s  UI-plane source shadow (LCD scan-out buffer); then 3 words from VIS_DMODE - 4: the plane masks the camera last
+ *      applied (byte 0 = LCD output, byte 1 = HDMI output; bit 3 = UI plane, bit 7 = output on), UI-plane mode LCD, HDMI
  *   c  swap funnel: calls[7], suppressed[7], real[7] by site (begin LCD, begin TV, present LCD, present TV, resync LCD,
  *      resync TV, other)
- *   h  hud_stats presents, swaps, composed, skipped_hidden; then the HUD's hidden reason (HUD_HIDE_*, 0 = shown)
- *   p  shown TV buffer: up to 6 x (x, y, word) = first non-empty pixel of a row (every 4th pixel of every 8th row), then
- *      the number of non-empty samples; "p -" = no TV record / buffers not as expected */
+ *   h  hud_stats, 19 words (presents, swaps, composed, skipped_hidden, skipped_nolock, yields, task_writes, ...); the
+ *      HUD's hidden reason (HUD_HIDE_*, 0 = shown); HUD_TV builds: hud_tv_diag (swaps seen | rects in buffer 0 << 16 |
+ *      rects in buffer 1 << 20 | rects the camera's pixels kept out << 24)
+ *   p  shown TV buffer, q  shown LCD buffer: up to 6 x (x, y, word) = first non-empty pixel of a row (every 4th pixel of
+ *      every 8th row), then the number of non-empty samples; "-" = no record / buffers not as expected */
 #include "usbcam.h"
-static char hd_buf[4096] __attribute__((section(".g80hi")));
+static char hd_buf[3072] __attribute__((section(".g80hi")));
 static u32 hd_len, hd_sig, hd_t, hd_n, hd_wt; static u8 hd_dirty, hd_arm;
 static __attribute__((noinline)) void hd_s(const char *t) { while (*t && hd_len < sizeof hd_buf) hd_buf[hd_len++] = *t++; }
 static __attribute__((noinline)) void hd_x(u32 v) { char b[10]; for (int i = 0; i < 8; i++) { u32 d = v >> (28 - 4 * i) & 15u; b[i] = (char)(d < 10 ? '0' + d : 'a' + d - 10); } b[8] = ' '; b[9] = 0; hd_s(b); }
 static __attribute__((noinline)) void hd_w(const char *name, u32 a, u32 n) { hd_s(name); for (u32 i = 0; i < n; i++) hd_x(*(const u32 *)(a + 4 * i)); }
 static __attribute__((noinline)) void hd_r(const char *name, u32 ent) { u32 r = *(const u32 *)(ent + 0x2c); if (r >= 0x03c00000u && r < 0x03e14000u && !(r & 3)) hd_w(name, r, 7); }
+static __attribute__((noinline)) void hd_p(const char *name, u32 ent)   /* the shown buffer of screen entry ent */
+{
+    u32 rt = p_peek32(ent + 0x2c); const u32 *R = (const u32 *)rt; u32 n = 0, k = 0, ly = 0;
+    hd_s(name);
+    if (rt >= 0x03c00000u && rt < 0x03e14000u && !(rt & 3)) {
+        u32 w = R[2] & 0xffffu, h = R[2] >> 16, st = R[3] & 0xffffu, fb = front_of(rt, R[3] >> 16);
+        if (w - 720u <= 1200u && h - 480u <= 600u && st >= w * 4u && st <= 8192u && fb - 0x05000000u <= 0x03000000u - st * h) {
+            for (u32 y = 4; y < h; y += 8) { const u32 *p = (const u32 *)(fb + y * st); DC_CLEAN_INV((void *)p, w * 4);
+                for (u32 x = 0; x < w; x += 4) if (p[x]) { if (k < 6u && y != ly) { ly = y; k++; hd_x(x); hd_x(y); hd_x(p[x]); } n++; } }
+            hd_x(n); return; } }
+    hd_s("-");
+}
 static void hd_tick(u32 now)
 {
     u32 rt = p_peek32(SCR_TV + 0x2c), hpd = p_peek8(UCAM_FW_HDMI_HPD);
@@ -347,20 +364,15 @@ static void hd_tick(u32 now)
     if (sig != hd_sig) { hd_sig = sig; hd_t = now; hd_arm = 1; return; }
     if (!hd_arm || now - hd_t < 3000u || hd_n >= 5u) return;
     hd_arm = 0; hd_w("\n# ", (u32)&hd_n, 1); hd_x(now); hd_n++;
-    hd_w("\ng ", TVSCREEN - 0x10u, 8);
-    hd_r("\nl ", SCR_LCD); hd_w("\nT ", SCR_TV, 12); hd_r("\nt ", SCR_TV);
+    hd_w("\ng ", TVSCREEN - 0x10u, 12);
+    hd_w("\nL ", SCR_LCD, 12); hd_r("\nl ", SCR_LCD); hd_w("\nT ", SCR_TV, 12); hd_r("\nt ", SCR_TV);
     hd_w("\nv ", UCAM_FW_VFMT_CFG, 8); hd_w("\nm ", UCAM_FW_HDMI_MGR, 6); hd_x(hpd);
-    hd_w("\ns ", SHADOW_D, 1);
-    hd_w("\nc ", (u32)DS.calls, 3 * DSC_N); hd_w("\nh ", (u32)hud_get_stats(), 4); hd_x((u32)hud_hidden_reason());
-    hd_s("\np ");
-    const u32 *R = (const u32 *)rt; u32 n = 0, k = 0, ly = 0;
-    if (rt >= 0x03c00000u && rt < 0x03e14000u && !(rt & 3) && rt != p_peek32(SCR_LCD + 0x2c)) {
-        u32 w = R[2] & 0xffffu, h = R[2] >> 16, st = R[3] & 0xffffu, fb = front_of(rt, R[3] >> 16);
-        if (w - 720u <= 1200u && h - 480u <= 600u && st >= w * 4u && st <= 8192u && fb - 0x05000000u <= 0x03000000u - st * h) {
-            for (u32 y = 4; y < h; y += 8) { const u32 *p = (const u32 *)(fb + y * st); DC_CLEAN_INV((void *)p, w * 4);
-                for (u32 x = 0; x < w; x += 4) if (p[x]) { if (k < 6u && y != ly) { ly = y; k++; hd_x(x); hd_x(y); hd_x(p[x]); } n++; } }
-            hd_x(n); R = 0; } }
-    if (R) hd_s("-");
+    hd_w("\ns ", SHADOW_D, 1); hd_w("", VIS_DMODE - 4u, 3);
+    hd_w("\nc ", (u32)DS.calls, 3 * DSC_N); hd_w("\nh ", (u32)hud_get_stats(), sizeof(hud_stats) / 4); hd_x((u32)hud_hidden_reason());
+#if HUD_TV
+    hd_x(hud_tv_diag());
+#endif
+    hd_p("\np ", SCR_TV); hd_p("\nq ", SCR_LCD);
     hd_dirty = 1;
 }
 #endif

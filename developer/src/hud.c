@@ -751,6 +751,14 @@ static __attribute__((noinline)) u32 tv_rect(const tvb *r, const u32 *s, int wr)
     }
     tv_any = a; return hs;
 }
+#if HDMI_DIAG
+static u32 tv_dg;                                                        /* swaps seen (16 bits) | rects kept out by camera pixels << 24 */
+#define TV_BLK() (tv_dg += 1u << 24)
+u32 hud_tv_diag(void) { u32 n[2] = { 0, 0 }; for (int b = 0; b < 2; b++) for (int i = 0; i < TV_MAX; i++) if (tvk[b][i].h) n[b]++;
+    return (tv_dg & 0xff00ffffu) | (n[0] & 15u) << 16 | (n[1] & 15u) << 20; }
+#else
+#define TV_BLK() ((void)0)
+#endif
 /* disp.c, GUI task, between hud_swap_begin(0) and hud_swap_end: a real swap of the TV surface (record rec) */
 void hud_tv_swap(u32 rec, int site)
 {
@@ -759,6 +767,9 @@ void hud_tv_swap(u32 rec, int site)
     if (!gui_got || W - 720u > 1200u || H - 480u > 600u || (R[3] & 0xffffu) != W * 4u
         || fb - 0x05000000u > lim) return;                               /* not a surface we know: hands off */
     tvW = W; tvH = H; tvF = fb;
+#if HDMI_DIAG
+    tv_dg = (tv_dg & ~0xffffu) | ((tv_dg + 1u) & 0xffffu);
+#endif
     ((u32 (*)(void))EGL_WAIT_CLIENT)();                                  /* the GPU has finished this buffer */
     int hide = hidden_reason_now();
     for (int i = 0; i < hi_end && i < TV_MAX; i++) {
@@ -773,7 +784,7 @@ void hud_tv_swap(u32 rec, int site)
         if (!ek) continue;
         t->x = (short)e->x; t->y = (short)e->y; t->w = (short)e->w; t->h = (short)e->h; t->key = ek;
         tv_rect(t, 0, 0);
-        if (tv_any && !e->force && site != DSC_BEGIN_TV) { t->h = 0; continue; }   /* camera pixels there: not in this frame. The standby
+        if (tv_any && !e->force && site != DSC_BEGIN_TV) { t->h = 0; TV_BLK(); continue; }   /* camera pixels there: not in this frame. The standby
                                            buffer (frame-begin swap) covers for the displayed one while the camera draws: its stale pixels block nothing */
         t->hash = tv_rect(t, e->spr[e->pub & 1], 1);
     }
