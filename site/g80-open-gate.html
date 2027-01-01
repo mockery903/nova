@@ -140,13 +140,13 @@ summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
   <li><b>Native 4K:</b> The G80's own 4K reads 4128 of the sensor's 4592 pixels across: a 1.11× crop.</li>
   <li><b>Native FHD:</b> Uses the full sensor width, read at reduced resolution and scaled down to 1920×1080. The widest 16:9 view possible on the sensor, with less detail than native 4K.</li>
   <li><b>NOVA Crop:</b> Reads every pixel of the largest area the sensor can deliver in time. The limit is the sensor's readout speed, about 300 million pixels a second. At 24p that is 4128×3096: as wide as native 4K and a third taller, with 4K detail.</li>
-  <li><b>NOVA 3:2 Crop:</b> 30p reads 3792×2528 and writes a 3504×2336 file. New in 1.0.23: 25p (reads 3792×2528) and 24p (reads 3888×2592). All three are camera-tested.</li>
+  <li><b>NOVA 3:2 Crop:</b> 30p reads 3792×2528 and writes a 3504×2336 file. New in 1.0.23: 25p (reads 3792×2528) and 24p (reads 3888×2592).</li>
   <li><b>NOVA 16:9 full width:</b> Native 4K 24p and 25p, but the camera reads 4592×2584 instead of 4128×2322: the whole sensor width at every pixel, scaled down to 3840×2160. About 11 % wider and taller than native 4K, the same view as native FHD.</li>
-  <li><b>NOVA Full Sensor 2.3K:</b> Reads the whole sensor, but only every 2nd pixel in each direction: 4592×3444 becomes 2296×1722 real pixels. From 1.0.23 the file is 2296×1722 as well, so nothing is scaled. Up to 1.0.22 the picture was upscaled 1.45× to a 3328×2496 file. It records at 24p, 25p and 30p, and the clips play in the camera and on a computer. Detail is the same as before, a little better than FHD. It is the full sensor in 4:3, but not true open gate: that would mean reading every pixel of the whole sensor, which is more than the sensor can read in video.</li>
-  <li><b>Full Sensor file size:</b> Video is coded in blocks of 16 pixels, so the coded frame is 2304×1728. The file marks the extra 8 columns and 6 rows as cropped. A player shows 2296×1722, and every pixel shown is a pixel the sensor read.</li>
-  <li><b>NOVA 16:9 Full Sensor (new in 1.0.23):</b> Open Gate 16:9 full width with Image Area Full Sensor 2.3K reads the whole sensor width at every 2nd pixel: 4592×2584 becomes a 2296×1292 file, with nothing scaled. It records at 24p, 25p and 30p, and the clips play in the camera and on a computer. The coded frame is 2304×1296, with the extra columns and rows marked as cropped. The view is the same as 16:9 full width, with about the detail of Full Sensor 4:3.</li>
-  <li><b>NOVA FHD Oversampled (new in 1.0.23):</b> Not open gate, but the same idea for FHD. Video › FHD: Oversampled reads the whole sensor width at every pixel (4592×2584) and scales it down to 1920×1080, instead of the camera's own reduced read. At FHD 24p and 25p; 30p, 50p and 60p stay standard. Camera-tested at 25p; 24p is not camera-tested yet. In a side-by-side test of the same scene, fine detail such as needles came out a little finer.</li>
-  <li><b>NOVA 1:1 (new in 1.0.23):</b> Image Area 1:1 reads a sensor window of exactly the file size, so nothing is scaled. 4:3 reads and writes 3328×2496, a 1.38× crop. 3:2 reads and writes 3504×2336, a 1.31× crop. Both record at 24p, 25p and 30p. Both are camera-tested at 24p, 25p and 30p.</li>
+  <li><b>NOVA Full Sensor 2.3K:</b> Reads the whole sensor, but only every 2nd pixel in each direction: 4592×3444 becomes 2296×1722 real pixels. From 1.0.23 the file is 2296×1722 as well, so nothing is scaled. Up to 1.0.22 the picture was upscaled 1.45× to a 3328×2496 file. It records at 24p, 25p and 30p. Detail is the same as before, a little better than FHD. It is the full sensor in 4:3, but not true open gate: that would mean reading every pixel of the whole sensor, which is more than the sensor can read in video.</li>
+  <li><b>Full Sensor file size:</b> H.264 video stores a frame in blocks of 16×16 pixels, so the stored width and height must be multiples of 16. 2296×1722 is not: 2296 columns is 143.5 blocks and 1722 rows is 107.6 blocks. The encoder therefore stores 2304×1728 and fills the 8 extra columns and 6 extra rows itself. They hold no sensor pixels, because 2296×1722 is already the whole sensor at every 2nd pixel. The file tells players to cut the extra columns and rows off, so a player shows 2296×1722, and every pixel shown is a pixel the sensor read. 16:9 Full Sensor works the same way: 2296×1292 is stored as 2304×1296.</li>
+  <li><b>NOVA 16:9 Full Sensor (new in 1.0.23):</b> Open Gate 16:9 full width with Image Area Full Sensor 2.3K reads the whole sensor width at every 2nd pixel: 4592×2584 becomes a 2296×1292 file, with nothing scaled. It records at 24p, 25p and 30p. The view is the same as 16:9 full width, with about the detail of Full Sensor 4:3.</li>
+  <li><b>NOVA FHD Oversampled (new in 1.0.23):</b> Not open gate, but the same idea for FHD. Video › FHD: Oversampled reads the whole sensor width at every pixel (4592×2584) and scales it down to 1920×1080, instead of the camera's own reduced read. At FHD 24p and 25p; 30p, 50p and 60p stay standard. In a side-by-side test of the same scene, fine detail such as pine needles came out a little finer.</li>
+  <li><b>NOVA 1:1 (new in 1.0.23):</b> Image Area 1:1 reads a sensor window of exactly the file size, so nothing is scaled. 4:3 reads and writes 3328×2496, a 1.38× crop. 3:2 reads and writes 3504×2336, a 1.31× crop. Both record at 24p, 25p and 30p.</li>
  </ul>
 </section>
 <section class="no top">
@@ -154,7 +154,7 @@ summary:focus-visible{outline:3px solid var(--em);outline-offset:2px}
  <ul>
   <li>Every pixel of the whole sensor: the sensor is too slow, the picture tears.</li>
   <li>Open gate in FHD, 50p or 60p: the G80 records 4K up to 30p only.</li>
-  <li>16:9 full width at 30p: the picture breaks up (tested), so it is not offered.</li>
+  <li>16:9 full width at 30p at every pixel: the picture breaks up, so it is not offered. 16:9 Full Sensor (every 2nd pixel) does record at 30p.</li>
   <li>1:1 with 16:9 full width: not offered. A 3840×2160 window is narrower than the camera's own 4K and adds no detail.</li>
   <li>4:3 Crop at 25p or 30p: the sensor cannot read 4128×3096 that fast. Use Full Sensor 2.3K, 1:1 or Auto.</li>
   <li>Full Sensor with 3:2: not offered. 3:2 records Crop or 1:1.</li>
@@ -270,7 +270,7 @@ const $=id=>document.getElementById(id);
 const Q=[['4k30','4K 30p'],['4k25','4K 25p'],['4k24','4K 24p'],['fhd','FHD (any)']];
 const G=[['off','Off'],['43','4:3'],['32','3:2'],['169','16:9 full width']];
 /* two versions of the page: NEW = 1.0.23 and newer, OLD = 1.0.22 and older (the released state, kept as it was) */
-const T_OK='New in 1.0.23. Camera-tested.';
+const T_OK='New in 1.0.23.';
 /* measured: view = sensor share (w,h), detail vs native 4K */
 const OLD={q32:'set Rec Quality 4K 30p (MP4)',
  A:[['auto','Auto'],['crop','Crop'],['full','Full Sensor 2.3K']],
