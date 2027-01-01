@@ -269,6 +269,14 @@ static void og_menu_changed(item *it)
     else menu_toast(feat_status(), 2000);
     (void)it;
 }
+/* 1 Jan (owner, issue #13): FHD 24p / 25p from the full-resolution readout (opengate.c osf_poll) */
+static const char *const FHDOS[] = {"Standard", "Oversampled"};
+static void osf_changed(item *it)
+{
+    (void)it; int r = osf_poll();
+    menu_toast(r == -2 ? "FHD: camera tables not as expected, not changed" : !osf_on ? "FHD oversampled off" : osf_active() ? "FHD oversampled on"
+             : "FHD oversampled: waits for Rec Quality FHD 24p or 25p MP4 (Open Gate off, no 4K Photo, E-Stabilization off)", 2500);
+}
 #endif
 #ifdef NOVA_G80
 /* port13 G80: real bitrates. The quality records say 200/100/50M, but the rate-control record of each mode caps the frame
@@ -375,6 +383,7 @@ static item it_video[] = {
 #endif
 #ifdef NOVA_G80
  {"4K bitrate", IT_CHOICE, FL_EXP, IC_SPEED, &cfg.br4k, BR4K, N(BR4K), 0,0,0,0, video_changed, 0, "Raises 4K 30p and open gate 4:3 30p from 96 to 120 Mbps for finer detail. 25p and 24p stay at 96 Mbps. Needs a U3 / V30 card. Back to Camera at every start", 0},
+ {"FHD", IT_CHOICE, FL_EXP, IC_MOVIE_FILTER, &osf_on, FHDOS, N(FHDOS), 0,0,0,0, osf_changed, 0, "Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read at full resolution and scaled down to 1920x1080. This gives finer detail and less moire than Standard. The framing stays close to Standard. At 25p the live view changes to this readout when recording starts. FHD 30p, 50p and 60p stay Standard. Not with Open Gate, 4K Photo, E-Stabilization or Hidden quality. Standard: the camera's own FHD readout", 0},
  {"Sharpening", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_sharp, SHARP5, N(SHARP5), 0,0,0,0, detail_changed, 0, "In-camera sharpening in video and live view. Off: no sharpening. Edges stay clean for editing. Sharpen in your editor. Camera: the Sharpness of the Photo Style. +1 equals Sharpness +3. +2 equals Sharpness +5. +3 is stronger than the camera menu allows. More sharpening shows more noise and uses more of the bitrate. Judge the result on the file", 0},
  {"Noise reduction", IT_CHOICE, FL_EXP, IC_SCIENCE, &det_nr, NR3, N(NR3), 0,0,0,0, detail_changed, 0, "Noise reduction in video and live view. Camera: the Noise Reduction of the Photo Style. Lower: the main stage runs at its lowest strength. Lowest: a second stage is switched off as well. Noise reduction cannot be switched off completely. Less noise reduction keeps more detail and more noise. Noise uses more of the bitrate. In dark or busy scenes Lowest can look blockier than Camera. Judge the result on the file", 0},
 #else
@@ -615,6 +624,7 @@ const char *pg_label(int w, int v)                     /* 30 Dec: presets.c: 0 H
     if (w == 7) return NR3[(det_norm(v) - 8) >> 3];
     if (w == 5) return v >= 0 && v < (int)N(BR4K) ? BR4K[v] : "?";
     if (w == 6) return v >= 0 && v < (int)N(GUIDES) ? GUIDES[v] : "?";
+    if (w == 8) return FHDOS[v == 1];                                            /* 1 Jan: 8 FHD */
     return v >= 0 && v < (int)N(AFVS) ? AFVS[v] : "?";
 }
 #endif

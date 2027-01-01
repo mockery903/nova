@@ -32,10 +32,10 @@ int g9_cam_set(int what, u32 v); int g9_cam_get(int what); const char *pg_label(
 
 enum { P_LUT = 1, P_FILM = 2, P_STR = 4, P_VA = 8, P_EO = 16, P_SH = 32, P_LOOK = 63,
        P_PS = 64, P_CWB = 128, P_NWB = 256, P_RQ = 512, P_VQ = 1024, P_GATE = 2048, P_AF = 4096,   /* 30 Dec: phase 2 (camera) + 3 (recording) */
-       P_SISO = 8192, P_DET = 16384, P_BR = 32768, P_TONE = 65536, P_GUIDE = 131072, P_ALL = 262143, P_NROW = 18 };   /* 30 Dec: dial presets rows */
-#define P_NINT 49
+       P_SISO = 8192, P_DET = 16384, P_BR = 32768, P_TONE = 65536, P_GUIDE = 131072, P_FHD = 262144, P_ALL = 524287, P_NROW = 19 };   /* 30 Dec: dial presets rows; 1 Jan: FHD (Standard / Oversampled) */
+#define P_NINT 50
 typedef signed char i8;
-typedef struct { int on, hz, rq; i8 has, str, eo[3], sscan, shang, shai, ps, cwb, nwb[3], vq, og, oga, afvs, siso[4], tex, br, guide, tone[22]; char lut[20], va[20], film[24]; } pset;   /* 30 Dec: small fields as bytes (RAM); NOVA.CFG order in put_set */
+typedef struct { int on, hz, rq; i8 has, str, eo[3], sscan, shang, shai, ps, cwb, nwb[3], vq, og, oga, afvs, siso[4], tex, br, guide, fhd, tone[22]; char lut[20], va[20], film[24]; } pset;   /* 30 Dec: small fields as bytes (RAM); NOVA.CFG order in put_set */
 static int *const TONE_V[22] = { &cfg.t_contrast, &cfg.t_shadows, &cfg.t_highlights, &cfg.t_black, &cfg.t_white, &cfg.t_mid,
     &cfg.cm_s0, &cfg.cm_s1, &cfg.cm_s2, &cfg.cm_s3, &cfg.cm_s4, &cfg.cm_s5, &cfg.cm_s6, &cfg.cm_s7,
     &cfg.cm_h0, &cfg.cm_h1, &cfg.cm_h2, &cfg.cm_h3, &cfg.cm_h4, &cfg.cm_h5, &cfg.cm_h6, &cfg.cm_h7 };
@@ -75,7 +75,7 @@ static void cap(pset *d)
     d->rq = rq_item() >= 0 ? nm_get(rq_item()) : -1; d->vq = cfg.vq; d->og = og_menu; d->oga = og_area; d->afvs = af_vs;
     for (int i = 0; i < 4; i++) d->siso[i] = (i8)*SISO_V[i];
     for (int i = 0; i < 22; i++) d->tone[i] = (i8)*TONE_V[i];
-    d->tex = (i8)det_norm(cfg.texture); d->br = cfg.br4k; d->guide = cfg.guides;
+    d->tex = (i8)det_norm(cfg.texture); d->br = cfg.br4k; d->guide = cfg.guides; d->fhd = (i8)osf_on;
 }
 static int same_c(const i8 *a, const i8 *b, int n) { for (int i = 0; i < n; i++) if (a[i] != b[i]) return 0; return 1; }
 static int same(const pset *a, const pset *b, int m)
@@ -98,6 +98,7 @@ static int same(const pset *a, const pset *b, int m)
     if ((m & P_BR) && a->br != b->br) return 0;
     if ((m & P_TONE) && !same_c(a->tone, b->tone, 22)) return 0;
     if ((m & P_GUIDE) && a->guide != b->guide) return 0;
+    if ((m & P_FHD) && a->fhd != b->fhd) return 0;
     return 1;
 }
 __attribute__((section(".rodata.g80_presets"))) static item eo_it = { "", IT_INT, 0, 0, &cfg.g9_eo_multi, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* g9p_ae_changed: an offset row, no toast */
@@ -109,6 +110,7 @@ static void apply_late(const pset *s, int m)                   /* after Rec Qual
         int g = s->og < 0 || s->og > 3 ? 0 : s->og; og_menu = g; og_area = s->oga < 0 || s->oga >= OG_AREAS ? 0 : s->oga;
         k4_full = g == 3; cfg.open_gate = g == 3 ? 0 : g; k4_poll(); v = 2; }               /* as the Open Gate row (pages.c) */
     if (v) { feat_apply_video(); if (v == 2) k4_poll(); }
+    if (m & P_FHD) osf_on = s->fhd == 1;                       /* 1 Jan: FHD Standard / Oversampled; osf_poll (feat_tick) puts it in or out */
     settle_t = p_ticks() | 1;
 }
 static int want[3] = { -1, -1, -1 }, want_k;          /* camera rows of the last recall: checked once they settle */
@@ -148,7 +150,7 @@ static const char *apply(const pset *s, int m)                 /* the rows m of 
     late_rq = -1;
     if ((m & P_RQ) && s->rq >= 0 && rq_item() >= 0 && nm_get(rq_item()) != s->rq) {
         if (nm_set_xfmt(rq_item(), (u16)s->rq) < 0) cam_miss |= 4; else late_rq = s->rq; }   /* 31 Dec (#14): AVCHD <-> MP4 too */
-    if (m & (P_VQ | P_GATE)) { if (late_rq >= 0) { late_s = s; late_m = m; late_t = p_ticks(); } else apply_late(s, m); }
+    if (m & (P_VQ | P_GATE | P_FHD)) { if (late_rq >= 0) { late_s = s; late_m = m; late_t = p_ticks(); } else apply_late(s, m); }
     settle_t = p_ticks() | 1;
     return miss;
 }
@@ -183,6 +185,7 @@ static char *row_txt(char *p, const pset *s, int r)            /* the captured v
     case 15: return s_cat(p, tr(pg_label(5, s->br)));
     case 16: { int a = 0; for (int i = 0; i < 22; i++) a |= s->tone[i]; return s_cat(p, tr(a ? "Adjusted" : "Neutral")); }
     case 17: return s_cat(p, tr(pg_label(6, s->guide)));
+    case 18: return s_cat(p, tr(pg_label(8, s->fhd)));
     case 6: return s->ps >= 0 && s->ps < 10 ? s_cat(p, tr(PSN[s->ps])) : num_txt(p, tr("Photo Style"), s->ps);
     case 7: for (int i = 0; i < 11; i++) if (WBC[i] == s->cwb) return s_cat(p, tr(WBN[i])); return num_txt(p, "WB", s->cwb);
     case 8: p = s_cat(p, tr("Film WB")); *p++ = ' '; *p = 0; p = s_cat(p, tr(s->nwb[0] ? "On" : "Off"));
@@ -209,7 +212,7 @@ static char *parts(char *p, const pset *s, int m, char *end)   /* "V-Log · View
         if (r == 2) p = s_cat(p, tr("Strength ")); else if (r == 3) p = s_cat(p, tr("View ")); else if (r == 4) p = s_cat(p, tr("Offset "));
         else if (r == 10) p = s_cat(p, tr("Hidden ")); else if (r == 11) p = s_cat(p, tr("Gate ")); else if (r == 12) p = s_cat(p, tr("AF "));
         else if (r == 13) p = s_cat(p, tr("Smooth ISO ")); else if (r == 14) { p = s_cat(p, tr("Sharpening / NR")); p = s_cat(p, ": "); } else if (r == 15) p = s_cat(p, tr("4K "));
-        else if (r == 16) p = s_cat(p, tr("Tone ")); else if (r == 17) p = s_cat(p, tr("Guide "));
+        else if (r == 16) p = s_cat(p, tr("Tone ")); else if (r == 17) p = s_cat(p, tr("Guide ")); else if (r == 18) p = s_cat(p, "FHD ");
         p = row_txt(p, s, r);
     }
     return p;
@@ -349,6 +352,7 @@ static char *put_set(char *p, char slot, const pset *s, char *lim)
         s->ps, s->cwb, s->nwb[0], s->nwb[1], s->nwb[2], s->rq, s->vq, s->og, s->oga, s->afvs,
         s->siso[0], s->siso[1], s->siso[2], s->siso[3], s->tex, s->br, s->guide };
     for (int i = 0; i < 22; i++) v[27 + i] = s->tone[i];   /* ints 27..48 */
+    v[49] = s->fhd;                                        /* 1 Jan: FHD, after the tone values (older lines end at 48) */
     if (p > lim) return p;
     p = put_ints(p, k, v, P_NINT);
     s_cat(k + 4, ".lut"); p = put_str(p, k, s->lut);
@@ -397,7 +401,8 @@ void pre_cfg_line(const char *l, int kl, const char *v)
         s->siso[0] = clampi_(t[20], 0, 2); s->siso[1] = clampi_(t[21], 0, 2); s->siso[2] = clampi_(t[22], 0, 3); s->siso[3] = clampi_(t[23], 0, 5);   /* a line before 30 Dec: rows 13.. stay off (on & bits) */
         s->tex = (i8)det_norm(t[24]);   /* a line before 31 Dec holds the Detail row 0..4 */ s->br = clampi_(t[25], 0, 1); s->guide = clampi_(t[26], 0, 9);
         for (int i = 0; i < 22; i++) { int lo = i == 3 || i == 4 ? 0 : i < 6 ? -50 : i < 14 ? -100 : -24, hi = i == 3 || i == 4 ? 30 : i < 6 ? 50 : i < 14 ? 100 : 24;
-            s->tone[i] = (i8)clampi_(t[27 + i], lo, hi); } }
+            s->tone[i] = (i8)clampi_(t[27 + i], lo, hi); }
+        s->fhd = t[49] == 1; }
     else if (keq(sf, sl, ".lut")) get_str(s->lut, v, 20);
     else if (keq(sf, sl, ".va")) get_str(s->va, v, 20);
     else if (keq(sf, sl, ".film")) get_str(s->film, v, 24);
@@ -460,6 +465,7 @@ __attribute__((section(".rodata.g80_presets"))) static item it_pe[] = {
  {"Rec Quality", IT_TOGGLE, 0, IC_MOVIE, &pe_sw[9], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the camera's Rec Quality shown here. An AVCHD quality switches the Rec Format to AVCHD, an MP4 quality to MP4. Refused if the frame rate system does not have it", inf_sw},
  {"Hidden quality", IT_TOGGLE, 0, IC_MOVIE_FILTER, &pe_sw[10], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets NOVA's Hidden quality shown here", inf_sw},
  {"Open Gate", IT_TOGGLE, 0, IC_ASPECT_RATIO, &pe_sw[11], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Open Gate and Image Area as shown here. Applied after Rec Quality", inf_sw},
+ {"FHD", IT_TOGGLE, 0, IC_MOVIE_FILTER, &pe_sw[18], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality", inf_sw},
  {"AF speed (video)", IT_TOGGLE, 0, IC_CENTER_FOCUS_STRONG, &pe_sw[12], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the video AF speed shown here", inf_sw},
  {"Sharpening / NR", IT_TOGGLE, 0, IC_SCIENCE, &pe_sw[14], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets Sharpening and Noise reduction as shown here", inf_sw},
  {"4K bitrate", IT_TOGGLE, 0, IC_SPEED, &pe_sw[15], 0,0, 0,0,0,0, sw_changed, 0, "On: the preset sets the 4K bitrate shown here", inf_sw},

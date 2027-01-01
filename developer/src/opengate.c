@@ -844,63 +844,46 @@ int k4_poll(void)                                         /* +1 changed, 0 no ch
     return 1;
 }
 int k4_active(void) { return k4_on != 0; }
-#if OSFHD_PROBE
-/* 31 Dec (issue #13, D2 steps B0 / B1): PROBE, NOT camera-tested. FHD 24p (qid 0x35, MP4) recorded from the 4K 24p
- * 1:1 readout (LVM 24, sensor mode 9) instead of the 2x2 one (LVM 28, mode 2); the encoder stays the stock FHD 24p one.
- * Desk findings (program image + live dump g80_live_1d00000.bin):
+/* 31 Dec (issue #13, D2) probe, 1 Jan (owner): the Video row "FHD" Standard / Oversampled (osf_on, NOVA.CFG fhd_os).
+ * Oversampled: FHD 24p / 25p MP4 record from a full-resolution (1:1) readout of the whole sensor width instead of
+ * the 2x2 one; the raw size picker 0x127846 stays in its FHD branch and takes the 4592x2584 window, scaled 2.39x down
+ * to 1920x1080; the encoder stays the stock FHD one. Desk findings (program image + live dump g80_live_1d00000.bin):
  *  - rows are {id, type, LVM, fps, flag record}; the record table 0x6f83e8 is keyed by the camera id of 0x2974c4. FHD
  *    24p = id 9, its own row (LVM field 0x6f8440); 0x6f8418 / 0x6f8454 are the 60p rows (id 6 / 2) and are not touched.
  *    Standby uses table 0x6f81a4 (FHD family, 24p), kind 2 (0x6f81d4). No other frame rate reads these two rows.
- *  - the raw size picker 0x127846 takes its branch from the row: the flag record (row +0x10; FHD rows 0x20588a8 = no
- *    flags, 4K rows 0x1d9d354 = {0, 1, 0, 0, 0}) and the LVM (0x32..0x35 / 0x38 = the 1:1 1920x1080 window of the
- *    0x127a8c branch). Not from Rec Quality, not from the sensor mode.
- * NOVA.CFG osfhd: 1 = LVM only (picker stays in the FHD branch: window 4592x2584, 285 Mpx/s, 2.39x down), 2 = also the
- * 4K rows' flag record (4128x2322 as stock 4K 24p, 230 Mpx/s, 2.15x), 3 = also 3840x2160 (2.0x). Same pauses as 16:9
- * full width; Ex. Tele Conv. uses its own rows (LVM 50..52) and stays stock. In while Rec Quality is FHD 24p (25 / 30p: below). */
+ *  - the picker takes its branch from the row's flag record and LVM, not from Rec Quality or the sensor mode.
+ * 24p (qid 0x35): record + standby row LVM 28 -> 24 (the 4K 24p readout, sensor mode 9, 285 Mpx/s). NOT camera-tested
+ * (the owner's camera runs at 50 Hz).
+ * 25p (qid 0x15): record row only (50 Hz table 0x6f8514, camera id 7) LVM 27 -> 35 (mode 10, 4644x2740, 297 Mpx/s, as
+ * 16:9 full width 25p; mode 8 of the 4K 25p row has too few rows for 2584). Its standby row (0x6f8134) is shared with
+ * FHD 50p and stays stock: live view keeps the 2x2 readout until recording starts. Camera-tested 31 Dec (P1090651,
+ * 300 frames clean, finer detail, framing close to the stock clip).
+ * 30p (qid 0x14): not offered. The 4592x2584 window needs LVM 34 (356 Mpx/s), which glitched in 4K (24 Dec). The
+ * probe's narrower forms (4K flag record: 4128x2322, and 3840x2160; rows 0x6f842c LVM 26 -> 22) were not camera-tested
+ * at 30p and crop the view 1.11x / 1.2x. FHD 50 / 60p (camera id 6) are never touched.
+ * Same pauses as 16:9 full width: open gate / full width set in, 4K Photo, E-Stabilization; Ex. Tele Conv. uses its
+ * own rows (LVM 50..52) and stays stock. Stock check before, own words only on the way back, never while recording. */
 static const og_w P_OSF[] = {
-    { P4(0x6f8,0x440), 0x1c, 0x18 },                      /* record row, camera id 9: LVM 28 -> 24 */
-    { P4(0x6f8,0x1d4), 0x1c, 0x18 },                      /* standby row (table 0x6f81a4, kind 2): LVM 28 -> 24 */
-    { P4(0x6f8,0x448), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },   /* both rows: the 4K rows' flag record */
-    { P4(0x6f8,0x1dc), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },
-    { P2(0x127,0x9b6), 0xb120, 0xbf00 },                  /* picker 4K branch: 3840x2160 whatever 0x297776 says */
+    { P4(0x6f8,0x440), 0x1c, 0x18 },                      /* 24p record row, camera id 9: LVM 28 -> 24 */
+    { P4(0x6f8,0x1d4), 0x1c, 0x18 },                      /* 24p standby row (table 0x6f81a4, kind 2): LVM 28 -> 24 */
 };
-/* 31 Dec: FHD 25p (qid 0x15) and 30p (qid 0x14) too, NOT camera-tested. Record rows only (camera id 7; tables 0x6f8514
- * 50 Hz / 0x6f83e8 60 Hz): their standby rows (0x6f8134 / 0x6f8094, fps field 50 / 60) are shared with FHD 50 / 60p
- * and stay stock, so live view keeps the 2x2 readout until recording starts and 50 / 60p (camera id 6) never get a 4K
- * readout. Targets = the stock 4K rows' LVMs: 25p LVM 27 -> 23, 30p LVM 26 -> 22 (sensor mode 8, 4644x2400).
- * osfhd 2 = LVM + the 4K flag record (4128x2322: 240 / 287 Mpx/s), 3 = also 3840x2160 (207 / 249 Mpx/s).
- * osfhd 1 (LVM only, the FHD branch asks 4592x2584) does not fit mode 8: at 25p the row goes to LVM 35 (mode 10,
- * 4644x2740, 297 Mpx/s, as 16:9 full width 25p does); at 30p it is not offered (LVM 34 glitched at 356 Mpx/s). */
-static const og_w P_OSF25[] = {
-    { P4(0x6f8,0x544), 0x1b, 0x17 },                      /* record row, 50 Hz, camera id 7: LVM 27 -> 23 */
-    { P4(0x6f8,0x54c), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },   /* its flag record: the 4K rows' one */
-    { P2(0x127,0x9b6), 0xb120, 0xbf00 },                  /* picker 4K branch: 3840x2160 */
-};
-static const og_w P_OSF25W[] = { { P4(0x6f8,0x544), 0x1b, 0x23 } };   /* osfhd 1: LVM 27 -> 35 */
-static const og_w P_OSF30[] = {
-    { P4(0x6f8,0x42c), 0x1a, 0x16 },                      /* record row, 60 Hz, camera id 7: LVM 26 -> 22 */
-    { P4(0x6f8,0x434), GA(0x2058,0x8a8), GA(0x1d9d,0x354) },
-    { P2(0x127,0x9b6), 0xb120, 0xbf00 },
-};
-int osf_arm; static u32 osf_n; static const og_w *osf_p;  /* NOVA.CFG osfhd; the part in place and its words */
-int osf_poll(void)                                        /* +1 in, -1 out, -2 refused (disarms), 0 no change */
+static const og_w P_OSF25W[] = { { P4(0x6f8,0x544), 0x1b, 0x23 } };   /* 25p record row, 50 Hz: LVM 27 -> 35 */
+int osf_on; static u32 osf_n; static const og_w *osf_p;   /* the FHD row (NOVA.CFG fhd_os); the part in place and its size */
+int osf_active(void) { return osf_n != 0; }
+int osf_poll(void)                                        /* +1 in, -1 out, -2 refused (row back to Standard), 0 no change */
 {
     if (p_recording()) return 0;
-    u32 n = 0, t = 0, a = (u32)osf_arm, q = p_peek8(G80_QUALITY); const og_w *p = 0;
-    if (a && !armed && !k4_on && p_peek8(G80_FORMAT) == 5 && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON()) {
-        if (q == 0x35) { p = P_OSF; t = NA(P_OSF); n = a == 1 ? 2 : a == 2 ? 4 : 5; }
-        else if (q == 0x15 && a == 1) { p = P_OSF25W; t = n = 1; }
-        else if (q == 0x15) { p = P_OSF25; t = NA(P_OSF25); n = a; }
-        else if (q == 0x14 && a > 1) { p = P_OSF30; t = NA(P_OSF30); n = a; }
+    u32 n = 0, q = p_peek8(G80_QUALITY); const og_w *p = 0;
+    if (osf_on && !armed && !k4_on && p_peek8(G80_FORMAT) == 5 && p_peek8(GA(0x20bd,0x43c)) == 0 && !G80_ESTAB_ON()) {
+        if (q == 0x35) { p = P_OSF; n = NA(P_OSF); }
+        else if (q == 0x15) { p = P_OSF25W; n = 1; }
     }
-    if (n == osf_n && p == osf_p) return 0;
+    if (p == osf_p) return 0;
     if (osf_n) { k4_put(osf_p, osf_n, 0); osf_n = 0; osf_p = 0; if (!n) return -1; }
-    for (u32 i = 0; i < 5; i++) if (p_peek32(GA(0x1d9d,0x354) + 4 * i) != (i == 1)) n = 0;   /* the flag record as dumped */
-    if (!n || !k4_stock(p, t)) { osf_arm = 0; return -2; }
+    if (!k4_stock(p, n)) { osf_on = 0; return -2; }
     k4_put(p, n, 1); osf_n = n; osf_p = p;
     return 1;
 }
-#endif
 u32 og_diag_seq(void) { return 0; }
 int og_fh_poll(void) { return 0; }
 #define OG_DIAG 0                                         /* 19 Dec test ogd1: HDMI-at-boot standby crop (cached LV format) */

@@ -1753,13 +1753,8 @@ extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, 
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
-#if OSFHD_PROBE
-extern int osf_arm;
-#define OSF_ITEM(X) X(osfhd, osf_arm, 0, 3, 0)
-#else
-#define OSF_ITEM(X)
-#endif
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) OSF_ITEM(X) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+extern int osf_on;
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2672,10 +2667,8 @@ void feat_tick(u32 now, int open)
         /* [video-fix 3] 24p open gate re-points readout + encoder entry 13: undo if Rec Quality leaves 4K 24p */
 #ifdef NOVA_G80
         { extern int k4_poll(void); k4_poll(); }        /* 24 Dec: 4K 24p full width (opengate.c) */
-#if OSFHD_PROBE
-        { extern int osf_poll(void); int r = osf_poll();   /* 31 Dec: oversampled FHD 24 / 25 / 30p probe (opengate.c) */
-          if (r) feat_note(r > 0 ? "FHD probe on" : r == -1 ? "FHD probe off" : "FHD probe refused", 3000); }
-#endif
+        { extern int osf_poll(void); int r = osf_poll();   /* 1 Jan: the FHD row, Oversampled (opengate.c): in / out with Rec Quality */
+          if (r) feat_note(tr(r > 0 ? "FHD oversampled on" : r == -1 ? "FHD oversampled off" : "FHD: camera tables not as expected, not changed"), 3000); }
         { extern int og_poll(void); int r = og_poll();  /* G80: pause / resume with Rec Quality; Open gate stays on */
           if (r) { gate_status();                          /* menu open: the full text in its toast; live view (21 Dec, owner:
                                                              cut off): the short one, one line of the message box */
