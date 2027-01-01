@@ -2766,15 +2766,19 @@ void feat_tick(u32 now, int open)
 #ifdef NOVA_G80
 #define PB_OK "Open gate clip playable in camera: "
 #define PB_FAIL "Open gate playback mark FAILED: "
+#define HQ_OK "Ready to play in camera: "          /* G80: a repaired Hidden quality clip is also marked playable */
 #else
 #define PB_OK "24.00p file marked playable: "
 #define PB_FAIL "24.00p playback mark FAILED: "
+#define HQ_OK "Clip audio repaired: "
 #endif
         { u32 tf = p_ticks(); int fx = c24_fix_poll(); step_max(5, tf);                      /* [video-fix 7] make our 24.00p file playable in camera */
+#ifndef NOVA_G80
           { extern int c24_fix_fhd; if (fx > 0 && c24_fix_fhd) fx = 0; }                    /* owner: a hidden-quality audio repair is silent; only a failure is shown */
+#endif                                                                              /* G80 (owner 1 Jan): the repaired Hidden clip is also marked playable: say when it is ready */
           if (fx) { extern char c24_fix_path[], c24_fixed[]; const char *pp = fx > 0 ? c24_fixed : c24_fix_path; static char m[80]; m[0] = 0;
                     extern int c24_fix_fhd; const char *fn = pp; for (const char *s = pp; *s; s++) if (*s == '\\') fn = s + 1;   /* file name only: fits the pill */
-                    char *q = s_cat(m, c24_fix_fhd ? (fx > 0 ? "Clip audio repaired: " : "Clip audio repair FAILED: ")
+                    char *q = s_cat(m, c24_fix_fhd ? (fx > 0 ? HQ_OK : "Clip audio repair FAILED: ")
                                                    : (fx > 0 ? PB_OK : PB_FAIL));
                     s_cat(q, fn); set_status(m); menu_toast(feat_status(), 4000); } }
         { extern int og_fh_poll(void); if (og_fh_poll()) { cfg.open_gate = 0; set_status("Open gate off: 4K Photo selected (shares the sensor window)"); menu_toast(feat_status(), 2500); } }

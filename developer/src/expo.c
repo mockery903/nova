@@ -435,7 +435,7 @@ static int c24_fix_file(int wide)
         if (g9_rating_dcf_path(c24_fix_path, sizeof c24_fix_path, folder, suf, file, "MP4") < 0) continue;
         int fhd = fhd_rec_id || c24_fix_extra; c24_fix_fhd = fhd; int r = fhd ? fix_fhd() : fix_one();
 #if HQ_PB || defined(NOVA_G80)
-        if (fhd && r == 2) { int m = hq_mark(); if (m == 1 || m == -5 || m == -6) r = m; }   /* after the repair: the playable mark */
+        if (fhd && (r == 2 || r == 1)) { int m = hq_mark(); if (m == -5 || m == -6) r = m; else if (m == 1) r = 1; }   /* after the repair (same pass, 1 Jan): the playable mark, so the toast means ready */
 #endif
         NOVA_DBG(if (k < 5) c24_fix_dbg[1 + k] = r; if (fhd) fhd_fix_dbg[2] = r;) if (r != -2) opened = 1;
         if (r == 1) { res = 1; for (u32 j = 0; j < sizeof c24_fixed; j++) c24_fixed[j] = c24_fix_path[j]; }
