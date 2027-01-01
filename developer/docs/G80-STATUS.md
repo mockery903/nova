@@ -2110,6 +2110,30 @@ The default build is byte-identical to the build without these changes (checked 
     0x919000).
   - Owner set-up as in rc18log: FHD 25p, Continuous AF on, Face/Eye Detection, tripod, about 1 m away, AF Sensitivity
     unchanged for all six clips. Clips of about 32 s.
+- 2 Jan, Face probe (test), AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested). Step 1 of
+  docs/AF-FACE-DISTANCE.md: find the live face box. Replaces Faster refocus (test), Pulse guard (test) and guided test
+  v3: those rows are gone and nothing writes 0x4eb04 / 0x4eaea / 0x4eae0 any more. The probe reads only.
+  - Row "Face probe (test)" Off / On. With the menu closed: six poses of 5 s, no recording. Cues (30 characters at
+    most, sent again every 2.5 s): "Sit back, hold still" -> snapshot 1, "Lean in, hold still" -> 2, "Sit back, hold
+    still" -> 3, "Lean in, hold still" -> 4, "Turn head left a bit" -> 5, "Cover face with hand" -> 6 (face lost);
+    "Saving n/6, hold still" during each write; then "Probe done. Card to PC" for 30 s and the row goes Off. A
+    recording stops the probe ("Probe stopped: recording").
+  - Each snapshot: a:\FPRB01.BIN .. FPRB06.BIN (overwritten by the next run), 64-byte header (snapshot, tick, lens
+    0x20bad4e, G+0x4e6, M+0, G+0x660, G+0x62c, focus mode, S+0x44, S+0x4a, window table) and the same RAM windows in
+    every file: 0x1d00000..0x1e40000, 0x1f60000..0x1fa0000, 0x2010000..0x2060000, 0x20a0000..0x20c0000 (the busy parts
+    of the 21 Dec live dump of 0x1d00000..0x20c0000; AF sequence, lens shadow, S, area records, W, candidate list,
+    settings / UI structs, lens glue G). 2,031,680 bytes a file, copied through nova_scratch in 4 KB pieces. Write time
+    not measured yet: the S line of the log gives it.
+  - Log AFLOG 11: while the poses run the lens task logs nothing; NOVA's task adds an F line every 100 ms (pose, tick,
+    lens 0x20bad4e, G+0x4e6, M+0, G+0x660, and the A line's words +0x158 / +0x15c / +0x160 of AF area records 0..3)
+    and an S line per snapshot (ok, tick, write ms). The AFLOG file is written after pose 6.
+  - Offline: `python developer/tools/af/fprobe_diff.py <folder with FPRB01..06.BIN>` ranks u16 / u8 / s16 words that
+    are steady within a pose and grow 1.15-2.0x from sit back (1, 3) to lean in (2, 4), with bonuses for 4 adjacent
+    halfwords (x, y, w, h or centre x, centre y, w, h), a change on the head turn and 0 / a large change when the face
+    is covered; also a shrinking list and small flags that go to 0 in pose 6 (face count).
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (unchanged); AF_LOG release 0x917540;
+    test flavour 0x918f40 (limit 0x919000).
+  - Owner set-up: AF mode Face/Eye Detection, camera on a tripod, screen facing the owner, about 1 m, live view.
 
 ## Known issues (open)
 
