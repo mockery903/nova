@@ -214,8 +214,8 @@ static void afl_notes(void)
 #define FT_AIM  100                                                /* % of (p1 - lens), re-aimed every sample (v7: 85 -> 100, round 6 ended 130-250 short in 5 of 5) */
 #define FT_TRIG 80                                                 /* trigger: |p1 - baseline| in lens units */
 #define FT_LB3  80                                                 /* path 3: lens units, lowest to highest in its 400 ms window (round 6 replay: 40 came 1.5-2.8 s after E4, too late) */
-#define FT_REFX 250                                                /* sanity check: a new reference more than this from p1 of the last good one is refused */
-#define FT_B    62700                                              /* facetrig round 1: settled lens ~ a - 62700 / d (d 33 -> 1170, 48 -> ~1750, 55 -> ~1930) */
+#define FT_REFX 350                                                /* sanity check: a new reference more than this from p1 of the last good one is refused */
+#define FT_B    80000                                              /* round 1 fit 62700; round 6 pairs of good references give 74000-86900 (62700 covered ~75 % of a move), so 80000 */
 int ft_on;                                                         /* row Face trigger (test): 0 Off / 1 On (Off at power-on; a new row did not fit .data) */
 int rk_jump_afc(int t);                                            /* feat.c: one cmd 0x1f under Continuous AF */
 static volatile u8 ft_run, ft_gc, ft_gw;                           /* guided test runs (the normal frame logger is off); guard on; guard wrote */

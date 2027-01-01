@@ -2658,6 +2658,8 @@ The default build is byte-identical to the build without these changes (checked 
     correct ones are also refused by 1-7 units: clip 3 22.59 s (257), clip 4 29.07 s (255), clip 4 34.67 s (251); each then
     keeps the older reference and its trigger baseline pg. The aim at the clip 2 sit-back re-aims with d: 1680 at the
     trigger, about 1466 at the settled d 39 (final 1313, v6 went to 754). FT_REFX 350 refuses only the three wrong ones. Limits: the
+  - Built for round 7 (main checkout): FT_REFX 350 (250 refused three correct references by 1-7 units) and FT_B 80000 (round 6 pairs
+    of good references gave 74000-86900; at 62700 the model covered about 75 % of a move). NOT camera-tested.
     lens motion is v6's (85 %); with v7 moves the E kind 4 times and the drift after them shift.
   - Log AFLOG 19, header "AFLOG 19 facetrig7 clip n/4 ...". Records unchanged in layout. New: ev 12 = new reference
     refused; E kind 5 path 3 = after NOVA's move, 9 / 10 / 11 = path 1 / 2 / 3 refused. Legend "... E kind dref d lref dl
