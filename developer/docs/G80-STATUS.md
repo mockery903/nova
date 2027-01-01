@@ -2676,7 +2676,7 @@ The default build is byte-identical to the build without these changes (checked 
     42-44 units a sample during the clip 2 lean, near the 40-unit end rule): compare d at E kind 4 with the settled d.
     Replay: no trigger in the still part or in the head turn with the v7 rules.
 
-- 10 Jan, Face AF (test) v8, AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build
+- 2 Jan 2027, Face AF (test) v8, AF_LOG build only (aflog.c / aflog.h; design, NOT camera-tested; default build
   byte-identical, payload end 0x90fbb4). Replaces the Face trigger v7 logic.
   - Round 7 (v7) [owner's clips, developer/out/clips_20261231/facetrig_round7, AFLOG040..043 = clips 1 Off, 2 On, 3 Off,
     4 On]: no net gain. The eye distance gave the direction of a move right in 12 of 12 segments but not its size
