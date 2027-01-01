@@ -3021,7 +3021,7 @@ Default-build change, prepared and not in the source (`developer/out/hqpb2/defau
 (`4454beb8...`): + 216 bytes, payload end stays 0x90f3b4.
 
 - 2 Jan 2027, Face AF (test) v8 round 8 result (rc33log, 3 clips Off / Hold / Hold + follow, logs and clips in
-  developer/out/clips_20261231/faceaf_round8, scratchpad ft8s.py / vid26.py): NO GAIN, face AF PARKED (stop rule agreed with the owner).
+  developer/out/clips_20261231/faceaf_round8, scratchpad ft8s.py / vid26.py): no gain in this round (one clip per mode); the owner decides how face AF continues.
   - Face softer than 60 % of the still sharpness (fixed eye band, MP4): lean / sit-back part Off 9.3 s, Hold 10.4 s, Hold + follow
     10.1 s; head turn Off 2.3 s, Hold 5.1 s, Hold + follow 3.6 s. One clip per mode.
   - Hold: the clamps lowered a counter 0 times in the Hold clip and 2 times in the Hold + follow clip; the still part of the Hold clip
