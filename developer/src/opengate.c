@@ -729,7 +729,7 @@ static void np_tasks(int ent, int snap)
 #define NP_V0 3                                           /* first slot with a stub */
 #define NP_AW 12
 u32 np_vc[NP_VN], np_vo[NP_VN]; static u8 np_vin;
-static u32 np_rv[NP_VN], np_re[NP_VN], np_lr[NP_VN], np_sn; static u8 np_sq[64];
+static u32 np_rv[NP_VN], np_re[NP_VN], np_lr[NP_VN];
 static u32 np_pr[12], np_pn, np_hx, np_ur[16][3], np_ug[3], np_un;
 extern int natplay;
 void np_unit(u32 slot, const u32 *a, u32 self, u32 lr)
@@ -739,10 +739,8 @@ void np_unit(u32 slot, const u32 *a, u32 self, u32 lr)
 }
 void np_ret(u32 slot, u32 r, u32 self)
 {
-    u32 n = np_sn;
-    u32 c = *(const volatile u32 *)(self + 0x30) ? 1 : 0;
+    (void)self;
     np_rv[slot] = r; if (r && !np_re[slot]) np_re[slot] = r;
-    np_sq[n % sizeof np_sq] = (u8)(slot | c << 5 | (r ? 0x80 : 0)); np_sn = n + 1;
 }
 /* Probe 14 (the interrupt source counts of probe 11 are answered and gone). The height the decoder core keeps
  * (core + 0x28, given on to unit method 15) is read by unit method 19 (0xef7ee4) from the stream stage's register
@@ -783,8 +781,17 @@ void np_ret(u32 slot, u32 r, u32 self)
 #define NP_FMW 0xe92d4ff0u
 #define NP_FT GA(0xe7e,0x2a4)
 #define NP_FTW 0x13a07001u
-static u32 np_fc[4], np_fn, np_fx; extern int natplay;
-/* Probe 18. Round of build fb4e9814: the 2304x1728 clip gives one report of the decode filter, error 0xab010003 at
+static u32 np_fc[4], np_fn, np_fx, np_rx; extern int natplay;
+/* Round of build 27d66155: with the first check turned the same check reports from a second place, 0xe7cf30 /
+ * 0xe7cf44 (source line 0x2072); bit 1024 now turns both. The kept time is the expected time of the next picture:
+ * picture time + this + 0x15c, and this + 0x15c = this + 0x158 * 100 / format + 0x50 (0xe7e1d0, in the function the
+ * format hook sits on) = 3754 for rate 2997. The 3328x2496 clip's picture times step by 3753.75 (track record
+ * + 0x13c = 3003, times 1.25), the 2304x1728 clip's by 3750 (its record had 0 there when the times were made), so
+ * its pictures of kind 3 drift 4 units a picture from the expected time and pass 15 after four of them.
+ * FIX CANDIDATE, NOT camera-tested: natplay bit 2048 (needs 64): a 2304 x 1728 format with + 0x50 = 2997 gets 3000
+ * in the format hook, before 0xe7e1d0 reads it: this + 0x15c becomes 3750, the clip's own step. No other format is
+ * touched. "F" line: second digit = count of this fix. The "S" line is gone for room.
+ * Probe 18. Round of build fb4e9814: the 2304x1728 clip gives one report of the decode filter, error 0xab010003 at
  * source line 0x6ed = the call at 0xe81234: for a picture of kind 3 (picture record + 0x7c) whose kept time
  * (this[index], index = r8) is not 0, the difference between that kept time and the picture's time (r7 = record
  * + 0x18) must be 15 or less (0xe81210 - 0xe81220). With natplay bit 64 the word at 0xe811f4 (ldr r3, [r4, r8, lsl
@@ -816,6 +823,8 @@ static u32 np_fc[4], np_fn, np_fx; extern int natplay;
 #define NP_TSW 0xe7943108u
 #define NP_TC GA(0xe81,0x220)
 #define NP_TCW 0x9a000005u
+#define NP_TD GA(0xe7c,0xf30)
+#define NP_TDW 0x9a00029du
 void np_ts(const u32 *t, u32 idx, u32 pts, const u32 *seg)
 {
     u32 n = np_un++, *e = np_ur[n < 8 ? n : 8 + n % 8], k = 0xff;
@@ -842,6 +851,7 @@ void np_fmt(u32 *f, u32 lr, const u32 *sp)
     (void)lr; (void)sp;
     if (!n) { np_fn = 1; np_fc[0] = f[11]; np_fc[1] = f[15]; np_fc[2] = f[16]; np_fc[3] = f[20]; }
     if ((natplay & 128) && f[15] == 2304 && (f[16] == 1552 || f[16] == 1728) && f[11] != 0x100001u) { f[11] = 0x100001u; f[16] = 1728; np_fx++; }
+    if ((natplay & 2048) && f[15] == 2304 && f[16] == 1728 && f[20] == 2997) { f[20] = 3000; np_rx++; }
 }
 #ifdef CUBE_HOST
 static void np_vstub(void) { }
@@ -878,13 +888,13 @@ static void np_vhook(int on)
     u32 pq = 0xea000000u | ((((u32)np_plh & ~3u) - (NP_PL + 8)) >> 2 & 0xffffffu);
     u32 uq = 0xea000000u | ((((u32)np_tsh & ~3u) - (NP_TS + 8)) >> 2 & 0xffffffu);
     if (on && !np_vin) {
-        if (p_peek32(NP_FM) != NP_FMW || p_peek32(NP_FT) != NP_FTW || p_peek32(NP_PL) != NP_PLW || p_peek32(NP_TS) != NP_TSW || p_peek32(NP_TC) != NP_TCW) return;
+        if (p_peek32(NP_FM) != NP_FMW || p_peek32(NP_FT) != NP_FTW || p_peek32(NP_PL) != NP_PLW || p_peek32(NP_TS) != NP_TSW || p_peek32(NP_TC) != NP_TCW || p_peek32(NP_TD) != NP_TDW) return;
         if (p_peek32(NP_VT) != GA(0xefb,0x9c0) || p_peek32(NP_VT + 40) != GA(0xefa,0x4b4) || p_peek32(NP_VT + 88) != GA(0xef7,0x7d4)) return;   /* slots 0, 10, 22: the 1.6 table */
         for (i = NP_V0; i < NP_VN; i++) { u32 v = p_peek32(NP_VT + 4 * i); if (v < GA(0xef7,0x000) || v >= GA(0xefc,0x000)) return; }
         for (i = 0; i < NP_VN; i++) { np_vc[i] = np_rv[i] = np_re[i] = np_lr[i] = 0; np_vo[i] = p_peek32(NP_VT + 4 * i); }
-        np_sn = 0; np_fn = 0; np_fx = 0; np_hx = 0; np_pn = 0; np_un = 0;
+        np_fn = 0; np_rx = 0; np_fx = 0; np_hx = 0; np_pn = 0; np_un = 0;
         { u8 b[4] = { (u8)uq, (u8)(uq >> 8), (u8)(uq >> 16), (u8)(uq >> 24) }; p_code_patch(NP_TS, b, 4); }
-        if (natplay & 1024) { static const u8 b[4] = { 0x05, 0x00, 0x00, 0xea }; p_code_patch(NP_TC, b, 4); }
+        if (natplay & 1024) { static const u8 b[4] = { 0x05, 0x00, 0x00, 0xea }, b2[4] = { 0x9d, 0x02, 0x00, 0xea }; p_code_patch(NP_TC, b, 4); p_code_patch(NP_TD, b2, 4); }
         { u8 b[4] = { (u8)pq, (u8)(pq >> 8), (u8)(pq >> 16), (u8)(pq >> 24) }; p_code_patch(NP_PL, b, 4); }
         { u8 b[4] = { (u8)fq, (u8)(fq >> 8), (u8)(fq >> 16), (u8)(fq >> 24) }; p_code_patch(NP_FM, b, 4); }
         if (natplay & 256) { static const u8 b[4] = { 0x00, 0x70, 0xa0, 0xe3 }; p_code_patch(NP_FT, b, 4); }
@@ -893,6 +903,7 @@ static void np_vhook(int on)
     } else if (!on && np_vin) {
         for (i = NP_V0; i < NP_VN; i++) if (p_peek32(NP_VT + 4 * i) == st + 8 * (i - NP_V0)) p_poke32(NP_VT + 4 * i, np_vo[i]);
         if (p_peek32(NP_TS) == uq) { static const u8 b[4] = { 0x08, 0x31, 0x94, 0xe7 }; p_code_patch(NP_TS, b, 4); }
+        if (p_peek32(NP_TD) == 0xea00029du) { static const u8 b[4] = { 0x9d, 0x02, 0x00, 0x9a }; p_code_patch(NP_TD, b, 4); }
         if (p_peek32(NP_TC) == 0xea000005u) { static const u8 b[4] = { 0x05, 0x00, 0x00, 0x9a }; p_code_patch(NP_TC, b, 4); }
         if (p_peek32(NP_PL) == pq) { static const u8 b[4] = { 0x70, 0x40, 0x2d, 0xe9 }; p_code_patch(NP_PL, b, 4); }
         if (p_peek32(NP_FM) == fq) { static const u8 b[4] = { 0xf0, 0x4f, 0x2d, 0xe9 }; p_code_patch(NP_FM, b, 4); }
@@ -911,15 +922,12 @@ static void np_vlog(int ent, int snap)
     p_file_write(fn, nova_scratch, (u32)(p - nova_scratch));
     p = nova_scratch;
     *p++ = 'P'; p = np_hex(p, np_hx, 1); *p++ = ' '; p = np_hex(p, np_pn, 4); for (u32 i = 0; i < 12; i++) { *p++ = ' '; p = np_hex(p, np_pr[i], 8); } *p++ = '\n';
-    { u32 m = sizeof np_sq, k = np_sn < m ? np_sn : m, o = np_sn - k;
-      *p++ = 'S'; p = np_hex(p, np_sn, 4);
-      for (u32 i = 0; i < k; i++) { if (!(i & 31)) { *p++ = '\n'; *p++ = 'S'; } *p++ = ' '; p = np_hex(p, np_sq[(o + i) % m], 2); } *p++ = '\n'; }
     { u32 n = np_un, k = n < 16 ? n : 16;
       *p++ = 'U'; p = np_hex(p, n, 4); for (u32 i = 0; i < 3; i++) { *p++ = ' '; p = np_hex(p, np_ug[i], 8); } *p++ = '\n';
       for (u32 i = 0; i < k; i++) { const u32 *e = np_ur[(i < 8 || n < 16) ? i : 8 + (n + i) % 8];
           *p++ = 'U'; *p++ = i < 8 ? 'f' : 'l'; for (u32 j = 0; j < 3; j++) { *p++ = ' '; p = np_hex(p, e[j], 8); } *p++ = '\n'; } }
     { u32 n = np_en; *p++ = 'E'; p = np_hex(p, n, 4); for (u32 i = 0; i < 4 && i < n; i++) { *p++ = ' '; p = np_hex(p, np_e[i][0], 8); *p++ = ':'; p = np_hex(p, np_e[i][1], 8); } *p++ = '\n'; }
-    if (np_fn) { *p++ = 'F'; p = np_hex(p, np_fx, 1); for (u32 k = 0; k < 4; k++) { *p++ = ' '; p = np_hex(p, np_fc[k], 8); } *p++ = '\n'; }
+    if (np_fn) { *p++ = 'F'; p = np_hex(p, np_fx, 1); p = np_hex(p, np_rx, 1); for (u32 k = 0; k < 4; k++) { *p++ = ' '; p = np_hex(p, np_fc[k], 8); } *p++ = '\n'; }
     fn[4] = 'E'; p_file_write(fn, nova_scratch, (u32)(p - nova_scratch)); fn[4] = 'C';
 }
 void natplay_tick(void)

@@ -1183,6 +1183,33 @@ Probe 18 + diagnostic (natplay now 0 - 2047; NOT camera-tested; `T` and `K` line
 | 64 | the word at `0xe811f4` goes to a hook: picture time, kept time and kind (+ index << 8) of the first 8 and the last 8 calls, with `this + 0x15c` and the segment's start / end; lines `U` (count and the three values), `Uf` (first), `Ul` (last) in the NE file |
 | 1024 (needs 64) | diagnostic: `0xe81220` `bls` -> `b`, the time check never reports; for every clip in playback |
 
+**Native playback 20, 1 Jan (the time check is a drift between the clip's picture times and the filter's frame
+duration; fix candidate built, NOT camera-tested).**
+
+Round of build `27d66155` (natplay 1736), `developer/out/clips_20261231/nt_round17/`: A = P1090664 plays; B = new
+2304x1728 clip P1090673: toast; the report of line 0x6ed is gone and the same error `0xab010003` comes from source
+line 0x2072. [camera]
+
+- Line 0x2072 is the call at `0xe7cf44`: the same check in a second function of the decode filter (kind 3 picture,
+  kept time not 0, difference to the picture's time above 15; branch at `0xe7cf30`). [disasm]
+- The kept time is the expected time of the next picture: picture time + `this + 0x15c` (`0xe7cdd4` - `0xe7cdf0`).
+  `this + 0x15c` = `this + 0x158` x 100 / format + 0x50, set at `0xe7e1d0` - `0xe7e1e4` in the function the format
+  hook sits on. [disasm] Both clips have 0xeaa = 3754 there (rate 2997). [camera]
+- Picture times in the `U` lines: the 3328x2496 clip has 0x1776 (6006 = 2 x 3003) and 0x1d52 (7506 = 2 x 3753), the
+  2304x1728 clip 0x1d4c (7500 = 2 x 3750). [camera] Reading [inferred, two values per clip]: the times are the track
+  record's + 0x13c (3003) x 1.25 a picture for the clip that plays, and 3750 a picture for the 2304x1728 clip, whose
+  record had 0 there when the times were made (bit 512 sets it later, at the player's set-up). Against the expected
+  step 3754 that is 4 units a picture, above 15 after four pictures of kind 3: the close after 2 - 9 pictures.
+- Both files have the same mdhd and stts values (24.000 a second); the camera plays the 3328x2496 clip on a 29.97
+  time base all through, so its times and its expected step agree. [file][camera]
+
+Changes (natplay now 0 - 4095; NOT camera-tested; `S` line gone for room):
+
+| Bit | What |
+|---|---|
+| 1024 (needs 64) | diagnostic: now turns both branches of the time check (`0xe81220`, `0xe7cf30`) |
+| 2048 (needs 64) | fix candidate: in the format hook a 2304 x 1728 format with + 0x50 = 2997 gets 3000 before `0xe7e1d0` reads it, so `this + 0x15c` = 3750, the clip's own step; no other format is touched. `F` line: second digit = count |
+
 **True 1:1 (31 Dec night, owner: the file must hold exactly the read pixels; NOT camera-tested).** The 2x2 read of the
 4592x3444 window delivers 2296x1722, so the 2304x1728 of the probe is a 0.35 % enlargement. The shipping form is a
 2296x1722 picture in the same 144x108 macroblock frame, cropped in the SPS (right 8, bottom 6 pixels), as 1920x1080 is
