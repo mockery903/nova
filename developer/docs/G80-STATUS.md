@@ -1969,6 +1969,22 @@ The default build is byte-identical to the build without these changes (checked 
   Fix in every G80 build (ovl.c): d_col records nf_missed, and the column is drawn again when natfont_gen() changes.
   Default payload 479468 bytes, end 0x90fbb4 (1100 bytes left). The AF test build logs a T line when the AF row's text
   appears or goes, with the blank-letter flag.
+- 1 Jan, rc11log camera round (332e9b8; AFLOG33-47, owner video): both step rows were Off (header trig 0 full 0), so no
+  step ran and there is no R line. Tag text: "Near" / "Far" show next to the bar in the video; T lines give the text
+  with blank = 0 every time and the late-letter redraw never ran (no T 255 line), so the rc10 cause stays unexplained.
+  Preview: squares came in 4 of about 9 AF Far passes, always on area 2, drawn in the top row at x 248 y 48 while the
+  nearer subject (two cups) was in the centre and below: the area -> cell rule was wrong. None after AF Near: its list
+  had one group (the scan does not reach the far subject, and the nearest subject sat in areas 40..42, score 0, which
+  the score rule dropped). None in the other AF Far passes: the camera's pick was index 50 / 51 / 54 (above 48, no
+  record), so the current group was unknown. Areas 25..48 had score 0 in every P line, areas 0..24 never.
+  Pan words at rest: 4..8 and 32..43, at most 7 from the value at the pass; no pan in the round, grey came from the 3 s rule.
+  AF Near picked area 42 (score 0 group at 2300..2380) in 5 passes; the lens ended at about 2390.
+- 1 Jan, test build changes after rc11log (AF_LOG only, NOT camera-tested): rows start at 62c and full scan On; current
+  group = group at the lens position when the cycle is done; groups need two or more areas (score rule dropped); the
+  list keeps groups of earlier passes unless a pick's candidates span their position, and a step to a group that the
+  scan did not reach gives "AF step: no subject found"; AFPV_PAN 24; area -> cell ASSUMED 0..24 = inner 5x5 row by row,
+  25..48 = outer ring clockwise from top left; log AFLOG 7 with an A line (record words +0x158 / +0x15c / +0x160 of
+  all 49 areas) to settle the mapping. AF_LOG test flavour payload end 0x918b40.
 
 ## Known issues (open)
 

@@ -44,7 +44,7 @@ extern int afst_trig, afst_full, step_preview;
 #define AFL_LEVER (0x50a6u << 4)                                   /* near / far rule lever (feat.c AFF_LEVER) */
 #define AFST_SQ (0x1d8fbfu << 4)                                   /* AFS sequence 0xfc254: state byte, +1, +2 (0xfc20c zeroes +0 / +1) */
 #define AFST_MG ((0x1d9db7u << 4) | 8)                             /* request manager 0x19d3b6: +4 request, +0x14, +0x20 */
-#define AFPV_PAN 1024                                              /* a pan word this far from its value at the pass: grey (a guess, see the Q 6 lines) */
+#define AFPV_PAN 24                                                /* a pan word this far from its value at the pass: grey (rc11log: at rest the words stay within 7 of it; pan scale not seen yet) */
 #define AFST_GATE ((0x50adu << 4) | 0xa)                           /* u16: summed weight of peaked areas that lets 0x280102 pick (stock 256) */
 typedef struct { u32 a; u8 sz; char nm[7]; } afl_wt;               /* sz 1 / 2 bytes; + 4: only while M+0 is 4 or 0 (hold) */
 static const afl_wt AFL_WT[] = {
@@ -163,8 +163,9 @@ static int afl_write(const char *path, u32 len, u32 now)
     const u8 *b = afl_buf; u32 i = 0;
     if (p_fw_open(path)) return -1;
     afl_p = nova_scratch; afl_err = 0;
-    afl_s("AFLOG 6 trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
-    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> col = area % 7, row = area / 7, ASSUMED); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
+    afl_s("AFLOG 7 trig"); afl_d(afst_trig); afl_s(" full"); afl_d(afst_full); afl_s(" preview"); afl_d(step_preview); afl_s(" pan"); afl_d(AFPV_PAN); afl_s(" t"); afl_d((int)now); afl_s(" bytes"); afl_d((int)len); afl_s(" dropped"); afl_d((int)afl_drop); afl_eol();
+    afl_s("# f dt pos step phase drive req rec | c name value | k area max centre | P pick (site 1 = 0x280102, 2 = 0x28025e; sdir 1 farther 2 nearer; G = step groups, nearest first) | R why(1 done 2 half-press released 3 timeout 4 lever not set 6 preview gone 7 preselect off 8 power-off 9 row off) variant dir(1 farther 2 nearer, +4 preselected) ng cur tgt end(1 farthest 2 nearest 4 no group) picks rq62c rq628 ms/16 full | T row0 text0 rows w/4 blank gen | Q 1 areaN areaF xN/4 yN/4 xF/4 yF/4 cur+16*ng pre grey(1 time 2 pan) peak/16 (255 = no square; area -> cell ASSUMED: 0..24 inner 5x5, 25..48 ring clockwise); Q 4 = squares gone; Q 6 gxlo gxhi gylo gyhi peaklo peakhi baseXlo baseXhi baseYlo baseYhi = raw pan words every 0.5 s | A 49 x record words +158 +15c +160 | g frames ms | t ms | ! event | p peak:state x49 | K consts"); afl_eol();
+    afl_s("A"); for (u32 k = 0; k < 49; k++) { u32 r = AFL_R + k * 0x188u; *afl_p++ = ' '; afl_x(R32(r + 0x158), 8); afl_x(R32(r + 0x15c), 8); afl_x(R32(r + 0x160), 8); if ((k & 7) == 7) afl_fl(); } afl_eol();   /* each area's record words +0x158 / +0x15c / +0x160 (grid cell fields): for the area -> screen mapping */
     afl_k(0x4ea6u << 4, 96); afl_k(0x50a6u << 4, 160); afl_k((0x54c0u << 4) | 2, 1);
     while (i < len && !afl_err) {
         u32 t = b[i++];
@@ -250,7 +251,7 @@ static u8 afp_lstock = 0xff, afp_lnova = 0xff, afp_ln; static u32 afp_lt;
  * Preview: after every pass with the picker hooked (AF Near, a step, and in this build AF Far, list only) NOVA's task
  * draws a square (4 solid HUD elements) on the best-score area of the next nearer and the next farther group. Grey after
  * AFPV_GREY ms or when a pan word moves AFPV_PAN from its value at the pass; gone after AFPV_GONE ms, at the next pass,
- * in a menu, on a photo / movie change. AF task: afst_pick, afst_seen (no file, no screen). All else: NOVA's task;
+ * in a menu, on a photo / movie change. AF task: afst_pick, afst_merge (no file, no screen). All else: NOVA's task;
  * afst_key also runs in the key task. */
 #define AFP_POS(k) ((int)(i16)R16(AFP_REC(k) + 6))
 #define AFST_RA (((0x28010u << 4) | 2) + 4)                        /* return address of the picker call 0x280102 */
@@ -273,50 +274,62 @@ int afst_trig, afst_full, step_preview;                            /* rows; step
 static volatile u8 afst_st, afst_req, afst_new, afst_seq;          /* st: 0 idle, 1 armed, 2 cycle runs, 3 preselected */
 static u8 afst_dir, afst_bypos, afst_end, afst_tgt, afst_gated, afst_picks, afst_lastw, afst_pre;
 static i16 afst_from, afst_pos1, afst_pp; static u32 afst_t0, afst_lp;
-static struct { u8 ng, cur, a[8]; i16 g[8]; u32 t; } afst_l;       /* groups of the last pass, nearest first: best area, its position */
+static struct { u8 ng, cur, a[8], old[8]; i16 g[8]; u32 t; } afst_l;       /* groups of the last pass, nearest first: best area, its position */
 static int afst_near(const i16 *g, int n, int p) { int b = -1, bd = 0x7fffffff; for (int k = 0; k < n; k++) { int d = g[k] - p; if (d < 0) d = -d; if (d < bd) { bd = d; b = k; } } return b; }
 static int afst_groups(const u8 *ord, int m, int gap, i16 *g, u8 *ga)
 {
     int n = 0;
     for (int a = 0; a < m && n < 8; ) {
-        int b = a + 1, best = a, sum = 0; while (b < m && AFP_POS(ord[b - 1]) - AFP_POS(ord[b]) <= gap) b++;
-        for (int q = a; q < b; q++) { sum += AFP_SCORE(ord[q]); if (AFP_SCORE(ord[q]) > AFP_SCORE(ord[best])) best = q; }
-        if (b - a >= 2 && sum > 0) { g[n] = (i16)AFP_POS(ord[best]); ga[n] = (u8)AFP_AREA(ord[best]); n++; }
+        int b = a + 1, best = a; while (b < m && AFP_POS(ord[b - 1]) - AFP_POS(ord[b]) <= gap) b++;
+        for (int q = a; q < b; q++) if (AFP_SCORE(ord[q]) > AFP_SCORE(ord[best])) best = q;
+        if (b - a >= 2) {                                          /* rc11log: areas 25..48 always score 0, so a score sum above 0 would drop every subject at the edge */ g[n] = (i16)AFP_POS(ord[best]); ga[n] = (u8)AFP_AREA(ord[best]); n++; }
         a = b; }
     return n;
 }
+static void afst_merge(const u8 *ord, int m, int gap)            /* AF task: this pick's groups into the list. Groups of earlier passes stay unless this pick's candidates span their position */
+{
+    i16 g[8]; u8 a[8]; int n = afst_groups(ord, m, gap, g, a), ng = afst_l.ng, w = 0;
+    if (m) { int hi = AFP_POS(ord[0]) + gap, lo = AFP_POS(ord[m - 1]) - gap;
+        for (int k = 0; k < ng; k++) { if (afst_l.old[k] && afst_l.g[k] >= lo && afst_l.g[k] <= hi) continue;
+            afst_l.g[w] = afst_l.g[k]; afst_l.a[w] = afst_l.a[k]; afst_l.old[w] = afst_l.old[k]; w++; }
+        ng = w; }
+    for (int q = 0; q < n; q++) { int k, d;
+        for (k = 0; k < ng; k++) { d = afst_l.g[k] - g[q]; if (d < 0) d = -d; if (d <= gap) break; }
+        if (k == ng) { if (ng >= 8) continue;
+            for (k = ng; k > 0 && afst_l.g[k - 1] < g[q]; k--) { afst_l.g[k] = afst_l.g[k - 1]; afst_l.a[k] = afst_l.a[k - 1]; afst_l.old[k] = afst_l.old[k - 1]; }
+            ng++; }
+        afst_l.g[k] = g[q]; afst_l.a[k] = a[q]; afst_l.old[k] = 0; }
+    afst_l.ng = (u8)ng;
+}
 int afst_pick(const u8 *ord, int m, int stock)                     /* AF task (feat.c afp_pick): area to pick, -1 = no step pick */
 {
-    u32 now = p_ticks(); int run = afst_st == 2, first = afst_new || now - afst_lp >= 1500u; (void)stock;
+    u32 now = p_ticks(); int run = afst_st == 2, first = afst_new || now - afst_lp >= 1500u, gap; (void)stock;
     afst_lp = now; afst_new = 0;
     if (!afst_trig && step_preview == 2) return -1;
+    { int sp = (int)R16(RK_S + 0x0e) - (int)R16(RK_S + 0x0c); if (sp < 0) sp = -sp; gap = sp / 28; if (gap < AFST_GAP) gap = AFST_GAP; }
+    if (first) { for (int k = 0; k < 8; k++) afst_l.old[k] = 1; afst_seq++; }
+    afst_merge(ord, m, gap); afst_l.t = now;
     if (first) {
-        int sp = (int)R16(RK_S + 0x0e) - (int)R16(RK_S + 0x0c), gap; if (sp < 0) sp = -sp; gap = sp / 28; if (gap < AFST_GAP) gap = AFST_GAP;
-        int n = afst_groups(ord, m, gap, afst_l.g, afst_l.a);
-        afst_l.ng = (u8)n; afst_l.cur = 0xff; afst_l.t = now; afst_seq++;
+        int n = afst_l.ng;
         if (!run) return -1;
         afst_picks = 1;
         if (!n) { afst_end = 4; afst_tgt = 0xff; return -1; }
-        int c = afst_near(afst_l.g, n, afst_bypos ? afst_pp : afst_from), t = c;
+        int c = afst_near(afst_l.g, n, afst_bypos ? afst_pp : afst_from), t = c, in = 0;
         if (!afst_bypos) { t = afst_dir == 2 ? c - 1 : c + 1; if (t < 0 || t >= n) { t = c; afst_end = afst_dir; } }
+        for (int q = 0; q < m; q++) if (AFP_AREA(ord[q]) == afst_l.a[t]) in = 1;
+        if (!in) { afst_end = 4; afst_tgt = 0xff; return -1; }      /* the target is a group of an earlier pass that this scan did not reach */
         afst_tgt = (u8)t; afst_pos1 = afst_l.g[t]; return afst_l.a[t]; }
     if (run && afst_tgt != 0xff) {                                 /* fine pass: the group (else the area) closest to the target */
         i16 g[8]; u8 a[8]; int n = afst_groups(ord, m, AFST_GAP, g, a), c, d; if (afst_picks < 255) afst_picks++;
         if (n) { c = afst_near(g, n, afst_pos1); d = g[c] - afst_pos1; if (d < 0) d = -d; if (d <= 3 * AFST_GAP) return a[c]; }
-        for (c = -1, d = 3 * AFST_GAP + 1, n = 0; n < m; n++) { int e = AFP_POS(ord[n]) - afst_pos1; if (e < 0) e = -e; if (e < d && AFP_SCORE(ord[n]) > 0) { d = e; c = n; } }
+        for (c = -1, d = 3 * AFST_GAP + 1, n = 0; n < m; n++) { int e = AFP_POS(ord[n]) - afst_pos1; if (e < 0) e = -e; if (e < d) { d = e; c = n; } }
         if (c >= 0) return AFP_AREA(ord[c]); }
     return -1;
-}
-static void afst_seen(int pick, u32 now)                           /* AF task: the group the pass ended on */
-{
-    if (!afst_l.ng || pick < 0 || pick >= 49) return;
-    afst_l.cur = (u8)afst_near(afst_l.g, afst_l.ng, (i16)R16(AFL_R + (u32)pick * 0x188u + 6)); afst_l.t = now;
 }
 void afl_pick_arm(void) { if (!afp_live) { afp_snap.pend = 0; afp_snap.calls = 0; afp_live = 1; } }   /* NOVA's task, before the hook goes in */
 void afl_pick_note(int stock, int pick, int mode, const u8 *ord, int m, u32 lr)   /* AF task (feat.c afp_pick) */
 {
     u32 now = p_ticks(); int step = afst_st == 2;
-    afst_seen(pick, now);
     if (afp_live && !afp_snap.pend && (step || stock != afp_lstock || pick != afp_lnova || m != afp_ln || now - afp_lt >= 500u)) {
         afp_lstock = (u8)stock; afp_lnova = (u8)pick; afp_ln = (u8)m; afp_lt = now;
         afp_snap.stock = (u8)stock; afp_snap.nova = (u8)pick; afp_snap.mode = (u8)mode; afp_snap.n = (u8)m;
@@ -382,13 +395,17 @@ int afst_active(void)                                              /* NOVA's tas
 int afst_far(void) { return step_preview != 2; }                   /* feat.c: hook the picker calls while AF Far acts too (group list for the preview, no pick change) */
 void afst_off(void) { if (afst_st) afst_stop(8); if (afst_gated) { if (R16(AFST_GATE) == 0x7fff) p_poke16(AFST_GATE, 256); afst_gated = 0; } }
 /* ---- step preview: NOVA's task (ovl.c) ---- */
-void afst_hud_setup(void) { afst_tgt = 0xff; pv_a[0] = pv_a[1] = 0xff; for (int i = 0; i < 8; i++) { pv_e[i] = hud_add_solid(40, (i & 2) ? 4 : 68, (i & 2) ? 48 : 4, AFPV_AMBER); if (pv_e[i]) pv_e[i]->info = 1; } }
+void afst_hud_setup(void) { afst_tgt = 0xff; afst_trig = 1; afst_full = 1;   /* rc11log: both rows were left Off; this build starts with 62c and the full scan */
+    pv_a[0] = pv_a[1] = 0xff; for (int i = 0; i < 8; i++) { pv_e[i] = hud_add_solid(40, (i & 2) ? 4 : 68, (i & 2) ? 48 : 4, AFPV_AMBER); if (pv_e[i]) pv_e[i]->info = 1; } }
 static void pv_bar(int i, int x, int y, int w, int h, u32 col) { hud_elem *e = pv_e[i]; if (!e) return; e->w = w; e->h = h; e->solid = col; hud_place(e, x, y); e->seq++; e->want = 1; }
 static void pv_box(int s, int area, u32 col, int heavy, u8 *xy)  /* s 0 nearer / 1 farther; heavy: nearer = thick bottom bar, farther = thick top bar */
 {
     int x0, y0, x1, y1; hud_image_rect(&x0, &y0, &x1, &y1);
     int W = x1 - x0, H = y1 - y0, pw = W * AFG_W / 7000, ph = H * AFG_H / 7000, w = (pw * AFG_FILL / 100) & ~3, h = ph * AFG_FILL / 100;
-    int x = (x0 + W * AFG_X0 / 1000 + W * AFG_W * (area % 7) / 7000 + (pw - w) / 2 + 2) & ~3, y = y0 + H * AFG_Y0 / 1000 + H * AFG_H * (area / 7) / 7000 + (ph - h) / 2;
+    int gc, gr;                                                   /* ASSUMED (rc11log: only areas 0..24 carry a score): 0..24 = inner 5x5, row by row; 25..48 = outer ring, clockwise from top left */
+    if (area < 25) { gc = 1 + area % 5; gr = 1 + area / 5; }
+    else { int k = area - 25; if (k < 7) { gc = k; gr = 0; } else if (k < 12) { gc = 6; gr = k - 6; } else if (k < 19) { gc = 18 - k; gr = 6; } else { gc = 0; gr = 24 - k; } }
+    int x = (x0 + W * AFG_X0 / 1000 + W * AFG_W * gc / 7000 + (pw - w) / 2 + 2) & ~3, y = y0 + H * AFG_Y0 / 1000 + H * AFG_H * gr / 7000 + (ph - h) / 2;
     int tt = heavy && s ? 8 : 4, tb = heavy && !s ? 8 : 4;
     if (w < 16 || h < 16) return;
     pv_bar(s * 4, x, y, w, tt, col); pv_bar(s * 4 + 1, x, y + h - tb, w, tb, col);
@@ -400,7 +417,8 @@ void afst_hud_tick(u32 now)
     int gx = (i16)R16(AFPV_GX), gy = (i16)R16(AFPV_GY), hr = hud_hidden_reason(), mv = hud_style() & HUD_ST_MOVIE; static int lmv;
     int gone = menu_is_open() || hr == HUD_HIDE_MENU || hr == HUD_HIDE_APP || hr == HUD_HIDE_SCREEN || mv != lmv || step_preview == 2; lmv = mv;
     if (pv_seq != afst_seq) {                                      /* a new pass: the old squares go; the new ones come when the picks have been quiet for 250 ms */
-        if (now - afst_l.t >= 250u && afst_st != 2) { pv_seq = afst_seq; pv_on = 1; pv_grey = 0; pv_t = afst_l.t; pv_end = pv_t + AFPV_GONE; pv_b[0] = (i16)gx; pv_b[1] = (i16)gy; pv_peak = 0; pv_qt = now; }
+        if (now - afst_l.t >= 250u && afst_st != 2 && R16(RK_G + 0x62c) != 1) { pv_seq = afst_seq; afst_l.cur = afst_l.ng ? (u8)afst_near(afst_l.g, afst_l.ng, (i16)R16(RK_POS)) : 0xff;   /* rc11log: the camera's pick is often an index above 48, so the current group is the one at the lens position */
+             pv_on = 1; pv_grey = 0; pv_t = afst_l.t; pv_end = pv_t + AFPV_GONE; pv_b[0] = (i16)gx; pv_b[1] = (i16)gy; pv_peak = 0; pv_qt = now; }
         else pv_on = 0; }
     if (pv_on) {
         int d = gx - pv_b[0], e = gy - pv_b[1]; if (d < 0) d = -d; if (e < 0) e = -e; if (e > d) d = e; if (d > 0xffff) d = 0xffff; if (d > pv_peak) pv_peak = (u16)d;
