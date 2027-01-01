@@ -2592,7 +2592,7 @@ The default build is byte-identical to the build without these changes (checked 
     | Still part | no extra searches | no false triggers |
     | Head turn | - | clean, no action |
 
-    Moves from a good reference (lens at E kind 4 / final lens of the segment): clip 2 lean 1 1878 / 2011, clip 4 lean 1
+    Moves from a good reference (p1 at E kind 4, the lens within 40 of it / final lens of the segment): clip 2 lean 1 1878 / 2011, clip 4 lean 1
     1977 / 2136, lean 2 1834 / 2084, lean 3 1818 / 2048, sit back 3 1532 / 1288. The previous good reference predicted
     about 1780 at the wrong one (clip 2, 23.81 s); from it the next sit-back moved to 754 against a final 1313, 470 units
     the wrong way and worse than Off.
@@ -2632,14 +2632,15 @@ The default build is byte-identical to the build without these changes (checked 
     within 40 of p1. The shortfall comes mostly from p1 itself [log]: consecutive good references give the curve
     constant B = (l2 - l1) x d1 x d2 / (d2 - d1) of 84 500 (44 / 1516 -> 60 / 2028), 84 900 (43 / 1515 -> 66 / 2203),
     86 900 (65 / 2067 -> 41 / 1284), 86 600 (62 / 2035 -> 40 / 1267) and 74 000 (39 / 1308 -> 65 / 2067), against FT_B
-    62 700: the model covers about 75 % of a move, about 150-200 units short on 600-780. FT_B not changed; about 80 000-
+    62 700: the model target itself falls 130-250 short; it covers about 75 % of a move, about 150-200 units short on 600-780. FT_B not changed; about 80 000-
     85 000 is the candidate for the next round.
   - Guard pause: after 5 s of guarding, the 1 s pause starts only once the guard has lowered no counter for 500 ms; while
     it keeps lowering it keeps clamping, at the latest 15 s after the guard began it pauses anyway (a truly soft face).
   - Unchanged: trigger 80 units / 250 ms, 2-D d, midpoint reset, move end paths, contrast finish, guided test (4 clips
     Off / On / Off / On, same cues).
   - Desk replay of the reference rules on the round 6 F lines (scratch script; v6 lens motion and E kind 4 times from the
-    log; the v6 mode reproduces the logged E kind 5 and trigger times within one sample). Face onset = the first sample after the cue where the
+    log; in v6 mode the replay reproduces every logged E kind 5 (time within one sample, lens_ref, dl, path) and every
+    trigger, row On and Off, in all four clips). Face onset = the first sample after the cue where the
     median of 5 d differs by 3 or more from the last 300 ms before the cue. Reference active at face onset, of 12 lean-in
     / sit-back segments:
 
@@ -2655,7 +2656,8 @@ The default build is byte-identical to the build without these changes (checked 
     (final 1313) in place of 754. The wrong references are far outside 250: clip 2 23.81 s (733), clip 3 26.90 s (474,
     lens 2014 at d 41 after a search overshoot), clip 4 46.98 s (lens 661 at d 38, after the last cue). At 250 three
     correct ones are also refused by 1-7 units: clip 3 22.59 s (257), clip 4 29.07 s (255), clip 4 34.67 s (251); each then
-    keeps the older reference and its trigger baseline pg. FT_REFX 350 refuses only the three wrong ones. Limits: the
+    keeps the older reference and its trigger baseline pg. The aim at the clip 2 sit-back re-aims with d: 1680 at the
+    trigger, about 1466 at the settled d 39 (final 1313, v6 went to 754). FT_REFX 350 refuses only the three wrong ones. Limits: the
     lens motion is v6's (85 %); with v7 moves the E kind 4 times and the drift after them shift.
   - Log AFLOG 19, header "AFLOG 19 facetrig7 clip n/4 ...". Records unchanged in layout. New: ev 12 = new reference
     refused; E kind 5 path 3 = after NOVA's move, 9 / 10 / 11 = path 1 / 2 / 3 refused. Legend "... E kind dref d lref dl
@@ -2666,8 +2668,11 @@ The default build is byte-identical to the build without these changes (checked 
   - Owner test, unchanged: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection, focus
     lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close the
     menu, then record the four clips as the big words say (1 Off, 2 On, 3 Off, 4 On). Watch for: E kind 5 path 3 lines
-    after moves and a trigger in most On segments, refusals (path 9-11) only after an unsharp hold, no search right
-    after a guard pause while the guard was still lowering.
+    after moves and a trigger in most On segments, no search right after a guard pause while the guard was still
+    lowering. Refusals (path 9-11) of correct references by a few units are expected at FT_REFX 250 (FT_B too low); a
+    refusal matters when |lens_ref - pg| is far above 250. FT_AIM 100 may end a move while the face still moves (p1 rose
+    42-44 units a sample during the clip 2 lean, near the 40-unit end rule): compare d at E kind 4 with the settled d.
+    Replay: no trigger in the still part or in the head turn with the v7 rules.
 
 ## Known issues (open)
 
