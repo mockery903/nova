@@ -73,7 +73,7 @@ What the words mean:
 | Oversampled FHD (Video row *FHD*: Standard / Oversampled. FHD 24p and 25p MP4 from the whole sensor width read at full resolution, scaled down to 1920×1080; 30p / 50p / 60p stay Standard) | Not on this model | Yes, camera-tested at 25p (31 Dec probe: finer detail, framing close to Standard); 1 Jan menu row camera-tested at 25p, same-scene A/B: slightly finer needles; 24p not camera-tested yet (needs 60 Hz mode) |
 | True 4K 24.00p | Yes | Camera has its own 4K 24p |
 | Higher 4K bitrates (GX80: 125 / 150 / 200 Mbps; G80: 120 Mbps for 4K 30p and open gate 4:3 30p) | Experimental | Yes, camera-tested 30 Dec (open gate 30p 96 -> 109-118 Mbps, 2 min clip OK, plays in camera; 4K 30p 117 Mbps). 25p / 24p stay at 96 Mbps: 120 Mbps hangs them (per-frame limit) |
-| Hidden Full HD qualities (ALL-Intra 200 Mbps and more) | Yes | Yes (clips play on a computer, not in the camera) |
+| Hidden Full HD qualities (ALL-Intra 200 Mbps and more) | Yes | Yes; since 1.0.23 clips also play in the camera (NOVA marks them after recording; camera-tested: FHD 60p / 30p / 24p ALL-I and 30p ~95M; at high rates camera playback can stutter) |
 | No 29:59 recording limit | Yes | Yes |
 | Synchro Scan in 0.1 Hz steps | Yes | Yes, plus presets for 50 / 60 Hz mains |
 | Shutter angle and flicker-safe shutter steps | Not on this model | Yes |

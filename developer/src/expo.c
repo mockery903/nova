@@ -381,14 +381,18 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
 #ifndef HQ_PB
 #define HQ_PB 0                               /* 1: probe, XCF=-DHQ_PB=1 (G80-STATUS "Hidden quality playback") */
 #endif
-#if HQ_PB
-/* Hidden quality playback probe. The camera's MP4 reader refuses a file whose PANA box starts with 0x91 (0xfcfe14:
+#if HQ_PB || defined(NOVA_G80)
+/* Hidden quality playback (probe HQ_PB: the NOVA.CFG key; G80 default build: the mark of hqpb 2). The camera's MP4 reader refuses a file whose PANA box starts with 0x91 (0xfcfe14:
  * 0xd4ef9c answers 0 for every 0x91xx word, and the moov scan 0xe5b164 then fails the file); a Hidden quality clip
  * carries `91 11` (P1090703, tag `02 'AM' 00`) and fix_fhd leaves it (b38). With NOVA.CFG hqpb the repaired clip gets
  * the open gate mark: 1 = PANA +8 `48 00` only, 2 = + tag `03 'QSD'` (the pair every playing open gate clip carries),
  * 3 = + tag `03 'FHD'` (the tag of the camera's own FHD clips); 0 = no mark. Only a 1920x1080 clip with a 0x91
  * header is written; the video, the audio and the sample tables stay as recorded. */
+#if HQ_PB
 int hq_pb = 2;
+#else
+#define hq_pb 1                               /* default build: header only (round 2, 1 Jan: tag not needed) */
+#endif
 static int hq_mark(void)                      /* c24_fix_path set: 1 marked, 2 marked already, 0 not a Hidden quality clip / off, <0 error */
 {
     static const u8 h2[2] = { 0x48, 0x00 }, qsd[4] = { 3, 'Q', 'S', 'D' }, fhd[4] = { 3, 'F', 'H', 'D' };
@@ -430,7 +434,7 @@ static int c24_fix_file(int wide)
         if (file < 1 || file > 9999 || folder > 999) continue;
         if (g9_rating_dcf_path(c24_fix_path, sizeof c24_fix_path, folder, suf, file, "MP4") < 0) continue;
         int fhd = fhd_rec_id || c24_fix_extra; c24_fix_fhd = fhd; int r = fhd ? fix_fhd() : fix_one();
-#if HQ_PB
+#if HQ_PB || defined(NOVA_G80)
         if (fhd && r == 2) { int m = hq_mark(); if (m == 1 || m == -5 || m == -6) r = m; }   /* after the repair: the playable mark */
 #endif
         NOVA_DBG(if (k < 5) c24_fix_dbg[1 + k] = r; if (fhd) fhd_fix_dbg[2] = r;) if (r != -2) opened = 1;

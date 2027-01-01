@@ -9,6 +9,9 @@ loader API level it requires.
 
 ### Added
 
+- G80 clips recorded in a Hidden quality play back in the camera. NOVA marks each clip after recording (one
+  header word in the file; video and audio are not changed). Camera-tested: FHD 60p, 30p and 24p ALL-I, FHD 30p ~95M.
+  At high rates, playback in the camera can stutter a little.
 - G80 Full Sensor 2.3K records the sensor's own 2296x1722 picture at 24p, 25p and 30p. The file is not scaled. It
   replaces the 3328x2496 file, which was the same picture enlarged 1.45x. Camera-tested.
 - G80 Full Sensor 2.3K clips play back in the camera at 24p, 25p and 30p. Camera-tested on firmware 1.6.

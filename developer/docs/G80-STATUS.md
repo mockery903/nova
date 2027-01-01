@@ -1841,7 +1841,6 @@ measuring tool for AF Near. Replaces the USB sampler, which hangs the link.
 |---|---|
 | Cinelike D / V in Photo Style (row hidden) | The G80 already has Cinelike D / V built in, and NOVA's rewrite would hit G80 firmware data. |
 | Lumix grain type | On the G80, grain never passes through the blend call that Lumix grain replaces, so the G80 offers Rough grain only. A new hook point might work (2–4 h, uncertain). |
-| Playing Hidden quality clips back in the camera | Tested: LPCM audio fails the camera's playback check, and ALL-I clips without audio pass the check but crash the decoder. The clips play on a computer. Not tried yet: patching the check for long-GOP Hidden clips only. Re-examined 1 Jan: the repo holds no record of those tests, and the reader refuses the clips earlier, at the `PANA` header (see "Hidden quality playback"; probe built, not camera-tested). |
 
 ## Upstream pull requests reviewed (2026-12-14)
 
@@ -1960,6 +1959,8 @@ view changes readout), 45 s clips from a cold boot, playback in the camera; FHD 
 Gate, 4K Photo and E-Stabilization must take it out; a preset with the FHD row.
 
 ### Hidden quality playback (desk study + probe `HQ_PB`, 1 Jan; NOT camera-tested)
+
+**SOLVED 1 Jan 2027 (default build):** the PANA header `91 xx` -> `48 00` after the muxer repair is enough; the tag stays as recorded (round 2, hqpb=1: stock 60p control P1090712 and Hidden 60p / 30p / 24p ALL-I P1090713-715 all play, smooth; round 1: 60p ALL-I P1090705/706 at ~190 Mbps and 30p ~95M P1090707 play, 707 slightly choppy with motion). Row removed from "Not possible".
 
 Goal: clips recorded in a Hidden quality play in the camera. The row under "Not possible" says "LPCM audio fails the
 camera's playback check, ALL-I clips without audio crash the decoder". That row came in with the first status file
