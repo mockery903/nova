@@ -729,6 +729,7 @@ int p_theme(int level)
     return theme2_apply(F[level]) < 0 ? -1 : level;
 }
 /* ---- shooting state for NOVA's info bar ---- */
+u32 p_ui_sig(void) { return (u32)st_ui_app() << 16 ^ (u32)st_ui_screen(); }   /* which screen is up (expo.c: unchanged for some seconds = settled) */
 int p_plain_shooting(void) { return st_ui_app() == 1 && st_ui_screen() == 0x1001; }      /* the menu-level byte keeps its last value: not usable (seen on camera) */
 int p_recording(void) { return st_recording(); }
 int p_battery_bars(void) { return st_battery_bars(); }

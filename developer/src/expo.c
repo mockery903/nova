@@ -205,128 +205,6 @@ static u32 be32(const u8 *b) { return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b
  * rate byte after `03 'Q' x x 1e 00 00 00 32`; *val = that byte. <0: not found. */
 static u32 pana_at;                           /* file offset of the PANA box (its size word) */
 static u8 pana_hdr, pana_tag[4];              /* box byte +8 ('H' consumer / 'J' key-0x94) and the 4-byte tag record */
-#ifndef NAT_PB
-#define NAT_PB 0                              /* 1: probe, XCF=-DNAT_PB=1 (with NATIVE_PROBE): see nat_pb_known below */
-#endif
-#if NAT_PB
-/* 31 Dec (owner's camera test): the camera's own playback freezes (battery pull) as soon as it shows a 2304x1728 clip
- * of the Native probe; the 3328x2496 / 3504x2336 open gate clips play. The player's size-dependent step was not found
- * in the firmware (docs/G80-STATUS.md, "Native playback, 31 Dec"), so this probe keeps such a clip away from the
- * player instead: the picture size the recorder wrote after the rate byte (big-endian width, height) is read, and a
- * clip whose size is not one of the camera's own 4K-class sizes does not get the playable mark (it stays `91 07` +
- * its 'FA' / 'FB' tag, like the open gate clips before the mark existed: computer only). A clip of such a size that
- * already carries NOVA's mark gets the open gate header back (`91 07`, tag `02 'FA' 00`; the rate byte stays).
- * NOT camera-tested: that the player refuses an unmarked 2304x1728 clip without decoding it is inferred. */
-static u16 pana_w, pana_h;                    /* picture size after the rate byte; 0 = not read */
-static int nat_pb_known(void)
-{
-    static const u16 k[5][2] = { { 3840, 2160 }, { 4096, 2160 }, { 3504, 2336 }, { 3328, 2496 }, { 2880, 2880 } };
-    for (u32 i = 0; i < 5; i++) if (pana_w == k[i][0] && pana_h == k[i][1]) return 1;
-    return !pana_w;                           /* size not read: as before */
-}
-/* 31 Dec later (owner's camera test): the player hides every clip copied from a PC, so the test must run on clips the
- * camera recorded itself. NOVA.CFG natpb, for a fresh clip (`91 07`) of a size the player does not know:
- *  0 marked as any open gate clip (the freeze, for reference), 1 not marked (above),
- *  2 marked, and the H.264 level 5.1 -> 4.2 in avcC and in the SPS it holds (one byte each: 2 frames to buffer),
- *  3 the same with level 5.0 (7 frames; 5.1 gives 11, the camera's own 4K sizes 5),
- *  4 marked, and the PANA size after the rate byte rewritten to 3328x2496 (the stream stays 2304x1728).
- *  5 marked, and every size the MP4 container carries rewritten to 3328x2496: PANA (as 4), the video track header
- *    (tkhd, 16.16 width / height) and the sample entry (stsd avc1 width / height). Only the SPS keeps 2304x1728.
- *  6 marked, tkhd and avc1 rewritten, PANA left at 2304x1728 (separates 5 from 4).
- *  7 marked, and the size code in the clip's Panasonic maker note (PANA box +0x457c: tag 0x009d, SHORT, count 1) rewritten
- *    5 -> 0x0c. The recorder writes the code of 0xd5add4 there: 0x0b 1920x1080, 0x0c every 4K-class size, 5 = 320x240 and
- *    any size it does not know. Every 2304x1728 clip of 31 Dec carries 5, every clip that plays 0x0c (file compare).
- *  8 marked, and the SPS rewritten with a bitstream restriction (picture buffer 5 frames, as the camera's own 4K
- *    sizes get from the level; nat_pb_sps). 24p only.
- * The level byte follows the profile's constraint byte 00 and 0x64 before it: no 00 00 pair arises, the SPS keeps its
- * length. The pictures carry no SPS of their own (P1090512: access unit delimiter, SEI, slices). */
-int natpb = 1;
-#ifndef NAT_PB_OLD
-#define NAT_PB_OLD 1                          /* 0: natpb 2 - 8 (answered on the camera, none helped) left out for room; they act as 0 */
-#endif
-#if NAT_PB_OLD
-static int nat_pb_level(u8 lv)                /* 1 written, 0 avcC not found as expected, <0 write error; the file is closed */
-{
-    u8 *b = (u8 *)nova_scratch; u32 at = 0;
-    if (p_fopen(c24_fix_path) != 0) return -2;
-    for (u32 off = 0; off < 0x2000u && !at; off += 496) {
-        if (rd_at(off, b, 512)) break;
-        for (u32 j = 0; j < 496; j++)
-            if (b[j] == 'a' && b[j + 1] == 'v' && b[j + 2] == 'c' && b[j + 3] == 'C' && b[j + 4] == 1 && b[j + 5] == 0x64 && b[j + 6] == 0
-                && (b[j + 7] == 0x33 || b[j + 7] == lv) && b[j + 12] == 0x67 && b[j + 13] == 0x64 && b[j + 14] == 0 && b[j + 15] == b[j + 7]) { at = off + j; break; }
-    }
-    p_fclose();
-    if (!at) return 0;
-    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
-    int r = g9r_io_seek(at + 7) == 0 && g9r_io_write(&lv, 1) == 1 && g9r_io_seek(at + 15) == 0 && g9r_io_write(&lv, 1) == 1 ? 1 : -6;
-    g9r_io_close();
-    return r;
-}
-static int nat_pb_sizes(void)                 /* tkhd + avc1 size 2304x1728 -> 3328x2496: 1 both written, 0 not found, <0 write error */
-{
-    static const u8 t[8] = { 0x0d, 0, 0, 0, 0x09, 0xc0, 0, 0 };
-    u8 *b = (u8 *)nova_scratch; u32 tk = 0, av = 0;
-    if (p_fopen(c24_fix_path) != 0) return -2;
-    for (u32 off = 0; off < 0x2000u && !(tk && av); off += 400) {
-        if (rd_at(off, b, 512)) break;
-        for (u32 j = 0; j < 400; j++) {
-            const u8 *q = b + j;
-            if (q[0] == 't' && q[1] == 'k' && q[2] == 'h' && q[3] == 'd' && q[0x50] == 9 && !q[0x51] && !q[0x52] && !q[0x53] && q[0x54] == 6 && q[0x55] == 0xc0) tk = off + j + 0x50;
-            if (q[0] == 'a' && q[1] == 'v' && q[2] == 'c' && q[3] == '1' && q[28] == 9 && !q[29] && q[30] == 6 && q[31] == 0xc0) av = off + j + 28;
-        }
-    }
-    p_fclose();
-    if (!tk || !av) return 0;
-    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
-    int r = g9r_io_seek(tk) == 0 && g9r_io_write(t, 8) == 8 && g9r_io_seek(av) == 0 && g9r_io_write(t, 1) == 1
-         && g9r_io_seek(av + 2) == 0 && g9r_io_write(t + 4, 2) == 2 ? 1 : -6;
-    g9r_io_close();
-    return r;
-}
-/* natpb 8: the SPS of the 2304x1728 24p clip (49 bytes in avcC, the only copy in the file) has no bitstream
- * restriction, so a decoder sizes its picture buffer from the level: 5.1 gives 184320 / (144 x 108) = 11 frames, where
- * every size the camera records itself gets 5 (3840x2160, 3328x2496, 3504x2336, 2880x2880) or 4 (1920x1080, 4.0).
- * The new SPS has the same length: both HRD records with coarser scales (same bit rate and buffer size to 0.01 %) and
- * a bitstream restriction with num_reorder_frames 2, max_dec_frame_buffering 5. Only the 25 bytes after the common
- * first 24 change; written only when all 49 bytes are the known 24p SPS. */
-static int nat_pb_sps(void)                   /* 1 written, 0 SPS not as expected, <0 error; the file is closed */
-{
-    static const u8 head[24] = { 0x67, 0x64, 0x00, 0x33, 0xac, 0xec, 0x02, 0x40, 0x0d, 0x9f, 0xf0, 0x16, 0xe0, 0x20, 0x20, 0x28, 0x00, 0x00, 0x1f, 0x40, 0x00, 0x05, 0xdc, 0x07 };
-    static const u8 old[25] = { 0x46, 0x00, 0x00, 0xc9, 0x6a, 0x80, 0x00, 0x5a, 0xa3, 0x50, 0xff, 0xf1, 0xa3, 0x00, 0x00, 0x64, 0xb5, 0x40, 0x00, 0x2d, 0x51, 0xa8, 0x7f, 0xf8, 0x50 };
-    static const u8 neu[25] = { 0x8a, 0x00, 0x0c, 0x96, 0x80, 0x05, 0xaa, 0x10, 0xff, 0xf1, 0xc5, 0x00, 0x06, 0x4b, 0x40, 0x02, 0xd5, 0x08, 0x7f, 0xf8, 0x76, 0x82, 0x21, 0x16, 0x68 };
-    u8 *b = (u8 *)nova_scratch; u32 at = 0;
-    if (p_fopen(c24_fix_path) != 0) return -2;
-    for (u32 off = 0; off < 0x2000u && !at; off += 496) {
-        if (rd_at(off, b, 576)) break;
-        for (u32 j = 0; j < 496 && !at; j++) {
-            if (b[j] != 'a' || b[j + 1] != 'v' || b[j + 2] != 'c' || b[j + 3] != 'C' || b[j + 10] != 0 || b[j + 11] != 49) continue;
-            u32 k; for (k = 0; k < 49 && b[j + 12 + k] == (k < 24 ? head[k] : old[k - 24]); k++) { }
-            if (k == 49) at = off + j;
-        }
-    }
-    p_fclose();
-    if (!at) return 0;
-    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
-    int r = g9r_io_seek(at + 36) == 0 && g9r_io_write(neu, 25) == 25 ? 1 : -6;
-    g9r_io_close();
-    return r;
-}
-static int nat_pb_code(void)                  /* maker note tag 0x9d: 5 -> 0x0c: 1 written, 0 not as expected, <0 error */
-{
-    static const u8 t[10] = { 0x9d, 0, 1, 0, 3, 0, 1, 0, 0, 0 }, c = 0x0c;
-    u8 b[12];
-    if (p_fopen(c24_fix_path) != 0) return -2;
-    int ok = rd_at(pana_at + 0x457c, b, 12) == 0 && b[10] == 5 && b[11] == 0;
-    for (u32 i = 0; ok && i < 10; i++) ok = b[i] == t[i];
-    p_fclose();
-    if (!ok) return 0;
-    if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
-    int r = g9r_io_seek(pana_at + 0x4586) == 0 && g9r_io_write(&c, 1) == 1 ? 1 : -6;
-    g9r_io_close();
-    return r;
-}
-#endif
-#endif
 static int find_rate_byte(u32 *val)
 {
     u8 h[8]; u32 pos = 0, end;
@@ -351,10 +229,6 @@ static int find_rate_byte(u32 *val)
                 for (k = 1; ok && k <= 3; k++) { u8 c = b[i + k]; ok = k <= L ? ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) : c == 0; }
                 if (ok && b[i + 4] == 0x1e && b[i + 5] == 0 && b[i + 6] == 0 && b[i + 7] == 0 && b[i + 8] == 0x32) {
                     *val = b[i + 9]; pana_at = pos; pana_hdr = b[0];
-#if NAT_PB
-                    pana_w = pana_h = 0;
-                    if (i + 14 <= n) { pana_w = (u16)(b[i + 10] << 8 | b[i + 11]); pana_h = (u16)(b[i + 12] << 8 | b[i + 13]); }
-#endif
                     for (k = 0; k < 4; k++) pana_tag[k] = b[i + k];
                     return (int)(pos + 8 + i + 9);
                 }
@@ -473,32 +347,6 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     /* 19 Dec 2026, owner test on the G80 (P1080405..411 edited on the PC, 0409/0412 unedited controls): open gate files
      * carry header `91 07` and tag `02 'FA'/'FB'/'EA' 00`; playable with header `48 00` + tag `03 'QSD'` (4:3 and 3:2),
      * rate byte unchanged except 24.00p (class 2 -> 1, 0x21 -> 0x11). Consumer 16:9 files are not touched here. */
-#if NAT_PB
-    if (natpb >= 2 && !nat_pb_known()) {                       /* marked, with one change first (fresh clips only) */
-        if (pana_hdr != 0x91) return pana_hdr == 0x48 ? 2 : 0;
-        int r = 1;
-#if NAT_PB_OLD
-        if (natpb == 8) r = nat_pb_sps(); else if (natpb == 7) r = nat_pb_code();
-        else if (natpb >= 5) r = nat_pb_sizes();
-        if (r > 0 && (natpb == 4 || natpb == 5)) { static const u8 sz[4] = { 0x0d, 0x00, 0x09, 0xc0 };
-            if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
-            r = g9r_io_seek((u32)at + 1) == 0 && g9r_io_write(sz, 4) == 4 ? 1 : -6; g9r_io_close(); }
-        else if (natpb < 4) r = nat_pb_level(natpb == 2 ? 0x2a : 0x32);
-#endif
-        if (r <= 0) return r;                                  /* not changed: stays unmarked */
-    } else
-    if (natpb == 1 && !nat_pb_known()) {                       /* a size the camera's player does not know: never marked */
-        if (pana_hdr == 0x48 && pana_tag[0] == 3 && pana_tag[1] == 'Q' && pana_tag[2] == 'S' && pana_tag[3] == 'D') {   /* marked by an earlier build */
-            static const u8 fa[4] = { 2, 'F', 'A', 0 }, h91[2] = { 0x91, 0x07 };
-            if (g9r_io_open_rw(c24_fix_path) != 0) return -5;
-            int r = g9r_io_seek(pana_at + 8) == 0 && g9r_io_write(h91, 2) == 2
-                 && g9r_io_seek((u32)at - 9) == 0 && g9r_io_write(fa, 4) == 4 ? 0 : -6;
-            g9r_io_close();
-            return r;
-        }
-        return 0;
-    }
-#endif
     if (pana_hdr == 0x91) {
         static const u8 qsd[4] = { 3, 'Q', 'S', 'D' }, h2[2] = { 0x48, 0x00 };
         u8 rb = (v >> 4) == 2 ? (u8)((v & 0x0f) | 0x10) : (u8)v;
@@ -530,13 +378,23 @@ static int fix_one(void)                      /* c24_fix_path set: 1 fixed, 2 al
     g9r_io_close();
     return r;
 }
-static int c24_fix_file(void)
+#ifdef NOVA_G80
+#define FIX_WIDE 4                            /* 1 Jan 2027: the first try of a burst also looks 4 clips further back (see c24_fix_poll) */
+#else
+#define FIX_WIDE 0
+#endif
+static int c24_fix_file(int wide)
 {
     char suf[6]; u32 id = g9r_last_shot_id(), i; int res = 0, opened = 0;   /* b20: -2 when no candidate file could be opened */
     /* the last-shot counter may lag/lead the movie number; a new folder starts at file 1 (184_PANA after 183's 9993) */
     static const signed char try_d[] = { -1, 0, 1, -2, 2 };   /* owner: the counter holds the NEXT number after a movie */
     for (i = 0; i < 5; i++) { u8 c = p_peek8(g9r_suffix_addr() + i); if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) return -1; suf[i] = (char)c; }
     suf[5] = 0; NOVA_DBG(c24_fix_dbg[0] = (int)id;)
+    for (int d = 3; wide && d < 3 + FIX_WIDE; d++) {           /* older clips first: one open and a few small reads each */
+        int file = (int)(id & 0xffff) - d;
+        if (file < 1 || g9_rating_dcf_path(c24_fix_path, sizeof c24_fix_path, (int)(id >> 16), suf, file, "MP4") < 0) continue;
+        if (fix_one() == 1) { res = 1; c24_fix_fhd = 0; for (u32 j = 0; j < sizeof c24_fixed; j++) c24_fixed[j] = c24_fix_path[j]; }
+    }
     for (u32 k = 0; k < sizeof try_d + 2; k++) {
         int folder = (int)(id >> 16), file;
         if (k < sizeof try_d) file = (int)(id & 0xffff) + try_d[k]; else { folder++; file = (int)(k - sizeof try_d) + 1; }
@@ -562,6 +420,21 @@ int p_plain_shooting(void);
 #define FIX_TRIES      6
 #define FIX_OPEN_FAILS 3
 #define FIX_BAD_BURSTS 3
+/* 1 Jan 2027 (G80, owner: clips stayed unmarked when he changed a setting or entered playback right after stopping, and
+ * showed "cannot be played"). Three causes, three changes, G80 only:
+ *  - a burst that found nothing to mark (a clip that is not an open gate clip, or the check at start with the last clip
+ *    marked already) counted as a failed burst, and after FIX_BAD_BURSTS of them the fixer switched itself off until
+ *    the next start. Only a burst that could open no file or got a write refused counts now;
+ *  - a recording started before the 2 s on the shooting screen were over dropped the clip before it: the next burst
+ *    looked at the two newest clips only. Its first try now looks FIX_WIDE clips further back;
+ *  - nothing ran outside the plain shooting screen, so a clip looked at in playback straight away was still unmarked.
+ *    The mark is now also written in a camera menu or in playback, under stricter rules than b20's: the recording
+ *    stopped FIX_OTHER_STOP_MS ago or more and the same screen has been up for FIX_OTHER_MS (no mode change under
+ *    way), never on the power-off screen, no toast. Writes in playback are proven for other files (log files of the
+ *    Native playback rounds, 5 s after entry); a clip the player has listed already may need playback to be entered
+ *    again before it plays. NOT camera-tested. */
+#define FIX_OTHER_MS      4000u
+#define FIX_OTHER_STOP_MS 5000u
 int c24_fix_off;
 int c24_fix_poll(void)
 {
@@ -576,6 +449,10 @@ int c24_fix_poll(void)
     if (on) active_until = now + 120000u;
     if (c24_fix_off) return 0;
     if (p_recording()) { int q = p_peek8(FHD_REC_SEL); if (!fix_wasrec) fhd_rec_id = 0; if (fhd_is_hidden(q)) fhd_rec_id = q; fix_wasrec = 1; pending = 0; return 0; }
+#ifdef NOVA_G80
+    static u32 stop_t, sig, sig_t; static int quiet;
+    if (fix_wasrec) stop_t = now;
+#endif
     if (fix_wasrec) { fix_wasrec = 0; if (on || fhd_rec_id || (int)(active_until - now) > 0) { pending = 1; settle_from = 0; tries = 0; open_fails = 0; fixed_once = 0; } }
 #ifdef NOVA_G80
 #define FIX_BOOT_CHECK 1                                       /* 19 Dec: an open gate clip left unmarked by a quick power-off is marked at the next start */
@@ -585,20 +462,42 @@ int c24_fix_poll(void)
     { static int boot_check; if (!boot_check && FIX_BOOT_CHECK) { boot_check = 1; pending = 1; settle_from = 0; tries = 0; open_fails = 0; fixed_once = 0; } }   /* once per start:
                                                                   the last clip, if the camera went off before its repair ran (only the muxer defect is changed) */
     if (!pending) return 0;
+#ifdef NOVA_G80
+    if (!p_plain_shooting()) {                                 /* camera menu / playback: only on a screen that has settled */
+        extern u32 p_ui_sig(void); extern int p_playback(void), p_off_screen(void);
+        u32 s = p_ui_sig() ^ (p_playback() ? 0x80000000u : 0);
+        if (s != sig || !sig_t) { sig = s; sig_t = now ? now : 1; }
+        if (settle_from && !quiet) settle_from = 0;            /* left the shooting screen: its settle time starts again */
+        if (p_off_screen() || now - sig_t < FIX_OTHER_MS || now - stop_t < FIX_OTHER_STOP_MS) return 0;
+        if (!settle_from) { settle_from = now ? now : 1; next_try = now; }
+        quiet = 1;
+    } else { sig_t = 0; if (quiet) { quiet = 0; settle_from = 0; } }
+#else
     if (!p_plain_shooting()) { settle_from = 0; return 0; }   /* playback / warning screen / mode change: wait (owner, 12 Dec 2026: a clip
                                                                   checked in playback first was never repaired after the old 30 s limit) */
+#endif
     if (!settle_from) { settle_from = now ? now : 1; next_try = now + FIX_SETTLE_MS; return 0; }
     if ((int)(next_try - now) > 0) return 0;
-    int r = c24_fix_file(); NOVA_DBG(c24_fix_dbg[6] = r; c24_fix_dbg[7]++;) tries++;
+    int r = c24_fix_file(!tries); NOVA_DBG(c24_fix_dbg[6] = r; c24_fix_dbg[7]++;) tries++;
     next_try = now + (r == 1 ? 1000u : 500u);
     open_fails = r == -2 ? open_fails + 1 : 0;
     int end = 0;
+#ifdef NOVA_G80
+    if (r == 1) { fixed_once = 1; return !quiet; }             /* toast now (shooting screen only), re-check in 1 s */
+#else
     if (r == 1) { fixed_once = 1; return 1; }                  /* toast now, re-check in 1 s */
+#endif
     if (r == 2 && fixed_once) end = 1;                         /* still fixed after the close: done */
     else if (r == -5 || r == -6) end = 2;                      /* write refused */
     else if (open_fails >= FIX_OPEN_FAILS || tries >= FIX_TRIES) end = 3;
+#ifdef NOVA_G80
+    if (end) { pending = 0;                                    /* nothing to mark is not a failure (1 Jan 2027) */
+        if (end == 2 || open_fails >= FIX_OPEN_FAILS) { if (!fixed_once && ++bad_bursts >= FIX_BAD_BURSTS) c24_fix_off = 1; } else bad_bursts = 0; }
+    return end == 2 && !quiet ? r : 0;
+#else
     if (end) { pending = 0; if (end != 1 && !fixed_once && ++bad_bursts >= FIX_BAD_BURSTS) c24_fix_off = 1; if (end == 1) bad_bursts = 0; }
     return end == 2 ? r : 0;
+#endif
 }
 /* [video-fix 3] the full-width sensor set alone (no aspect check, no quality change, c24_state untouched) for the
  * 24p open gate (opengate.c). on: 1 apply (exact24: 24.000 NEWREC), 0 restore. <0: refused, nothing written. */
