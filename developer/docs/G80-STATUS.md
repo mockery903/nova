@@ -2440,6 +2440,81 @@ The default build is byte-identical to the build without these changes (checked 
   - Owner set-up as in round 1: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye Detection,
     focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger = On, close
     the menu, then record the six clips as the big words say.
+- 7 Jan, Face trigger (test) v5, AF_LOG build only (aflog.c; design, NOT camera-tested; default build byte-identical,
+  payload end 0x90fbb4; aflog.h and feat.c unchanged).
+  - Round 4 (v4 + 5550cf3) [log, owner's clips]: farther: all 10 jumps accepted (flags 6). Every first farther jump went
+    out in M+0 = 1 with S+0x6cd = 3, moved the lens about 110 units in 40 ms and then stalled; the wobble held it for
+    1.3-1.6 s. The correction jump (about 1.5 s later, once d settled) moved steadily at 400-600 u/s and landed within
+    30-70 units. Farther total 2.4-3.0 s (Off: 5.0-5.7 s): reliable, but the first jump is wasted. Nearer: the directed
+    force (W+0x22 while W+0x71 == 1) went the wrong way in 2 of 4 clips (2.2 s each); cmp was 2 (near) at the trigger
+    but 1 (far) at the search start. Nearer correction jumps in M+0 = 4 moved fully and fast. No false triggers in the
+    still window; d_ref timing kept.
+  - Stall cause [disassembly, reads only]: the lens hook 0x275416 is the tail of 0x274cf6, just before 0x27444a, the lens
+    command dispatcher. 0x27444a switches on S+0x6cd: 0 sends nothing (holds), 1 cmd 0x1f to S+0x6d8, 2 cmd 0x20 (speed
+    S+6) to S+0x6d8 or to the end 0x7fff / 0x8000 by S+0, 3 cmd 0x22 = the wobble (period W+0xc -> G+0x3f2, step W+0xe ->
+    G+0x3f4, then W+0xe = 0), 4..7 cmds 0x21 / 0x23 / 0x25. In case 3 the send is skipped only if 0x16cf04() == 1 (G+0x93c
+    == 0 and a lens id G+0x4ec in 0x1008 / 0x1015 / 0x1022 / 0x1025) and W+0xe == 0; otherwise a cmd 0x22 goes out every
+    pass. So in M+0 = 1 (S+0x6cd = 3) NOVA's cmd 0x1f and the wobble's cmd 0x22 are both queued in the same pass, 0x1f
+    first. 0x27273e: lens not busy (0x2726d0) -> immediate list 0x202bdac + 0x64 (10 slots), busy -> a table with one
+    slot per command id at 0x1d9bc48, drained by 0x272b16 in the order 0x1f, 0x20, 0x21, 0x22, 0x23, 0x25 (so a busy
+    queue does not reorder them). The packet builders 0x27296a (0x1f: target G+0x3f0, direction G+0x3f6) and 0x273fb0
+    (0x22: G+0x3f2 / G+0x3f4) write the same lens packet (code G+0x562, words at +6 / +8), one command at a time.
+    [inferred] the lens runs the latest command, so the relative cmd 0x22 right after NOVA's 0x1f ends the absolute move
+    after about one frame (110 units in 40 ms at 25p fits). In holds (S+0x6cd = 0) nothing follows, which fits the full,
+    fast M+0 = 4 jumps. Whether the round 4 correction jumps went out in M+0 = 1 or 4 is not known from the summary; if
+    in M+0 = 1, this explanation is incomplete.
+    W+0x22 / W+0x26 are the monitor's counters: zeroing them (v4, kept) does not stop cmd 0x22. Zeroing W+0xe stops it
+    only for the lenses where 0x16cf04() == 1, so v5 does not write W+0xe.
+    Better way (not built): while a jump moves, keep 0x27444a from sending the wobble's cmd 0x22, for example a hook
+    that skips case 3 while NOVA's move runs, or hand the move to the firmware's own case 1 (S+0x6d8 = target, S+0x6cd
+    = 1), which is how the search's start move goes out (0x166a16..0x166a28). Both change engine state and need their
+    own study; cmd 0x20 with a speed (Rack focus style) would be overridden the same way.
+  - Farther first jump re-send: after the first send, on each later sample (28 ms) while the move is short (|lens -
+    target| > 30 and the lens came less than 20 units nearer to the target since the last sample) NOVA sends cmd 0x1f to
+    the same target again. It stops within 30 units, 800 ms after the first send, or when a camera search starts (M+0 =
+    3). Gate as the first jump (rk_ok_afc, recording, mode word 0x2004, M+0 1 / 4); a closed gate or a refused send waits
+    for the next sample. W+0x26 = W+0x22 = 0 every lens frame during the move and 300 ms after, as in v4. Each sample
+    with a send gives a J line, kind 3. The correction jump is unchanged (85 %, once d settles, |p1s - lens| > 150): if
+    the re-sent first jump landed within 150 it is not sent (E kind 6 path 0).
+  - Nearer (and farther fallback): the directed force W+0x22 = W+0x14 + 2 is written only on samples where NOVA's
+    comparison ft_cmp agrees with the trigger (nearer: cmp 2, farther: cmp 1), and a forced W+0x22 is set back to 0 as
+    soon as it stops agreeing, and at a try end (ev 4 / 11). If cmp never said near in the first 300 ms of M+0 = 1 time
+    of a nearer try, W+0x26 = W+0x16 + 1 as in v3 / v4 (ev 12). Try end rules unchanged.
+  - Search direction flip (owner's idea: turn the camera's search around when it goes against NOVA's trigger)
+    [disassembly, reads only]. NOT built, because writing S+0 after the search has started is inconsistent:
+    - In the pass that enters M+0 = 3, 0x166772 calls 0x27d93c(4) (0x16690c) and then 0x27da1e(4) (0x166a06).
+      0x27d93c case 4 (0x27d9dc): if S+0x210 == 0 and S+2 is 1 / -1, S+0 = S+2 and S+2 = 0; S+2 == 0: S+0 from 0x28760a
+      vs S+0x6c0; S+0x210 != 0: S+0 = -S+1. Then S+1 = S+0. Other cases: 6 S+0 = S+1, 9 S+0 = -1, 5 S+0 = S+0x6d6.
+    - 0x27da1e(4) derives the search from S+0 in the same pass: the start point S+0x24 (case 4, 0x27dc02: the lens
+      minus S+0 x step, several lens-dependent arms), clamped to S+0x0c..S+0x0e, and the end S+0x26 = S+0x0e with S+0x28
+      = 0x7fff when S+0 == 1, else S+0x26 = S+0x0c with S+0x28 = 0x8000 (0x27dd1c..0x27dd34). Then 0x166a16: S+0x6d8 =
+      S+0x24 and S+0x6cd = 1, so 0x27444a sends cmd 0x1f to that start point in the same pass, after NOVA's hook.
+    - The dispatcher 0x27444a reads S+0 on every pass (direction bits G+0x3f6 / G+0x3f7, cmd 0x20 end 0x7fff / 0x8000),
+      but S+0x24 / S+0x26 / S+0x28 / S+0x6d8 are not recomputed from S+0 during the scan (the later writes of S+0 at
+      0x27effe / 0x27f040 / 0x27f078 / 0x2822be are the search's own end and peak steps). Flipping S+0 and S+1 from the
+      lens hook would send the scan one way with its start point and end limit set for the other, and ft_frame's samples
+      are 28 ms apart, so the first start move can already be out. Writing S+0x24 / 0x26 / 0x28 / 0x6d8 as well would
+      copy untraced lens-dependent arms.
+    - Cleaner point: redirect the one call "bl 0x27d93c" at 0x16690c to a small wrapper that, while a face trigger try
+      is active and S+0x210 == 0, writes S+2 = 1 (nearer) or 0xff (farther) and then continues into 0x27d93c. The
+      firmware then sets S+0, S+1 and every derived field itself, and result 7 (full search) also gets NOVA's direction.
+      It runs in the same task, earlier in the pass than the lens hook, so NOVA's try state is still set. Size about
+      0x60-0x80 bytes (4-byte code patch with original-byte check and warm-restart restore like RK_SITE, a Thumb wrapper
+      of about 20 bytes, the install / remove logic). There are two more 0x27d93c(4) call sites (0x166bfc, 0x166eb4);
+      which of the three the video search takes is not traced. It does not fit the test build now (0xc0 bytes free).
+      The E line kind 3 / 4 at each search start already logs S+1 / S+0, so a wrong start direction shows without a new
+      record.
+  - Log AFLOG 17, header "AFLOG 17 facetrig5 clip n/6 ...". F and E lines unchanged. J line (record 0xfc, 9 bytes,
+    layout unchanged) `J kind aim target lens flags d`: new kind 3 = the first jump sent again; aim = the accepted
+    re-sends so far (0 when this one was refused, flag 8), d = 0. Legend line "# F ...; J kind aim|n target ...".
+  - Sizes (agent worktree tree, size check only): default payload end 0x90fbb4 (NOVA.BIN and GX80LDR_nova.BIN
+    byte-identical to v4); AF_LOG release 0x917740 (limit 0x918000); test flavour 0x918f40 (limit 0x919000, was
+    0x918d40); .data unchanged (0x1fec).
+  - Owner test, unchanged from round 4: camera on a tripod, screen facing the owner, about 60 cm; AF mode Face/Eye
+    Detection, focus lever AFC, AF Sensitivity 0, FHD 25p, Continuous AF on. NOVA menu > Focus > Guided face trigger =
+    On, close the menu, then record the six clips as the big words say (1 Off, 2 On, 3 On + jump, 4 Off, 5 On, 6 On +
+    jump). Watch for: farther first jumps that reach the target (J kind 3 lines, few re-sends), nearer tries that search
+    near (E kind 3 path 1 with scur 1), no new false triggers.
 
 ## Known issues (open)
 
