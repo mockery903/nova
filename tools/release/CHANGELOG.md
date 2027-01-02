@@ -17,9 +17,9 @@ loader API level it requires.
   replaces the 3328x2496 file, which was the same picture enlarged 1.45x. Camera-tested.
 - G80 Full Sensor 2.3K clips play back in the camera at 24p, 25p and 30p. Camera-tested on firmware 1.6.
 - G80 open gate Image Area 1:1 for 4:3 (3328x2496) and 3:2 (3504x2336): the sensor area is the file size and is not
-  scaled. Camera-tested for 4:3 at 24p, 25p and 30p and for 3:2 at 24p.
+  scaled. Camera-tested for 4:3 and 3:2 at 24p, 25p and 30p.
 - G80 Open Gate 16:9 full width with Image Area Full Sensor 2.3K: the whole sensor width, every 2nd pixel, as a
-  2296x1292 file that is not scaled, at 24p, 25p and 30p. Not camera-tested yet.
+  2296x1292 file that is not scaled, at 24p, 25p and 30p. Clips play in the camera. Camera-tested.
 - G80 Video row *FHD* with Standard and Oversampled. Oversampled records FHD 24p and 25p MP4 from the whole sensor
   width read at full resolution and scaled down to 1920x1080, for finer detail and less moire. FHD 30p, 50p and 60p
   stay Standard. Presets have an FHD row for it (mockery903/nova-compat#13). Camera-tested at 25p. 24p is not camera-tested
@@ -46,7 +46,7 @@ loader API level it requires.
   Near while it acts. NOVA changes the camera's AF code only while AF Near acts. Camera-tested in a test build on 1 Jan
   (AFS, 49-Area, 25 mm f/1.7). The default build is not camera-tested yet.
 - G80 open gate 3:2 at 24p and 25p (Crop). 3:2 was 30p only. The Image Area row shows the crop factor for the Rec Quality
-  set (mockery903/nova-compat#13). Not camera-tested yet.
+  set (mockery903/nova-compat#13). Camera-tested.
 
 ### Fixed
 
@@ -63,7 +63,7 @@ loader API level it requires.
   (mockery903/nova-compat#14). Not camera-tested yet.
 - G80 with an HDMI monitor and HDMI Info Display on: NOVA's tags, readout, messages and recording frame are drawn
   into the camera's HDMI screen next to the camera's own icons (mockery903/nova-compat#12). With HDMI Info Display off the
-  HDMI picture stays clean. Not camera-tested yet.
+  HDMI picture stays clean. Camera-tested with an HDMI capture device.
 - G80 presets: a preset with an AVCHD Rec Quality is no longer refused while the camera is on MP4 (or the other way
   round). The camera's quality setter switches the Rec Format with it (mockery903/nova-compat#14). Not camera-tested yet.
 
