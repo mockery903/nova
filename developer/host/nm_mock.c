@@ -75,6 +75,7 @@ int nm_set(int i, u16 v)
     cur[i] = v; printf("nm_set item %d = 0x%x\n", i, v);
     return ticket++;
 }
+int nm_set_xfmt(int i, u16 v) { return nm_set(i, v); }   /* presets.c (#14): the PC mock has no Rec Format */
 int nm_open_native(int i)
 {
     if (i < 0 || i >= NM_ITEM_COUNT) return NM_E_RANGE;
