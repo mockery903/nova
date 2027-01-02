@@ -2473,7 +2473,7 @@ int fl_rel;                                                        /* NOVA.CFG f
  * Never: the anchor is set once (first search end of the recording or after a half-press / touch AF) and the search is
  * never given back. A half-press (raw key bit 0x01) clears the anchor and the limiter stands aside while it is held. The AF
  * request words G+0x628 / 0x62c are NOT used: owner test 2 Jan (Never) showed the anchor moving to the wall without a half-press. */
-static int fl_anc = -1; static u8 fl_srch; static volatile u8 fl_half;   /* fl_half: shutter half-pressed (NOVA's task, rack_tick) */
+static int fl_anc = -1; static u8 fl_srch, fl_out; static u32 fl_ot; static volatile u8 fl_half;   /* fl_half: shutter half-pressed (NOVA's task, rack_tick) */
 static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-'; static volatile u32 fl_cnt;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
@@ -2481,10 +2481,25 @@ static void fl_frame(void)
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
     fl_cnt++;                                                      /* TEMP diagnostic: lens-task calls */
     fl_dbg = !p_recording() ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
-    if (!p_recording() || fl_half) fl_anc = -1;   /* new recording, or the user refocuses */
+    if (!p_recording() || fl_half) { fl_anc = -1; fl_srch = fl_half; }   /* new recording, or the user refocuses (the lens where the half-press ends is the anchor) */
     else if (m == 3) fl_srch = 1;
     else if (m != 0 && fl_srch) { fl_srch = 0; if (!fl_rel || fl_anc < 0) fl_anc = R16(RK_POS); }   /* search over (restarts M+0 = 0 belong to it): focus settled, the anchor */
-    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || fl_half || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
+    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || fl_half || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000) { fl_act = 0; fl_out = 0; return; }
+    if (m != 0 && m != 3 && m != 4) {                              /* 2 Jan 2027 (owner: focus still left the window): between searches the */
+        fl_act = 0;                                                /* monitor wobble (M+0 = 1) follows freely; outside the anchor window the */
+        if (fl_anc >= 0) {                                         /* lens is sent back to the edge each frame (plain move, as the face AF jumps) */
+            int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, pos = R16(RK_POS);
+            if (st < hi - lo && h < st) h = st;
+            int a = fl_anc - h < lo ? lo : fl_anc - h, b = fl_anc + h > hi ? hi : fl_anc + h;
+            if (pos < a - 8 || pos > b + 8) {
+                if (!fl_out) { fl_out = 1; fl_ot = p_ticks(); }
+                if (!fl_rel && p_ticks() - fl_ot >= 2000u) { fl_anc = -1; fl_out = 0; }   /* After 2 s: let it follow, the next search end is the anchor */
+                else { R8(RK_S + 0x6cd) = 1; R16(RK_S + 0x6d8) = (u16)(pos < a ? a : b); fl_hit = p_ticks() | 1; fl_dbs = 'D'; }
+            } else fl_out = 0;
+        }
+        return;
+    }
+    fl_out = 0;
     if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
         int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = fl_anc >= 0 ? fl_anc : (i16)R16(RK_G + 0x192);
         if (st < hi - lo && h < st) h = st;

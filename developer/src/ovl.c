@@ -829,7 +829,8 @@ void ovl_tick(u32 now)
           if (!same || rows != col_rows || cw != col_w) { u32 irq;
               for (int i = 0; i < 160; i++) { col_txt[i] = c[i]; if (!c[i]) break; } col_hol = hol;
               if (rows != col_rows || cw != col_w) { hud_lock(&irq); e_col->h = rows ? rows * 24 : 24; if (cw) e_col->w = cw; e_col->placed = 0; e_col->seq++; hud_unlock(irq); }
-              col_rows = rows; col_w = cw; if (rows) hud_invalidate(e_col); if (col_once) hud_show(e_col, rows != 0); if (rows) hud_layout(); col_t = now; }
+              if (rows != col_rows || cw != col_w) col_t = now;   /* 2 Jan 2027: the first show waits for a quiet SIZE (the AF row's marker changes the text all the time) */
+              col_rows = rows; col_w = cw; if (rows) hud_invalidate(e_col); if (col_once) hud_show(e_col, rows != 0); if (rows) hud_layout(); }
           else if (col_short) { static u32 cg; u32 g = natfont_gen(); if (g != cg) { cg = g; col_short = 0; hud_invalidate(e_col);   /* letters arrived: draw again */
 #if AF_LOG
               { void afl_note(int k, const u8 *d); u8 d[12] = { 0xff, 0, (u8)rows, (u8)(cw >> 2), 1, (u8)g }; afl_note(1, d); }
