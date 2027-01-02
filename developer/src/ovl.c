@@ -679,7 +679,7 @@ void ovl_tick(u32 now)
     int feat_boot_chip_pending(void);
     int want_any = k || feat_boot_chip_pending() || cfg.guides || cfg.rec_frame2 || cfg.safe;
 #ifdef NOVA_G80
-    want_any |= (cfg.hud && cfg.sscan) || cfg.open_gate || (look_tag_style == 1 && cfg.hud);
+    { extern int afr_on, fl_mode; want_any |= (cfg.hud && cfg.sscan) || cfg.open_gate || (look_tag_style == 1 && cfg.hud) || afr_on || fl_mode; }   /* 2 Jan 2027 (owner): the AF row showed only after another tag had installed the HUD */
 #endif
     if (!ready || !hud_installed()) { if (!want_any || !ovl_init()) return; }
     /* chip */

@@ -2471,8 +2471,9 @@ int fl_rel;                                                        /* NOVA.CFG f
 /* 2 Jan 2027 (owner: Limiter release row): the window is centred on the ANCHOR, where focus last settled (the lens at the end
  * of a search, M+0 leaves 3 for 1 / 4 / 6), not on the start of every search, so a chain of searches cannot walk out of it.
  * Never: the anchor is set once (first search end of the recording or after a half-press / touch AF) and the search is
- * never given back. An AF request (G+0x628 / 0x62c: half-press or touch AF) clears the anchor and the limiter stands aside. */
-static int fl_anc = -1; static u8 fl_srch;
+ * never given back. A half-press (raw key bit 0x01) clears the anchor and the limiter stands aside while it is held. The AF
+ * request words G+0x628 / 0x62c are NOT used: owner test 2 Jan (Never) showed the anchor moving to the wall without a half-press. */
+static int fl_anc = -1; static u8 fl_srch; static volatile u8 fl_half;   /* fl_half: shutter half-pressed (NOVA's task, rack_tick) */
 static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-'; static volatile u32 fl_cnt;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
@@ -2480,10 +2481,10 @@ static void fl_frame(void)
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
     fl_cnt++;                                                      /* TEMP diagnostic: lens-task calls */
     fl_dbg = !p_recording() ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
-    if (!p_recording() || (R32(RK_G + 0x628) | R32(RK_G + 0x62c))) fl_anc = -1;   /* new recording, or the user refocuses */
+    if (!p_recording() || fl_half) fl_anc = -1;   /* new recording, or the user refocuses */
     else if (m == 3) fl_srch = 1;
     else if (m != 0 && fl_srch) { fl_srch = 0; if (!fl_rel || fl_anc < 0) fl_anc = R16(RK_POS); }   /* search over (restarts M+0 = 0 belong to it): focus settled, the anchor */
-    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || (R32(RK_G + 0x628) | R32(RK_G + 0x62c)) || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
+    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || fl_half || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
     if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
         int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = fl_anc >= 0 ? fl_anc : (i16)R16(RK_G + 0x192);
         if (st < hi - lo && h < st) h = st;
@@ -2624,6 +2625,7 @@ void rack_tick(void)                                               /* NOVA's tas
 {
     if (rk_hooked) rk_guide();
     rk_tap_tick();
+    fl_half = (u8)(nova_raw_keys() & 0x01);
     if (rk_hooked && R16(RK_SITE) == 0xf7ff && R16(RK_SITE + 2) == 0xb818) rk_hooked = 0;   /* 2 Jan 2027: the site was restored behind our back: install again */
     if (fl_mode && !rk_hooked) { static u8 bad; if (rack_hook(1)) fl_inst = 1; else if (!bad) { bad = 1; feat_note(tr("Focus limiter: lens code differs"), 2000); } }   /* Focus limiter: the lens hook while it is on */
     else if (!fl_mode && fl_inst) { fl_inst = 0; rack_hook(0); }
