@@ -2840,7 +2840,7 @@ more than about 60 bytes). Marker bytes in the row text: \x03 white, \x04 amber 
 read-only rows `ask_copy`, `ask_upd` (pages.c), `vl_confirm`, `lut_op_item` (menu.c), 4 x 52 bytes. The s9menu glyph
 buffer `gbuf` (3072 bytes, written before each read) moved from .bss to `.g80hi` on the G80. GX80 build byte-identical.
 
-## Peaking in AF (2 Jan 2027, default build, NOT camera-tested)
+## Peaking in AF (2 Jan 2027, default build, camera-tested 2 Jan: peaking shows in AF)
 
 Row *Peaking in AF* in the Focus page after *Focus limiter*: Off / On (default Off). NOVA.CFG key `peak_af`. Code:
 `src/feat.c` `pk_tick` (NOVA's task, every ovl tick).
