@@ -2354,7 +2354,6 @@ void af_vs_apply(void)
  * earlier build left at the site (warm restart). */
 #define RK_SITE ((0x27541u << 4) | 6)
 static const u8 RK_ORIG[4] = {0xff, 0xf7, 0x18, 0xb8};            /* b.w 0x27444a */
-void rack_unstale(void) { if (p_stale_own(RK_SITE)) p_code_patch(RK_SITE, RK_ORIG, 4); }
 #define RK_S    (0x1df584u << 4)                                   /* AF engine struct */
 #define RK_G    ((0x20babbu << 4) | 0xc)                           /* lens glue */
 #define RK_MODE (0x1d8fbbu << 4)                                   /* focus mode byte: 3 MF */
@@ -2368,6 +2367,7 @@ static const u32 rk_send = (0x2743eu << 4) | 7;                    /* 0x2743e6(r
 int rack_time = 2, rack_ease;                                      /* NOVA.CFG rack_time 0..4 = 0.5 / 1 / 2 / 3 / 5 s; rack_ease 0 Smooth, 1 Linear */
 static const u16 RK_MS[5] = {500, 1000, 2000, 3000, 5000};
 static int rk_hooked, fl_inst;                                     /* fl_inst: the Focus limiter installed the hook (Rack focus did not ask for it) */
+void rack_unstale(void) { if (!rk_hooked && p_stale_own(RK_SITE)) p_code_patch(RK_SITE, RK_ORIG, 4); }   /* 2 Jan 2027: never this session's own live hook (boot_pump can run rack_tick before feat_boot_apply) */
 static int rk_ok(void) { return R8(RK_MODE) == 3 && !R8(RK_S + 0x6cd) && R8(RK_G + 0x4e3) == 1 && !(R32(RK_G + 0x628) | R32(RK_G + 0x62c)); }
 static int rk_clamp(int t) { int lo = (i16)R16(RK_S + 0x4c), hi = (i16)R16(RK_S + 0x4e); if (hi <= lo) { lo = 0; hi = 2035; } return t < lo ? lo : t > hi ? hi : t; }   /* limits read 0 / 0 in MF (23 Dec) */
 static u32 rk_sent;
@@ -2467,11 +2467,12 @@ void afl_frame(void);                                              /* aflog.c */
  * hold (M+0 = 4). Off, MF, no lens limits or not recording (p_recording; the mode word 0x1dfd190 is 0x2004 only in some AF area modes, owner test 2 Jan: another AF area mode gave "r"): nothing is written. Lens task only.
  * NOT camera-tested. */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
-static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-';   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
+static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-'; static volatile u32 fl_cnt;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
     static const u8 K[3] = {12, 18, 26};
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
+    fl_cnt++;                                                      /* TEMP diagnostic: lens-task calls */
     fl_dbg = !p_recording() ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
     if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
     if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
@@ -2614,6 +2615,7 @@ void rack_tick(void)                                               /* NOVA's tas
 {
     if (rk_hooked) rk_guide();
     rk_tap_tick();
+    if (rk_hooked && R16(RK_SITE) == 0xf7ff && R16(RK_SITE + 2) == 0xb818) rk_hooked = 0;   /* 2 Jan 2027: the site was restored behind our back: install again */
     if (fl_mode && !rk_hooked) { static u8 bad; if (rack_hook(1)) fl_inst = 1; else if (!bad) { bad = 1; feat_note(tr("Focus limiter: lens code differs"), 2000); } }   /* Focus limiter: the lens hook while it is on */
     else if (!fl_mode && fl_inst) { fl_inst = 0; rack_hook(0); }
     int e = rk_kev;
@@ -2712,6 +2714,7 @@ static void afp_bl(u32 site)                                       /* Thumb-2 bl
 }
 void afp_unstale(void)                                             /* start (feat_boot_apply): a branch an earlier session left */
 {
+    if (afp_hooked) return;                                        /* this session's own live hook */
     if (p_stale_own(AFP_SITE_A)) p_code_patch(AFP_SITE_A, AFP_ORIG_A, 4);
     if (p_stale_own(AFP_SITE_B)) p_code_patch(AFP_SITE_B, AFP_ORIG_B, 4);
 }
@@ -2747,7 +2750,7 @@ int fl_tag(char *p)                                                /* AF row: ap
     u32 h = fl_hit; int hot = h && p_ticks() - h < 600u;
     while (*p && *p != 3 && *p != 4) p++;                          /* once per row, also if the buffer already holds it */
     if (p[0] != 3 && p[0] != 4) *p++ = ' ';
-    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1])); { char *q = p; while (*q) q++; q[0] = ' '; q[1] = fl_dbg; q[2] = fl_dbs; q[3] = 0; }   /* TEMP diagnostic */   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
+    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1])); { char *q = p; while (*q) q++; q[0] = ' '; q[1] = fl_dbg; q[2] = fl_dbs; q[3] = (char)('0' + (fl_cnt >> 3) % 10); q[4] = p_recording() ? 'R' : 'n'; q[5] = rk_hooked ? 'H' : 'x'; q[6] = 0; }   /* TEMP diagnostic */   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
     return 1;
 }
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ? tr("Near") : tr("Far")); return 1; }   /* AF row of the tag column */
