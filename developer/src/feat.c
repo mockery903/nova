@@ -2465,7 +2465,7 @@ void afl_frame(void);                                              /* aflog.c */
  * status (0x202bc64 bits, 0x28765e / 0x287652 / 0x287682; not traced further). Window: G+0x192 when M+0 becomes 3 from
  * 1 / 4 / 6, half width = range x 12 / 18 / 26 / 64, at least 4 steps (S+4), kept through restarts (M+0 = 0) and the
  * hold (M+0 = 4). Off, MF, no lens limits or not recording (p_recording; the mode word 0x1dfd190 is 0x2004 only in some AF area modes, owner test 2 Jan: another AF area mode gave "r"): nothing is written. Lens task only.
- * NOT camera-tested. */
+ * Camera-tested 2 Jan 2027 (owner, Narrow, After 2 s and Never, AFC: holds searches and the wobble, half-press refocuses). */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
 int fl_rel;                                                        /* NOVA.CFG focus_release: 0 after 2 s, 1 never (until a half-press / touch AF or the end of the recording) */
 /* 2 Jan 2027 (owner: Limiter release row): the window is centred on the ANCHOR, where focus last settled (the lens at the end
@@ -2474,13 +2474,11 @@ int fl_rel;                                                        /* NOVA.CFG f
  * never given back. A half-press (raw key bit 0x01) clears the anchor and the limiter stands aside while it is held. The AF
  * request words G+0x628 / 0x62c are NOT used: owner test 2 Jan (Never) showed the anchor moving to the wall without a half-press. */
 static int fl_anc = -1; static u8 fl_srch, fl_out; static u32 fl_ot; static volatile u8 fl_half;   /* fl_half: shutter half-pressed (NOVA's task, rack_tick) */
-static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-'; static volatile u32 fl_cnt;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
+static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
     static const u8 K[3] = {12, 18, 26};
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
-    fl_cnt++;                                                      /* TEMP diagnostic: lens-task calls */
-    fl_dbg = !p_recording() ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
     if (!p_recording() || fl_half) { fl_anc = -1; fl_srch = fl_half; }   /* new recording, or the user refocuses (the lens where the half-press ends is the anchor) */
     else if (m == 3) fl_srch = 1;
     else if (m != 0 && fl_srch) { fl_srch = 0; if (!fl_rel || fl_anc < 0) fl_anc = R16(RK_POS); }   /* search over (restarts M+0 = 0 belong to it): focus settled, the anchor */
@@ -2494,7 +2492,7 @@ static void fl_frame(void)
             if (pos < a - 8 || pos > b + 8) {
                 if (!fl_out) { fl_out = 1; fl_ot = p_ticks(); }
                 if (!fl_rel && p_ticks() - fl_ot >= 2000u) { fl_anc = -1; fl_out = 0; }   /* After 2 s: let it follow, the next search end is the anchor */
-                else { R8(RK_S + 0x6cd) = 1; R16(RK_S + 0x6d8) = (u16)(pos < a ? a : b); fl_hit = p_ticks() | 1; fl_dbs = 'D'; }
+                else { R8(RK_S + 0x6cd) = 1; R16(RK_S + 0x6d8) = (u16)(pos < a ? a : b); fl_hit = p_ticks() | 1; }
             } else fl_out = 0;
         }
         return;
@@ -2512,7 +2510,6 @@ static void fl_frame(void)
         if (k == 2 && c != 1) break;
         if (v < fl_lo) R16(a) = (u16)fl_lo; else if (v > fl_hi) R16(a) = (u16)fl_hi; else continue;
         if (m == 3) fl_hit = p_ticks() | 1;
-        fl_dbs = m == 3 ? 'C' : 'c';                                /* TEMP diagnostic: a value was clamped (in a search / outside) */
     }
     R16(RK_S + 0x28) = (u16)e;                                     /* the camera's own stop position (0x1693d8) */
     if (m != 3 || (fl_park && fl_dn != dn)) fl_park = 0;           /* search over, or turned round: not parked */
@@ -2776,7 +2773,7 @@ int fl_tag(char *p)                                                /* AF row: ap
     u32 h = fl_hit; int hot = h && p_ticks() - h < 600u;
     while (*p && *p != 3 && *p != 4) p++;                          /* once per row, also if the buffer already holds it */
     if (p[0] != 3 && p[0] != 4) *p++ = ' ';
-    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1])); { char *q = p; while (*q) q++; q[0] = ' '; q[1] = fl_dbg; q[2] = fl_dbs; q[3] = (char)('0' + (fl_cnt >> 3) % 10); q[4] = p_recording() ? 'R' : 'n'; q[5] = rk_hooked ? 'H' : 'x'; q[6] = 0; }   /* TEMP diagnostic */   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
+    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1]));   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
     return 1;
 }
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ? tr("Near") : tr("Far")); return 1; }   /* AF row of the tag column */
@@ -2811,7 +2808,7 @@ void aff_tick(void)                                               /* NOVA's task
  * 0x45 and the key handler 0x18bf06 clear it; its only readers are the three peaking gates). While the row is On NOVA's
  * task (A) writes 0x20bd40c = 1 every tick (0 once when it goes Off) and (B) patches the three gates, original bytes
  * checked, restored when Off: 0x199e66 / 0x19a06c beq -> b (03 d0 -> 03 e0), 0x1a4278 beq -> nop (00 d0 -> 00 bf). Only
- * the second byte of each changes (one store). A site that holds neither form is left alone (one note). NOT camera-tested. */
+ * the second byte of each changes (one store). A site that holds neither form is left alone (one note). Camera-tested 2 Jan 2027 (owner: peaking shows in AF). */
 int pk_af;                                                         /* NOVA.CFG peak_af */
 void pk_tick(void)                                                 /* NOVA's task, every tick */
 {
@@ -2838,7 +2835,7 @@ void aff_off(void) { aff_release(); aff_tick(); }                  /* power-off 
  * seconds after a scan. While AF searches the marker AND the AF tag are amber (held 0.6 s so a short search shows). The position is
  * quantised to AFR_STEPS with 3/4 step hysteresis, so the wobble of video AF (6 to 14 units) does not redraw the column.
  * Row text for feat_draw_tags: \x02, '0' + step, 'h' (searching) or '-', then the AF Far text if any. NOVA's task only.
- * Bar camera-tested 1 Jan (owner: shows); the amber rule of this build is NOT camera-tested. */
+ * Bar camera-tested 1 Jan (owner: shows), amber marker and limiter window edges camera-tested 2 Jan 2027. */
 int afr_on;                                                        /* NOVA.CFG focus_readout */
 int afr_tag(char *b)
 {
