@@ -1561,8 +1561,12 @@ void feat_draw_tags(int w, const char *b, int hol)
         if (n >= 3 && nm[0] == '\x02') { void afr_draw(int x, int y, int q, int hunt); afr_draw(tw + 6, y, nm[1] - '0', nm[2] == 'h'); t = nm + 3; bx = AFR_W + 6; }   /* 1 Jan: focus readout bar */
         feat_draw_tag(0, y, tw, 20, tg[r == 9 ? 10 : r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         if (bx && nm[2] == 'h') { g_fill(1, y + 1, tw - 2, 18, RGB(255, 196, 0)); extern int nf_heavy; nf_heavy = 1; g_textb_c(&F_SM, tw / 2, y + 16, tg[10], RGB(15, 15, 15), 0); nf_heavy = 0; }   /* AF searches: the AF tag itself is amber */
-        if (*t) { for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, tw + 6 + bx + dx, y + 17 + dy, t, RGB(8, 8, 8), 0, w - tw - 8 - bx);
-                  g_textb_fit(&F_MD, tw + 6 + bx, y + 17, t, RGB(245, 245, 245), 0, w - tw - 8 - bx); }
+        char *lm = 0; for (char *q = nm; *q; q++) if (*q == 3 || *q == 4) lm = q;   /* 2 Jan 2027: Focus limiter text (amber while it holds a search) */
+        int hot = lm && *lm == 4; if (lm) *lm = 0;
+        for (int sg = 0; sg < 2; sg++) { const char *u = sg ? (lm ? lm + 1 : "") : t; if (!*u) continue;
+            int ox = tw + 6 + bx + (sg ? g_text_w(&F_MD, t) : 0);
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx || dy) g_textb_fit(&F_MD, ox + dx, y + 17 + dy, u, RGB(8, 8, 8), 0, w - ox - 2);
+            g_textb_fit(&F_MD, ox, y + 17, u, sg && hot ? RGB(255, 196, 0) : RGB(245, 245, 245), 0, w - ox - 2); }
         y += 24;
     }
 }
@@ -2463,7 +2467,7 @@ void afl_frame(void);                                              /* aflog.c */
  * hold (M+0 = 4). Off, MF, no lens limits or not recording (mode word 0x2004): nothing is written. Lens task only.
  * NOT camera-tested. */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
-static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt;   /* fl_park: 1 parked at the edge, 2 given back */
+static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
     static const u8 K[3] = {12, 18, 26};
@@ -2479,7 +2483,8 @@ static void fl_frame(void)
     for (int k = 0; k < 3; k++) {                                  /* S+0x24, S+0x26; S+0x6d8 of a plain move (cmd 1) */
         u32 a = RK_S + (k == 2 ? 0x6d8 : 0x24 + 2 * k); int v = (i16)R16(a);
         if (k == 2 && c != 1) break;
-        if (v < fl_lo) R16(a) = (u16)fl_lo; else if (v > fl_hi) R16(a) = (u16)fl_hi;
+        if (v < fl_lo) R16(a) = (u16)fl_lo; else if (v > fl_hi) R16(a) = (u16)fl_hi; else continue;
+        if (m == 3) fl_hit = p_ticks() | 1;
     }
     R16(RK_S + 0x28) = (u16)e;                                     /* the camera's own stop position (0x1693d8) */
     if (m != 3 || (fl_park && fl_dn != dn)) fl_park = 0;           /* search over, or turned round: not parked */
@@ -2733,6 +2738,15 @@ static void nf_key(int w, volatile int *hold, volatile int *tap, int pressed)
 }
 void aff_key(int pressed) { nf_key(0, &aff_hold, &aff_tap, pressed); }   /* key task: a physical AF Far button */
 void afn_key(int pressed) { nf_key(1, &afn_hold, &afn_tap, pressed); }   /* key task: a physical AF Near button */
+int fl_tag(char *p)                                                /* AF row: appends " \x03Lim N" (\x04 = amber: a search was held in the last 0.6 s) */
+{
+    static const char *const L[3] = {"Lim N", "Lim M", "Lim W"};
+    if ((unsigned)(fl_mode - 1) > 2u) return 0;
+    u32 h = fl_hit; int hot = h && p_ticks() - h < 600u;
+    while (*p) p++;
+    *p++ = ' '; *p++ = hot ? '\x04' : '\x03'; s_cat(p, tr(L[fl_mode - 1]));
+    return 1;
+}
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ? tr("Near") : tr("Far")); return 1; }   /* AF row of the tag column */
 void aff_tick(void)                                               /* NOVA's task */
 {

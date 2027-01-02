@@ -2830,6 +2830,12 @@ passed first; with a peak close to the edge the climb may stop before the contra
 needs G+0x3b4 != 0 (not logged); with no peak in the window the search ends as stock after a 0.7 s pause; W mode 6 cases (the clamped S+0x6d8 = S+0x26 is then the real target:
 a clean stop); stills / AFS are not touched (mode word).
 
+**AF row (tag column):** while the row is not Off the AF row shows "Lim N" / "Lim M" / "Lim W" after the Focus
+readout bar and AF Far / Near text, also when those are off (the row then shows only because of the limiter). The Lim
+text is amber, held 0.6 s, after a lens frame in which NOVA changed a value of a running search (M+0 = 3). It is the
+last text in the row, so a narrow column cuts it first (g_textb_fit). No window marks on the readout bar (left out:
+more than about 60 bytes). Marker bytes in the row text: \x03 white, \x04 amber (feat.c fl_tag, feat_draw_tags).
+
 **Room:** .data was full in the AF_LOG build (20 bytes). Moved to .rodata on the G80 (macro `G80_RO`, menu.h): the
 read-only rows `ask_copy`, `ask_upd` (pages.c), `vl_confirm`, `lut_op_item` (menu.c), 4 x 52 bytes. The s9menu glyph
 buffer `gbuf` (3072 bytes, written before each read) moved from .bss to `.g80hi` on the G80. GX80 build byte-identical.

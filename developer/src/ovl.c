@@ -811,7 +811,7 @@ void ovl_tick(u32 now)
                           while (sep < 8) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
               char *afp = 0;
-              { extern int aff_tag(char *b); extern int afr_tag(char *b); char x[40]; int fs = pbm ? 0 : afr_tag(x), as = pbm ? 0 : aff_tag(fs ? x + 3 : x) | fs;   /* 30 Dec (owner): AF row, AF Far acting; 1 Jan: focus readout bar first */
+              { extern int aff_tag(char *b); extern int afr_tag(char *b); char x[56]; int fs = pbm ? 0 : afr_tag(x), as = pbm ? 0 : aff_tag(fs ? x + 3 : x) | fs; extern int fl_tag(char *b); if (!as) x[0] = 0; if (!pbm) as |= fl_tag(x);   /* 2 Jan 2027: Focus limiter text last */   /* 30 Dec (owner): AF row, AF Far acting; 1 Jan: focus readout bar first */
                 if (as && p < c + 148) { afp = p; int sep = 0; for (const char *q = c; q < p; q++) if (*q == '\x01') sep++;
                           while (sep < 9) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
