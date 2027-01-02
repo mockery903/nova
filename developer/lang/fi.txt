@@ -3169,3 +3169,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Päällä: esiasetus asettaa FHD-rivin (Vakio tai Ylinäytteistetty) tässä näkyvällä tavalla. Käytetään kuvan laadun jälkeen
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Piilotetut kooderitilat (MP4). Leikkeet toistuvat kamerassa ja tietokoneella. Suurilla bittinopeuksilla toisto kamerassa voi nykiä. ALL-I saavuttaa bittinopeutensa vain yksityiskohtaisissa kohteissa. Yksinkertainen tai liikkumaton kohde tallentuu paljon pienemmällä. Palauta Kameran valikko ennen virran katkaisua
+
+Narrow
+=? Kapea
+
+Medium
+=? Keski
+
+Wide
+=? Leveä
+
+After 2 s
+=? 2 s jälkeen
+
+Never
+=? Ei koskaan
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Kuinka nopeasti jatkuva AF siirtää tarkennusta videota tallennettaessa. Hitain: neljännesnopeus, Hidas: puolinopeus, pehmeämpiin tarkennussiirtoihin (pienet korjaukset pysyvät objektiivin hitaimmalla askeleella). Nopea 1,5x, Nopeampi 2x, Nopein 3x. Alkuperäinen: kameran oma nopeus. Hitaammat nopeudet menevät tarkennushaussa myös vähemmän kohteen ohi: noin puolet Hitaalla ja viidesosa Hitaimmalla, ja tarkennus asettuu noin 0,3 s ja 0,7 s myöhemmin
+
+Focus readout
+=? Tarkennusnäyttö
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Näyttää palkkina näytön tunnisteiden AF-rivillä, mihin objektiivi on tarkennettu. Vuori vasemmalla on ääretön. Oikea pää on lähin tarkennus. AF-tunniste ja merkki muuttuvat meripihkan värisiksi, kun automaattitarkennus hakee. Tallennettu tiedosto ei muutu
+
+Focus limiter
+=? Tarkennusrajoitin
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Kun tallennetaan AF:llä, tarkennushaku pysyy lähellä etäisyyttä, josta se alkaa. Ikkuna pysyy siellä, mihin tarkennus viimeksi asettui. Rajoittimen vapautus määrää, mitä tapahtuu, kun haku ei löydä ikkunasta terävää kohdetta. Kapea: noin 40 % tarkennusalueesta. Keski: noin 55 %. Leveä: noin 80 %. Pois: kameran oma haku. Näytön tunnisteiden AF-rivi näyttää Lim ja ikkunan koon. Se muuttuu meripihkan väriseksi, kun haku pidetään ikkunan sisällä
+
+Limiter release
+=? Rajoittimen vapautus
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Mitä Tarkennusrajoitin tekee, kun haku ei löydä ikkunastaan terävää kohdetta. 2 s jälkeen: kameran oma haku ottaa ohjat 2 s jälkeen, ja ikkuna siirtyy sinne, mihin tarkennus seuraavaksi asettuu. Ei koskaan: tarkennus pysyy ikkunassa, kunnes tarkennat uudelleen puolipainalluksella tai lopetat tallennuksen. Ikkuna pysyy silloin siellä, mihin tarkennus ensin asettui
+
+Peaking in AF
+=? Peaking AF:ssä
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Näyttää kameran tarkennuksen korostuksen ääriviivat myös, kun kamera tarkentaa AF:llä. Käyttää kameran omaa korostusasetusta (taso ja väri). Tarkennuksen korostuksen on oltava Päällä kameran valikossa, muuten mitään ei näy
+
+AF Near
+= AF lähelle
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF lähelle: automaattitarkennus valitsee lähimmän kohteen, joka peittää kaksi tai useampia AF-alueita. Valokuvan AFS:lle 49 alueella. Pidä painiketta puolipainalluksen aikana. Kaksoisnapautus lukitsee sen. Napautus kosketus-Fn:ssä kytkee sen päälle ja pois
+
+Focus limiter: lens code differs
+=? Tarkennusrajoitin: objektiivin koodi poikkeaa
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Lähelle
+
+AF Near locked
+= AF lähelle lukittu
+
+AF Near unlocked
+= AF lähelle: lukitus pois
+
+AF Near: AF code differs
+= AF lähelle: AF-koodi poikkeaa
+
+Peaking in AF: camera code differs
+=? Peaking AF:ssä: kameran koodi poikkeaa
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p pois: kamera ei pitänyt Kuvan laatua 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Valmis toistettavaksi kamerassa: 

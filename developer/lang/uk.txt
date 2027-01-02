@@ -3148,3 +3148,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Увімк: пресет ставить рядок FHD (Стандарт або Оверсемплінг), як показано тут. Застосовується після Якості запису
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Приховані режими кодера (MP4). Кліпи відтворюються в камері та на комп'ютері. На високих бітрейтах відтворення в камері може смикатися. ALL-I досягає свого бітрейту лише на детальних сценах. Проста або нерухома сцена дає значно менше. Перед вимкненням поверніть Меню камери
+
+Narrow
+=? Вузький
+
+Medium
+=? Середній
+
+Wide
+=? Широкий
+
+After 2 s
+=? Через 2 с
+
+Never
+=? Ніколи
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Наскільки швидко безперервний AF переводить фокус під час запису відео. Найповільніше: чверть швидкості, Повільно: половина, для м'якших переводів фокуса (малі корекції лишаються на найповільнішому кроці об'єктива). Швидко 1.5x, Швидше 2x, Найшвидше 3x. Початкова: власна швидкість камери. Повільніші швидкості також менше проскакують об'єкт під час пошуку фокуса: приблизно вдвічі менше на Повільно і вп'ятеро менше на Найповільніше, а фокус стає приблизно на 0.3 с і 0.7 с пізніше
+
+Focus readout
+=? Індикатор фокуса
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Показує смугою в рядку AF екранних міток, куди сфокусовано об'єктив. Гора ліворуч означає нескінченність. Правий край означає найближчий фокус. Мітка AF і маркер стають бурштиновими, поки автофокус шукає. Записаний файл не змінюється
+
+Focus limiter
+=? Обмежувач фокуса
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Під час запису з AF пошук фокуса лишається біля відстані, з якої починається. Вікно лишається там, де фокус востаннє встав. Скидання обмежувача задає, що стається, коли пошук не знаходить різкого об'єкта у вікні. Вузький: близько 40 % діапазону фокуса. Середній: близько 55 %. Широкий: близько 80 %. Вимк: власний пошук камери. Рядок AF екранних міток показує Lim з розміром вікна. Він стає бурштиновим, поки пошук утримується у вікні
+
+Limiter release
+=? Скидання обмежувача
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Що робить Обмежувач фокуса, коли пошук не знаходить різкого об'єкта у своєму вікні. Через 2 с: через 2 с пошук переходить до камери, і вікно зсувається туди, де фокус стане наступного разу. Ніколи: фокус лишається у вікні, доки ви не перефокусуєтеся напівнатисканням або не зупините запис. Вікно тоді лишається там, де фокус встав уперше
+
+Peaking in AF
+=? Peaking при AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Показує підсвічування контурів камери також під час фокусування з AF. Використовує власне налаштування Підсвічування контурів (рівень і колір). Підсвічування контурів має бути Увімк у меню камери, інакше нічого не видно
+
+AF Near
+= AF близький
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF близький: автофокус вибирає найближчий об'єкт, що займає дві або більше зон AF. Для фото AFS з 49 зонами. Утримуйте кнопку під час напівнатискання. Подвійний дотик закріплює. Дотик сенсорної Fn вмикає і вимикає
+
+Focus limiter: lens code differs
+=? Обмежувач фокуса: код об'єктива відрізняється
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Близько
+
+AF Near locked
+= AF близький закріплено
+
+AF Near unlocked
+= AF близький відкріплено
+
+AF Near: AF code differs
+= AF близький: код AF відрізняється
+
+Peaking in AF: camera code differs
+=? Peaking при AF: код камери відрізняється
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p вимк.: камера не зберегла Якість запису 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Готово до відтворення в камері: 

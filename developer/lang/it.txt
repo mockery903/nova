@@ -3168,3 +3168,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? On: la preimpostazione imposta la riga FHD (Standard o Sovracampionato) come mostrato qui. Applicata dopo la qualità di registrazione
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Modalità di codifica nascoste (MP4). I clip si riproducono nella fotocamera e sul computer. A bitrate alti la riproduzione nella fotocamera può scattare. ALL-I raggiunge il suo bitrate solo su scene dettagliate. Una scena semplice o ferma registra molto meno. Rimetti Menu fotocamera prima di spegnere
+
+Narrow
+=? Stretta
+
+Medium
+=? Media
+
+Wide
+=? Ampia
+
+After 2 s
+=? Dopo 2 s
+
+Never
+=? Mai
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Quanto velocemente l'AF continuo sposta il fuoco durante la registrazione video. Lentissima: un quarto della velocità, Lenta: metà velocità, per spostamenti di fuoco più morbidi (le piccole correzioni restano al passo più lento dell'obiettivo). Veloce 1,5x, Più veloce 2x, Velocissima 3x. Originale: la velocità della fotocamera. Le velocità più lente vanno anche meno oltre il soggetto durante una ricerca del fuoco: circa metà a Lenta e un quinto a Lentissima, con il fuoco fermo circa 0,3 s e 0,7 s dopo
+
+Focus readout
+=? Indicatore fuoco
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Mostra con una barra nella riga AF delle etichette a schermo dove è a fuoco l'obiettivo. La montagna a sinistra è l'infinito. L'estremità destra è la messa a fuoco più vicina. L'etichetta AF e il segno diventano ambra mentre l'autofocus cerca. Il file registrato non cambia
+
+Focus limiter
+=? Limitatore fuoco
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Registrando con AF, una ricerca del fuoco resta vicino alla distanza da cui parte. La finestra resta dove il fuoco si è fermato l'ultima volta. Rilascio limitatore decide cosa succede quando una ricerca non trova un soggetto nitido nella finestra. Stretta: circa il 40 % della gamma di messa a fuoco. Media: circa il 55 %. Ampia: circa l'80 %. Off: la ricerca propria della fotocamera. La riga AF delle etichette a schermo mostra Lim con la dimensione della finestra. Diventa ambra mentre una ricerca è trattenuta nella finestra
+
+Limiter release
+=? Rilascio limitatore
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Cosa fa il Limitatore fuoco quando una ricerca non trova un soggetto nitido nella sua finestra. Dopo 2 s: la ricerca propria della fotocamera subentra dopo 2 s e la finestra si sposta dove il fuoco si ferma dopo. Mai: il fuoco resta nella finestra finché non rimetti a fuoco con una mezza pressione o fermi la registrazione. La finestra resta allora dove il fuoco si è fermato per primo
+
+Peaking in AF
+=? Peaking in AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Mostra i contorni Peaking Fuoco della fotocamera anche mentre mette a fuoco in AF. Usa l'impostazione Peaking Fuoco della fotocamera (livello e colore). Peaking Fuoco deve essere On nel menu della fotocamera, altrimenti non si vede nulla
+
+AF Near
+= AF vicino
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF vicino: l'autofocus sceglie il soggetto più vicino che copre due o più aree AF. Per AFS foto con 49 aree. Tieni premuto il tasto durante la mezza pressione. Un doppio tocco lo blocca. Un tocco su un Fn touch lo attiva e lo disattiva
+
+Focus limiter: lens code differs
+=? Limitatore fuoco: codice obiettivo diverso
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Vicino
+
+AF Near locked
+= AF vicino bloccato
+
+AF Near unlocked
+= AF vicino sbloccato
+
+AF Near: AF code differs
+= AF vicino: codice AF diverso
+
+Peaking in AF: camera code differs
+=? Peaking in AF: codice fotocamera diverso
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p off: la fotocamera non ha mantenuto la Qualità reg. 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Pronto da riprodurre in fotocamera: 

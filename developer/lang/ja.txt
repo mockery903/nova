@@ -3179,3 +3179,85 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? ON: ここに表示のとおりFHDの行(標準またはオーバーサンプリング)を設定します。画質設定の後に適用されます
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? 隠れたエンコーダーモード(MP4)。クリップはカメラでもパソコンでも再生できます。高いビットレートではカメラでの再生がコマ落ちすることがあります。ALL-Iのビットレートは細かい被写体でのみ上限に達します。単純な被写体や静止した被写体ではずっと低くなります。電源を切る前にカメラメニューへ戻してください
+
+Narrow
+=? 狭い
+
+Medium
+=? 中
+
+Wide
+=? 広い
+
+After 2 s
+=? 2秒後
+
+Never
+=? しない
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? 動画記録中にコンティニュアスAFがフォーカスを動かす速さ。最も遅い: 1/4速、スロー: 1/2速。穏やかなピント送り向け(小さな補正はレンズの最も遅いステップのまま)。ファスト1.5倍、より速い2倍、最速3倍。標準: カメラ本来の速さ。遅い設定ほどフォーカス探索中に被写体を行き過ぎる量も減ります: スローで約半分、最も遅いで約1/5。ピントが合うのはそれぞれ約0.3秒、0.7秒遅くなります
+
+Focus readout
+=? フォーカス表示
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? レンズのピント位置を画面タグのAF行にバーで表示します。左の山マークが無限遠です。右端が最短撮影距離です。AFがピントを探している間、AFタグとマーカーはアンバーになります。記録ファイルは変わりません
+
+Focus limiter
+=? フォーカスリミッター
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? AFで記録中、フォーカス探索は開始した距離の近くにとどまります。ウィンドウは最後にピントが合った位置にとどまります。リミッター解除は、ウィンドウ内にピントの合う被写体が見つからないときの動作を設定します。狭い: フォーカス範囲の約40 %。中: 約55 %。広い: 約80 %。OFF: カメラ本来の探索。画面タグのAF行にLimとウィンドウの幅が表示されます。探索がウィンドウ内に抑えられている間はアンバーになります
+
+Limiter release
+=? リミッター解除
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? ウィンドウ内にピントの合う被写体が見つからないときのフォーカスリミッターの動作。2秒後: 2秒後にカメラ本来の探索に戻り、ウィンドウは次にピントが合った位置へ移ります。しない: 半押しでピントを合わせ直すか記録を止めるまで、フォーカスはウィンドウ内にとどまります。ウィンドウは最初にピントが合った位置にとどまります
+
+Peaking in AF
+=? AF中のピーキング
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? AFでピントを合わせている間もカメラのピーキングの輪郭を表示します。カメラ本来のピーキング設定(検出レベルと表示色)を使います。カメラのメニューでピーキングをONにしてください。OFFでは何も表示されません
+
+AF Near
+= AF近側
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF近側: 2つ以上のAFエリアにかかる最も近い被写体にピントを合わせます。写真のAFSで49点のとき。半押し中にボタンを押し続けます。ダブルタップでロック。タッチFnではタップでON/OFFします
+
+Focus limiter: lens code differs
+=? フォーカスリミッター: レンズのコードが異なります
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= 近
+
+AF Near locked
+= AF近側 ロック
+
+AF Near unlocked
+= AF近側 ロック解除
+
+AF Near: AF code differs
+= AF近側: AFのコードが異なります
+
+Peaking in AF: camera code differs
+=? AF中のピーキング: カメラのコードが異なります
+
+Ready to play in camera: 
+=? カメラで再生できます: 

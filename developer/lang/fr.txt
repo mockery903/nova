@@ -3179,3 +3179,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Oui : le préréglage applique la ligne FHD (Standard ou Suréchantillonné) comme affiché ici. Appliqué après la qualité d'enregistrement
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Modes d'encodage cachés (MP4). Les clips se lisent dans l'appareil et sur ordinateur. À débit élevé, la lecture dans l'appareil peut saccader. ALL-I n'atteint son débit que sur les scènes détaillées. Une scène simple ou immobile enregistre beaucoup moins. Remettre Menu de l'appareil avant d'éteindre
+
+Narrow
+=? Étroite
+
+Medium
+=? Moyenne
+
+Wide
+=? Large
+
+After 2 s
+=? Après 2 s
+
+Never
+=? Jamais
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Vitesse à laquelle l'AF continu déplace la mise au point pendant l'enregistrement vidéo. La plus lente : quart de vitesse, Lente : demi-vitesse, pour des bascules de point plus douces (les petites corrections restent au pas le plus lent de l'objectif). Rapide 1,5x, Plus rapide 2x, La plus rapide 3x. D'origine : la vitesse propre de l'appareil. Les vitesses plus lentes dépassent aussi moins le sujet pendant une recherche de mise au point : environ moitié moins à Lente et un cinquième à La plus lente, la mise au point se stabilisant env. 0,3 s et 0,7 s plus tard
+
+Focus readout
+=? Indicateur MAP
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Indique par une barre dans la ligne AF des étiquettes à l'écran où l'objectif fait la mise au point. La montagne à gauche est l'infini. L'extrémité droite est la mise au point la plus proche. L'étiquette AF et le repère passent en ambre pendant que l'autofocus cherche. Le fichier enregistré ne change pas
+
+Focus limiter
+=? Limiteur de MAP
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? En enregistrement avec AF, une recherche de mise au point reste près de la distance où elle commence. La fenêtre reste là où la mise au point s'est fixée en dernier. Libération limiteur règle ce qui se passe quand une recherche ne trouve aucun sujet net dans la fenêtre. Étroite : environ 40 % de la plage de mise au point. Moyenne : environ 55 %. Large : environ 80 %. Non : la recherche propre de l'appareil. La ligne AF des étiquettes à l'écran affiche Lim avec la taille de la fenêtre. Elle passe en ambre tant qu'une recherche est retenue dans la fenêtre
+
+Limiter release
+=? Libération limiteur
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Ce que fait le Limiteur de MAP quand une recherche ne trouve aucun sujet net dans sa fenêtre. Après 2 s : la recherche propre de l'appareil prend le relais après 2 s et la fenêtre se déplace là où la mise au point se fixe ensuite. Jamais : la mise au point reste dans la fenêtre jusqu'à une nouvelle mise au point à mi-course ou l'arrêt de l'enregistrement. La fenêtre reste alors là où la mise au point s'est fixée en premier
+
+Peaking in AF
+=? Peaking en AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Affiche les contours Focus Peaking de l'appareil aussi pendant la mise au point AF. Utilise le réglage Focus Peaking de l'appareil (niveau et couleur). Focus Peaking doit être sur Oui dans le menu de l'appareil, sinon rien ne s'affiche
+
+AF Near
+= AF près
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF près : l'autofocus choisit le sujet le plus proche qui couvre deux zones AF ou plus. Pour l'AFS photo en 49 zones. Maintenir la touche pendant la mi-course. Une double touche le verrouille. Une touche sur une Fn tactile l'active et le désactive
+
+Focus limiter: lens code differs
+=? Limiteur de MAP : code objectif différent
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Près
+
+AF Near locked
+= AF près verrouillé
+
+AF Near unlocked
+= AF près déverrouillé
+
+AF Near: AF code differs
+= AF près : code AF différent
+
+Peaking in AF: camera code differs
+=? Peaking en AF : code appareil différent
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p désactivé : l'appareil n'a pas gardé Qualité enr. 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Prêt à lire dans l'appareil : 

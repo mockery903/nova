@@ -3347,3 +3347,85 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? 开：预设按此处显示设置FHD行(标准或超采样)。在录制质量之后应用
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? 隐藏的编码模式(MP4)。剪辑可在相机和电脑上播放。码率高时，相机内回放可能卡顿。ALL-I 仅在细节丰富的场景中达到该码率，简单或静止的场景码率会低很多。关机前请改回相机菜单
+
+Narrow
+=? 窄
+
+Medium
+=? 中
+
+Wide
+=? 宽
+
+After 2 s
+=? 2秒后
+
+Never
+=? 从不
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? 录制视频时连续AF移动对焦的速度。最慢：1/4速度，慢：1/2速度，用于更柔和的移焦(小幅修正保持镜头最慢的步进)。快 1.5x，更快 2x，最快 3x。原版：相机自身的速度。速度越慢，对焦搜索时越过主体的距离也越短：慢约为一半，最慢约为五分之一，对焦稳定分别晚约0.3秒和0.7秒
+
+Focus readout
+=? 对焦位置显示
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? 在屏幕标签的AF行用一条横条显示镜头的对焦位置。左侧的山形为无限远。右端为最近对焦。自动对焦搜索时，AF标签和标记变为琥珀色。录制的文件不受影响
+
+Focus limiter
+=? 对焦限制
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? 用AF录制时，对焦搜索停留在其起始距离附近。窗口停留在对焦最后稳定的位置。限制释放设定搜索在窗口内找不到清晰主体时的处理。窄：约为对焦范围的40 %。中：约55 %。宽：约80 %。关：相机自身的搜索。屏幕标签的AF行显示Lim及窗口大小。搜索被限制在窗口内时变为琥珀色
+
+Limiter release
+=? 限制释放
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? 对焦限制在窗口内找不到清晰主体时的处理。2秒后：2秒后交回相机自身的搜索，窗口移到下一次对焦稳定的位置。从不：对焦一直留在窗口内，直到半按重新对焦或停止录制。窗口则停留在对焦首次稳定的位置
+
+Peaking in AF
+=? AF时峰值
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? 相机用AF对焦时也显示相机的峰值轮廓。使用相机自身的峰值设置(检测等级和颜色)。相机菜单中的峰值必须为开，否则不显示
+
+AF Near
+= AF近处
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF近处：自动对焦选择覆盖两个或以上AF区域的最近主体。用于拍照AFS的49区域。半按期间按住按钮。双击锁定。触摸Fn单击开关
+
+Focus limiter: lens code differs
+=? 对焦限制：镜头代码不同
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= 近
+
+AF Near locked
+= AF近处 已锁定
+
+AF Near unlocked
+= AF近处 已解锁
+
+AF Near: AF code differs
+= AF近处：AF代码不同
+
+Peaking in AF: camera code differs
+=? AF时峰值：相机代码不同
+
+Ready to play in camera: 
+=? 可在相机中回放: 

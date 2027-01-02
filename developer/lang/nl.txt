@@ -3166,3 +3166,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Aan: de voorinstelling zet de rij FHD (Standaard of Oversampled) zoals hier getoond. Toegepast na de opnamekwaliteit
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Verborgen encodermodi (MP4). Clips spelen af in de camera en op een computer. Bij hoge bitrates kan het afspelen in de camera haperen. ALL-I haalt zijn bitrate alleen bij gedetailleerde beelden. Een eenvoudig of stilstaand beeld neemt veel minder op. Zet terug op Cameramenu vóór het uitschakelen
+
+Narrow
+=? Smal
+
+Medium
+=? Middel
+
+Wide
+=? Breed
+
+After 2 s
+=? Na 2 s
+
+Never
+=? Nooit
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Hoe snel continue AF de focus verplaatst tijdens video-opname. Langzaamst: kwart snelheid, Langzaam: halve snelheid, voor zachtere focusverschuivingen (kleine correcties blijven op de langzaamste stap van het objectief). Snel 1,5x, Sneller 2x, Snelst 3x. Origineel: de eigen snelheid van de camera. Lagere snelheden schieten bij een focuszoektocht ook minder ver voorbij het onderwerp: ongeveer half zo ver bij Langzaam en een vijfde bij Langzaamst, met de focus ongeveer 0,3 s en 0,7 s later stil
+
+Focus readout
+=? Focusweergave
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Toont met een balk in de AF-rij van de schermtags waar het objectief op scherpstelt. De berg links is oneindig. Het rechtereinde is de kortste scherpstelafstand. De AF-tag en de markering worden amber terwijl de autofocus zoekt. Het opgenomen bestand verandert niet
+
+Focus limiter
+=? Focusbegrenzer
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Bij opnemen met AF blijft een focuszoektocht dicht bij de afstand waar hij begint. Het venster blijft waar de focus het laatst stilstond. Begrenzer loslaten bepaalt wat er gebeurt als een zoektocht geen scherp onderwerp in het venster vindt. Smal: ongeveer 40 % van het focusbereik. Middel: ongeveer 55 %. Breed: ongeveer 80 %. Uit: de eigen zoektocht van de camera. De AF-rij van de schermtags toont Lim met de venstergrootte. Die wordt amber zolang een zoektocht binnen het venster wordt gehouden
+
+Limiter release
+=? Begrenzer loslaten
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Wat de Focusbegrenzer doet als een zoektocht geen scherp onderwerp in zijn venster vindt. Na 2 s: de eigen zoektocht van de camera neemt het na 2 s over en het venster schuift naar waar de focus daarna stilstaat. Nooit: de focus blijft in het venster tot je opnieuw scherpstelt met half indrukken of de opname stopt. Het venster blijft dan waar de focus het eerst stilstond
+
+Peaking in AF
+=? Peaking bij AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Toont de peaking-contouren van de camera ook terwijl de camera met AF scherpstelt. Gebruikt de eigen Peaking-instelling van de camera (niveau en kleur). Peaking moet Aan staan in het cameramenu, anders is er niets te zien
+
+AF Near
+= AF dichtbij
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF dichtbij: de autofocus kiest het dichtstbijzijnde onderwerp dat twee of meer AF-vakken beslaat. Voor foto-AFS met 49 vakken. Houd de knop vast tijdens het half indrukken. Dubbeltikken vergrendelt het. Tikken op een touch-Fn zet het aan en uit
+
+Focus limiter: lens code differs
+=? Focusbegrenzer: objectiefcode wijkt af
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Dichtbij
+
+AF Near locked
+= AF dichtbij vergrendeld
+
+AF Near unlocked
+= AF dichtbij ontgrendeld
+
+AF Near: AF code differs
+= AF dichtbij: AF-code wijkt af
+
+Peaking in AF: camera code differs
+=? Peaking bij AF: cameracode wijkt af
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p uit: de camera hield Opn. kwaliteit 4K 24p niet vast (qid 0x28)
+
+Ready to play in camera: 
+=? Klaar om af te spelen in camera: 

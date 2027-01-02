@@ -3169,3 +3169,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Wł.: preset ustawia wiersz FHD (Standard lub Nadpróbkowany) jak pokazano tu. Stosowane po jakości nagrywania
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Ukryte tryby kodera (MP4). Klipy odtwarza aparat i komputer. Przy wysokich przepływnościach odtwarzanie w aparacie może się zacinać. ALL-I osiąga swoją przepływność tylko przy szczegółowych scenach. Prosta lub nieruchoma scena daje znacznie mniej. Przed wyłączeniem ustaw z powrotem Menu aparatu
+
+Narrow
+=? Wąski
+
+Medium
+=? Średni
+
+Wide
+=? Szeroki
+
+After 2 s
+=? Po 2 s
+
+Never
+=? Nigdy
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Jak szybko ciągły AF przesuwa ostrość podczas nagrywania wideo. Najwolniej: ćwierć prędkości, Wolno: pół prędkości, dla łagodniejszych przejść ostrości (małe korekty zostają na najwolniejszym kroku obiektywu). Szybko 1,5x, Szybciej 2x, Najszybciej 3x. Oryginalny: własna prędkość aparatu. Wolniejsze prędkości podczas szukania ostrości także mniej wybiegają za obiekt: około połowę tak daleko przy Wolno i jedną piątą przy Najwolniej, a ostrość ustala się ok. 0,3 s i 0,7 s później
+
+Focus readout
+=? Wskaźnik ostrości
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Pokazuje paskiem w wierszu AF znaczników na ekranie, gdzie obiektyw ustawia ostrość. Góra po lewej to nieskończoność. Prawy koniec to najbliższa ostrość. Znacznik AF i znak stają się bursztynowe, gdy autofokus szuka. Nagrany plik się nie zmienia
+
+Focus limiter
+=? Ogranicznik ostrości
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Podczas nagrywania z AF szukanie ostrości zostaje blisko odległości, w której się zaczyna. Okno zostaje tam, gdzie ostrość ostatnio się ustaliła. Zwolnienie ogranicznika ustala, co się dzieje, gdy szukanie nie znajduje ostrego obiektu w oknie. Wąski: około 40 % zakresu ostrości. Średni: około 55 %. Szeroki: około 80 %. Wył.: własne szukanie aparatu. Wiersz AF znaczników na ekranie pokazuje Lim z rozmiarem okna. Staje się bursztynowy, gdy szukanie jest trzymane w oknie
+
+Limiter release
+=? Zwolnienie ogranicznika
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Co robi Ogranicznik ostrości, gdy szukanie nie znajduje ostrego obiektu w oknie. Po 2 s: po 2 s przejmuje własne szukanie aparatu, a okno przesuwa się tam, gdzie ostrość ustali się następnym razem. Nigdy: ostrość zostaje w oknie, aż ponownie ustawisz ostrość wciśnięciem do połowy lub zatrzymasz nagrywanie. Okno zostaje wtedy tam, gdzie ostrość ustaliła się najpierw
+
+Peaking in AF
+=? Peaking przy AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Pokazuje kontury wyróżniania ostrości aparatu także podczas ustawiania ostrości z AF. Używa własnego ustawienia wyróżniania aparatu (poziom i kolor). Wyróżnianie musi być Wł. w menu aparatu, inaczej nic się nie pokazuje
+
+AF Near
+= AF blisko
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF blisko: autofokus wybiera najbliższy obiekt, który zajmuje dwa lub więcej pól AF. Do zdjęć AFS z 49 polami. Przytrzymaj przycisk podczas wciśnięcia do połowy. Dwukrotne dotknięcie blokuje. Dotknięcie dotykowego Fn włącza i wyłącza
+
+Focus limiter: lens code differs
+=? Ogranicznik ostrości: inny kod obiektywu
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Blisko
+
+AF Near locked
+= AF blisko zablokowany
+
+AF Near unlocked
+= AF blisko odblokowany
+
+AF Near: AF code differs
+= AF blisko: inny kod AF
+
+Peaking in AF: camera code differs
+=? Peaking przy AF: inny kod aparatu
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p wył.: aparat nie utrzymał Jakości nagr. 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Gotowe do odtworzenia w aparacie: 

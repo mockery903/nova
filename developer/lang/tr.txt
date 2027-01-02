@@ -3148,3 +3148,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Açık: ön ayar FHD satırını (Standart veya Aşırı örneklenmiş) burada gösterildiği gibi ayarlar. Kayıt kalitesinden sonra uygulanır
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Gizli kodlayıcı modları (MP4). Klipler kamerada ve bilgisayarda oynar. Yüksek hızlarda kamerada oynatma takılabilir. ALL-I bu hıza yalnızca ayrıntılı sahnelerde ulaşır. Basit veya durağan bir sahne çok daha az kaydeder. Kapatmadan önce Kamera menüsü'ne geri alın
+
+Narrow
+=? Dar
+
+Medium
+=? Orta
+
+Wide
+=? Geniş
+
+After 2 s
+=? 2 s sonra
+
+Never
+=? Asla
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Video kaydı sırasında sürekli AF'nin odağı ne kadar hızlı taşıdığı. En yavaş: çeyrek hız, Yavaş: yarım hız, daha yumuşak odak geçişleri için (küçük düzeltmeler objektifin en yavaş adımında kalır). Hızlı 1.5x, Daha hızlı 2x, En hızlı 3x. Orijinal: kameranın kendi hızı. Daha yavaş hızlar odak aramasında konuyu daha az geçer: Yavaş'ta yaklaşık yarısı, En yavaş'ta beşte biri kadar, odak yaklaşık 0.3 s ve 0.7 s sonra oturur
+
+Focus readout
+=? Odak göstergesi
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Objektifin nereye odaklandığını ekran etiketlerinin AF satırında bir çubukla gösterir. Soldaki dağ sonsuzdur. Sağ uç en yakın odaktır. Otomatik odak ararken AF etiketi ve işaret amber olur. Kaydedilen dosya değişmez
+
+Focus limiter
+=? Odak sınırlayıcı
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? AF ile kayıtta bir odak araması başladığı mesafenin yakınında kalır. Pencere odağın en son oturduğu yerde kalır. Sınırlayıcı bırakma, bir arama pencerede net konu bulamadığında ne olacağını belirler. Dar: odak aralığının yaklaşık %40'ı. Orta: yaklaşık %55. Geniş: yaklaşık %80. Kapalı: kameranın kendi araması. Ekran etiketlerinin AF satırı pencere boyutuyla Lim gösterir. Bir arama pencere içinde tutulurken amber olur
+
+Limiter release
+=? Sınırlayıcı bırakma
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Odak sınırlayıcı, bir arama penceresinde net konu bulamadığında ne yapar. 2 s sonra: 2 s sonra kameranın kendi araması devralır ve pencere odağın bir sonraki oturduğu yere taşınır. Asla: yarım basarak yeniden odaklanana veya kaydı durdurana kadar odak pencerede kalır. Pencere de odağın ilk oturduğu yerde kalır
+
+Peaking in AF
+=? AF'de peaking
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Kameranın Fokus Vurgusu çizgilerini kamera AF ile odaklanırken de gösterir. Kameranın kendi Fokus Vurgusu ayarını kullanır (seviye ve renk). Fokus Vurgusu kamera menüsünde Açık olmalıdır, aksi halde hiçbir şey görünmez
+
+AF Near
+= AF yakın
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF yakın: otomatik odak iki veya daha fazla AF alanını kaplayan en yakın konuyu seçer. 49 alanlı fotoğraf AFS için. Yarım basış sırasında tuşu basılı tutun. Çift dokunma kilitler. Dokunmatik Fn'de dokunma açar ve kapatır
+
+Focus limiter: lens code differs
+=? Odak sınırlayıcı: objektif kodu farklı
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Yakın
+
+AF Near locked
+= AF yakın kilitli
+
+AF Near unlocked
+= AF yakın kilidi açık
+
+AF Near: AF code differs
+= AF yakın: AF kodu farklı
+
+Peaking in AF: camera code differs
+=? AF'de peaking: kamera kodu farklı
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p kapalı: kamera Kyt kalitesi 4K 24p ayarını korumadı (qid 0x28)
+
+Ready to play in camera: 
+=? Kamerada oynatmaya hazır: 

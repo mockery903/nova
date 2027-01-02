@@ -3179,3 +3179,85 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? 켜짐: 프리셋이 여기 표시된 대로 FHD 행(표준 또는 오버샘플링)을 설정합니다. 화질 다음에 적용됩니다
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? 숨겨진 인코더 모드 (MP4). 클립은 카메라와 컴퓨터에서 재생됩니다. 높은 비트레이트에서는 카메라 재생이 끊길 수 있습니다. ALL-I는 세밀한 장면에서만 해당 비트레이트에 도달합니다. 단순하거나 정지된 장면은 훨씬 낮게 기록됩니다. 전원을 끄기 전에 카메라 메뉴로 되돌리십시오
+
+Narrow
+=? 좁음
+
+Medium
+=? 중간
+
+Wide
+=? 넓음
+
+After 2 s
+=? 2초 후
+
+Never
+=? 안 함
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? 동영상 녹화 중 연속 AF가 초점을 움직이는 속도. 가장 느리게: 1/4 속도, 느리게: 1/2 속도, 더 부드러운 초점 이동용 (작은 보정은 렌즈의 가장 느린 단계 유지). 빠르게 1.5x, 더 빠르게 2x, 가장 빠르게 3x. 기본: 카메라 자체 속도. 느린 속도일수록 초점 탐색 중 피사체를 지나치는 거리도 줄어듭니다: 느리게는 약 절반, 가장 느리게는 약 1/5이며, 초점이 잡히는 시점은 약 0.3초, 0.7초 늦어집니다
+
+Focus readout
+=? 초점 표시
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? 렌즈의 초점 위치를 화면 태그의 AF 줄에 막대로 표시합니다. 왼쪽 산 모양이 무한대입니다. 오른쪽 끝이 최단 초점입니다. AF가 초점을 찾는 동안 AF 태그와 마커가 앰버색이 됩니다. 녹화 파일은 바뀌지 않습니다
+
+Focus limiter
+=? 초점 제한
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? AF로 녹화 중 초점 탐색은 시작한 거리 근처에 머뭅니다. 창은 초점이 마지막으로 잡힌 위치에 머뭅니다. 제한 해제는 창 안에서 선명한 피사체를 찾지 못할 때의 동작을 정합니다. 좁음: 초점 범위의 약 40 %. 중간: 약 55 %. 넓음: 약 80 %. 꺼짐: 카메라 자체 탐색. 화면 태그의 AF 줄에 Lim과 창 크기가 표시됩니다. 탐색이 창 안에 붙잡혀 있는 동안 앰버색이 됩니다
+
+Limiter release
+=? 제한 해제
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? 창 안에서 선명한 피사체를 찾지 못할 때 초점 제한의 동작. 2초 후: 2초 후 카메라 자체 탐색으로 넘어가고, 창은 다음에 초점이 잡히는 위치로 옮겨집니다. 안 함: 반셔터로 다시 초점을 맞추거나 녹화를 멈출 때까지 초점이 창 안에 머뭅니다. 창은 처음 초점이 잡힌 위치에 머뭅니다
+
+Peaking in AF
+=? AF 중 피킹
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? 카메라가 AF로 초점을 맞추는 동안에도 카메라의 포커스 피킹 윤곽을 표시합니다. 카메라 자체 피킹 설정(레벨과 색)을 사용합니다. 카메라 메뉴에서 포커스 피킹이 켜짐이어야 하며, 꺼져 있으면 아무것도 표시되지 않습니다
+
+AF Near
+= AF 근거리
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF 근거리: 2개 이상의 AF 영역에 걸친 가장 가까운 피사체를 선택합니다. 사진 AFS의 49 영역용. 반셔터 동안 버튼을 누르고 있으십시오. 두 번 탭하면 잠깁니다. 터치 Fn에서는 탭으로 켜고 끕니다
+
+Focus limiter: lens code differs
+=? 초점 제한: 렌즈 코드가 다름
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= 근거리
+
+AF Near locked
+= AF 근거리 잠금
+
+AF Near unlocked
+= AF 근거리 잠금 해제
+
+AF Near: AF code differs
+= AF 근거리: AF 코드가 다름
+
+Peaking in AF: camera code differs
+=? AF 중 피킹: 카메라 코드가 다름
+
+Ready to play in camera: 
+=? 카메라에서 재생 가능: 

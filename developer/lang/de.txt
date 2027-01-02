@@ -3176,3 +3176,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Ein: die Vorgabe setzt die Zeile FHD (Standard oder Überabgetastet) wie hier gezeigt. Wird nach der Aufnahmequalität angewendet
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Versteckte Encoder-Modi (MP4). Clips laufen in der Kamera und am Computer. Bei hohen Raten kann die Wiedergabe in der Kamera ruckeln. ALL-I erreicht seine Rate nur bei detailreichen Motiven. Ein einfaches oder ruhiges Motiv nimmt deutlich weniger auf. Vor dem Ausschalten wieder auf Kameramenü stellen
+
+Narrow
+=? Schmal
+
+Medium
+=? Mittel
+
+Wide
+=? Breit
+
+After 2 s
+=? Nach 2 s
+
+Never
+=? Nie
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Wie schnell der kontinuierliche AF bei Videoaufnahme den Fokus bewegt. Am langsamsten: Viertel-Tempo, Langsam: halbes Tempo, für sanftere Schärfeverlagerungen (kleine Korrekturen bleiben bei der langsamsten Stufe des Objektivs). Schnell 1,5x, Schneller 2x, Am schnellsten 3x. Original: das eigene Tempo der Kamera. Langsamere Stufen laufen bei der Fokussuche auch weniger weit über das Motiv hinaus: etwa halb so weit bei Langsam und ein Fünftel bei Am langsamsten, der Fokus steht dafür etwa 0,3 s und 0,7 s später
+
+Focus readout
+=? Fokusanzeige
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Zeigt als Balken in der AF-Zeile der Bildschirm-Tags, wo das Objektiv scharf stellt. Der Berg links ist unendlich. Das rechte Ende ist die Naheinstellgrenze. AF-Tag und Markierung werden bernsteinfarben, solange der Autofokus sucht. Die aufgenommene Datei ändert sich nicht
+
+Focus limiter
+=? Fokusbegrenzer
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Bei Aufnahme mit AF bleibt eine Fokussuche nahe der Entfernung, bei der sie beginnt. Das Fenster bleibt dort, wo der Fokus zuletzt stand. Begrenzer-Freigabe legt fest, was geschieht, wenn eine Suche im Fenster kein scharfes Motiv findet. Schmal: etwa 40 % des Fokusbereichs. Mittel: etwa 55 %. Breit: etwa 80 %. Aus: die eigene Suche der Kamera. Die AF-Zeile der Bildschirm-Tags zeigt Lim mit der Fenstergröße. Sie wird bernsteinfarben, solange eine Suche im Fenster gehalten wird
+
+Limiter release
+=? Begrenzer-Freigabe
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Was der Fokusbegrenzer tut, wenn eine Suche in seinem Fenster kein scharfes Motiv findet. Nach 2 s: die eigene Suche der Kamera übernimmt nach 2 s, und das Fenster wandert dorthin, wo der Fokus als Nächstes steht. Nie: der Fokus bleibt im Fenster, bis mit halbem Drücken neu fokussiert oder die Aufnahme beendet wird. Das Fenster bleibt dann dort, wo der Fokus zuerst stand
+
+Peaking in AF
+=? Peaking bei AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Zeigt die Focus-peaking-Konturen der Kamera auch, während die Kamera mit AF fokussiert. Es nutzt die eigene Peaking-Einstellung der Kamera (Stufe und Farbe). Focus peaking muss im Kameramenü Ein sein, sonst ist nichts zu sehen
+
+AF Near
+= AF Nah
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF Nah: der Autofokus wählt das nächste Motiv, das zwei oder mehr AF-Felder abdeckt. Für Foto-AFS mit 49-Feld. Taste während des halben Drückens halten. Doppeltippen fixiert es. Tippen auf eine Touch-Fn schaltet es ein und aus
+
+Focus limiter: lens code differs
+=? Fokusbegrenzer: Objektiv-Code weicht ab
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Nah
+
+AF Near locked
+= AF Nah fixiert
+
+AF Near unlocked
+= AF Nah gelöst
+
+AF Near: AF code differs
+= AF Nah: AF-Code weicht ab
+
+Peaking in AF: camera code differs
+=? Peaking bei AF: Kamera-Code weicht ab
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p aus: die Kamera hat Aufn.-Qual. 4K 24p nicht behalten (qid 0x28)
+
+Ready to play in camera: 
+=? In der Kamera abspielbar: 

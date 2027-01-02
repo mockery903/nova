@@ -3143,3 +3143,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? On: forindstillingen sætter rækken FHD (Standard eller Oversamplet) som vist. Anvendes efter optagekvaliteten
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Skjulte encoder-tilstande (MP4). Klip afspilles i kameraet og på en computer. Ved høje bitrates kan afspilning i kameraet hakke. ALL-I når kun sin bitrate i detaljerede motiver. Et enkelt eller stillestående motiv optager langt mindre. Sæt tilbage til Kameramenu før slukning
+
+Narrow
+=? Smal
+
+Medium
+=? Mellem
+
+Wide
+=? Bred
+
+After 2 s
+=? Efter 2 s
+
+Never
+=? Aldrig
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Hvor hurtigt kontinuerlig AF flytter fokus under videooptagelse. Langsomst: kvart hastighed, Langsom: halv hastighed, for blødere fokustræk (små korrektioner bliver på objektivets langsomste trin). Hurtig 1,5x, Hurtigere 2x, Hurtigst 3x. Original: kameraets egen hastighed. Langsommere hastigheder løber også kortere forbi motivet under en fokussøgning: cirka halvt så langt ved Langsom og en femtedel ved Langsomst, med fokus på plads cirka 0,3 s og 0,7 s senere
+
+Focus readout
+=? Fokusvisning
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Viser med en bjælke i AF-rækken blandt skærmmærkerne, hvor objektivet fokuserer. Bjerget til venstre er uendelig. Højre ende er nærmeste fokus. AF-mærket og markøren bliver ravfarvede, mens autofokus søger. Den optagne fil ændres ikke
+
+Focus limiter
+=? Fokusbegrænser
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Ved optagelse med AF bliver en fokussøgning nær den afstand, hvor den starter. Vinduet bliver, hvor fokus sidst faldt på plads. Slip begrænser bestemmer, hvad der sker, når en søgning ikke finder et skarpt motiv i vinduet. Smal: cirka 40 % af fokusområdet. Mellem: cirka 55 %. Bred: cirka 80 %. Off: kameraets egen søgning. AF-rækken blandt skærmmærkerne viser Lim med vinduets størrelse. Den bliver ravfarvet, mens en søgning holdes inden for vinduet
+
+Limiter release
+=? Slip begrænser
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Hvad Fokusbegrænseren gør, når en søgning ikke finder et skarpt motiv i sit vindue. Efter 2 s: kameraets egen søgning tager over efter 2 s, og vinduet flytter sig derhen, hvor fokus falder på plads næste gang. Aldrig: fokus bliver i vinduet, indtil du fokuserer igen med halvt tryk eller stopper optagelsen. Vinduet bliver så, hvor fokus først faldt på plads
+
+Peaking in AF
+=? Peaking ved AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Viser kameraets konturfremhævning også, mens kameraet fokuserer med AF. Bruger kameraets egen indstilling for konturfremhævning (niveau og farve). Konturfremhævning skal være On i kameramenuen, ellers vises intet
+
+AF Near
+= AF nær
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF nær: autofokus vælger det nærmeste motiv, der dækker to eller flere AF-felter. Til foto-AFS med 49 felter. Hold knappen under det halve tryk. Et dobbelttryk låser den. Et tryk på en touch-Fn slår den til og fra
+
+Focus limiter: lens code differs
+=? Fokusbegrænser: objektivkoden afviger
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Nær
+
+AF Near locked
+= AF nær låst
+
+AF Near unlocked
+= AF nær låst op
+
+AF Near: AF code differs
+= AF nær: AF-koden afviger
+
+Peaking in AF: camera code differs
+=? Peaking ved AF: kamerakoden afviger
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p fra: kameraet beholdt ikke Optage kval. 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Klar til afspilning i kameraet: 

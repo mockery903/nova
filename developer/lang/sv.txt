@@ -3143,3 +3143,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? På: förinställningen ställer in raden FHD (Standard eller Översamplad) som visas här. Tillämpas efter inspelningskvaliteten
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Dolda kodarlägen (MP4). Klippen spelas i kameran och på dator. Vid höga bithastigheter kan uppspelningen i kameran hacka. ALL-I når sin bithastighet bara i detaljrika motiv. Ett enkelt eller stillastående motiv ger mycket mindre. Sätt tillbaka till Kameramenyn före avstängning
+
+Narrow
+=? Smal
+
+Medium
+=? Mellan
+
+Wide
+=? Bred
+
+After 2 s
+=? Efter 2 s
+
+Never
+=? Aldrig
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Hur snabbt kontinuerlig AF flyttar fokus under videoinspelning. Långsammast: fjärdedels fart, Långsam: halv fart, för mjukare fokusdrag (små korrigeringar stannar på objektivets långsammaste steg). Snabb 1.5x, Snabbare 2x, Snabbast 3x. Original: kamerans egen fart. Lägre fart gör också att fokus går mindre långt förbi motivet vid en fokussökning: ungefär hälften så långt vid Långsam och en femtedel vid Långsammast, med fokus stilla ungefär 0.3 s och 0.7 s senare
+
+Focus readout
+=? Fokusvisning
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Visar med en stapel i AF-raden bland skärmtaggarna var objektivet fokuserar. Berget till vänster är oändligt. Högra änden är närmaste fokus. AF-taggen och markören blir bärnstensgula medan autofokus söker. Den inspelade filen ändras inte
+
+Focus limiter
+=? Fokusbegränsare
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Vid inspelning med AF stannar en fokussökning nära avståndet där den börjar. Fönstret stannar där fokus senast stannade. Släpp begränsare anger vad som händer när en sökning inte hittar något skarpt motiv i fönstret. Smal: ungefär 40 % av fokusomfånget. Mellan: ungefär 55 %. Bred: ungefär 80 %. Av: kamerans egen sökning. AF-raden bland skärmtaggarna visar Lim med fönstrets storlek. Den blir bärnstensgul medan en sökning hålls inom fönstret
+
+Limiter release
+=? Släpp begränsare
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Vad Fokusbegränsaren gör när en sökning inte hittar något skarpt motiv i sitt fönster. Efter 2 s: kamerans egen sökning tar över efter 2 s och fönstret flyttas dit fokus stannar härnäst. Aldrig: fokus stannar i fönstret tills du fokuserar om med halvtryck eller stoppar inspelningen. Fönstret stannar då där fokus först stannade
+
+Peaking in AF
+=? Peaking vid AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Visar kamerans konturmarkering även medan kameran fokuserar med AF. Använder kamerans egen inställning för konturmarkering (nivå och färg). Konturmarkering måste vara På i kameramenyn, annars visas inget
+
+AF Near
+= AF nära
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF nära: autofokus väljer det närmaste motivet som täcker två eller fler AF-områden. För foto-AFS med 49 områden. Håll knappen under halvtrycket. Ett dubbeltryck låser den. Ett tryck på en pek-Fn slår på och av den
+
+Focus limiter: lens code differs
+=? Fokusbegränsare: objektivkoden skiljer sig
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Nära
+
+AF Near locked
+= AF nära låst
+
+AF Near unlocked
+= AF nära upplåst
+
+AF Near: AF code differs
+= AF nära: AF-koden skiljer sig
+
+Peaking in AF: camera code differs
+=? Peaking vid AF: kamerakoden skiljer sig
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p av: kameran behöll inte Insp.kvalitet 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Klar att spela i kameran: 

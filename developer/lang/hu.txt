@@ -3146,3 +3146,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Be: az előbeállítás az FHD sort (Standard vagy Túlmintavételezett) állítja be az itt látható módon. A felvételi minőség után alkalmazva
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Rejtett kódolómódok (MP4). A klipek a kamerán és számítógépen is lejátszhatók. Nagy bitrátán a kamerán a lejátszás akadozhat. Az ALL-I csak részletgazdag jelenetnél éri el a sebességét. Egyszerű vagy álló jelenet sokkal kevesebbet rögzít. Kikapcsolás előtt állítsd vissza: Kameramenü
+
+Narrow
+=? Keskeny
+
+Medium
+=? Közepes
+
+Wide
+=? Széles
+
+After 2 s
+=? 2 s után
+
+Never
+=? Soha
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Milyen gyorsan mozgatja a folyamatos AF az élességet videofelvétel közben. Leglassabb: negyed sebesség, Lassú: fél sebesség, finomabb élességáthúzáshoz (a kis korrekciók az objektív leglassabb lépésén maradnak). Gyors 1,5x, Gyorsabb 2x, Leggyorsabb 3x. Eredeti: a kamera saját sebessége. A lassabb sebességek élességkeresés közben kevésbé futnak túl a témán: Lassú fokozatnál nagyjából feleannyira, Leglassabb fokozatnál ötödannyira, az élesség pedig kb. 0,3 s-mal és 0,7 s-mal később áll be
+
+Focus readout
+=? Élességkijelzés
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Sávként mutatja a képernyőcímkék AF-sorában, hová állít élességet az objektív. A bal oldali hegy a végtelen. A jobb vég a legközelebbi élesség. Az AF-címke és a jelölő borostyánszínű, amíg az autofókusz keres. A rögzített fájl nem változik
+
+Focus limiter
+=? Élességkorlát
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? AF-fel történő felvételkor az élességkeresés a kiinduló távolság közelében marad. Az ablak ott marad, ahol az élesség legutóbb beállt. A Korlát feloldása azt adja meg, mi történik, ha a keresés nem talál éles témát az ablakban. Keskeny: a fókusztartomány kb. 40 %-a. Közepes: kb. 55 %. Széles: kb. 80 %. Ki: a kamera saját keresése. A képernyőcímkék AF-sora Lim feliratot mutat az ablak méretével. Borostyánszínű, amíg egy keresés az ablakon belül van tartva
+
+Limiter release
+=? Korlát feloldása
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Mit tesz az Élességkorlát, ha a keresés nem talál éles témát az ablakában. 2 s után: 2 s után a kamera saját keresése veszi át, és az ablak oda kerül, ahol az élesség legközelebb beáll. Soha: az élesség az ablakban marad, amíg félig lenyomással újra nem élesít, vagy le nem állítja a felvételt. Az ablak ekkor ott marad, ahol az élesség először beállt
+
+Peaking in AF
+=? Kiemelés AF-ben
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? A kamera kiemelési körvonalait akkor is mutatja, amikor a kamera AF-fel állít élességet. A kamera saját Kiemelés beállítását használja (szint és szín). A Kiemelés legyen Be a kamera menüjében, különben semmi sem látszik
+
+AF Near
+= AF közel
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF közel: az autofókusz a legközelebbi témát választja, amely két vagy több AF-mezőt fed le. Fotó AFS-hez 49 mezővel. Tartsa a gombot a félig lenyomás alatt. Dupla koppintás rögzíti. Érintéses Fn-en egy koppintás be- és kikapcsolja
+
+Focus limiter: lens code differs
+=? Élességkorlát: eltérő objektívkód
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Közel
+
+AF Near locked
+= AF közel rögzítve
+
+AF Near unlocked
+= AF közel feloldva
+
+AF Near: AF code differs
+= AF közel: eltérő AF-kód
+
+Peaking in AF: camera code differs
+=? Kiemelés AF-ben: eltérő kamerakód
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p ki: a kamera nem tartotta meg a Felv. minőség 4K 24p beállítást (qid 0x28)
+
+Ready to play in camera: 
+=? Lejátszható a kamerán: 

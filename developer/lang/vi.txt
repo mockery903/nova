@@ -3179,3 +3179,85 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Bật: cài sẵn đặt hàng FHD (Tiêu chuẩn hoặc Lấy mẫu dư) như hiển thị ở đây. Áp dụng sau Chất lượng Ghi
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Chế độ mã hóa ẩn (MP4). Clip phát được trên máy ảnh và máy tính. Ở tốc độ bit cao, phát lại trên máy có thể bị giật. ALL-I chỉ đạt tốc độ này với cảnh nhiều chi tiết. Cảnh đơn giản hoặc tĩnh ghi ít hơn nhiều. Đặt lại Menu máy trước khi tắt
+
+Narrow
+=? Hẹp
+
+Medium
+=? Vừa
+
+Wide
+=? Rộng
+
+After 2 s
+=? Sau 2 s
+
+Never
+=? Không bao giờ
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Tốc độ AF liên tục dịch chuyển lấy nét khi quay phim. Chậm nhất: 1/4 tốc độ, Chậm: 1/2 tốc độ, để chuyển nét nhẹ nhàng hơn (chỉnh nhỏ vẫn theo bước chậm nhất của ống kính). Nhanh 1.5x, Nhanh hơn 2x, Nhanh nhất 3x. Gốc: tốc độ của chính máy. Tốc độ chậm hơn cũng vượt qua chủ thể ít hơn khi dò nét: khoảng một nửa ở Chậm và một phần năm ở Chậm nhất, nét ổn định muộn hơn khoảng 0.3 s và 0.7 s
+
+Focus readout
+=? Hiển thị nét
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Hiển thị vị trí lấy nét của ống kính bằng một thanh trong hàng AF của các thẻ trên màn hình. Hình núi bên trái là vô cực. Đầu bên phải là nét gần nhất. Thẻ AF và vạch đánh dấu chuyển màu hổ phách khi AF đang dò nét. File ghi không thay đổi
+
+Focus limiter
+=? Giới hạn nét
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Khi quay với AF, việc dò nét ở gần khoảng cách nơi nó bắt đầu. Cửa sổ ở lại nơi nét ổn định lần cuối. Nhả giới hạn đặt điều xảy ra khi việc dò không tìm thấy chủ thể rõ nét trong cửa sổ. Hẹp: khoảng 40 % dải lấy nét. Vừa: khoảng 55 %. Rộng: khoảng 80 %. Tắt: máy tự dò như thường. Hàng AF của các thẻ trên màn hình hiện Lim cùng cỡ cửa sổ. Nó chuyển màu hổ phách khi việc dò bị giữ trong cửa sổ
+
+Limiter release
+=? Nhả giới hạn
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Giới hạn nét làm gì khi việc dò không tìm thấy chủ thể rõ nét trong cửa sổ. Sau 2 s: máy tự dò như thường sau 2 s và cửa sổ chuyển tới nơi nét ổn định tiếp theo. Không bao giờ: nét ở trong cửa sổ cho tới khi bạn lấy nét lại bằng nhấn nửa hoặc dừng quay. Cửa sổ khi đó ở lại nơi nét ổn định lần đầu
+
+Peaking in AF
+=? Viền nét khi AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Hiện viền Đánh dấu viền lấy nét của máy cả khi máy lấy nét bằng AF. Dùng cài đặt Đánh dấu viền lấy nét của chính máy (mức và màu). Đánh dấu viền lấy nét phải Bật trong menu máy, nếu không sẽ không hiện gì
+
+AF Near
+= AF gần
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF gần: AF chọn chủ thể gần nhất phủ hai vùng AF trở lên. Cho AFS chụp ảnh với 49 vùng. Giữ nút trong khi nhấn nửa. Chạm đúp để khóa. Chạm Fn cảm ứng để bật và tắt
+
+Focus limiter: lens code differs
+=? Giới hạn nét: mã ống kính khác
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Gần
+
+AF Near locked
+= AF gần: đã khóa
+
+AF Near unlocked
+= AF gần: đã mở khóa
+
+AF Near: AF code differs
+= AF gần: mã AF khác
+
+Peaking in AF: camera code differs
+=? Viền nét khi AF: mã máy khác
+
+Ready to play in camera: 
+=? Sẵn sàng phát trên máy: 

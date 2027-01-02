@@ -3145,3 +3145,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Pornit: presetarea setează rândul FHD (Standard sau Supraeşantionat) aşa cum este afişat aici. Aplicat după Calitate Înreg
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Moduri ascunse ale encoderului (MP4). Clipurile rulează în cameră şi pe computer. La rate mari, redarea în cameră poate sacada. ALL-I atinge rata sa doar la scene detaliate. O scenă simplă sau statică înregistrează mult mai puţin. Reveniţi la Meniu cameră înainte de oprire
+
+Narrow
+=? Îngust
+
+Medium
+=? Mediu
+
+Wide
+=? Larg
+
+After 2 s
+=? După 2 s
+
+Never
+=? Niciodată
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Cât de repede mută AF continuu focalizarea în timpul filmării. Cel mai lent: un sfert din viteză, Lent: jumătate, pentru treceri de focalizare mai blânde (corecţiile mici rămân la cel mai lent pas al obiectivului). Rapid 1.5x, Mai rapid 2x, Cel mai rapid 3x. Original: viteza proprie a camerei. Vitezele mai lente trec şi mai puţin de subiect în timpul unei căutări de focalizare: cam la jumătate la Lent şi la o cincime la Cel mai lent, cu focalizarea stabilă cam 0.3 s şi 0.7 s mai târziu
+
+Focus readout
+=? Indicator focalizare
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Arată printr-o bară în rândul AF al etichetelor de pe ecran unde focalizează obiectivul. Muntele din stânga este infinitul. Capătul din dreapta este focalizarea cea mai apropiată. Eticheta AF şi marcajul devin chihlimbarii cât timp autofocusul caută. Fişierul înregistrat nu se schimbă
+
+Focus limiter
+=? Limitator focalizare
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? La filmarea cu AF, o căutare de focalizare rămâne aproape de distanţa de unde porneşte. Fereastra rămâne unde s-a stabilizat ultima dată focalizarea. Eliberare limitator stabileşte ce se întâmplă când o căutare nu găseşte un subiect clar în fereastră. Îngust: cca. 40 % din plaja de focalizare. Mediu: cca. 55 %. Larg: cca. 80 %. Oprit: căutarea proprie a camerei. Rândul AF al etichetelor de pe ecran arată Lim cu mărimea ferestrei. Devine chihlimbariu cât timp o căutare este ţinută în fereastră
+
+Limiter release
+=? Eliberare limitator
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Ce face Limitator focalizare când o căutare nu găseşte un subiect clar în fereastra sa. După 2 s: căutarea proprie a camerei preia după 2 s, iar fereastra se mută unde se stabilizează focalizarea data următoare. Niciodată: focalizarea rămâne în fereastră până refocalizaţi cu apăsare la jumătate sau opriţi filmarea. Fereastra rămâne apoi unde s-a stabilizat prima dată focalizarea
+
+Peaking in AF
+=? Peaking în AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Arată contururile Maxim ale camerei şi în timp ce camera focalizează cu AF. Foloseşte setarea Maxim proprie a camerei (nivel şi culoare). Maxim trebuie să fie Pornit în meniul camerei, altfel nu apare nimic
+
+AF Near
+= AF aproape
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF aproape: autofocusul alege cel mai apropiat subiect care acoperă două sau mai multe zone AF. Pentru AFS foto cu 49 de zone. Ţineţi butonul în timpul apăsării la jumătate. O atingere dublă îl blochează. O atingere pe un Fn tactil îl porneşte şi îl opreşte
+
+Focus limiter: lens code differs
+=? Limitator focalizare: codul obiectivului diferă
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Aproape
+
+AF Near locked
+= AF aproape blocat
+
+AF Near unlocked
+= AF aproape deblocat
+
+AF Near: AF code differs
+= AF aproape: codul AF diferă
+
+Peaking in AF: camera code differs
+=? Peaking în AF: codul camerei diferă
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p oprit: camera nu a păstrat Calitate Înreg 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Gata de redare în cameră: 

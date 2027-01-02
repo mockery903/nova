@@ -3146,3 +3146,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? Zap.: předvolba nastaví řádek FHD (Standardní nebo Převzorkováno) podle zobrazení. Použije se po kvalitě záznamu
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Skryté režimy enkodéru (MP4). Klipy se přehrají ve fotoaparátu i v počítači. Při vysokých datových tocích může být přehrávání ve fotoaparátu trhané. ALL-I dosáhne své rychlosti jen u detailních scén. Jednoduchá nebo statická scéna nahrává mnohem méně. Před vypnutím vraťte na Nabídka fotoaparátu
+
+Narrow
+=? Úzký
+
+Medium
+=? Střední
+
+Wide
+=? Široký
+
+After 2 s
+=? Po 2 s
+
+Never
+=? Nikdy
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Jak rychle kontinuální AF posouvá ostření při nahrávání videa. Nejpomalejší: čtvrtinová rychlost, Pomalý: poloviční, pro jemnější přeostření (malé korekce zůstávají na nejpomalejším kroku objektivu). Rychlý 1,5x, Rychlejší 2x, Nejrychlejší 3x. Původní: vlastní rychlost fotoaparátu. Pomalejší rychlosti také při hledání ostrosti méně přejíždějí objekt: asi poloviční dráhu při Pomalý a pětinu při Nejpomalejší, ostrost se ustálí asi o 0,3 s a 0,7 s později
+
+Focus readout
+=? Ukazatel ostření
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Ukazuje pruhem v řádku AF štítků na obrazovce, kam je objektiv zaostřen. Hora vlevo je nekonečno. Pravý konec je nejbližší ostření. Štítek AF a značka se zbarví jantarově, když autofokus hledá. Nahraný soubor se nemění
+
+Focus limiter
+=? Omezovač ostření
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Při nahrávání s AF zůstane hledání ostrosti blízko vzdálenosti, kde začíná. Okno zůstane tam, kde se ostření naposledy ustálilo. Uvolnění omezovače určuje, co se stane, když hledání nenajde v okně ostrý objekt. Úzký: asi 40 % rozsahu ostření. Střední: asi 55 %. Široký: asi 80 %. Vyp.: vlastní hledání fotoaparátu. Řádek AF štítků na obrazovce ukazuje Lim s velikostí okna. Zbarví se jantarově, dokud je hledání drženo v okně
+
+Limiter release
+=? Uvolnění omezovače
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Co Omezovač ostření dělá, když hledání nenajde ve svém okně ostrý objekt. Po 2 s: po 2 s převezme vlastní hledání fotoaparátu a okno se přesune tam, kde se ostření příště ustálí. Nikdy: ostření zůstane v okně, dokud znovu nezaostříte namáčknutím nebo nezastavíte nahrávání. Okno pak zůstane tam, kde se ostření poprvé ustálilo
+
+Peaking in AF
+=? Peaking při AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Ukazuje zvýraznění obrysů fotoaparátu i během ostření s AF. Používá vlastní nastavení zvýraznění obrysů (úroveň a barva). Zvýraznění obrysů musí být v nabídce fotoaparátu Zap., jinak se nic nezobrazí
+
+AF Near
+= AF blízko
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF blízko: autofokus vybere nejbližší objekt, který pokrývá dvě nebo více oblastí AF. Pro foto AFS s 49 oblastmi. Podržte tlačítko během namáčknutí. Dvojité klepnutí jej zamkne. Klepnutí na dotykové Fn jej zapíná a vypíná
+
+Focus limiter: lens code differs
+=? Omezovač ostření: kód objektivu se liší
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Blízko
+
+AF Near locked
+= AF blízko zamčeno
+
+AF Near unlocked
+= AF blízko odemčeno
+
+AF Near: AF code differs
+= AF blízko: kód AF se liší
+
+Peaking in AF: camera code differs
+=? Peaking při AF: kód fotoaparátu se liší
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p vyp.: fotoaparát neudržel Kvalitu zázn. 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Připraveno k přehrání ve fotoaparátu: 

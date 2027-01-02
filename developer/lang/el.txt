@@ -3151,3 +3151,88 @@ Oversampled: FHD 24p and 25p MP4 are recorded from the whole sensor width read a
 
 On: the preset sets the FHD row (Standard or Oversampled) as shown here. Applied after Rec Quality
 =? On: η προρύθμιση ορίζει τη γραμμή FHD (Κανονικό ή Υπερδειγματοληψία) όπως φαίνεται εδώ. Εφαρμόζεται μετά την ποιότητα λήψης
+
+# 2 Jan 2027: focus limiter, peaking in AF, AF Near
+Hidden encoder modes (MP4). Clips play in the camera and on a computer. At high rates, playback in the camera can stutter. ALL-I reaches its rate only on detailed scenes. A simple or still scene records far less. Set back to Camera menu before power-off
+=? Κρυφές λειτουργίες κωδικοποιητή (MP4). Τα κλιπ παίζουν στην κάμερα και σε υπολογιστή. Σε υψηλούς ρυθμούς η αναπαραγωγή στην κάμερα μπορεί να κολλάει. Το ALL-I φτάνει τον ρυθμό του μόνο σε λεπτομερείς σκηνές. Μια απλή ή στατική σκηνή εγγράφει πολύ λιγότερα. Επαναφέρετε σε Μενού κάμερας πριν το σβήσιμο
+
+Narrow
+=? Στενό
+
+Medium
+=? Μεσαίο
+
+Wide
+=? Ευρύ
+
+After 2 s
+=? Μετά από 2 s
+
+Never
+=? Ποτέ
+
+How fast continuous AF moves the focus while recording video. Slowest: quarter speed, Slow: half speed, for gentler focus pulls (small corrections stay at the lens's slowest step). Fast 1.5x, Faster 2x, Fastest 3x. Stock: the camera's own speed. Slower speeds also run less far past the subject during a focus search: about half as far at Slow and a fifth as far at Slowest, with focus settled about 0.3 s and 0.7 s later
+=? Πόσο γρήγορα το συνεχές AF μετακινεί την εστίαση στην εγγραφή βίντεο. Αργότατο: το ένα τέταρτο, Αργό: η μισή ταχύτητα, για πιο ήπιες μεταφορές εστίασης (οι μικρές διορθώσεις μένουν στο πιο αργό βήμα του φακού). Γρήγορο 1.5x, Ταχύτερο 2x, Ταχύτατο 3x. Αρχικό: η ταχύτητα της κάμερας. Οι πιο αργές ταχύτητες περνούν επίσης λιγότερο πέρα από το θέμα κατά την αναζήτηση εστίασης: περίπου στο μισό στο Αργό και στο ένα πέμπτο στο Αργότατο, με την εστίαση να σταθεροποιείται περίπου 0.3 s και 0.7 s αργότερα
+
+Focus readout
+=? Ένδειξη εστίασης
+
+Shows where the lens is focused as a bar in the AF row of the on-screen tags. The mountain on the left is infinity. The right end is the closest focus. The AF tag and the marker turn amber while autofocus is searching. The recorded file does not change
+=? Δείχνει με μια μπάρα στη γραμμή AF των ενδείξεων οθόνης πού εστιάζει ο φακός. Το βουνό αριστερά είναι το άπειρο. Το δεξί άκρο είναι η κοντινότερη εστίαση. Η ένδειξη AF και ο δείκτης γίνονται κεχριμπαρί όσο ψάχνει η αυτόματη εστίαση. Το εγγεγραμμένο αρχείο δεν αλλάζει
+
+Focus limiter
+=? Όριο εστίασης
+
+While recording with AF, a focus search stays near the distance where it starts. The window stays where focus last settled. Limiter release sets what happens when a search finds no sharp subject in the window. Narrow: about 40 % of the focus range. Medium: about 55 %. Wide: about 80 %. Off: the camera's own search. The AF row of the on-screen tags shows Lim with the window size. It turns amber while a search is held inside the window
+=? Στην εγγραφή με AF, η αναζήτηση εστίασης μένει κοντά στην απόσταση όπου ξεκινά. Το παράθυρο μένει εκεί όπου σταθεροποιήθηκε τελευταία η εστίαση. Η Απελευθέρωση ορίου ορίζει τι γίνεται όταν η αναζήτηση δεν βρίσκει ευκρινές θέμα στο παράθυρο. Στενό: περίπου 40 % του εύρους εστίασης. Μεσαίο: περίπου 55 %. Ευρύ: περίπου 80 %. Off: η αναζήτηση της κάμερας. Η γραμμή AF των ενδείξεων οθόνης δείχνει Lim με το μέγεθος του παραθύρου. Γίνεται κεχριμπαρί όσο μια αναζήτηση κρατιέται μέσα στο παράθυρο
+
+Limiter release
+=? Απελευθέρωση ορίου
+
+What the Focus limiter does when a search finds no sharp subject in its window. After 2 s: the camera's own search takes over after 2 s and the window moves to where focus settles next. Never: focus stays in the window until you refocus with a half-press or stop recording. The window then stays where focus first settled
+=? Τι κάνει το Όριο εστίασης όταν η αναζήτηση δεν βρίσκει ευκρινές θέμα στο παράθυρό του. Μετά από 2 s: η αναζήτηση της κάμερας αναλαμβάνει μετά από 2 s και το παράθυρο μετακινείται εκεί όπου σταθεροποιείται μετά η εστίαση. Ποτέ: η εστίαση μένει στο παράθυρο μέχρι να εστιάσετε ξανά με μισό πάτημα ή να σταματήσετε την εγγραφή. Το παράθυρο μένει τότε εκεί όπου σταθεροποιήθηκε πρώτα η εστίαση
+
+Peaking in AF
+=? Peaking σε AF
+
+Shows the camera's focus peaking outlines also while the camera focuses with AF. It uses the camera's own Peaking setting (level and colour). Peaking must be On in the camera menu, otherwise nothing shows
+=? Δείχνει τα περιγράμματα Όξυνσης της κάμερας και όταν η κάμερα εστιάζει με AF. Χρησιμοποιεί τη ρύθμιση Όξυνση της κάμερας (επίπεδο και χρώμα). Η Όξυνση πρέπει να είναι On στο μενού της κάμερας, αλλιώς δεν φαίνεται τίποτα
+
+AF Near
+= AF κοντά
+
+AF Near: autofocus picks the nearest subject that covers two or more AF areas. For photo AFS with 49-Area. Hold the button during the half-press. A double tap locks it. A touch Fn tap switches it on and off
+=? AF κοντά: η αυτόματη εστίαση επιλέγει το κοντινότερο θέμα που καλύπτει δύο ή περισσότερες περιοχές AF. Για φωτογραφικό AFS με 49 περιοχές. Κρατήστε το πλήκτρο κατά το μισό πάτημα. Διπλό πάτημα το κλειδώνει. Πάτημα σε Fn αφής το ανοίγει και το κλείνει
+
+Focus limiter: lens code differs
+=? Όριο εστίασης: ο κώδικας φακού διαφέρει
+
+Lim N
+= Lim N
+
+Lim M
+= Lim M
+
+Lim W
+= Lim W
+
+Near
+= Κοντά
+
+AF Near locked
+= AF κοντά κλειδώθηκε
+
+AF Near unlocked
+= AF κοντά ξεκλειδώθηκε
+
+AF Near: AF code differs
+= AF κοντά: ο κώδικας AF διαφέρει
+
+Peaking in AF: camera code differs
+=? Peaking σε AF: ο κώδικας κάμερας διαφέρει
+
+4K 24p off: the camera did not keep Rec Quality 4K 24p (qid 0x28)
+=? 4K 24p off: η κάμερα δεν κράτησε την Ποιότητ. λήψης 4K 24p (qid 0x28)
+
+Ready to play in camera: 
+=? Έτοιμο για αναπαραγωγή στην κάμερα: 
