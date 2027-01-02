@@ -816,7 +816,7 @@ void ovl_tick(u32 now)
                           while (sep < 9) { *p++ = '\x01'; sep++; }
                           for (const char *q = x; *q && p < c + 158; ) *p++ = *q++; *p = 0; } }
               for (const char *r = c; ; ) { const char *e0 = r; while (*r && *r != '\x01') r++;   /* rows, and the widest name: the box */
-                  if (r > e0) { char nm[64]; int n = (int)(r - e0) < 63 ? (int)(r - e0) : 63; for (int i = 0; i < n; i++) nm[i] = e0[i]; nm[n] = 0;
+                  if (r > e0) { char nm[64]; int n = (int)(r - e0) < 63 ? (int)(r - e0) : 63; for (int i = 0; i < n; i++) nm[i] = e0[i] == 3 || e0[i] == 4 ? ' ' : e0[i]; nm[n] = 0;   /* 2 Jan 2027: the Lim marker is measured as a space, so the box holds the Lim text (it drew outside the box and left traces) */
                                 rows++; int a = nm[0] == '\x02' && n >= 3 ? AFR_W + (nm[3] ? 6 + g_text_w(&F_MD, nm + 3) : 0) : g_text_w(&F_MD, nm); if (a > cw) cw = a; }                       /* is only as wide as the text */
                   if (!*r) break; r++; }
               { static const char *const tg[11] = { "LOOK", "LUT", "GATE", "SYNC", "ANGL", "EXPO", "RACK", "VIEW", "BATT", "PRE", "AF" }; int tw = 0; for (int i = 0; i < 11; i++) { int a = g_text_w(&F_SM, tg[i]); if (a > tw) tw = a; } cw += tw + 12 + 6 + 6; }   /* as feat_draw_tags */ cw = (cw + HUD_ALIGN - 1) & ~(HUD_ALIGN - 1); if (cw > COL_W) cw = COL_W;

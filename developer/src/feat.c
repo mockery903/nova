@@ -1561,7 +1561,7 @@ void feat_draw_tags(int w, const char *b, int hol)
         if (n >= 3 && nm[0] == '\x02') { void afr_draw(int x, int y, int q, int hunt); afr_draw(tw + 6, y, nm[1] - '0', nm[2] == 'h'); t = nm + 3; bx = AFR_W + 6; }   /* 1 Jan: focus readout bar */
         feat_draw_tag(0, y, tw, 20, tg[r == 9 ? 10 : r == 8 ? 8 : r == 7 ? 9 : r == 6 ? 7 : r == 5 ? 6 : r == 4 ? 5 : r == 3 && (hol & 16) ? 4 : r], r >= 8 ? 0 : r == 7 ? (hol >> 8) & 1 : r == 6 ? (hol >> 7) & 1 : r == 5 ? (hol >> 6) & 1 : r == 4 ? (hol >> 5) & 1 : (hol >> r) & 1);
         if (bx && nm[2] == 'h') { g_fill(1, y + 1, tw - 2, 18, RGB(255, 196, 0)); extern int nf_heavy; nf_heavy = 1; g_textb_c(&F_SM, tw / 2, y + 16, tg[10], RGB(15, 15, 15), 0); nf_heavy = 0; }   /* AF searches: the AF tag itself is amber */
-        char *lm = 0; for (char *q = nm; *q; q++) if (*q == 3 || *q == 4) lm = q;   /* 2 Jan 2027: Focus limiter text (amber while it holds a search) */
+        char *lm = 0; for (char *q = nm; *q; q++) if (*q == 3 || *q == 4) { lm = q; break; }   /* 2 Jan 2027: Focus limiter text (amber while it holds a search) */
         int hot = lm && *lm == 4; if (lm) *lm = 0;
         for (int sg = 0; sg < 2; sg++) { const char *u = sg ? (lm ? lm + 1 : "") : t; if (!*u) continue;
             int ox = tw + 6 + bx + (sg ? g_text_w(&F_MD, t) : 0);
@@ -2743,8 +2743,9 @@ int fl_tag(char *p)                                                /* AF row: ap
     static const char *const L[3] = {"Lim N", "Lim M", "Lim W"};
     if ((unsigned)(fl_mode - 1) > 2u) return 0;
     u32 h = fl_hit; int hot = h && p_ticks() - h < 600u;
-    while (*p) p++;
-    *p++ = ' '; *p++ = hot ? '\x04' : '\x03'; s_cat(p, tr(L[fl_mode - 1]));
+    while (*p && *p != 3 && *p != 4) p++;                          /* once per row, also if the buffer already holds it */
+    if (p[0] != 3 && p[0] != 4) *p++ = ' ';
+    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1]));   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
     return 1;
 }
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ? tr("Near") : tr("Far")); return 1; }   /* AF row of the tag column */
