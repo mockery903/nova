@@ -7,6 +7,12 @@ loader API level it requires.
 
 ## [Unreleased]
 
+## [1.0.23-g80-beta] - 2027-01-02
+
+Lumix G80 / G85 / G81 / G8 (firmware 1.6; and factory firmware 1.61, experimental). Beta.
+
+Archive: `NOVA-1.0.23-g80-beta.zip`, SHA-256 `4e36332d3f391eaedf7eed860ac33f0a49c1bc414727e81a0c1a871e600fd71b`, loader API level `1`
+
 ### Added
 
 - G80 clips recorded in a Hidden quality play back in the camera. NOVA marks each clip after recording (one
@@ -75,6 +81,10 @@ loader API level it requires.
   Camera (mockery903/nova-compat#13). Not camera-tested yet.
 - G80 Hidden quality: the ALL-Intra rows now read "up to" 200M / 100M / 75M. ALL-Intra reaches that rate only on
   detailed scenes. A simple or still scene records far less (mockery903/nova-compat#12). Help text and 23 languages updated.
+
+### Translations
+
+- Focus limiter, Limiter release, Peaking in AF, Focus readout and AF Near texts in all 23 languages.
 
 ## [1.0.22-g80-beta] - 2026-12-30
 
