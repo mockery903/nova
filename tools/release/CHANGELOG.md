@@ -25,8 +25,20 @@ loader API level it requires.
   stay Standard. Presets have an FHD row for it (mockery903/nova-compat#13). Camera-tested at 25p. 24p is not camera-tested
   yet.
 - G80 row *Focus readout* (Focus page, default Off): the AF row of the on-screen tags shows a bar with the focus
-  position between closest and infinity. The AF tag and the marker turn amber while autofocus searches. The recorded file does not
-  change. Not camera-tested yet.
+  position. Infinity (the mountain) is at the left end and the closest focus at the right end, the same way round as the
+  camera's MF guide. The AF tag and the marker turn amber while autofocus searches. With the Focus limiter on, two
+  markers show the edges of the limiter window. The recorded file does not change. Camera-tested.
+- G80 row *Focus limiter* (Focus page, default Off): while recording with AF, focus stays in a window around the
+  distance where focus last settled. A subject that passes in front or a bright background no longer pulls the focus
+  across the whole range. Narrow, Medium and Wide set the window size. The AF row of the on-screen tags shows Lim N, Lim M
+  or Lim W and turns amber while the limiter holds the focus. A half-press refocuses anywhere and sets a new window.
+  Camera-tested (AFC).
+- G80 row *Limiter release* (Focus page): what the Focus limiter does when there is no sharp subject in its window.
+  After 2 s (default): the camera's own focus takes over after 2 seconds. Never: focus stays in the window until you
+  half-press or stop recording. Camera-tested.
+- G80 row *Peaking in AF* (Focus page, default Off): the camera's focus peaking also shows while the camera focuses
+  with AF. It uses the camera's own Peaking setting (level and colour), so Peaking must be On in the camera menu.
+  Camera-tested.
 - G80 **AF Near** (Interface > NOVA Fn): a NOVA Fn function that makes autofocus choose the nearest subject that covers
   two or more AF areas. A single AF area with a nearer reading does not count. For photo AFS with 49-Area. Hold the button while
   you half-press. A double tap locks AF Near on and a second double tap unlocks it. While it is locked, holding the
@@ -38,6 +50,8 @@ loader API level it requires.
 
 ### Fixed
 
+- G80 on-screen tags: the AF row now shows by itself after start-up when Focus readout or Focus limiter is on. Before,
+  it appeared only after another tag (such as the LUT tag) had shown. Camera-tested.
 - G80 on-screen tags: the AF row is drawn again when the camera font delivers letters late, so "Far" and "Near"
   show next to the focus bar. Not camera-tested yet.
 - G80 open gate clips stayed unplayable in the camera when a setting was changed, a new recording was started or

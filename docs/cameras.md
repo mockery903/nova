@@ -98,8 +98,9 @@ What the words mean:
 | AF speed in video (Slowest to Fastest, 0.25x to 3x) | Not on this model | Yes, camera-tested |
 | AF Far (NOVA Fn: hold while half-pressing, double tap locks, hold while locked gives the normal choice back, touch Fn toggles; AF tag shows Far; picks the farthest subject the camera's AF finds) | Not on this model | Yes, camera-tested (AFS, AFC, video) |
 | AF Near (NOVA Fn: hold while half-pressing, double tap locks, hold while locked gives the normal choice back, touch Fn toggles; AF tag shows Near; picks the nearest subject that covers two or more AF areas; photo AFS with 49-Area) | Not on this model | Yes, camera-tested in a test build 1 Jan (AFS 49-Area); default build not yet camera-tested |
-| Focus readout (AF tag shows a bar with the focus position between closest and infinity; the AF tag and the marker turn amber while autofocus searches) | Not on this model | Yes, not camera-tested yet |
-| Focus limiter (Focus page: Off / Narrow / Medium / Wide; while recording with AF a focus search stays in a window around the distance where it starts; AF tag row shows Lim N / M / W, amber while it holds a search) | Not on this model | Yes, not camera-tested yet |
+| Focus readout (AF tag shows a bar with the focus position, infinity left and closest right as in the camera's MF guide; the AF tag and the marker turn amber while autofocus searches; Focus limiter window edges as two markers) | Not on this model | Yes, camera-tested (2 Jan 2027) |
+| Focus limiter (Focus page: Off / Narrow / Medium / Wide; while recording with AF focus stays in a window around where focus last settled; a half-press refocuses and sets a new window; AF tag row shows Lim N / M / W, amber while it holds) | Not on this model | Yes, camera-tested (2 Jan 2027, AFC) |
+| Limiter release (Focus page: After 2 s / Never; what the Focus limiter does when there is no sharp subject in its window) | Not on this model | Yes, camera-tested (2 Jan 2027) |
 | Peaking in AF (Focus page: the camera's own focus peaking also in AF; needs the camera's Peaking On) | Not on this model | Yes, camera-tested (2 Jan 2027, AF live view) |
 | Night mode (red screen) | Yes | Yes |
 | NOVA Fn and operation lock (G80: a function on every Fn button, Fn1 to Fn11, touch Fn included) | Yes | Yes (per button: camera-tested) |

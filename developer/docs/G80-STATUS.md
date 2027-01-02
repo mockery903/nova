@@ -2767,7 +2767,31 @@ The default build is byte-identical to the build without these changes (checked 
     IN / SIT BACK, the clamps held through short dropouts and released 1.5 s into LOOK BEHIND, J lines mostly during
     lean / sit-back in clip 3 (talking with a lot of head movement also moves m 3 or more: expect some in TALK).
 
-## Focus limiter (2 Jan 2027, default build, NOT camera-tested)
+## Focus limiter (2 Jan 2027, default build, camera-tested 2 Jan: holds in AFC, Never and After 2 s)
+
+**Camera test result and changes after the desk study (2 Jan 2027, rc38..rc42).** The desk-study text below still
+describes the search clamp; these changes replace parts of it:
+
+1. Gate: `p_recording()` instead of the mode word 0x1dfd190 == 0x2004. That word is 0x2004 only in some AF area modes
+   (owner: 49-area and Face/Eye gave "not recording").
+2. The hook was undone at start: `boot_pump` runs `rack_tick` (hook installed) before `feat_boot_apply`, whose
+   `rack_unstale` took NOVA's own live branch for a stale one and restored the stock bytes while `rk_hooked` stayed 1
+   (lens-task counter stuck at 8..15 calls). `rack_unstale` / `afp_unstale` now skip this session's own hooks, and
+   `rack_tick` reinstalls when the site shows the stock bytes.
+3. Window centre = the ANCHOR, the lens where focus last settled (M+0 leaves 3 for 1 / 4 / 6), not the start of each
+   search, so a chain of searches no longer walks out one window at a time.
+4. Row *Limiter release* (NOVA.CFG `focus_release`): After 2 s (default; the give-back is 2 s, was 0.7 s; the anchor moves
+   with each search end) / Never (no give-back; the anchor is set once per recording or half-press).
+5. Between searches (M+0 = 1 monitor wobble, or 6) the lens followed freely and walked out of the window. Now, outside
+   the anchor window, each lens frame sends a plain move to the edge (S+0x6cd = 1, S+0x6d8 = edge), as the face AF
+   jumps did. After 2 s: for 2 s, then the anchor is dropped. Never: always. Owner: "it now works".
+6. Refocus = shutter half-press only (raw key bit 0x01, NOVA's task -> `fl_half`): the anchor is cleared, the limiter
+   stands aside while it is held, and the lens where the half-press ends is the new anchor. The AF request words
+   G+0x628 / 0x62c are NOT a half-press / touch signal: they are set in plain AFC searches too (the Never anchor moved
+   to the wall without a half-press). Touch AF does not reset the window.
+7. Focus readout shows the window edges (cyan while a search is held, grey = the window a search would get).
+8. Tag column: it first shows once its SIZE has been quiet for 0.8 s (was: its text, which the AF marker changes all the
+   time, so the AF row never showed on its own). The HUD is also wanted while Focus readout or Focus limiter is on.
 
 Row *Focus limiter* in the Focus page after *Focus readout*: Off / Narrow / Medium / Wide (default Off). NOVA.CFG key
 `focus_limit` (0..3). AF-RESEARCH row 8. Code: `src/feat.c` `fl_frame` (lens task, in `rack_lens_tick`) and the hook
