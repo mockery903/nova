@@ -1758,12 +1758,12 @@ void feat_screenshot(void)
 extern int og_uv; void og_uv_changed(void);
 /* settings that are not fields of cfg: {key, variable, min, max, default} */
 #ifdef NOVA_G80
-extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, fl_mode, pk_af, rack_time, rack_ease, fnk_fn[11], k4_full;
+extern int sg_menu_on, sg_glide, sg_aspeed, sg_ec_rev, sg_ecrange, sg_ec_wheel, og_area, og169, ss_flk, sh_ang, sh_ai, af_vs, afr_on, fl_mode, fl_rel, pk_af, rack_time, rack_ease, fnk_fn[11], k4_full;
 #define G80_FNK_ITEMS(X) X(fn1, fnk_fn[0], 0, G9_FNF_MAX, 0) X(fn2, fnk_fn[1], 0, G9_FNF_MAX, 0) X(fn3, fnk_fn[2], 0, G9_FNF_MAX, 0) X(fn4, fnk_fn[3], 0, G9_FNF_MAX, 0) \
     X(fn5, fnk_fn[4], 0, G9_FNF_MAX, 0) X(fn6, fnk_fn[5], 0, G9_FNF_MAX, 0) X(fn7, fnk_fn[6], 0, G9_FNF_MAX, 0) X(fn8, fnk_fn[7], 0, G9_FNF_MAX, 0) \
     X(fn9, fnk_fn[8], 0, G9_FNF_MAX, 0) X(fn10, fnk_fn[9], 0, G9_FNF_MAX, 0) X(fn11, fnk_fn[10], 0, G9_FNF_MAX, 0)   /* 23 Dec: NOVA Fn per button */
 extern int osf_on;
-#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(focus_limit, fl_mode, 0, 3, 0) X(peak_af, pk_af, 0, 1, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
+#define G80_EXTRA_ITEMS(X) G80_FNK_ITEMS(X) X(fhd_os, osf_on, 0, 1, 0) X(k4_full, k4_full, 0, 1, 0) X(og169, og169, 0, 3, 0) X(view_assist, va_lut, 0, MAXLUT, 0) X(view_assist_pb, va_pb, 0, 1, 0) X(af_vspeed, af_vs, 0, 5, 2) X(focus_readout, afr_on, 0, 1, 0) X(focus_limit, fl_mode, 0, 3, 0) X(focus_release, fl_rel, 0, 1, 0) X(peak_af, pk_af, 0, 1, 0) X(rack_time, rack_time, 0, 4, 2) X(rack_ease, rack_ease, 0, 1, 0) X(og_area, og_area, 0, OG_AREAS - 1, 0) X(og_tag, og_tag_mode, 0, 3, 2) X(og_tags, og_tag_off, 0, 1, 0) X(look_tag, look_tag_style, 0, 1, 1) X(batt_tag, batt_mode, 0, 2, 2) X(smooth_iso, sg_menu_on, 0, 2, 0) X(smooth_glide, sg_glide, 0, 5, 2) X(smooth_aspeed, sg_aspeed, 0, 3, 0) X(smooth_ecdir, sg_ec_rev, 0, 1, 0) X(smooth_ecmax, sg_ecrange, 0, 4, 2) X(smooth_ecwheel, sg_ec_wheel, 0, 2, 0) X(sscan_wheel, ss_flk, 0, 2, 0) X(shutter_ang, sh_ang, 0, 1, 0) X(shutter_angle, sh_ai, 0, 5, 3) X(film_show, film_show_avail, 0, 1, 1)
 #else
 #define G80_EXTRA_ITEMS(X)
 #endif
@@ -2459,7 +2459,7 @@ void afl_frame(void);                                              /* aflog.c */
  * S+0x26 into the window, writes S+0x28 = the window edge in the search direction S+0 (1 = nearer), clamps S+0x6d8 of
  * plain moves, and when the lens (G+0x4e6) reaches the edge while cmd 0x20 is set it turns that pass into a plain move to
  * the edge (S+0x6cd = 1, S+0x6d8 = edge). The search ends when the area picker 0x27fbe6 (0x16934a -> M+0x17) sees enough
- * areas with a peak, which needs the peak inside the window. If the search is still running 0.7 s later (no peak in the
+ * areas with a peak, which needs the peak inside the window. If the search is still running 2 s later (Limiter release After 2 s; Never: not at all) (no peak in the
  * window) NOVA puts S+0x26 / S+0x28 / S+0x6d8 back to the lens end, gives cmd 0x20 back and leaves this search alone (the
  * camera then runs to the lens end as stock): never a stuck search. Without a peak the end phase waits for a lens-end
  * status (0x202bc64 bits, 0x28765e / 0x287652 / 0x287682; not traced further). Window: G+0x192 when M+0 becomes 3 from
@@ -2467,6 +2467,12 @@ void afl_frame(void);                                              /* aflog.c */
  * hold (M+0 = 4). Off, MF, no lens limits or not recording (p_recording; the mode word 0x1dfd190 is 0x2004 only in some AF area modes, owner test 2 Jan: another AF area mode gave "r"): nothing is written. Lens task only.
  * NOT camera-tested. */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
+int fl_rel;                                                        /* NOVA.CFG focus_release: 0 after 2 s, 1 never (until a half-press / touch AF or the end of the recording) */
+/* 2 Jan 2027 (owner: Limiter release row): the window is centred on the ANCHOR, where focus last settled (the lens at the end
+ * of a search, M+0 leaves 3 for 1 / 4 / 6), not on the start of every search, so a chain of searches cannot walk out of it.
+ * Never: the anchor is set once (first search end of the recording or after a half-press / touch AF) and the search is
+ * never given back. An AF request (G+0x628 / 0x62c: half-press or touch AF) clears the anchor and the limiter stands aside. */
+static int fl_anc = -1; static u8 fl_srch;
 static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-'; static volatile u32 fl_cnt;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
@@ -2474,9 +2480,12 @@ static void fl_frame(void)
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
     fl_cnt++;                                                      /* TEMP diagnostic: lens-task calls */
     fl_dbg = !p_recording() ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
-    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
+    if (!p_recording() || (R32(RK_G + 0x628) | R32(RK_G + 0x62c))) fl_anc = -1;   /* new recording, or the user refocuses */
+    else if (m == 3) fl_srch = 1;
+    else if (m != 0 && fl_srch) { fl_srch = 0; if (!fl_rel || fl_anc < 0) fl_anc = R16(RK_POS); }   /* search over (restarts M+0 = 0 belong to it): focus settled, the anchor */
+    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || (R32(RK_G + 0x628) | R32(RK_G + 0x62c)) || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
     if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
-        int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = (i16)R16(RK_G + 0x192);
+        int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = fl_anc >= 0 ? fl_anc : (i16)R16(RK_G + 0x192);
         if (st < hi - lo && h < st) h = st;
         fl_lo = p - h < lo ? lo : p - h; fl_hi = p + h > hi ? hi : p + h; fl_act = 1; fl_park = 0;
     }
@@ -2494,7 +2503,7 @@ static void fl_frame(void)
     if (m != 3) return;
     if (!fl_park && c == 2 && (dn ? pos >= e : pos <= e)) { fl_park = 1; fl_dn = (u8)dn; fl_pt = p_ticks(); }
     if (fl_park) {
-        if (p_ticks() - fl_pt >= 700u) {                           /* still searching (no peak in the window): give the search back */
+        if (!fl_rel && p_ticks() - fl_pt >= 2000u) {                           /* still searching (no peak in the window): give the search back */
             int end = dn ? hi : lo; fl_park = 2; R16(RK_S + 0x28) = dn ? 0x7fff : 0x8000; R16(RK_S + 0x26) = (u16)end;
             if (c == 1 && R16(RK_S + 0x6d8) == (u16)e) { R8(RK_S + 0x6cd) = 2; R16(RK_S + 0x6d8) = (u16)end; }
         } else if (c == 2) { R8(RK_S + 0x6cd) = 1; R16(RK_S + 0x6d8) = (u16)e; }   /* a plain move to the edge instead of the run to the lens end */
@@ -2847,7 +2856,7 @@ void afr_draw(int x, int y, int q, int hunt)                       /* AFR_W x 20
         int lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e), sp = hi - lo;
         if (lo >= 0 && sp >= 96 && hi <= 8000) {
             int a = fl_lo, b = fl_hi;
-            if (!fl_act) { static const u8 K[3] = {12, 18, 26}; int h = sp * K[fl_mode - 1] >> 6, p = R16(RK_POS); a = p - h < lo ? lo : p - h; b = p + h > hi ? hi : p + h; }
+            if (!fl_act) { static const u8 K[3] = {12, 18, 26}; int h = sp * K[fl_mode - 1] >> 6, p = fl_anc >= 0 ? fl_anc : R16(RK_POS); a = p - h < lo ? lo : p - h; b = p + h > hi ? hi : p + h; }
             for (int k = 0; k < 2; k++) { int e = k ? b : a; if (e < lo) e = lo; if (e > hi) e = hi;
                 int xe = tr0 + 2 + (AFR_STEPS - (hi - e) * AFR_STEPS / sp) * (AFR_TRACK - 7) / AFR_STEPS;
                 g_fill(xe - 2, y + 3, 5, 15, dk); g_fill(xe - 1, y + 4, 3, 13, fl_act ? RGB(0, 200, 255) : RGB(150, 150, 150)); } } }
