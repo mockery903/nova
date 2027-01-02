@@ -2467,11 +2467,12 @@ void afl_frame(void);                                              /* aflog.c */
  * hold (M+0 = 4). Off, MF, no lens limits or not recording (mode word 0x2004): nothing is written. Lens task only.
  * NOT camera-tested. */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
-static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit;   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
+static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-';   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
 static void fl_frame(void)
 {
     static const u8 K[3] = {12, 18, 26};
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
+    fl_dbg = R16((0x1dfd19u << 4) | 0) != 0x2004 ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
     if ((unsigned)(fl_mode - 1) > 2u || R16((0x1dfd19u << 4) | 0) != 0x2004 || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
     if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
         int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = (i16)R16(RK_G + 0x192);
@@ -2485,6 +2486,7 @@ static void fl_frame(void)
         if (k == 2 && c != 1) break;
         if (v < fl_lo) R16(a) = (u16)fl_lo; else if (v > fl_hi) R16(a) = (u16)fl_hi; else continue;
         if (m == 3) fl_hit = p_ticks() | 1;
+        fl_dbs = m == 3 ? 'C' : 'c';                                /* TEMP diagnostic: a value was clamped (in a search / outside) */
     }
     R16(RK_S + 0x28) = (u16)e;                                     /* the camera's own stop position (0x1693d8) */
     if (m != 3 || (fl_park && fl_dn != dn)) fl_park = 0;           /* search over, or turned round: not parked */
@@ -2745,7 +2747,7 @@ int fl_tag(char *p)                                                /* AF row: ap
     u32 h = fl_hit; int hot = h && p_ticks() - h < 600u;
     while (*p && *p != 3 && *p != 4) p++;                          /* once per row, also if the buffer already holds it */
     if (p[0] != 3 && p[0] != 4) *p++ = ' ';
-    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1]));   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
+    *p++ = hot ? '\x04' : '\x03'; *p = 0; s_cat(p, tr(L[fl_mode - 1])); { char *q = p; while (*q) q++; q[0] = ' '; q[1] = fl_dbg; q[2] = fl_dbs; q[3] = 0; }   /* TEMP diagnostic */   /* *p = 0: s_cat appends, and the byte after the marker was stale stack (it showed Lim NLim N) */
     return 1;
 }
 int aff_tag(char *p) { if (!aff_cur) return 0; p[0] = 0; s_cat(p, aff_cur == 2 ? tr("Near") : tr("Far")); return 1; }   /* AF row of the tag column */
@@ -2838,6 +2840,14 @@ void afr_draw(int x, int y, int q, int hunt)                       /* AFR_W x 20
     for (int i = 0; i < 7; i++) g_fill(x + 6 - i, yc - 4 + i, 3 + 2 * i, 3, dk);
     g_fill(cx + 1, y + 5, 2, 11, wh); g_fill(tr0, yc - 1, AFR_TRACK, 2, wh);
     for (int i = 0; i < 7; i++) g_fill(x + 7 - i, yc - 3 + i, 1 + 2 * i, 1, wh);   /* infinity end (left): a mountain */
+    if ((unsigned)(fl_mode - 1) <= 2u) {                           /* 2 Jan 2027: Focus limiter window edges: cyan = the window of the search now / last search, grey = the window a search would get from here */
+        int lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e), sp = hi - lo;
+        if (lo >= 0 && sp >= 96 && hi <= 8000) {
+            int a = fl_lo, b = fl_hi;
+            if (!fl_act) { static const u8 K[3] = {12, 18, 26}; int h = sp * K[fl_mode - 1] >> 6, p = R16(RK_POS); a = p - h < lo ? lo : p - h; b = p + h > hi ? hi : p + h; }
+            for (int k = 0; k < 2; k++) { int e = k ? b : a; if (e < lo) e = lo; if (e > hi) e = hi;
+                int xe = tr0 + 2 + (AFR_STEPS - (hi - e) * AFR_STEPS / sp) * (AFR_TRACK - 7) / AFR_STEPS;
+                g_fill(xe - 2, y + 3, 5, 15, dk); g_fill(xe - 1, y + 4, 3, 13, fl_act ? RGB(0, 200, 255) : RGB(150, 150, 150)); } } }
     int m = tr0 + (AFR_STEPS - q) * (AFR_TRACK - 7) / AFR_STEPS;   /* step 0 = closest = right end, clear of the end bar */
     g_fill(m - 1, y + 2, 7, 17, dk); g_fill(m, y + 3, 5, 15, hunt ? RGB(255, 196, 0) : wh);
 }
