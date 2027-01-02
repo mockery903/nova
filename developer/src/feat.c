@@ -2464,7 +2464,7 @@ void afl_frame(void);                                              /* aflog.c */
  * camera then runs to the lens end as stock): never a stuck search. Without a peak the end phase waits for a lens-end
  * status (0x202bc64 bits, 0x28765e / 0x287652 / 0x287682; not traced further). Window: G+0x192 when M+0 becomes 3 from
  * 1 / 4 / 6, half width = range x 12 / 18 / 26 / 64, at least 4 steps (S+4), kept through restarts (M+0 = 0) and the
- * hold (M+0 = 4). Off, MF, no lens limits or not recording (mode word 0x2004): nothing is written. Lens task only.
+ * hold (M+0 = 4). Off, MF, no lens limits or not recording (p_recording; the mode word 0x1dfd190 is 0x2004 only in some AF area modes, owner test 2 Jan: another AF area mode gave "r"): nothing is written. Lens task only.
  * NOT camera-tested. */
 int fl_mode;                                                       /* NOVA.CFG focus_limit: 0 Off, 1 Narrow, 2 Medium, 3 Wide */
 static int fl_lo, fl_hi; static u8 fl_act, fl_m0, fl_park, fl_dn; static u32 fl_pt; static volatile u32 fl_hit; static volatile char fl_dbg = '-', fl_dbs = '-';   /* fl_hit: last lens frame that held a search (AF row amber) */   /* fl_park: 1 parked at the edge, 2 given back */
@@ -2472,8 +2472,8 @@ static void fl_frame(void)
 {
     static const u8 K[3] = {12, 18, 26};
     int m = R8(AFR_M), pm = fl_m0, lo = (i16)R16(RK_S + 0x0c), hi = (i16)R16(RK_S + 0x0e); fl_m0 = (u8)m;
-    fl_dbg = R16((0x1dfd19u << 4) | 0) != 0x2004 ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
-    if ((unsigned)(fl_mode - 1) > 2u || R16((0x1dfd19u << 4) | 0) != 0x2004 || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
+    fl_dbg = !p_recording() ? 'r' : R8(RK_MODE) == 3 ? 'f' : (lo < 0 || hi - lo < 96 || hi > 8000) ? 'l' : (m != 0 && m != 3 && m != 4) ? '0' + m : fl_act ? 'A' : 'w';   /* TEMP diagnostic */
+    if ((unsigned)(fl_mode - 1) > 2u || !p_recording() || R8(RK_MODE) == 3 || lo < 0 || hi - lo < 96 || hi > 8000 || (m != 0 && m != 3 && m != 4)) { fl_act = 0; return; }
     if (m == 3 && (!fl_act || (pm != 3 && pm != 0))) {             /* a new search: window around where it starts */
         int h = (hi - lo) * K[fl_mode - 1] >> 6, st = R16(RK_S + 4) * 4, p = (i16)R16(RK_G + 0x192);
         if (st < hi - lo && h < st) h = st;
